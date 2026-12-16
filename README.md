@@ -1,0 +1,111 @@
+# Orynez Learn — Learning Management System
+
+**Tagline:** Learn. Grow. Achieve. · **Powered by Orynez**
+
+A complete, production-oriented LMS. Students learn through Google Drive-hosted
+video episodes organised into chapters and courses; admins manage content,
+students, enrollments, assessments, certificates, announcements and reports.
+
+## Monorepo
+
+```
+orynez-learn/
+├── frontend/     Next.js 16 App Router, React 19, TypeScript, Tailwind CSS 4,
+│                 Bricolage Grotesque (display) + Plus Jakarta Sans (body),
+│                 Lucide icons, Recharts. Dark student portal, light admin.
+├── backend/      Python FastAPI, Pydantic, raw SQL via psycopg (NO ORM),
+│                 bcrypt, JWT access + refresh, slowapi rate limiting.
+├── migrations/   PostgreSQL 001–004 (UUID primary keys, FKs, indexes, uniques).
+└── docs/         go-live.md, google-drive-setup.md (separate, complete).
+```
+
+## Quick start — Windows (PowerShell)
+
+> The backend was developed and verified on real PostgreSQL 16. For Windows,
+> install PostgreSQL 16 from postgresql.org, then:
+
+```powershell
+# 1. Database
+psql -U postgres -c "CREATE USER orynez_learn PASSWORD 'CHANGE_ME';"
+psql -U postgres -c "CREATE DATABASE orynez_learn OWNER orynez_learn;"
+
+# 2. Backend
+cd backend
+python -m venv .venv; .\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+copy .env.example .env        # fill DATABASE_URL, JWT secrets, SEED_ADMIN_PASSWORD
+python -m app.migrate         # applies migrations 001-004
+python -m app.seed            # roles, permissions, categories, super admin
+uvicorn app.main:app --reload --port 8000
+
+# 3. Frontend
+cd ..\frontend
+npm install
+copy .env.example .env.local  # NEXT_PUBLIC_API_URL=http://localhost:8000
+npm run dev                   # http://localhost:3000
+```
+
+Seeded super admin: the email in `SEED_ADMIN_EMAIL` (default
+`admin@orynezlearn.com`) with the password from `SEED_ADMIN_PASSWORD`.
+**Set a strong password in `.env` before seeding; it is never committed.**
+
+## Roles
+
+| Role | Access |
+|---|---|
+| SUPER_ADMIN | Everything: admins, students, courses, reports, settings, permissions |
+| ADMIN | Courses, chapters, episodes, students, enrollments, assessments, announcements, reports (per permissions) |
+| STUDENT | Only courses they are enrolled in — enforced on the backend, not just the UI |
+
+## Key features
+
+- **Courses / chapters / episodes** — CRUD, duplicate, publish/unpublish, reorder, preview.
+- **Google Drive video** — paste a share link; the file ID is extracted
+  automatically and the Drive preview player is embedded. Full setup guide:
+  [`docs/google-drive-setup.md`](docs/google-drive-setup.md). Private-video
+  authenticated streaming is designed (Range-request endpoint skeleton at
+  `GET /api/student/drive/stream/{episode_id}`) but **not** live in v1 — see the guide.
+- **Progress engine** — per-episode upsert (no duplicate records), manual
+  completion only (opening a video never completes it), chapter/course math
+  (e.g. 25/50 episodes = 50%).
+- **Assessments** — MCQ quizzes, passing %, time limits, max attempts, scored attempts.
+- **Certificates** — issued when the course completion requirement is met;
+  public verification at `/verify/{certificate_id}` exposes no account info.
+- **Notifications & announcements** — platform-wide and course-specific, with
+  an in-app notification centre.
+- **Reports** — student and course reports with date/course filters, exported
+  as CSV, Excel (.xlsx) and PDF.
+- **Bulk students** — CSV/Excel upload; temporary passwords generated once,
+  hashed with bcrypt, never stored in plain text.
+
+## API docs
+
+Run the backend and open http://localhost:8000/docs (Swagger) or
+http://localhost:8000/redoc.
+
+## Testing
+
+```powershell
+cd backend
+python -m pytest tests/ -q        # 22 tests: auth/roles, enrollment access,
+                                   # progress math + duplicates, Drive extraction,
+                                   # quiz scoring, certificates, report exports
+cd ..\frontend
+npx tsc --noEmit
+npm run build
+```
+
+## Docs
+
+- [DEPLOYMENT.md](DEPLOYMENT.md) — production deployment (Vercel + VPS/Supabase).
+- [docs/go-live.md](docs/go-live.md) — pre-launch checklist.
+- [docs/google-drive-setup.md](docs/google-drive-setup.md) — Google Drive setup, sharing, streaming design, errors.
+
+## What still needs live keys
+
+- **Google Cloud / Drive** — service-account credentials for private-video
+  streaming (v1 works with "Anyone with the link" Drive sharing; see the guide).
+- **Supabase** — optional; local Postgres works without it. Set
+  `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` when moving to hosted Postgres/storage.
+- No payment provider is wired in v1 (future multi-org/paid courses are
+  designed for, not implemented).

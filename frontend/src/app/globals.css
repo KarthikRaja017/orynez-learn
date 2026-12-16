@@ -1,0 +1,13 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Bricolage Grotesque", sans-serif;
+  --font-sans: "Plus Jakarta Sans", sans-serif;
+}
+
+html { font-family: var(--font-sans); }
+h1, h2, h3, .font-display { font-family: var(--font-display); }
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: #c7c9d1; border-radius: 8px; }
+.dark-scroll ::-webkit-scrollbar-thumb { background: #3f3f56; }
