@@ -12,7 +12,7 @@ import {
   Stagger, StaggerItem,
 } from "@/components/ui";
 import { useToast } from "@/components/toast";
-import { EmptyCertArt, OrbitDecor, TrophyArt } from "@/components/illustrations";
+import { CertificateArt, ConfettiBurst, EmptyCertArt, Float, OrbitDecor, TrophyArt } from "@/components/illustrations";
 
 export type Certificate = {
   id: string;
@@ -29,7 +29,7 @@ export type Certificate = {
  */
 export function CertificateCard({ cert }: { cert: Certificate }) {
   return (
-    <div className="bg-brand-gradient rounded-[1.9rem] p-[3px] shadow-pop">
+    <div className="bg-rainbow-gradient rounded-[1.9rem] p-[3px] shadow-pop transition duration-300 hover:-translate-y-1 hover:shadow-lift">
       <div className="relative overflow-hidden rounded-[1.75rem] bg-white text-center text-slate-900">
         {/* faint watermark + corner flourishes */}
         <div aria-hidden className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-[0.05]">
@@ -43,13 +43,15 @@ export function CertificateCard({ cert }: { cert: Certificate }) {
 
           <div className="relative">
             <div className="flex justify-center">
-              <Image
-                src="/brand_assets/orynez-learn-logo.png"
-                alt="Orynez Learn"
-                width={220}
-                height={70}
-                className="h-12 w-auto sm:h-14"
-              />
+              <span className="inline-flex rounded-2xl bg-gradient-to-br from-brand-500 via-brand-600 to-brand-800 px-4 py-2 shadow-[0_10px_28px_-12px_rgba(59,20,120,0.65)]">
+                <Image
+                  src="/brand_assets/orynez-learn-logo.png"
+                  alt="Orynez Learn"
+                  width={220}
+                  height={70}
+                  className="h-12 w-auto sm:h-14"
+                />
+              </span>
             </div>
 
             <p className="gradient-text-light mt-5 text-[11px] font-extrabold uppercase tracking-[0.34em] sm:text-xs">
@@ -151,24 +153,31 @@ export default function CertificatesPage() {
 
   return (
     <Shell>
-      <PageHeader
-        tone="dark"
-        eyebrow="Student portal"
-        title="My Certificates"
-        subtitle="Certificates you have earned. Share the ID with anyone — they can verify it online in seconds."
-      />
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="min-w-0 flex-1">
+          <PageHeader
+            tone="light"
+            eyebrow="Student portal"
+            title="My Certificates"
+            subtitle="Certificates you have earned. Share the ID with anyone — they can verify it online in seconds."
+          />
+        </div>
+        <Float className="hidden w-44 shrink-0 sm:block lg:w-52">
+          <CertificateArt className="h-auto w-full" />
+        </Float>
+      </div>
 
       {loading ? (
         <div className="grid gap-8 lg:grid-cols-2" aria-busy="true" aria-label="Loading certificates">
-          <Skeleton tone="dark" className="h-[420px] !rounded-[2rem]" />
-          <Skeleton tone="dark" className="hidden h-[420px] !rounded-[2rem] lg:block" />
+          <Skeleton tone="light" className="h-[420px] !rounded-[2rem]" />
+          <Skeleton tone="light" className="hidden h-[420px] !rounded-[2rem] lg:block" />
         </div>
       ) : error ? (
-        <ErrorState tone="dark" message={error} onRetry={load} />
+        <ErrorState tone="light" message={error} onRetry={load} />
       ) : certs.length === 0 ? (
         <div className="grid items-stretch gap-6 lg:grid-cols-[1.2fr_1fr]">
           <EmptyState
-            tone="dark"
+            tone="light"
             illustration={<EmptyCertArt className="h-auto w-full" />}
             title="No certificates yet"
             body="Complete a course to 100% and your verified Orynez Learn certificate will appear here, ready to share."
@@ -184,16 +193,16 @@ export default function CertificatesPage() {
               alt="Graduates celebrating"
               fill
               sizes="(max-width: 1024px) 100vw, 40vw"
-              className="object-cover opacity-45"
+              className="object-cover opacity-15"
             />
-            <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-ink-900/95 via-ink-900/40 to-transparent" />
+            <div aria-hidden className="absolute inset-0 bg-rainbow-soft" />
             <OrbitDecor className="pointer-events-none absolute -right-8 -top-8 w-48 opacity-70" />
             <div className="relative flex h-full min-h-[280px] flex-col justify-end p-6">
               <div className="mb-2 w-32">
-                <TrophyArt className="animate-float h-auto w-full" />
+                <Float><TrophyArt className="h-auto w-full" /></Float>
               </div>
-              <h2 className="font-display text-xl font-extrabold">Your first certificate is close</h2>
-              <p className="mt-1.5 max-w-sm text-sm leading-relaxed text-slate-300">
+              <h2 className="font-display text-xl font-extrabold text-slate-900">Your first certificate is close</h2>
+              <p className="mt-1.5 max-w-sm text-sm leading-relaxed text-slate-600">
                 Every finished episode moves you closer. Finish a course and earn a
                 certificate with a unique, verifiable ID.
               </p>
@@ -203,15 +212,15 @@ export default function CertificatesPage() {
       ) : (
         <>
           <FadeIn>
-            <div className="glass mb-8 flex flex-wrap items-center gap-4 rounded-3xl p-5">
+            <div className="bg-rainbow-soft mb-8 flex flex-wrap items-center gap-4 rounded-3xl border border-line p-5 shadow-card">
               <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-lift">
                 <Award className="h-6 w-6" />
               </span>
               <div className="min-w-0 flex-1">
-                <p className="font-display text-lg font-extrabold leading-tight">
+                <p className="font-display text-lg font-extrabold leading-tight text-slate-900">
                   {certs.length} certificate{certs.length === 1 ? "" : "s"} earned
                 </p>
-                <p className="text-sm text-slate-400">
+                <p className="text-sm text-slate-600">
                   Each one carries a unique ID that employers can verify on the public
                   verification page.
                 </p>
@@ -223,11 +232,14 @@ export default function CertificatesPage() {
           </FadeIn>
 
           <Stagger className="grid items-start gap-8 xl:grid-cols-2">
-            {certs.map((c) => (
+            {certs.map((c, i) => (
               <StaggerItem key={c.id}>
-                <CertificateCard cert={c} />
+                <div className="relative">
+                  {i === 0 && <ConfettiBurst />}
+                  <CertificateCard cert={c} />
+                </div>
                 <div className="mt-4 flex flex-wrap justify-end gap-2.5">
-                  <Button variant="dark-ghost" onClick={() => copyId(c)}>
+                  <Button variant="ghost" onClick={() => copyId(c)}>
                     <Copy className="h-4 w-4" /> Copy ID
                   </Button>
                   <ButtonLink href={`/verify/${c.certificate_id}`} variant="light">

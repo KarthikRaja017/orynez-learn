@@ -13,7 +13,7 @@ import {
   Badge, Button, EmptyState, ErrorState, FadeIn, ProgressBar, SearchInput,
   SkeletonCards, Stagger, StaggerItem, Tabs,
 } from "@/components/ui";
-import { EmptyCoursesArt, EmptySearchArt } from "@/components/illustrations";
+import { CoursesArt, EmptyCoursesArt, EmptySearchArt, Float } from "@/components/illustrations";
 
 type Course = {
   id: string;
@@ -37,10 +37,22 @@ function matches(c: Course, filter: Filter): boolean {
   return true;
 }
 
+
+/** Deterministic vibrant identity per course (gradient band, tint, play + CTA). */
+const COURSE_GRADIENTS = [
+  "bg-violet-gradient", "bg-blue-gradient", "bg-teal-gradient",
+  "bg-orange-gradient", "bg-pink-gradient", "bg-green-gradient", "bg-rainbow-gradient",
+];
+function courseGradient(seed: string): string {
+  let h = 0;
+  for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
+  return COURSE_GRADIENTS[h % COURSE_GRADIENTS.length];
+}
+
 function statusBadge(pct: number) {
   if (pct >= 100) return <Badge tone="green" dot>Completed</Badge>;
   if (pct > 0) return <Badge tone="violet" dot>In progress</Badge>;
-  return <Badge tone="dark" dot>Not started</Badge>;
+  return <Badge tone="orange" dot>Not started</Badge>;
 }
 
 export default function MyCourses() {
@@ -83,17 +95,24 @@ export default function MyCourses() {
 
   return (
     <Shell>
-      <PageHeader
-        tone="dark"
-        eyebrow="Student portal"
-        title="My Courses"
-        subtitle="Everything you are enrolled in, in one place. Pick up exactly where you left off."
-      />
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="min-w-0 flex-1">
+          <PageHeader
+            tone="light"
+            eyebrow="Student portal"
+            title="My Courses"
+            subtitle="Everything you are enrolled in, in one place. Pick up exactly where you left off."
+          />
+        </div>
+        <Float className="hidden w-44 shrink-0 sm:block lg:w-52">
+          <CoursesArt className="h-auto w-full" />
+        </Float>
+      </div>
 
       <FadeIn>
         <div className="mb-6 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <Tabs<Filter>
-            tone="dark"
+            tone="light"
             value={filter}
             onChange={setFilter}
             tabs={[
@@ -104,7 +123,7 @@ export default function MyCourses() {
             ]}
           />
           <SearchInput
-            tone="dark"
+            tone="light"
             value={q}
             onChange={setQ}
             placeholder="Search my courses…"
@@ -114,19 +133,19 @@ export default function MyCourses() {
       </FadeIn>
 
       {loading ? (
-        <SkeletonCards count={6} tone="dark" />
+        <SkeletonCards count={6} tone="light" />
       ) : error ? (
-        <ErrorState tone="dark" message={error} onRetry={load} />
+        <ErrorState tone="light" message={error} onRetry={load} />
       ) : courses.length === 0 ? (
         <EmptyState
-          tone="dark"
+          tone="light"
           illustration={<EmptyCoursesArt className="h-auto w-full" />}
           title="No courses assigned yet"
           body="Your administrator will assign courses to your account. Once they do, they will appear here ready to start."
         />
       ) : filtered.length === 0 ? (
         <EmptyState
-          tone="dark"
+          tone="light"
           illustration={<EmptySearchArt className="h-auto w-full" />}
           title="No courses match"
           body={
@@ -150,12 +169,14 @@ export default function MyCourses() {
         <Stagger className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
           {filtered.map((c) => {
             const pct = Math.round(c.progress_percent);
+            const grad = courseGradient(c.course_id + c.title);
             return (
-              <StaggerItem key={c.id}>
+              <StaggerItem key={c.id} className="h-full">
                 <Link
                   href={`/learn/${c.course_id}`}
-                  className="glass card-hover group block h-full overflow-hidden rounded-3xl shadow-card hover:shadow-lift"
+                  className="card-hover group block h-full overflow-hidden rounded-3xl border border-line bg-white shadow-card hover:shadow-lift"
                 >
+                  <div aria-hidden className={`${grad} h-1.5`} />
                   <div className="relative h-44 overflow-hidden">
                     <Image
                       src={c.thumbnail_url || courseImage(c.course_id)}
@@ -164,39 +185,39 @@ export default function MyCourses() {
                       sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw"
                       className="object-cover transition duration-500 group-hover:scale-105"
                     />
-                    <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-ink-900/85 via-transparent to-ink-900/20" />
+                    <div aria-hidden className={`${grad} absolute inset-0 opacity-25 mix-blend-multiply transition duration-500 group-hover:opacity-10`} />
                     <span className="absolute left-3 top-3">{statusBadge(c.progress_percent)}</span>
-                    <span className="glass-strong absolute bottom-3 right-3 rounded-full px-2.5 py-1 text-xs font-extrabold text-white">
+                    <span className={`${grad} absolute bottom-3 right-3 rounded-full px-2.5 py-1 text-xs font-extrabold text-white shadow-card`}>
                       {pct}%
                     </span>
-                    <span className="absolute bottom-3 left-3 flex h-10 w-10 items-center justify-center rounded-full bg-white text-brand-700 shadow-lift transition group-hover:scale-110">
+                    <span className={`${grad} absolute bottom-3 left-3 flex h-10 w-10 items-center justify-center rounded-full text-white shadow-lift transition duration-300 group-hover:scale-110`}>
                       {pct >= 100 ? <Trophy className="h-4.5 w-4.5" /> : <Play className="ml-0.5 h-4.5 w-4.5" />}
                     </span>
                   </div>
                   <div className="p-5">
-                    <h2 className="font-display text-lg font-bold leading-snug">{c.title}</h2>
-                    <p className="mt-1 truncate text-sm text-slate-400">
+                    <h2 className="font-display text-lg font-bold leading-snug text-slate-900">{c.title}</h2>
+                    <p className="mt-1 truncate text-sm text-slate-500">
                       {c.instructor_name || "Orynez Faculty"}
                     </p>
-                    <div className="mt-3 flex flex-wrap gap-2 text-xs font-bold text-slate-300">
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.06] px-2.5 py-1 ring-1 ring-inset ring-white/10">
-                        <Layers className="h-3.5 w-3.5 text-brand-300" />
+                    <div className="mt-3 flex flex-wrap gap-2 text-xs font-bold text-slate-700">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-violet-50 px-2.5 py-1 ring-1 ring-inset ring-violet-200">
+                        <Layers className="h-3.5 w-3.5 text-violet-600" />
                         {c.chapter_count} chapter{c.chapter_count === 1 ? "" : "s"}
                       </span>
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.06] px-2.5 py-1 ring-1 ring-inset ring-white/10">
-                        <PlayCircle className="h-3.5 w-3.5 text-brand-300" />
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-50 px-2.5 py-1 ring-1 ring-inset ring-sky-200">
+                        <PlayCircle className="h-3.5 w-3.5 text-sky-600" />
                         {c.episode_count} episode{c.episode_count === 1 ? "" : "s"}
                       </span>
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.06] px-2.5 py-1 ring-1 ring-inset ring-white/10">
-                        <BookOpen className="h-3.5 w-3.5 text-brand-300" />
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-50 px-2.5 py-1 ring-1 ring-inset ring-teal-200">
+                        <BookOpen className="h-3.5 w-3.5 text-teal-600" />
                         {c.completed_episodes}/{c.total_episodes} done
                       </span>
                     </div>
                     <div className="mt-4 flex items-center gap-3">
-                      <ProgressBar value={c.progress_percent} tone="dark" className="flex-1" />
-                      <span className="shrink-0 text-sm font-extrabold">{pct}%</span>
+                      <ProgressBar value={c.progress_percent} tone="light" className="flex-1" />
+                      <span className="shrink-0 text-sm font-extrabold text-slate-900">{pct}%</span>
                     </div>
-                    <span className="bg-brand-gradient mt-5 inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-extrabold text-white shadow-glow transition group-hover:brightness-110">
+                    <span className={`${grad} mt-5 inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-extrabold text-white shadow-card transition group-hover:brightness-110`}>
                       {pct >= 100 ? "Review course" : pct > 0 ? "Continue" : "Start course"}
                       <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
                     </span>

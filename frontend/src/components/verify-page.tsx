@@ -9,7 +9,7 @@ import { fmtDate } from "@/lib/api";
 import { IMAGES } from "@/lib/images";
 import { Logo } from "@/components/layout";
 import { Avatar, Button, ButtonLink, FadeIn } from "@/components/ui";
-import { EmptyCertArt, OrbitDecor, SuccessArt, TrophyArt } from "@/components/illustrations";
+import { CertificateArt, ConfettiBurst, EmptyCertArt, Float, OrbitDecor, SuccessArt } from "@/components/illustrations";
 
 type VerifyResult = {
   student_name: string;
@@ -67,10 +67,10 @@ export default function VerifyPage({ initialId = "" }: { initialId?: string }) {
   }, []);
 
   return (
-    <div className="bg-portal relative min-h-screen overflow-x-clip text-white">
+    <div className="bg-portal relative min-h-screen overflow-x-clip text-slate-900">
       <div aria-hidden className="bg-dotgrid pointer-events-none fixed inset-0 opacity-40" />
 
-      <header className="relative border-b border-white/10 bg-ink-900/70 backdrop-blur-xl">
+      <header className="relative border-b border-line bg-white/85 shadow-card backdrop-blur-xl">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <Logo className="h-10 sm:h-11" />
           <ButtonLink href="/login" size="sm" className="sm:!px-5 sm:!py-2.5 sm:!text-sm">
@@ -88,26 +88,26 @@ export default function VerifyPage({ initialId = "" }: { initialId?: string }) {
               alt=""
               fill
               sizes="(max-width: 768px) 100vw, 768px"
-              className="object-cover opacity-40"
+              className="object-cover opacity-15"
               priority
             />
-            <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-ink-900/95 via-ink-900/75 to-brand-900/40" />
+            <div aria-hidden className="absolute inset-0 bg-rainbow-soft" />
             <OrbitDecor className="pointer-events-none absolute -right-8 -top-8 w-56 opacity-70" />
             <div className="relative flex items-center justify-between gap-4 p-7 sm:p-10">
               <div className="min-w-0">
-                <span className="glass inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.14em] text-emerald-300">
+                <span className="border border-line bg-white shadow-card inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.14em] text-emerald-600">
                   <ShieldCheck className="h-3.5 w-3.5" /> Public verification
                 </span>
-                <h1 className="mt-4 font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
+                <h1 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
                   Verify a <span className="gradient-text">certificate</span>
                 </h1>
-                <p className="mt-2.5 max-w-md text-[15px] leading-relaxed text-slate-300">
+                <p className="mt-2.5 max-w-md text-[15px] leading-relaxed text-slate-600">
                   Enter the unique ID printed on an Orynez Learn certificate to confirm
                   it was genuinely issued.
                 </p>
               </div>
               <div className="hidden w-40 shrink-0 sm:block">
-                <TrophyArt className="animate-float h-auto w-full" />
+                <Float><CertificateArt className="h-auto w-full" /></Float>
               </div>
             </div>
           </div>
@@ -115,8 +115,8 @@ export default function VerifyPage({ initialId = "" }: { initialId?: string }) {
 
         {/* ---------- Search card ---------- */}
         <FadeIn delay={0.08}>
-          <form onSubmit={verify} className="glass-strong mt-6 rounded-[2rem] p-5 shadow-lift sm:p-6">
-            <label htmlFor="cert-id" className="text-sm font-bold text-slate-200">
+          <form onSubmit={verify} className="border border-line bg-white/95 shadow-card mt-6 rounded-[2rem] p-5 shadow-lift sm:p-6">
+            <label htmlFor="cert-id" className="text-sm font-bold text-slate-800">
               Certificate ID
             </label>
             <div className="mt-2 flex flex-col gap-2.5 sm:flex-row">
@@ -130,7 +130,7 @@ export default function VerifyPage({ initialId = "" }: { initialId?: string }) {
                   autoComplete="off"
                   spellCheck={false}
                   aria-label="Certificate ID"
-                  className="w-full rounded-xl border border-white/15 bg-white/[0.06] py-3 pl-11 pr-3.5 font-mono text-sm font-semibold tracking-wide text-white outline-none transition placeholder:font-sans placeholder:text-slate-500 focus:border-brand-400 focus:bg-white/[0.09] focus:ring-4 focus:ring-brand-500/20"
+                  className="w-full rounded-xl border border-line bg-slate-50 py-3 pl-11 pr-3.5 font-mono text-sm font-semibold tracking-wide text-slate-900 outline-none transition placeholder:font-sans placeholder:text-slate-500 focus:border-brand-400 focus:bg-white focus:ring-4 focus:ring-brand-100"
                 />
               </div>
               <Button type="submit" size="lg" loading={busy} className="shrink-0">
@@ -138,7 +138,7 @@ export default function VerifyPage({ initialId = "" }: { initialId?: string }) {
                 {busy ? "Verifying…" : "Verify"}
               </Button>
             </div>
-            <p className="mt-3 flex items-center gap-1.5 text-[13px] text-slate-400">
+            <p className="mt-3 flex items-center gap-1.5 text-[13px] text-slate-500">
               <Lock className="h-3.5 w-3.5 shrink-0" />
               Verification shows only the certificate facts — no student account
               information is exposed.
@@ -151,18 +151,19 @@ export default function VerifyPage({ initialId = "" }: { initialId?: string }) {
           <FadeIn delay={0.05}>
             <section
               aria-live="polite"
-              className="relative mt-6 overflow-hidden rounded-[2rem] border border-emerald-400/40 bg-emerald-500/[0.08] p-6 shadow-lift sm:p-8"
+              className="relative mt-6 overflow-hidden rounded-[2rem] border border-emerald-200 bg-emerald-50 p-6 shadow-lift sm:p-8"
             >
-              <div aria-hidden className="absolute -right-10 -top-10 h-44 w-44 rounded-full bg-emerald-400/15 blur-3xl" />
+              <ConfettiBurst />
+              <div aria-hidden className="absolute -right-10 -top-10 h-44 w-44 rounded-full bg-emerald-300/30 blur-3xl" />
               <div className="relative flex flex-wrap items-center gap-4">
                 <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 text-white shadow-lift">
                   <BadgeCheck className="h-8 w-8" />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <h2 className="font-display text-2xl font-extrabold text-emerald-300">
+                  <h2 className="font-display text-2xl font-extrabold text-emerald-700">
                     Valid certificate
                   </h2>
-                  <p className="text-sm text-slate-300">
+                  <p className="text-sm text-slate-600">
                     This certificate was issued by Orynez Learn.
                   </p>
                 </div>
@@ -172,39 +173,39 @@ export default function VerifyPage({ initialId = "" }: { initialId?: string }) {
               </div>
 
               <dl className="relative mt-7 grid gap-3 sm:grid-cols-2">
-                <div className="glass rounded-2xl p-4">
+                <div className="border border-line bg-white shadow-card rounded-2xl p-4">
                   <dt className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.12em] text-slate-400">
                     <User className="h-3.5 w-3.5" /> Recipient
                   </dt>
                   <dd className="mt-2 flex items-center gap-2.5">
                     <Avatar name={result.student_name} size={34} />
-                    <span className="min-w-0 truncate font-display text-lg font-bold">
+                    <span className="min-w-0 truncate font-display text-lg font-bold text-slate-900">
                       {result.student_name}
                     </span>
                   </dd>
                 </div>
-                <div className="glass rounded-2xl p-4">
+                <div className="border border-line bg-white shadow-card rounded-2xl p-4">
                   <dt className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.12em] text-slate-400">
                     <BookOpen className="h-3.5 w-3.5" /> Course
                   </dt>
-                  <dd className="mt-2 font-display text-lg font-bold leading-snug">
+                  <dd className="mt-2 font-display text-lg font-bold leading-snug text-slate-900">
                     {result.course_title}
                   </dd>
                 </div>
-                <div className="glass rounded-2xl p-4">
+                <div className="border border-line bg-white shadow-card rounded-2xl p-4">
                   <dt className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.12em] text-slate-400">
                     <Award className="h-3.5 w-3.5" /> Completion
                   </dt>
-                  <dd className="mt-2 font-display text-lg font-bold">
+                  <dd className="mt-2 font-display text-lg font-bold text-slate-900">
                     {Math.round(result.completion_percent)}%
-                    <span className="ml-2 text-sm font-semibold text-emerald-300">of the course</span>
+                    <span className="ml-2 text-sm font-semibold text-emerald-600">of the course</span>
                   </dd>
                 </div>
-                <div className="glass rounded-2xl p-4">
+                <div className="border border-line bg-white shadow-card rounded-2xl p-4">
                   <dt className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.12em] text-slate-400">
                     <CalendarDays className="h-3.5 w-3.5" /> Issued
                   </dt>
-                  <dd className="mt-2 font-display text-lg font-bold">{fmtDate(result.issued_at)}</dd>
+                  <dd className="mt-2 font-display text-lg font-bold text-slate-900">{fmtDate(result.issued_at)}</dd>
                 </div>
               </dl>
 
@@ -220,18 +221,18 @@ export default function VerifyPage({ initialId = "" }: { initialId?: string }) {
           <FadeIn delay={0.05}>
             <section
               role="alert"
-              className="mt-6 flex flex-col items-center rounded-[2rem] border border-rose-400/40 bg-rose-500/[0.08] px-6 py-10 text-center shadow-lift"
+              className="mt-6 flex flex-col items-center rounded-[2rem] border border-rose-200 bg-rose-50 px-6 py-10 text-center shadow-lift"
             >
               <div className="w-full max-w-[220px]">
                 <EmptyCertArt className="h-auto w-full" />
               </div>
-              <span className="mt-2 flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-500/20 text-rose-300 ring-1 ring-inset ring-rose-400/30">
+              <span className="mt-2 flex h-12 w-12 items-center justify-center rounded-2xl bg-pink-gradient text-white shadow-card">
                 <ShieldAlert className="h-6 w-6" />
               </span>
-              <h2 className="mt-4 font-display text-xl font-extrabold text-rose-200">
+              <h2 className="mt-4 font-display text-xl font-extrabold text-rose-700">
                 Certificate not verified
               </h2>
-              <p className="mt-1.5 max-w-md text-sm leading-relaxed text-rose-100/80">{error}</p>
+              <p className="mt-1.5 max-w-md text-sm leading-relaxed text-rose-700">{error}</p>
             </section>
           </FadeIn>
         )}
@@ -241,16 +242,16 @@ export default function VerifyPage({ initialId = "" }: { initialId?: string }) {
           <FadeIn delay={0.16}>
             <div className="mt-6 grid gap-4 sm:grid-cols-3">
               {[
-                { icon: Hash, title: "Find the ID", body: "It is printed on the certificate, below the completion date." },
-                { icon: Search, title: "Enter & verify", body: "Paste the ID above — no account or sign-in is needed." },
-                { icon: BadgeCheck, title: "See the facts", body: "Recipient, course, completion and issue date, straight from our records." },
+                { icon: Hash, tile: "bg-violet-gradient", title: "Find the ID", body: "It is printed on the certificate, below the completion date." },
+                { icon: Search, tile: "bg-blue-gradient", title: "Enter & verify", body: "Paste the ID above — no account or sign-in is needed." },
+                { icon: BadgeCheck, tile: "bg-teal-gradient", title: "See the facts", body: "Recipient, course, completion and issue date, straight from our records." },
               ].map((s) => (
-                <div key={s.title} className="glass card-hover rounded-3xl p-5">
-                  <span className="bg-brand-gradient-soft inline-flex rounded-2xl p-2.5 text-brand-300 ring-1 ring-inset ring-white/10">
+                <div key={s.title} className="border border-line bg-white shadow-card card-hover rounded-3xl p-5">
+                  <span className={`${s.tile} inline-flex rounded-2xl p-2.5 text-white shadow-card`}>
                     <s.icon className="h-5 w-5" />
                   </span>
-                  <h2 className="mt-3 font-display text-base font-bold">{s.title}</h2>
-                  <p className="mt-1 text-sm leading-relaxed text-slate-400">{s.body}</p>
+                  <h2 className="mt-3 font-display text-base font-bold text-slate-900">{s.title}</h2>
+                  <p className="mt-1 text-sm leading-relaxed text-slate-600">{s.body}</p>
                 </div>
               ))}
             </div>

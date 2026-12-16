@@ -11,14 +11,14 @@ import { login } from "@/lib/api";
 import { IMAGES } from "@/lib/images";
 import { Logo } from "@/components/layout";
 import { Button, FadeIn, Input, PasswordInput } from "@/components/ui";
-import { HeroScene, OrbitDecor } from "@/components/illustrations";
+import { Float, LoginArt, OrbitDecor } from "@/components/illustrations";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const ART_BULLETS = [
-  { icon: BookOpen, title: "Guided courses", body: "Chapters and episodes in a clear order, assigned to your learning path." },
-  { icon: BarChart3, title: "Visible progress", body: "Pick up exactly where you left off — every episode is tracked." },
-  { icon: Award, title: "Verified certificates", body: "Complete a course and earn a certificate anyone can verify online." },
+  { icon: BookOpen, tile: "bg-violet-gradient", title: "Guided courses", body: "Chapters and episodes in a clear order, assigned to your learning path." },
+  { icon: BarChart3, tile: "bg-blue-gradient", title: "Visible progress", body: "Pick up exactly where you left off — every episode is tracked." },
+  { icon: Award, tile: "bg-orange-gradient", title: "Verified certificates", body: "Complete a course and earn a certificate anyone can verify online." },
 ];
 
 export default function LoginPage() {
@@ -72,20 +72,20 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="bg-portal relative min-h-screen overflow-x-clip text-white">
+    <div className="bg-portal relative min-h-screen overflow-x-clip text-slate-900">
       <div aria-hidden className="bg-dotgrid pointer-events-none fixed inset-0 opacity-40" />
 
       <div className="relative grid min-h-screen lg:grid-cols-[1.05fr_1fr]">
         {/* ---------- Left art panel (desktop) ---------- */}
-        <section className="relative hidden overflow-hidden lg:flex lg:flex-col lg:justify-between lg:p-10 xl:p-14">
+        <section className="bg-rainbow-soft relative hidden overflow-hidden border-r border-line lg:flex lg:flex-col lg:justify-between lg:p-10 xl:p-14">
           <Image
             src={IMAGES.students}
             alt=""
             fill
             sizes="55vw"
-            className="object-cover opacity-20"
+            className="object-cover opacity-10"
           />
-          <div aria-hidden className="absolute inset-0 bg-gradient-to-br from-brand-900/70 via-ink-900/80 to-ink-950/90" />
+          <div aria-hidden className="bg-rainbow-soft absolute inset-0 opacity-80" />
           <OrbitDecor className="pointer-events-none absolute -right-16 top-24 w-96 opacity-80" />
 
           <div className="relative">
@@ -94,28 +94,28 @@ export default function LoginPage() {
 
           <div className="relative max-w-xl">
             <FadeIn>
-              <h1 className="font-display text-5xl font-extrabold leading-[1.06] tracking-tight xl:text-6xl">
+              <h1 className="font-display text-5xl font-extrabold leading-[1.06] tracking-tight text-slate-900 xl:text-6xl">
                 Learn. <span className="gradient-text">Grow.</span>
                 <br />
                 Achieve.
               </h1>
-              <p className="mt-5 max-w-md text-lg leading-relaxed text-slate-300">
+              <p className="mt-5 max-w-md text-lg leading-relaxed text-slate-600">
                 Your courses, progress and certificates — all in one beautiful place.
               </p>
             </FadeIn>
             <FadeIn delay={0.12} className="mt-8 max-w-[460px]">
-              <HeroScene className="animate-float h-auto w-full" />
+              <Float><LoginArt className="h-auto w-full" /></Float>
             </FadeIn>
           </div>
 
           <ul className="relative grid gap-3 xl:grid-cols-3">
             {ART_BULLETS.map((b) => (
-              <li key={b.title} className="glass rounded-2xl p-4">
-                <span className="bg-brand-gradient-soft inline-flex rounded-xl p-2 text-brand-300 ring-1 ring-inset ring-white/10">
+              <li key={b.title} className="card-hover rounded-2xl border border-line bg-white p-4 shadow-card hover:shadow-lift">
+                <span className={`${b.tile} inline-flex rounded-xl p-2 text-white shadow-card`}>
                   <b.icon className="h-4.5 w-4.5" />
                 </span>
-                <p className="mt-2.5 text-sm font-extrabold">{b.title}</p>
-                <p className="mt-1 text-[13px] leading-relaxed text-slate-400">{b.body}</p>
+                <p className="mt-2.5 text-sm font-extrabold text-slate-900">{b.title}</p>
+                <p className="mt-1 text-[13px] leading-relaxed text-slate-600">{b.body}</p>
               </li>
             ))}
           </ul>
@@ -130,12 +130,13 @@ export default function LoginPage() {
             <span className="hidden lg:block" />
             <Link
               href="/verify"
-              className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-bold text-slate-300 transition hover:bg-white/10 hover:text-white"
+              className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-bold text-slate-600 transition hover:bg-brand-50 hover:text-brand-700"
             >
               <ShieldCheck className="h-4 w-4" /> Verify a certificate
             </Link>
           </div>
 
+          <div className="mx-auto w-full max-w-[240px] pt-4 lg:hidden"><Float><LoginArt className="h-auto w-full" /></Float></div>
           <div className="flex flex-1 items-center justify-center py-10">
             <FadeIn className="w-full max-w-md">
               <div className="ring-gradient rounded-[2rem] p-7 shadow-pop sm:p-9">
@@ -144,15 +145,15 @@ export default function LoginPage() {
                     <GraduationCap className="h-6.5 w-6.5" />
                   </span>
                   <div>
-                    <h2 className="font-display text-[22px] font-extrabold leading-tight">Welcome back</h2>
-                    <p className="text-sm text-slate-400">Sign in to continue learning</p>
+                    <h2 className="font-display text-[22px] font-extrabold leading-tight text-slate-900">Welcome back</h2>
+                    <p className="text-sm text-slate-500">Sign in to continue learning</p>
                   </div>
                 </div>
 
                 <form onSubmit={submit} noValidate className="mt-7 space-y-4">
                   <Input
                     label="Email"
-                    tone="dark"
+                    tone="light"
                     type="email"
                     required
                     autoComplete="email"
@@ -172,7 +173,7 @@ export default function LoginPage() {
                   />
                   <PasswordInput
                     label="Password"
-                    tone="dark"
+                    tone="light"
                     required
                     autoComplete="current-password"
                     value={password}
@@ -187,9 +188,9 @@ export default function LoginPage() {
                   {error && (
                     <div
                       role="alert"
-                      className="flex items-start gap-2.5 rounded-2xl border border-rose-400/40 bg-rose-500/10 px-4 py-3 text-sm font-semibold text-rose-200"
+                      className="flex items-start gap-2.5 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700"
                     >
-                      <AlertCircle className="mt-0.5 h-4.5 w-4.5 shrink-0 text-rose-400" />
+                      <AlertCircle className="mt-0.5 h-4.5 w-4.5 shrink-0 text-rose-500" />
                       <span>{error}</span>
                     </div>
                   )}
@@ -201,13 +202,13 @@ export default function LoginPage() {
                   </Button>
                 </form>
 
-                <ul className="mt-6 space-y-1.5 text-[13px] font-medium text-slate-400">
+                <ul className="mt-6 space-y-1.5 text-[13px] font-medium text-slate-600">
                   <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />
                     Students land on their dashboard; admins on the console.
                   </li>
                   <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />
                     Your account is created by your administrator.
                   </li>
                 </ul>

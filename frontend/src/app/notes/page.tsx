@@ -12,7 +12,9 @@ import {
   FadeIn, SearchInput, SkeletonRows, Stagger, StaggerItem,
 } from "@/components/ui";
 import { useToast } from "@/components/toast";
-import { EmptyNotesArt, OrbitDecor } from "@/components/illustrations";
+import { EmptyNotesArt, Float, NotesArt, OrbitDecor } from "@/components/illustrations";
+
+const NOTE_GRADIENTS = ["bg-violet-gradient", "bg-pink-gradient", "bg-blue-gradient", "bg-teal-gradient", "bg-orange-gradient", "bg-green-gradient"];
 
 type Note = {
   id: string;
@@ -103,14 +105,16 @@ export default function NotesPage() {
 
   return (
     <Shell>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="min-w-0 flex-1">
       <PageHeader
-        tone="dark"
+        tone="light"
         eyebrow="Student portal"
         title="Notes & Saved"
         subtitle="Your private notes and bookmarked moments across all courses — jump back to the exact second you saved."
         actions={
           <SearchInput
-            tone="dark"
+            tone="light"
             value={q}
             onChange={setQ}
             placeholder="Search notes & saved…"
@@ -118,38 +122,41 @@ export default function NotesPage() {
           />
         }
       />
+        </div>
+        <Float className="hidden w-44 shrink-0 sm:block lg:w-52"><NotesArt className="h-auto w-full" /></Float>
+      </div>
 
       {loading ? (
         <div className="grid gap-6 lg:grid-cols-2" aria-busy="true" aria-label="Loading notes">
-          <SkeletonRows count={4} tone="dark" />
-          <SkeletonRows count={4} tone="dark" />
+          <SkeletonRows count={4} tone="light" />
+          <SkeletonRows count={4} tone="light" />
         </div>
       ) : error ? (
-        <ErrorState tone="dark" message={error} onRetry={load} />
+        <ErrorState tone="light" message={error} onRetry={load} />
       ) : (
         <div className="grid items-start gap-8 lg:grid-cols-2">
           {/* ---------- Notes column ---------- */}
-          <section aria-label="My notes">
+          <section aria-label="My notes" className="min-w-0">
             <FadeIn>
-              <div className="relative mb-5 overflow-hidden rounded-3xl shadow-card">
+              <div className="relative mb-5 overflow-hidden rounded-3xl border border-line bg-white shadow-card">
                 <Image
                   src={IMAGES.notes}
                   alt=""
                   width={1000}
                   height={320}
-                  className="h-28 w-full object-cover"
+                  className="h-28 w-full object-cover opacity-15"
                 />
-                <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-ink-900/95 via-brand-900/70 to-transparent" />
+                <div aria-hidden className="absolute inset-0 bg-rainbow-soft" />
                 <div className="absolute inset-0 flex items-center gap-3.5 p-5">
                   <span className="bg-brand-gradient flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-white shadow-glow">
                     <NotebookPen className="h-5.5 w-5.5" />
                   </span>
                   <div>
-                    <h2 className="font-display text-xl font-extrabold leading-tight">
+                    <h2 className="font-display text-xl font-extrabold leading-tight text-slate-900">
                       My notes{" "}
                       <span className="gradient-text">({notes.length})</span>
                     </h2>
-                    <p className="text-[13px] text-slate-300">
+                    <p className="text-[13px] text-slate-600">
                       Thoughts captured at the exact lesson moment.
                     </p>
                   </div>
@@ -159,7 +166,7 @@ export default function NotesPage() {
 
             {visibleNotes.length === 0 ? (
               <EmptyState
-                tone="dark"
+                tone="light"
                 illustration={<EmptyNotesArt className="h-auto w-full" />}
                 title={notes.length === 0 ? "No notes yet" : "No notes match your search"}
                 body={
@@ -181,24 +188,24 @@ export default function NotesPage() {
               />
             ) : (
               <Stagger className="space-y-4">
-                {visibleNotes.map((n) => (
+                {visibleNotes.map((n, i) => (
                   <StaggerItem key={n.id}>
-                    <Card tone="dark" className="card-hover relative overflow-hidden p-5">
-                      <span aria-hidden className="bg-brand-gradient absolute inset-y-0 left-0 w-1" />
-                      <p className="whitespace-pre-wrap text-[15px] leading-relaxed text-slate-100">
+                    <Card tone="light" className="card-hover relative overflow-hidden p-5 hover:shadow-lift">
+                      <span aria-hidden className={`${NOTE_GRADIENTS[i % NOTE_GRADIENTS.length]} absolute inset-y-0 left-0 w-1.5`} />
+                      <p className="whitespace-pre-wrap text-[15px] leading-relaxed text-slate-800">
                         {n.content}
                       </p>
-                      <div className="mt-4 flex flex-wrap items-center gap-2 text-xs font-bold text-slate-300">
-                        <span className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-white/[0.06] px-2.5 py-1 ring-1 ring-inset ring-white/10">
-                          <BookOpen className="h-3.5 w-3.5 shrink-0 text-brand-300" />
+                      <div className="mt-4 flex flex-wrap items-center gap-2 text-xs font-bold text-slate-700">
+                        <span className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-violet-50 px-2.5 py-1 ring-1 ring-inset ring-violet-200">
+                          <BookOpen className="h-3.5 w-3.5 shrink-0 text-violet-600" />
                           <span className="truncate">{n.course_title}</span>
                         </span>
-                        <span className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-white/[0.06] px-2.5 py-1 ring-1 ring-inset ring-white/10">
-                          <Play className="h-3.5 w-3.5 shrink-0 text-brand-300" />
+                        <span className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-sky-50 px-2.5 py-1 ring-1 ring-inset ring-sky-200">
+                          <Play className="h-3.5 w-3.5 shrink-0 text-sky-600" />
                           <span className="truncate">{n.episode_title}</span>
                         </span>
                         {n.timestamp_seconds != null && (
-                          <Badge tone="dark">
+                          <Badge tone="teal">
                             <Clock className="h-3 w-3" /> at {fmtDuration(n.timestamp_seconds)}
                           </Badge>
                         )}
@@ -206,14 +213,14 @@ export default function NotesPage() {
                           <CalendarDays className="h-3.5 w-3.5" /> {fmtDate(n.created_at)}
                         </span>
                       </div>
-                      <div className="mt-4 flex flex-wrap gap-2 border-t border-white/[0.07] pt-4">
+                      <div className="mt-4 flex flex-wrap gap-2 border-t border-slate-100 pt-4">
                         <ButtonLink href={`/watch/${n.episode_id}`} variant="light" size="sm">
                           <Play className="h-3.5 w-3.5" /> Open episode
                         </ButtonLink>
                         <Button
-                          variant="dark-ghost"
+                          variant="ghost"
                           size="sm"
-                          className="!text-rose-300 hover:!bg-rose-500/15 hover:!text-rose-200"
+                          className="!text-rose-600 hover:!bg-rose-50 hover:!text-rose-700"
                           onClick={() => setPending({ kind: "note", item: n })}
                           ariaLabel={`Delete note on ${n.episode_title}`}
                         >
@@ -228,28 +235,28 @@ export default function NotesPage() {
           </section>
 
           {/* ---------- Bookmarks column ---------- */}
-          <section aria-label="Bookmarks">
+          <section aria-label="Bookmarks" className="min-w-0">
             <FadeIn delay={0.06}>
-              <div className="relative mb-5 overflow-hidden rounded-3xl shadow-card">
+              <div className="relative mb-5 overflow-hidden rounded-3xl border border-line bg-white shadow-card">
                 <Image
                   src={IMAGES.bookStack}
                   alt=""
                   width={1000}
                   height={320}
-                  className="h-28 w-full object-cover"
+                  className="h-28 w-full object-cover opacity-15"
                 />
-                <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-ink-900/95 via-brand-900/70 to-transparent" />
+                <div aria-hidden className="absolute inset-0 bg-rainbow-soft" />
                 <OrbitDecor className="pointer-events-none absolute -right-6 -top-8 w-40 opacity-70" />
                 <div className="absolute inset-0 flex items-center gap-3.5 p-5">
                   <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-lift">
                     <Bookmark className="h-5.5 w-5.5" />
                   </span>
                   <div>
-                    <h2 className="font-display text-xl font-extrabold leading-tight">
+                    <h2 className="font-display text-xl font-extrabold leading-tight text-slate-900">
                       Bookmarks{" "}
                       <span className="gradient-text">({bookmarks.length})</span>
                     </h2>
-                    <p className="text-[13px] text-slate-300">
+                    <p className="text-[13px] text-slate-600">
                       Moments you saved to revisit later.
                     </p>
                   </div>
@@ -259,7 +266,7 @@ export default function NotesPage() {
 
             {visibleBookmarks.length === 0 ? (
               <EmptyState
-                tone="dark"
+                tone="light"
                 illustration={<EmptyNotesArt className="h-auto w-full" />}
                 title={bookmarks.length === 0 ? "No bookmarks yet" : "No bookmarks match your search"}
                 body={
@@ -281,40 +288,40 @@ export default function NotesPage() {
               />
             ) : (
               <Stagger className="space-y-4">
-                {visibleBookmarks.map((b) => (
+                {visibleBookmarks.map((b, i) => (
                   <StaggerItem key={b.id}>
-                    <Card tone="dark" className="card-hover relative overflow-hidden p-5">
+                    <Card tone="light" className="card-hover relative overflow-hidden p-5 hover:shadow-lift">
                       <span
                         aria-hidden
-                        className="absolute inset-y-0 left-0 w-1 bg-gradient-to-b from-amber-400 to-orange-500"
+                        className={`${NOTE_GRADIENTS[(i + 3) % NOTE_GRADIENTS.length]} absolute inset-y-0 left-0 w-1.5`}
                       />
                       <div className="flex items-start gap-3.5">
-                        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-amber-400/15 text-amber-300 ring-1 ring-inset ring-amber-400/25">
+                        <span className={`${NOTE_GRADIENTS[(i + 3) % NOTE_GRADIENTS.length]} flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-white shadow-card`}>
                           <Bookmark className="h-5 w-5" />
                         </span>
                         <div className="min-w-0 flex-1">
-                          <h3 className="font-display text-[16px] font-bold leading-snug">
+                          <h3 className="font-display text-[16px] font-bold leading-snug text-slate-900">
                             {b.episode_title}
                           </h3>
-                          <p className="mt-0.5 truncate text-[13px] text-slate-400">{b.course_title}</p>
+                          <p className="mt-0.5 truncate text-[13px] text-slate-500">{b.course_title}</p>
                           {b.note && (
-                            <p className="mt-2 text-sm leading-relaxed text-slate-300">{b.note}</p>
+                            <p className="mt-2 text-sm leading-relaxed text-slate-600">{b.note}</p>
                           )}
                           <div className="mt-3">
-                            <Badge tone="dark">
+                            <Badge tone="teal">
                               <Clock className="h-3 w-3" /> at {fmtDuration(b.timestamp_seconds || 0)}
                             </Badge>
                           </div>
                         </div>
                       </div>
-                      <div className="mt-4 flex flex-wrap gap-2 border-t border-white/[0.07] pt-4">
+                      <div className="mt-4 flex flex-wrap gap-2 border-t border-slate-100 pt-4">
                         <ButtonLink href={`/watch/${b.episode_id}`} variant="light" size="sm">
                           <Play className="h-3.5 w-3.5" /> Open episode
                         </ButtonLink>
                         <Button
-                          variant="dark-ghost"
+                          variant="ghost"
                           size="sm"
-                          className="!text-rose-300 hover:!bg-rose-500/15 hover:!text-rose-200"
+                          className="!text-rose-600 hover:!bg-rose-50 hover:!text-rose-700"
                           onClick={() => setPending({ kind: "bookmark", item: b })}
                           ariaLabel={`Remove bookmark on ${b.episode_title}`}
                         >

@@ -11,7 +11,7 @@ import {
   StaggerItem, Tabs,
 } from "@/components/ui";
 import { useToast } from "@/components/toast";
-import { EmptyBellArt } from "@/components/illustrations";
+import { AnnouncementArt, EmptyBellArt, Float } from "@/components/illustrations";
 
 type NotificationItem = {
   id: string;
@@ -30,41 +30,41 @@ function typeStyle(type: string): { icon: typeof Bell; classes: string; label: s
   if (t.includes("CERT")) {
     return {
       icon: Award,
-      classes: "bg-amber-400/15 text-amber-300 ring-amber-400/25",
+      classes: "bg-orange-gradient text-white shadow-card",
       label: "Certificate",
     };
   }
   if (t.includes("ANNOUNCE")) {
     return {
       icon: Megaphone,
-      classes: "bg-brand-500/20 text-brand-300 ring-brand-400/30",
+      classes: "bg-violet-gradient text-white shadow-card",
       label: "Announcement",
     };
   }
   if (t.includes("EPISODE") || t.includes("LESSON") || t.includes("VIDEO")) {
     return {
       icon: PlayCircle,
-      classes: "bg-sky-400/15 text-sky-300 ring-sky-400/25",
+      classes: "bg-blue-gradient text-white shadow-card",
       label: "New episode",
     };
   }
   if (t.includes("QUIZ") || t.includes("ASSESS") || t.includes("EXAM")) {
     return {
       icon: ClipboardCheck,
-      classes: "bg-fuchsia-400/15 text-fuchsia-300 ring-fuchsia-400/25",
+      classes: "bg-pink-gradient text-white shadow-card",
       label: "Assessment",
     };
   }
   if (t.includes("COURSE") || t.includes("ENROLL") || t.includes("ASSIGN")) {
     return {
       icon: BookOpen,
-      classes: "bg-emerald-400/15 text-emerald-300 ring-emerald-400/25",
+      classes: "bg-teal-gradient text-white shadow-card",
       label: "Course update",
     };
   }
   return {
     icon: Bell,
-    classes: "bg-white/[0.07] text-slate-300 ring-white/10",
+    classes: "bg-rainbow-gradient text-white shadow-card",
     label: type ? type.replace(/_/g, " ").toLowerCase() : "Notification",
   };
 }
@@ -134,8 +134,10 @@ export default function NotificationsPage() {
 
   return (
     <Shell>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="min-w-0 flex-1">
       <PageHeader
-        tone="dark"
+        tone="light"
         eyebrow="Student portal"
         title="Notifications"
         subtitle="Course assignments, new episodes, announcements and certificates — everything new in your learning."
@@ -148,14 +150,17 @@ export default function NotificationsPage() {
           ) : undefined
         }
       />
+        </div>
+        <Float className="hidden w-40 shrink-0 sm:block lg:w-48"><AnnouncementArt className="h-auto w-full" /></Float>
+      </div>
 
       {loading ? (
-        <SkeletonRows count={6} tone="dark" />
+        <SkeletonRows count={6} tone="light" />
       ) : error ? (
-        <ErrorState tone="dark" message={error} onRetry={load} />
+        <ErrorState tone="light" message={error} onRetry={load} />
       ) : items.length === 0 ? (
         <EmptyState
-          tone="dark"
+          tone="light"
           illustration={<EmptyBellArt className="h-auto w-full" />}
           title="No notifications"
           body="When something new happens in your courses — a new episode, an announcement or a certificate — it will show up here."
@@ -165,7 +170,7 @@ export default function NotificationsPage() {
           <FadeIn>
             <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
               <Tabs<Filter>
-                tone="dark"
+                tone="light"
                 value={filter}
                 onChange={setFilter}
                 tabs={[
@@ -175,7 +180,7 @@ export default function NotificationsPage() {
                 ]}
               />
               {unread.length === 0 && (
-                <p className="inline-flex items-center gap-1.5 text-sm font-bold text-emerald-300">
+                <p className="inline-flex items-center gap-1.5 text-sm font-bold text-emerald-600">
                   <Sparkles className="h-4 w-4" /> You are all caught up
                 </p>
               )}
@@ -184,7 +189,7 @@ export default function NotificationsPage() {
 
           {visible.length === 0 ? (
             <EmptyState
-              tone="dark"
+              tone="light"
               illustration={<EmptyBellArt className="h-auto w-full" />}
               title={filter === "unread" ? "Nothing unread" : "Nothing here yet"}
               body={
@@ -208,14 +213,14 @@ export default function NotificationsPage() {
                     <article
                       className={
                         n.is_read
-                          ? "glass flex items-start gap-4 rounded-3xl p-5 opacity-80"
-                          : "ring-gradient relative flex items-start gap-4 overflow-hidden rounded-3xl p-5 shadow-lift"
+                          ? "card-hover flex items-start gap-4 rounded-3xl border border-line bg-white p-5 opacity-90 shadow-card hover:shadow-lift"
+                          : "ring-gradient card-hover relative flex items-start gap-4 overflow-hidden rounded-3xl p-5 shadow-lift"
                       }
                     >
                       {!n.is_read && (
                         <span
                           aria-hidden
-                          className="bg-brand-gradient absolute inset-y-0 left-0 w-1"
+                          className="bg-rainbow-gradient absolute inset-y-0 left-0 w-1.5"
                         />
                       )}
                       <span
@@ -227,7 +232,7 @@ export default function NotificationsPage() {
                         <div className="flex flex-wrap items-center gap-2">
                           <h2
                             className={`font-display text-[16px] leading-snug ${
-                              n.is_read ? "font-bold text-slate-200" : "font-extrabold text-white"
+                              n.is_read ? "font-bold text-slate-700" : "font-extrabold text-slate-900"
                             }`}
                           >
                             {n.title}
@@ -238,7 +243,7 @@ export default function NotificationsPage() {
                             </Badge>
                           )}
                         </div>
-                        <p className="mt-1 text-sm leading-relaxed text-slate-300">{n.message}</p>
+                        <p className="mt-1 text-sm leading-relaxed text-slate-600">{n.message}</p>
                         <p className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-semibold text-slate-500">
                           <span>{fmtDate(n.created_at)}</span>
                           <span aria-hidden>·</span>

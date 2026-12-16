@@ -3,7 +3,7 @@ import { useEffect } from "react";
 import { AlertTriangle, Home, RefreshCcw } from "lucide-react";
 import { Logo } from "@/components/layout";
 import { Button, ButtonLink, FadeIn } from "@/components/ui";
-import { OrbitDecor } from "@/components/illustrations";
+import { EmptySearchArt, Float, OrbitDecor } from "@/components/illustrations";
 
 /**
  * Root error boundary — client component per Next.js convention.
@@ -21,7 +21,7 @@ export default function ErrorPage({
   }, [error]);
 
   return (
-    <div className="bg-portal relative flex min-h-screen flex-col overflow-x-clip text-white">
+    <div className="bg-portal relative flex min-h-screen flex-col overflow-x-clip text-slate-900">
       <div aria-hidden className="bg-dotgrid pointer-events-none fixed inset-0 opacity-40" />
       <OrbitDecor className="pointer-events-none absolute -right-16 top-16 w-96 opacity-60" />
 
@@ -38,20 +38,21 @@ export default function ErrorPage({
         <FadeIn className="w-full max-w-xl">
           <div
             role="alert"
-            className="relative overflow-hidden rounded-[2rem] border border-rose-400/30 bg-rose-500/[0.06] px-6 py-10 text-center shadow-pop backdrop-blur-xl sm:px-10 sm:py-12"
+            className="relative overflow-hidden rounded-[2rem] border border-rose-200 bg-white px-6 py-10 text-center shadow-pop sm:px-10 sm:py-12"
           >
-            <div aria-hidden className="absolute -top-16 left-1/2 h-48 w-72 -translate-x-1/2 rounded-full bg-rose-500/20 blur-3xl" />
+            <div aria-hidden className="absolute -top-16 left-1/2 h-48 w-72 -translate-x-1/2 rounded-full bg-pink-300/40 blur-3xl" />
             <div className="relative">
-              <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-rose-500/20 text-rose-300 ring-1 ring-inset ring-rose-400/40">
+              <Float className="mx-auto w-full max-w-[240px]"><EmptySearchArt className="h-auto w-full" /></Float>
+              <span className="bg-pink-gradient mx-auto mt-2 flex h-14 w-14 items-center justify-center rounded-3xl text-white shadow-card">
                 <AlertTriangle className="h-8 w-8" />
               </span>
-              <p className="mt-6 text-[11px] font-extrabold uppercase tracking-[0.2em] text-rose-300">
+              <p className="mt-6 text-[11px] font-extrabold uppercase tracking-[0.2em] text-rose-500">
                 Something went wrong
               </p>
-              <h1 className="mt-3 font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
+              <h1 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
                 We hit a <span className="gradient-text">snag</span>
               </h1>
-              <p className="mx-auto mt-3 max-w-md leading-relaxed text-slate-300">
+              <p className="mx-auto mt-3 max-w-md leading-relaxed text-slate-600">
                 An unexpected error interrupted this page. Your progress is safe —
                 try again, and if it keeps happening, head back home and sign in again.
               </p>
