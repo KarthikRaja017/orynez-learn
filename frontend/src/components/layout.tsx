@@ -1,5 +1,5 @@
 "use client";
-import { ReactNode, useEffect, useState } from "react";
+import { ReactNode, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
@@ -7,28 +7,69 @@ import { AnimatePresence, motion } from "framer-motion";
 import {
   LayoutDashboard, BookOpen, Users, UserPlus, ClipboardList, Award, Megaphone,
   BarChart3, Settings, LogOut, Menu, X, Bookmark, Bell, Search,
-  ChevronLeft, ChevronRight, GraduationCap, ShieldCheck, Sparkles,
+  ChevronLeft, ChevronRight, ChevronDown, GraduationCap, ShieldCheck, Sparkles,
 } from "lucide-react";
 import { api, getUser, logout, isAdmin } from "@/lib/api";
 import { Avatar } from "@/components/ui";
 
 const cx = (...parts: Array<string | false | undefined>) => parts.filter(Boolean).join(" ");
 
+/**
+ * Supplied logo: white "Orynez" wordmark + violet "Learn" on transparency.
+ * It only reads on a dark surface, so it always sits untouched on a solid
+ * deep ink-violet tile with generous clear space — never on white, never on
+ * a bright gradient (which washes the white wordmark out).
+ */
+const LOGO_TILE =
+  "bg-[#17102e] shadow-[0_10px_28px_-14px_rgba(23,16,46,0.65)] ring-1 ring-inset ring-white/10";
+
 export function Logo({ className = "h-10", href = "/" }: { className?: string; href?: string }) {
-  // The supplied logo has a white wordmark — it sits untouched on a deep
-  // violet tile so it stays legible on the light theme.
   return (
     <Link
       href={href}
-      className="inline-flex shrink-0 items-center rounded-2xl bg-gradient-to-br from-brand-500 via-brand-600 to-brand-800 px-3 py-1.5 shadow-[0_10px_28px_-12px_rgba(59,20,120,0.65)] transition-transform duration-200 hover:scale-[1.03]"
+      className={cx(
+        "inline-flex shrink-0 items-center rounded-2xl px-4 py-2.5 transition-colors duration-200 hover:bg-[#201743]",
+        LOGO_TILE,
+      )}
       aria-label="Orynez Learn home"
     >
       <Image
         src="/brand_assets/orynez-learn-logo.png"
         alt="Orynez Learn"
-        width={220}
-        height={70}
+        width={710}
+        height={225}
+        sizes="180px"
         className={`${className} w-auto`}
+        priority
+      />
+    </Link>
+  );
+}
+
+/**
+ * Collapsed-sidebar mark: the real logo image, cropped to its left portion
+ * (the mark occupies roughly the first 30% of the 710x225 artwork) inside a
+ * square ink tile. The image is rendered at h-9 (mark ≈ 34px wide) and
+ * shifted so the mark is centred; the wordmark is clipped by overflow.
+ */
+function LogoMark({ href }: { href: string }) {
+  return (
+    <Link
+      href={href}
+      aria-label="Orynez Learn home"
+      title="Orynez Learn"
+      className={cx(
+        "flex h-11 w-11 shrink-0 items-center overflow-hidden rounded-2xl transition-colors duration-200 hover:bg-[#201743]",
+        LOGO_TILE,
+      )}
+    >
+      <Image
+        src="/brand_assets/orynez-learn-logo.png"
+        alt=""
+        width={710}
+        height={225}
+        sizes="120px"
+        className="h-9 w-auto max-w-none shrink-0 translate-x-[5px]"
         priority
       />
     </Link>
@@ -91,32 +132,29 @@ function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
+/** Sidebar is navigation only — profile, view-switch and logout live in the header menu. */
 function SidebarContent({
-  admin, pathname, collapsed, user, unread, onNavigate,
+  admin, pathname, collapsed, unread, onNavigate,
 }: {
   admin: boolean;
   pathname: string;
   collapsed: boolean;
-  user: { full_name: string; email: string; roles: string[] };
   unread: number;
   onNavigate?: () => void;
 }) {
   const sections = admin ? ADMIN_SECTIONS : STUDENT_SECTIONS;
   return (
     <div className="flex h-full flex-col">
-      <div className={cx("flex items-center px-5 pb-2 pt-6", collapsed && "justify-center px-2")}>
+      <div className={cx("flex items-center px-5 pb-3 pt-5", collapsed && "justify-center px-2")}>
         {collapsed ? (
-          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-gradient text-white shadow-glow">
-            <GraduationCap className="h-6 w-6" />
-          </span>
+          <LogoMark href={admin ? "/admin" : "/dashboard"} />
         ) : (
-          <Logo className="h-11" href={admin ? "/admin" : "/dashboard"} />
+          <Logo className="h-10" href={admin ? "/admin" : "/dashboard"} />
         )}
       </div>
 
       {!collapsed && (
-        <div className={cx("mx-4 mb-2 mt-3 flex items-center gap-2 rounded-xl px-3 py-2 text-[11px] font-extrabold uppercase tracking-[0.14em]",
-          "bg-rainbow-soft text-brand-700 ring-1 ring-inset ring-brand-100")}>
+        <div className="mx-4 mb-1 mt-2 flex items-center gap-2 rounded-xl bg-brand-50 px-3 py-2 text-[11px] font-bold uppercase tracking-[0.14em] text-brand-700 ring-1 ring-inset ring-brand-100">
           {admin ? <ShieldCheck className="h-3.5 w-3.5" /> : <Sparkles className="h-3.5 w-3.5" />}
           {admin ? "Admin console" : "Student portal"}
         </div>
@@ -126,8 +164,7 @@ function SidebarContent({
         {sections.map((section) => (
           <div key={section.label} className="mt-4 first:mt-2">
             {!collapsed && (
-              <p className={cx("px-3 pb-1.5 text-[11px] font-extrabold uppercase tracking-[0.14em]",
-                "text-slate-400")}>
+              <p className="px-3 pb-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">
                 {section.label}
               </p>
             )}
@@ -143,7 +180,7 @@ function SidebarContent({
                       onClick={onNavigate}
                       aria-current={active ? "page" : undefined}
                       className={cx(
-                        "group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold transition-colors duration-200",
+                        "group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors duration-200",
                         collapsed && "justify-center px-2",
                         active ? "text-white" : "text-slate-600 hover:bg-brand-50 hover:text-brand-700",
                       )}
@@ -152,10 +189,10 @@ function SidebarContent({
                         <motion.span
                           layoutId={admin ? "admin-nav-pill" : "student-nav-pill"}
                           transition={{ type: "spring", stiffness: 420, damping: 34 }}
-                          className="bg-rainbow-gradient absolute inset-0 rounded-xl shadow-glow"
+                          className="bg-brand-gradient absolute inset-0 rounded-xl shadow-[0_8px_20px_-10px_rgba(76,29,149,0.6)]"
                         />
                       )}
-                      <l.icon className={cx("relative h-5 w-5 shrink-0 transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-6", active ? "text-white" : l.hue)} />
+                      <l.icon className={cx("relative h-5 w-5 shrink-0", active ? "text-white" : l.hue)} />
                       {!collapsed && <span className="relative flex-1 truncate">{l.label}</span>}
                       {badge !== undefined && !collapsed && (
                         <span className="relative rounded-full bg-rose-500 px-1.5 py-0.5 text-[11px] font-extrabold leading-none text-white">
@@ -174,53 +211,138 @@ function SidebarContent({
         ))}
       </nav>
 
-      <div className="border-t border-line p-3">
-        {!collapsed && (
-          <div className={cx("mb-2 flex items-center gap-3 rounded-2xl px-3 py-2.5",
-            "bg-rainbow-soft ring-1 ring-inset ring-brand-100/70")}>
-            <Avatar name={user.full_name} size={38} />
-            <div className="min-w-0 flex-1 leading-tight">
-              <p className={cx("truncate text-sm font-bold", "text-slate-900")}>{user.full_name}</p>
-              <p className={cx("truncate text-xs", "text-slate-500")}>
-                {user.roles.map((r) => r.replace("_", " ")).join(" · ")}
-              </p>
-            </div>
-          </div>
-        )}
-        {isAdmin() && (
-          <Link
-            href={admin ? "/dashboard" : "/admin"}
-            onClick={onNavigate}
-            title={admin ? "Student view" : "Admin console"}
-            className={cx(
-              "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold transition",
-              collapsed && "justify-center px-2",
-              "text-slate-600 hover:bg-brand-50 hover:text-brand-700",
-            )}
-          >
-            {admin ? <GraduationCap className="h-5 w-5 shrink-0" /> : <ShieldCheck className="h-5 w-5 shrink-0" />}
-            {!collapsed && (admin ? "Student view" : "Admin console")}
-          </Link>
-        )}
-        <button
-          onClick={logout}
-          title="Log out"
-          className={cx(
-            "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold transition",
-            collapsed && "justify-center px-2",
-            "text-slate-600 hover:bg-rose-50 hover:text-rose-600",
-          )}
-        >
-          <LogOut className="h-5 w-5 shrink-0" />
-          {!collapsed && "Log out"}
-        </button>
-        {!collapsed && (
-          <p className={cx("mt-2 px-3 text-[11px] leading-relaxed", "text-slate-400")}>
+      {!collapsed && (
+        <div className="border-t border-line px-5 py-4">
+          <p className="text-[11px] leading-relaxed text-slate-400">
             Learn. Grow. Achieve.
             <span className="block">Powered by Orynez</span>
           </p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Header profile menu: account header, view switch, settings, log out. */
+function ProfileMenu({
+  admin, user,
+}: {
+  admin: boolean;
+  user: { full_name: string; email: string; roles: string[] };
+}) {
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const roleLabel = admin ? "Administrator" : "Student";
+
+  useEffect(() => {
+    if (!open) return;
+    function onPointerDown(e: MouseEvent) {
+      if (rootRef.current && !rootRef.current.contains(e.target as Node)) setOpen(false);
+    }
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        setOpen(false);
+        buttonRef.current?.focus();
+      }
+    }
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
+
+  const itemClass =
+    "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-slate-700 transition-colors hover:bg-brand-50 hover:text-brand-700 focus-visible:bg-brand-50 focus-visible:text-brand-700 focus-visible:outline-none";
+
+  return (
+    <div ref={rootRef} className="relative">
+      <button
+        ref={buttonRef}
+        type="button"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowDown" && !open) {
+            e.preventDefault();
+            setOpen(true);
+            requestAnimationFrame(() =>
+              menuRef.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus(),
+            );
+          }
+        }}
+        className={cx(
+          "flex items-center gap-2.5 rounded-2xl py-1 pl-1 pr-2 transition-colors",
+          open ? "bg-brand-50 ring-1 ring-inset ring-brand-100" : "hover:bg-brand-50",
         )}
-      </div>
+      >
+        <Avatar name={user.full_name} size={34} />
+        <span className="hidden text-left leading-tight md:block">
+          <span className="block max-w-36 truncate text-sm font-bold text-slate-900">{user.full_name}</span>
+          <span className="block text-xs font-semibold text-slate-500">{roleLabel}</span>
+        </span>
+        <ChevronDown
+          className={cx("h-4 w-4 shrink-0 text-slate-400 transition-transform duration-200", open && "rotate-180")}
+        />
+      </button>
+
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            ref={menuRef}
+            role="menu"
+            aria-label="Account"
+            initial={{ opacity: 0, y: -4, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -4, scale: 0.98 }}
+            transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+            className="absolute right-0 top-[calc(100%+8px)] z-50 w-72 origin-top-right rounded-2xl border border-line bg-white p-2 shadow-pop"
+          >
+            <div className="flex items-center gap-3 px-3 py-2.5">
+              <Avatar name={user.full_name} size={40} />
+              <div className="min-w-0 flex-1 leading-tight">
+                <p className="truncate text-sm font-bold text-slate-900">{user.full_name}</p>
+                <p className="truncate text-xs text-slate-500">{user.email}</p>
+                <span className="mt-1.5 inline-flex rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-brand-700 ring-1 ring-inset ring-brand-100">
+                  {roleLabel}
+                </span>
+              </div>
+            </div>
+            <div className="my-1.5 border-t border-line" />
+            {isAdmin() && (
+              <Link
+                href={admin ? "/dashboard" : "/admin"}
+                role="menuitem"
+                onClick={() => setOpen(false)}
+                className={itemClass}
+              >
+                {admin ? <GraduationCap className="h-5 w-5 shrink-0 text-brand-600" /> : <ShieldCheck className="h-5 w-5 shrink-0 text-brand-600" />}
+                {admin ? "Student view" : "Admin console"}
+              </Link>
+            )}
+            {admin && (
+              <Link href="/admin/settings" role="menuitem" onClick={() => setOpen(false)} className={itemClass}>
+                <Settings className="h-5 w-5 shrink-0 text-slate-400" />
+                Settings
+              </Link>
+            )}
+            <div className="my-1.5 border-t border-line" />
+            <button
+              type="button"
+              role="menuitem"
+              onClick={logout}
+              className={cx(itemClass, "hover:bg-rose-50 hover:text-rose-600 focus-visible:bg-rose-50 focus-visible:text-rose-600")}
+            >
+              <LogOut className="h-5 w-5 shrink-0" />
+              Log out
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
@@ -253,12 +375,12 @@ export function Shell({ children, admin = false }: { children: ReactNode; admin?
 
   if (!user) {
     return (
-      <div className={cx("flex min-h-screen items-center justify-center", "bg-portal")}>
+      <div className="bg-portal flex min-h-screen items-center justify-center">
         <div className="flex flex-col items-center gap-4">
-          <span className="flex h-14 w-14 animate-pulse items-center justify-center rounded-3xl bg-brand-gradient text-white shadow-glow">
-            <GraduationCap className="h-8 w-8" />
+          <span className="animate-pulse">
+            <Logo className="h-11" />
           </span>
-          <p className={cx("text-sm font-semibold", "text-slate-500")}>Loading Orynez Learn…</p>
+          <p className="text-sm font-semibold text-slate-500">Loading Orynez Learn…</p>
         </div>
       </div>
     );
@@ -266,21 +388,20 @@ export function Shell({ children, admin = false }: { children: ReactNode; admin?
 
   const searchPath = admin ? "/admin/courses" : "/my-courses";
   return (
-    <div className={cx("min-h-screen", admin ? "bg-paper text-slate-900" : "bg-portal text-slate-900")}>
+    <div className={cx("min-h-screen text-slate-900", admin ? "bg-paper" : "bg-portal")}>
       {!admin && <div aria-hidden className="bg-dotgrid pointer-events-none fixed inset-0 opacity-40" />}
       <div className="relative flex">
         {/* Desktop sidebar */}
         <aside
           className={cx(
-            "sticky top-0 hidden h-screen shrink-0 transition-[width] duration-300 lg:block",
+            "sticky top-0 hidden h-screen shrink-0 border-r border-line bg-white/90 backdrop-blur-xl transition-[width] duration-300 lg:block",
             collapsed ? "w-[84px]" : "w-[272px]",
-            "border-r border-line bg-white/90 backdrop-blur-xl",
           )}
         >
-          <SidebarContent admin={admin} pathname={pathname} collapsed={collapsed} user={user} unread={unread} />
+          <SidebarContent admin={admin} pathname={pathname} collapsed={collapsed} unread={unread} />
         </aside>
 
-        {/* Mobile drawer */}
+        {/* Mobile drawer (navigation only) */}
         <AnimatePresence>
           {mobileOpen && (
             <div className="fixed inset-0 z-50 lg:hidden">
@@ -292,38 +413,35 @@ export function Shell({ children, admin = false }: { children: ReactNode; admin?
               <motion.aside
                 initial={{ x: -300 }} animate={{ x: 0 }} exit={{ x: -300 }}
                 transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-                className={cx("absolute left-0 top-0 h-full w-[288px] shadow-pop", "bg-white")}
+                className="absolute left-0 top-0 h-full w-[288px] bg-white shadow-pop"
               >
                 <button
                   onClick={() => setMobileOpen(false)}
                   aria-label="Close menu"
-                  className={cx("absolute right-3 top-5 z-10 rounded-xl p-2 transition",
-                    "text-slate-500 hover:bg-slate-100")}
+                  className="absolute right-3 top-5 z-10 rounded-xl p-2 text-slate-500 transition hover:bg-slate-100"
                 >
                   <X className="h-5 w-5" />
                 </button>
-                <SidebarContent admin={admin} pathname={pathname} collapsed={false} user={user} unread={unread} />
+                <SidebarContent
+                  admin={admin} pathname={pathname} collapsed={false} unread={unread}
+                  onNavigate={() => setMobileOpen(false)}
+                />
               </motion.aside>
             </div>
           )}
         </AnimatePresence>
 
         <div className="min-w-0 flex-1">
-          <header
-            className={cx(
-              "sticky top-0 z-30 flex items-center gap-2 border-b px-4 py-3 backdrop-blur-xl md:px-7",
-              "border-line bg-white/85",
-            )}
-          >
+          <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-line bg-white/85 px-4 backdrop-blur-xl md:px-8">
             <button
-              className={cx("rounded-xl p-2 transition lg:hidden", "hover:bg-slate-100")}
+              className="rounded-xl p-2 transition hover:bg-slate-100 lg:hidden"
               onClick={() => setMobileOpen(true)}
               aria-label="Open menu"
             >
               <Menu className="h-5 w-5" />
             </button>
             <button
-              className={cx("hidden rounded-xl p-2 transition lg:block", "text-slate-500 hover:bg-slate-100")}
+              className="hidden rounded-xl p-2 text-slate-500 transition hover:bg-slate-100 lg:block"
               onClick={() => setCollapsed(!collapsed)}
               aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
             >
@@ -338,10 +456,9 @@ export function Shell({ children, admin = false }: { children: ReactNode; admin?
                 placeholder={admin ? "Search courses…" : "Search my courses…"}
                 aria-label="Search"
                 className={cx(
-                  "w-full rounded-xl py-2.5 pl-10 pr-3 text-sm font-medium outline-none transition",
-                  admin
-                    ? "border border-line bg-paper focus:border-brand-400 focus:bg-white focus:ring-4 focus:ring-brand-100"
-                    : "border border-line bg-white text-slate-900 placeholder:text-slate-400 focus:border-brand-400 focus:ring-4 focus:ring-brand-100",
+                  "h-10 w-full rounded-xl pl-10 pr-3 text-sm font-medium outline-none transition",
+                  "border border-line focus:border-brand-400 focus:ring-4 focus:ring-brand-100",
+                  admin ? "bg-paper focus:bg-white" : "bg-white text-slate-900 placeholder:text-slate-400",
                 )}
               />
             </div>
@@ -349,28 +466,19 @@ export function Shell({ children, admin = false }: { children: ReactNode; admin?
               <Link
                 href={admin ? "/admin/announcements" : "/notifications"}
                 aria-label="Notifications"
-                className={cx("relative rounded-xl p-2.5 transition", "text-slate-500 hover:bg-brand-50 hover:text-brand-700")}
+                className="relative grid h-10 w-10 place-items-center rounded-xl text-slate-500 transition hover:bg-brand-50 hover:text-brand-700"
               >
                 <Bell className="h-5 w-5" />
                 {!admin && unread > 0 && (
-                  <span className="absolute right-1.5 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-extrabold text-white">
+                  <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-extrabold text-white">
                     {unread > 9 ? "9+" : unread}
                   </span>
                 )}
               </Link>
-              <div className={cx("ml-1 flex items-center gap-2.5 rounded-2xl py-1 pl-1 pr-3",
-                "bg-rainbow-soft ring-1 ring-inset ring-brand-100/70")}>
-                <Avatar name={user.full_name} size={34} />
-                <div className="hidden leading-tight md:block">
-                  <p className={cx("max-w-36 truncate text-sm font-bold", "text-slate-900")}>{user.full_name}</p>
-                  <p className={cx("text-xs font-semibold", "text-slate-500")}>
-                    {admin ? "Administrator" : "Student"}
-                  </p>
-                </div>
-              </div>
+              <ProfileMenu admin={admin} user={user} />
             </div>
           </header>
-          <main className="mx-auto w-full max-w-[1440px] p-4 pb-16 md:p-7">
+          <main className="mx-auto w-full max-w-[1440px] px-4 py-6 md:px-8 md:py-8">
             <motion.div
               key={pathname}
               initial={{ opacity: 0, y: 14 }}
@@ -392,15 +500,21 @@ export function PageHeader({
   title: string; subtitle?: string; actions?: ReactNode; eyebrow?: string; tone?: "light" | "dark";
 }) {
   return (
-    <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
         {eyebrow && (
-          <p className="gradient-text mb-1.5 text-[11px] font-extrabold uppercase tracking-[0.16em]">{eyebrow}</p>
+          <p className="mb-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-brand-600">{eyebrow}</p>
         )}
-        <h1 className="font-display text-[28px] font-extrabold leading-tight tracking-tight md:text-[34px]">{title}</h1>
+        <h1
+          className={cx(
+            "font-display text-[28px] font-extrabold leading-tight tracking-tight md:text-[32px]",
+            tone === "dark" && "text-white",
+          )}
+        >
+          {title}
+        </h1>
         {subtitle && (
-          <p className={cx("mt-1.5 max-w-2xl text-[15px] leading-relaxed",
-            "text-slate-500")}>
+          <p className={cx("mt-1 max-w-2xl text-[15px] leading-relaxed", tone === "dark" ? "text-slate-300" : "text-slate-500")}>
             {subtitle}
           </p>
         )}
