@@ -15,8 +15,14 @@ import { Avatar } from "@/components/ui";
 const cx = (...parts: Array<string | false | undefined>) => parts.filter(Boolean).join(" ");
 
 export function Logo({ className = "h-10", href = "/" }: { className?: string; href?: string }) {
+  // The supplied logo has a white wordmark — it sits untouched on a deep
+  // violet tile so it stays legible on the light theme.
   return (
-    <Link href={href} className="inline-flex shrink-0 items-center" aria-label="Orynez Learn home">
+    <Link
+      href={href}
+      className="inline-flex shrink-0 items-center rounded-2xl bg-gradient-to-br from-brand-500 via-brand-600 to-brand-800 px-3 py-1.5 shadow-[0_10px_28px_-12px_rgba(59,20,120,0.65)] transition-transform duration-200 hover:scale-[1.03]"
+      aria-label="Orynez Learn home"
+    >
       <Image
         src="/brand_assets/orynez-learn-logo.png"
         alt="Orynez Learn"

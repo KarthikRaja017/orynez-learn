@@ -445,7 +445,7 @@ export function ProgressBar({
         initial={{ width: 0 }}
         animate={{ width: `${pct}%` }}
         transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-        className="progress-stripes h-full rounded-full bg-gradient-to-r from-brand-600 via-fuchsia-500 to-orange-400"
+        className="progress-stripes h-full rounded-full bg-gradient-to-r from-brand-500 via-brand-600 to-indigo-600"
       />
     </div>
   );
@@ -465,7 +465,7 @@ export function ProgressRing({
         <defs>
           <linearGradient id={gid} x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stopColor="#8b5cf6" />
-            <stop offset="55%" stopColor="#ec4899" /><stop offset="100%" stopColor="#f97316" />
+            <stop offset="55%" stopColor="#7c3aed" /><stop offset="100%" stopColor="#4f46e5" />
           </linearGradient>
         </defs>
         <circle cx={size / 2} cy={size / 2} r={r} fill="none"
