@@ -1,66 +1,212 @@
 "use client";
 
 export const dynamic = "force-dynamic";
-import { useEffect, useState } from "react";
+
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { ArrowRight, BookOpen, Layers, Play, PlayCircle, Trophy } from "lucide-react";
 import { api } from "@/lib/api";
 import { courseImage } from "@/lib/images";
 import { Shell, PageHeader } from "@/components/layout";
-import { ProgressBar, Badge, Skeleton, EmptyState, ErrorState, SearchInput, Select } from "@/components/ui";
+import {
+  Badge, Button, EmptyState, ErrorState, FadeIn, ProgressBar, SearchInput,
+  SkeletonCards, Stagger, StaggerItem, Tabs,
+} from "@/components/ui";
+import { EmptyCoursesArt, EmptySearchArt } from "@/components/illustrations";
+
+type Course = {
+  id: string;
+  course_id: string;
+  title: string;
+  thumbnail_url?: string | null;
+  instructor_name?: string | null;
+  chapter_count: number;
+  episode_count: number;
+  total_episodes: number;
+  completed_episodes: number;
+  progress_percent: number;
+};
+
+type Filter = "all" | "not-started" | "in-progress" | "completed";
+
+function matches(c: Course, filter: Filter): boolean {
+  if (filter === "completed") return c.progress_percent >= 100;
+  if (filter === "in-progress") return c.progress_percent > 0 && c.progress_percent < 100;
+  if (filter === "not-started") return c.progress_percent === 0;
+  return true;
+}
+
+function statusBadge(pct: number) {
+  if (pct >= 100) return <Badge tone="green" dot>Completed</Badge>;
+  if (pct > 0) return <Badge tone="violet" dot>In progress</Badge>;
+  return <Badge tone="dark" dot>Not started</Badge>;
+}
 
 export default function MyCourses() {
-  const [courses, setCourses] = useState<any[]>([]);
+  const [courses, setCourses] = useState<Course[]>([]);
   const [q, setQ] = useState("");
-  useEffect(() => { const v = new URLSearchParams(window.location.search).get("q"); if (v) setQ(v); }, []);
-  const [filter, setFilter] = useState("all");
+  const [filter, setFilter] = useState<Filter>("all");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => { api("/api/student/courses").then((d: any) => setCourses(d)).catch((e) => setError(e.message)).finally(() => setLoading(false)); }, []);
+  useEffect(() => {
+    const v = new URLSearchParams(window.location.search).get("q");
+    if (v) setQ(v);
+  }, []);
+
+  const load = useCallback(() => {
+    setLoading(true);
+    setError("");
+    api("/api/student/courses")
+      .then((d) => setCourses(d as Course[]))
+      .catch((e: Error) => setError(e.message))
+      .finally(() => setLoading(false));
+  }, []);
+
+  useEffect(load, [load]);
+
+  const counts = useMemo(
+    () => ({
+      all: courses.length,
+      "not-started": courses.filter((c) => matches(c, "not-started")).length,
+      "in-progress": courses.filter((c) => matches(c, "in-progress")).length,
+      completed: courses.filter((c) => matches(c, "completed")).length,
+    }),
+    [courses],
+  );
 
   const filtered = courses.filter((c) => {
-    if (q && !c.title.toLowerCase().includes(q.toLowerCase())) return false;
-    if (filter === "completed" && c.progress_percent < 100) return false;
-    if (filter === "in-progress" && (c.progress_percent === 0 || c.progress_percent >= 100)) return false;
-    if (filter === "not-started" && c.progress_percent !== 0) return false;
-    return true;
+    if (q && !c.title.toLowerCase().includes(q.trim().toLowerCase())) return false;
+    return matches(c, filter);
   });
 
   return (
     <Shell>
-      <PageHeader title="My Courses" subtitle="Everything you are enrolled in, in one place." />
-      <div className="mb-5 flex flex-wrap gap-3">
-        <div className="w-full sm:w-72"><SearchInput value={q} onChange={setQ} placeholder="Search courses…" /></div>
-        <select value={filter} onChange={(e) => setFilter(e.target.value)} className="rounded-xl border border-white/15 bg-white/5 px-3 py-2.5 text-sm text-white outline-none [&>option]:text-slate-900">
-          <option value="all">All courses</option>
-          <option value="not-started">Not started</option>
-          <option value="in-progress">In progress</option>
-          <option value="completed">Completed</option>
-        </select>
-      </div>
-      {loading ? <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{[1, 2, 3].map((i) => <Skeleton key={i} className="h-64" />)}</div>
-        : error ? <ErrorState message={error} />
-        : filtered.length === 0 ? <EmptyState title="No courses match" body="Try a different search or filter." />
-        : <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {filtered.map((c: any) => (
-            <Link key={c.id} href={`/learn/${c.course_id}`} className="group overflow-hidden rounded-3xl border border-white/10 bg-white/[0.05] transition hover:border-violet-400/50">
-              <div className="relative h-44">
-                <Image src={c.thumbnail_url || courseImage(c.course_id)} alt={c.title} fill className="object-cover transition group-hover:scale-105" />
-                <span className="absolute left-3 top-3"><Badge tone={c.progress_percent >= 100 ? "green" : c.progress_percent > 0 ? "violet" : "slate"}>{c.progress_percent >= 100 ? "Completed" : c.progress_percent > 0 ? "In progress" : "Not started"}</Badge></span>
-              </div>
-              <div className="p-5">
-                <h3 className="text-lg font-bold leading-snug">{c.title}</h3>
-                <p className="mt-1 text-sm text-slate-400">{c.instructor_name || "Orynez Faculty"} · {c.chapter_count} chapters · {c.episode_count} episodes</p>
-                <div className="mt-4 flex items-center gap-3">
-                  <ProgressBar value={c.progress_percent} className="flex-1 !bg-white/10" />
-                  <span className="text-sm font-bold">{Math.round(c.progress_percent)}%</span>
-                </div>
-                <span className="mt-4 inline-block rounded-xl bg-violet-600 px-4 py-2 text-sm font-bold">{c.progress_percent > 0 ? "Continue" : "Start course"}</span>
-              </div>
-            </Link>
-          ))}
-        </div>}
+      <PageHeader
+        tone="dark"
+        eyebrow="Student portal"
+        title="My Courses"
+        subtitle="Everything you are enrolled in, in one place. Pick up exactly where you left off."
+      />
+
+      <FadeIn>
+        <div className="mb-6 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <Tabs<Filter>
+            tone="dark"
+            value={filter}
+            onChange={setFilter}
+            tabs={[
+              { value: "all", label: "All", count: counts.all },
+              { value: "not-started", label: "Not started", count: counts["not-started"] },
+              { value: "in-progress", label: "In progress", count: counts["in-progress"] },
+              { value: "completed", label: "Completed", count: counts.completed },
+            ]}
+          />
+          <SearchInput
+            tone="dark"
+            value={q}
+            onChange={setQ}
+            placeholder="Search my courses…"
+            className="w-full lg:w-80"
+          />
+        </div>
+      </FadeIn>
+
+      {loading ? (
+        <SkeletonCards count={6} tone="dark" />
+      ) : error ? (
+        <ErrorState tone="dark" message={error} onRetry={load} />
+      ) : courses.length === 0 ? (
+        <EmptyState
+          tone="dark"
+          illustration={<EmptyCoursesArt className="h-auto w-full" />}
+          title="No courses assigned yet"
+          body="Your administrator will assign courses to your account. Once they do, they will appear here ready to start."
+        />
+      ) : filtered.length === 0 ? (
+        <EmptyState
+          tone="dark"
+          illustration={<EmptySearchArt className="h-auto w-full" />}
+          title="No courses match"
+          body={
+            q
+              ? `Nothing matches “${q}” in this view. Try a different search or filter.`
+              : "No courses in this category yet. Try another filter above."
+          }
+          action={
+            <Button
+              variant="light"
+              onClick={() => {
+                setQ("");
+                setFilter("all");
+              }}
+            >
+              Show all courses
+            </Button>
+          }
+        />
+      ) : (
+        <Stagger className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+          {filtered.map((c) => {
+            const pct = Math.round(c.progress_percent);
+            return (
+              <StaggerItem key={c.id}>
+                <Link
+                  href={`/learn/${c.course_id}`}
+                  className="glass card-hover group block h-full overflow-hidden rounded-3xl shadow-card hover:shadow-lift"
+                >
+                  <div className="relative h-44 overflow-hidden">
+                    <Image
+                      src={c.thumbnail_url || courseImage(c.course_id)}
+                      alt={c.title}
+                      fill
+                      sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw"
+                      className="object-cover transition duration-500 group-hover:scale-105"
+                    />
+                    <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-ink-900/85 via-transparent to-ink-900/20" />
+                    <span className="absolute left-3 top-3">{statusBadge(c.progress_percent)}</span>
+                    <span className="glass-strong absolute bottom-3 right-3 rounded-full px-2.5 py-1 text-xs font-extrabold text-white">
+                      {pct}%
+                    </span>
+                    <span className="absolute bottom-3 left-3 flex h-10 w-10 items-center justify-center rounded-full bg-white text-brand-700 shadow-lift transition group-hover:scale-110">
+                      {pct >= 100 ? <Trophy className="h-4.5 w-4.5" /> : <Play className="ml-0.5 h-4.5 w-4.5" />}
+                    </span>
+                  </div>
+                  <div className="p-5">
+                    <h2 className="font-display text-lg font-bold leading-snug">{c.title}</h2>
+                    <p className="mt-1 truncate text-sm text-slate-400">
+                      {c.instructor_name || "Orynez Faculty"}
+                    </p>
+                    <div className="mt-3 flex flex-wrap gap-2 text-xs font-bold text-slate-300">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.06] px-2.5 py-1 ring-1 ring-inset ring-white/10">
+                        <Layers className="h-3.5 w-3.5 text-brand-300" />
+                        {c.chapter_count} chapter{c.chapter_count === 1 ? "" : "s"}
+                      </span>
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.06] px-2.5 py-1 ring-1 ring-inset ring-white/10">
+                        <PlayCircle className="h-3.5 w-3.5 text-brand-300" />
+                        {c.episode_count} episode{c.episode_count === 1 ? "" : "s"}
+                      </span>
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.06] px-2.5 py-1 ring-1 ring-inset ring-white/10">
+                        <BookOpen className="h-3.5 w-3.5 text-brand-300" />
+                        {c.completed_episodes}/{c.total_episodes} done
+                      </span>
+                    </div>
+                    <div className="mt-4 flex items-center gap-3">
+                      <ProgressBar value={c.progress_percent} tone="dark" className="flex-1" />
+                      <span className="shrink-0 text-sm font-extrabold">{pct}%</span>
+                    </div>
+                    <span className="bg-brand-gradient mt-5 inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-extrabold text-white shadow-glow transition group-hover:brightness-110">
+                      {pct >= 100 ? "Review course" : pct > 0 ? "Continue" : "Start course"}
+                      <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
+                    </span>
+                  </div>
+                </Link>
+              </StaggerItem>
+            );
+          })}
+        </Stagger>
+      )}
     </Shell>
   );
 }

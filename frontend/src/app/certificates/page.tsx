@@ -1,53 +1,245 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
-import { Award, BadgeCheck, ExternalLink } from "lucide-react";
+import {
+  Award, BadgeCheck, BookOpen, Copy, ExternalLink, ShieldCheck, Sparkles,
+} from "lucide-react";
 import { api, fmtDate } from "@/lib/api";
+import { IMAGES } from "@/lib/images";
 import { Shell, PageHeader } from "@/components/layout";
-import { Skeleton, EmptyState, ErrorState, Button } from "@/components/ui";
+import {
+  Button, ButtonLink, EmptyState, ErrorState, FadeIn, Skeleton,
+  Stagger, StaggerItem,
+} from "@/components/ui";
+import { useToast } from "@/components/toast";
+import { EmptyCertArt, OrbitDecor, TrophyArt } from "@/components/illustrations";
 
-export function CertificateCard({ cert }: { cert: any }) {
+export type Certificate = {
+  id: string;
+  certificate_id: string;
+  student_name: string;
+  course_title: string;
+  issued_at: string;
+};
+
+/**
+ * Premium printable-looking certificate.
+ * White stock, violet→blue gradient frame, gold seal with ribbons,
+ * logo, recipient, course, issue date, certificate ID and verify line.
+ */
+export function CertificateCard({ cert }: { cert: Certificate }) {
   return (
-    <div className="relative overflow-hidden rounded-3xl border-4 border-violet-600 bg-white p-8 text-center text-slate-900 shadow-xl">
-      <div className="flex justify-center"><Image src="/brand_assets/orynez-learn-logo.png" alt="Orynez Learn" width={190} height={60} className="h-12 w-auto" /></div>
-      <p className="mt-4 text-xs font-bold uppercase tracking-[0.3em] text-violet-600">Certificate of Completion</p>
-      <p className="mt-4 text-sm text-slate-500">This certificate is proudly presented to</p>
-      <p className="mt-1 font-display text-3xl font-extrabold">{cert.student_name}</p>
-      <p className="mt-3 text-sm text-slate-500">for successfully completing</p>
-      <p className="mt-1 text-xl font-bold text-violet-700">{cert.course_title}</p>
-      <div className="mx-auto mt-6 flex max-w-md items-center justify-between border-t border-slate-200 pt-4 text-left">
-        <div><p className="text-xs text-slate-500">Completion date</p><p className="text-sm font-bold">{fmtDate(cert.issued_at)}</p></div>
-        <div><p className="text-xs text-slate-500">Certificate ID</p><p className="text-sm font-bold">{cert.certificate_id}</p></div>
-        <div className="flex items-center gap-1 text-emerald-600"><BadgeCheck className="h-5 w-5" /><span className="text-xs font-bold">Verified</span></div>
+    <div className="bg-brand-gradient rounded-[1.9rem] p-[3px] shadow-pop">
+      <div className="relative overflow-hidden rounded-[1.75rem] bg-white text-center text-slate-900">
+        {/* faint watermark + corner flourishes */}
+        <div aria-hidden className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-[0.05]">
+          <Award className="h-72 w-72 text-brand-700" />
+        </div>
+        <div aria-hidden className="bg-brand-gradient absolute left-0 top-0 h-24 w-24 -translate-x-1/2 -translate-y-1/2 rounded-full opacity-15 blur-xl" />
+        <div aria-hidden className="absolute bottom-0 right-0 h-24 w-24 translate-x-1/2 translate-y-1/2 rounded-full bg-accent-400 opacity-15 blur-xl" />
+
+        <div className="relative m-3 rounded-[1.4rem] border border-brand-200 px-5 py-8 sm:m-4 sm:px-8 sm:py-10">
+          <div aria-hidden className="pointer-events-none absolute inset-1.5 rounded-[1.15rem] border border-brand-100" />
+
+          <div className="relative">
+            <div className="flex justify-center">
+              <Image
+                src="/brand_assets/orynez-learn-logo.png"
+                alt="Orynez Learn"
+                width={220}
+                height={70}
+                className="h-12 w-auto sm:h-14"
+              />
+            </div>
+
+            <p className="gradient-text-light mt-5 text-[11px] font-extrabold uppercase tracking-[0.34em] sm:text-xs">
+              Certificate of Completion
+            </p>
+            <div aria-hidden className="mx-auto mt-3 flex max-w-[220px] items-center gap-2">
+              <span className="h-px flex-1 bg-gradient-to-r from-transparent to-brand-400" />
+              <Sparkles className="h-3.5 w-3.5 text-brand-500" />
+              <span className="h-px flex-1 bg-gradient-to-l from-transparent to-brand-400" />
+            </div>
+
+            <p className="mt-6 text-sm text-slate-500">
+              This certificate is proudly presented to
+            </p>
+            <p className="mt-2 break-words font-display text-3xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-4xl">
+              {cert.student_name}
+            </p>
+
+            <p className="mt-5 text-sm text-slate-500">for successfully completing</p>
+            <p className="gradient-text-light mx-auto mt-1.5 max-w-md break-words font-display text-xl font-extrabold leading-snug sm:text-2xl">
+              {cert.course_title}
+            </p>
+
+            {/* seal */}
+            <div className="relative mx-auto mt-7 h-24 w-24" aria-hidden>
+              <span className="absolute left-1/2 top-14 h-12 w-5 -translate-x-[130%] rotate-[18deg] rounded-b-md bg-gradient-to-b from-brand-600 to-brand-800" />
+              <span className="absolute left-1/2 top-14 h-12 w-5 translate-x-[30%] -rotate-[18deg] rounded-b-md bg-gradient-to-b from-accent-500 to-accent-600" />
+              <span className="absolute inset-x-0 top-0 mx-auto flex h-[72px] w-[72px] items-center justify-center rounded-full bg-gradient-to-br from-amber-300 via-amber-400 to-orange-500 shadow-lift ring-4 ring-amber-100">
+                <span className="flex h-[54px] w-[54px] items-center justify-center rounded-full border-2 border-dashed border-white/70 text-white">
+                  <Award className="h-7 w-7" />
+                </span>
+              </span>
+            </div>
+
+            <dl className="mx-auto mt-4 grid max-w-lg grid-cols-1 gap-4 border-t border-slate-200 pt-5 text-left min-[480px]:grid-cols-3">
+              <div>
+                <dt className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-slate-400">
+                  Completion date
+                </dt>
+                <dd className="mt-1 text-sm font-extrabold">{fmtDate(cert.issued_at)}</dd>
+              </div>
+              <div className="min-[480px]:text-center">
+                <dt className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-slate-400">
+                  Certificate ID
+                </dt>
+                <dd className="mt-1 break-all font-mono text-[13px] font-bold">
+                  {cert.certificate_id}
+                </dd>
+              </div>
+              <div className="min-[480px]:text-right">
+                <dt className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-slate-400">
+                  Status
+                </dt>
+                <dd className="mt-1 inline-flex items-center gap-1 text-sm font-extrabold text-emerald-600">
+                  <BadgeCheck className="h-4.5 w-4.5" /> Verified
+                </dd>
+              </div>
+            </dl>
+
+            <p className="mt-6 break-all text-xs leading-relaxed text-slate-400">
+              Orynez Learn · Learn. Grow. Achieve.
+              <span className="block">
+                Verify this certificate at{" "}
+                <span className="font-bold text-brand-600">/verify/{cert.certificate_id}</span>
+              </span>
+            </p>
+          </div>
+        </div>
       </div>
-      <p className="mt-6 text-xs text-slate-400">Orynez Learn · Learn. Grow. Achieve. · Verify at orynezlearn /verify/{cert.certificate_id}</p>
     </div>
   );
 }
 
 export default function CertificatesPage() {
-  const [certs, setCerts] = useState<any[]>([]);
+  const toast = useToast();
+  const [certs, setCerts] = useState<Certificate[]>([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
-  useEffect(() => {
-    api("/api/student/certificates").then((d: any) => setCerts(d)).catch((e) => setError(e.message)).finally(() => setLoading(false));
+
+  const load = useCallback(() => {
+    setLoading(true);
+    setError("");
+    api("/api/student/certificates")
+      .then((d) => setCerts(d as Certificate[]))
+      .catch((e: Error) => setError(e.message))
+      .finally(() => setLoading(false));
   }, []);
+
+  useEffect(load, [load]);
+
+  async function copyId(cert: Certificate) {
+    try {
+      await navigator.clipboard.writeText(cert.certificate_id);
+      toast.success("Certificate ID copied", cert.certificate_id);
+    } catch {
+      toast.error("Could not copy", "Copy the ID from the certificate manually.");
+    }
+  }
+
   return (
     <Shell>
-      <PageHeader title="My Certificates" subtitle="Certificates you have earned. Share or verify them anytime." />
-      {loading ? <Skeleton className="h-80 w-full" /> : error ? <ErrorState message={error} />
-        : certs.length === 0 ? <EmptyState title="No certificates yet" body="Complete a course to 100% and your certificate will appear here." />
-        : <div className="grid gap-8 lg:grid-cols-2">
-          {certs.map((c: any) => (
-            <div key={c.id}>
-              <CertificateCard cert={c} />
-              <div className="mt-3 flex justify-end">
-                <Link href={`/verify/${c.certificate_id}`}><Button variant="light">Verify online <ExternalLink className="h-4 w-4" /></Button></Link>
+      <PageHeader
+        tone="dark"
+        eyebrow="Student portal"
+        title="My Certificates"
+        subtitle="Certificates you have earned. Share the ID with anyone — they can verify it online in seconds."
+      />
+
+      {loading ? (
+        <div className="grid gap-8 lg:grid-cols-2" aria-busy="true" aria-label="Loading certificates">
+          <Skeleton tone="dark" className="h-[420px] !rounded-[2rem]" />
+          <Skeleton tone="dark" className="hidden h-[420px] !rounded-[2rem] lg:block" />
+        </div>
+      ) : error ? (
+        <ErrorState tone="dark" message={error} onRetry={load} />
+      ) : certs.length === 0 ? (
+        <div className="grid items-stretch gap-6 lg:grid-cols-[1.2fr_1fr]">
+          <EmptyState
+            tone="dark"
+            illustration={<EmptyCertArt className="h-auto w-full" />}
+            title="No certificates yet"
+            body="Complete a course to 100% and your verified Orynez Learn certificate will appear here, ready to share."
+            action={
+              <ButtonLink href="/my-courses">
+                <BookOpen className="h-4 w-4" /> Continue a course
+              </ButtonLink>
+            }
+          />
+          <div className="ring-gradient relative overflow-hidden rounded-3xl shadow-card">
+            <Image
+              src={IMAGES.graduation}
+              alt="Graduates celebrating"
+              fill
+              sizes="(max-width: 1024px) 100vw, 40vw"
+              className="object-cover opacity-45"
+            />
+            <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-ink-900/95 via-ink-900/40 to-transparent" />
+            <OrbitDecor className="pointer-events-none absolute -right-8 -top-8 w-48 opacity-70" />
+            <div className="relative flex h-full min-h-[280px] flex-col justify-end p-6">
+              <div className="mb-2 w-32">
+                <TrophyArt className="animate-float h-auto w-full" />
               </div>
+              <h2 className="font-display text-xl font-extrabold">Your first certificate is close</h2>
+              <p className="mt-1.5 max-w-sm text-sm leading-relaxed text-slate-300">
+                Every finished episode moves you closer. Finish a course and earn a
+                certificate with a unique, verifiable ID.
+              </p>
             </div>
-          ))}
-        </div>}
+          </div>
+        </div>
+      ) : (
+        <>
+          <FadeIn>
+            <div className="glass mb-8 flex flex-wrap items-center gap-4 rounded-3xl p-5">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-lift">
+                <Award className="h-6 w-6" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="font-display text-lg font-extrabold leading-tight">
+                  {certs.length} certificate{certs.length === 1 ? "" : "s"} earned
+                </p>
+                <p className="text-sm text-slate-400">
+                  Each one carries a unique ID that employers can verify on the public
+                  verification page.
+                </p>
+              </div>
+              <ButtonLink href="/verify" variant="light" className="shrink-0">
+                <ShieldCheck className="h-4 w-4" /> Verify a certificate
+              </ButtonLink>
+            </div>
+          </FadeIn>
+
+          <Stagger className="grid items-start gap-8 xl:grid-cols-2">
+            {certs.map((c) => (
+              <StaggerItem key={c.id}>
+                <CertificateCard cert={c} />
+                <div className="mt-4 flex flex-wrap justify-end gap-2.5">
+                  <Button variant="dark-ghost" onClick={() => copyId(c)}>
+                    <Copy className="h-4 w-4" /> Copy ID
+                  </Button>
+                  <ButtonLink href={`/verify/${c.certificate_id}`} variant="light">
+                    <ShieldCheck className="h-4 w-4" /> Verify online
+                    <ExternalLink className="h-3.5 w-3.5" />
+                  </ButtonLink>
+                </div>
+              </StaggerItem>
+            ))}
+          </Stagger>
+        </>
+      )}
     </Shell>
   );
 }
