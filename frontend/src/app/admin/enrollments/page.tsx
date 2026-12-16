@@ -9,7 +9,7 @@ import {
   ErrorState, FadeIn, Pagination, SearchInput, Select, SkeletonRows,
   TableShell, tdClass, thClass, trClass,
 } from "@/components/ui";
-import { EmptySearchArt, Float, StudentsArt } from "@/components/illustrations";
+import { EmptySearchArt, EmptyStudentsArt, Float, StudentsArt } from "@/components/illustrations";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -99,16 +99,16 @@ export default function EnrollmentsPage() {
   return (
     <Shell admin>
       <FadeIn>
-        <div className="relative mb-7 overflow-hidden rounded-3xl bg-rainbow-soft p-6 ring-1 ring-inset ring-brand-100 shadow-card md:p-7">
+        <div className="relative mb-6 overflow-hidden rounded-2xl bg-rainbow-soft p-5 ring-1 ring-inset ring-brand-100 shadow-card md:p-6">
           <div className="bg-dotgrid pointer-events-none absolute inset-0 opacity-50" aria-hidden />
           <div className="relative flex flex-wrap items-center justify-between gap-4">
             <div className="min-w-0 flex-1 basis-64">
               <p className="gradient-text text-[11px] font-extrabold uppercase tracking-[0.16em]">People</p>
-              <h1 className="mt-1 font-display text-[28px] font-extrabold leading-tight text-slate-900 md:text-[34px]">Enrollments</h1>
+              <h1 className="mt-1 font-display text-2xl font-extrabold leading-tight text-slate-900 md:text-[28px]">Enrollments</h1>
               <p className="mt-1.5 max-w-xl text-[15px] leading-relaxed text-slate-600">Assign courses to students and manage their access.</p>
               <div className="mt-3.5 flex flex-wrap gap-2"><Badge tone="violet" dot>{rows.length} total</Badge><Badge tone="teal" dot>{activeCount} active</Badge><Badge tone="pink" dot>{rows.filter((r) => r.status === "completed").length} completed</Badge></div>
             </div>
-            <Float className="hidden shrink-0 sm:block"><StudentsArt className="w-40 lg:w-48" /></Float>
+            <Float className="hidden shrink-0 sm:block"><StudentsArt className="w-32 lg:w-40" /></Float>
             <ButtonLink href="/admin/enrollments/new"><Plus className="h-4 w-4" /> New enrollment</ButtonLink>
           </div>
         </div>
@@ -142,7 +142,7 @@ export default function EnrollmentsPage() {
         <ErrorState message={error} onRetry={() => load(courseId)} />
       ) : rows.length === 0 ? (
         <EmptyState
-          illustration={<Float><StudentsArt className="w-full" /></Float>}
+          illustration={<Float><EmptyStudentsArt className="w-full" /></Float>}
           title="No enrollments yet"
           body={courseId
             ? "No students are enrolled in this course yet. Enroll the first one."
@@ -175,7 +175,7 @@ export default function EnrollmentsPage() {
                   <tr key={r.id} className={`group ${trClass()} ${HOVERS[i % HOVERS.length]}`}>
                     <td className={tdClass}>
                       <span className="flex items-center gap-3">
-                        <Avatar name={r.student_name || "?"} size={40} className="transition duration-300 group-hover:scale-110" />
+                        <Avatar name={r.student_name || "?"} size={40} className="transition duration-300" />
                         <span className="min-w-0">
                           <span className="block truncate font-bold text-slate-800">{r.student_name}</span>
                           <span className="block truncate text-xs font-medium text-slate-400">{r.student_email}</span>
@@ -184,7 +184,7 @@ export default function EnrollmentsPage() {
                     </td>
                     <td className={tdClass}>
                       <span className="flex items-center gap-2.5 font-semibold text-slate-700">
-                        <span className={`rounded-lg p-1.5 text-white shadow-card transition duration-300 group-hover:scale-110 ${gradFor(r.course_title)}`}><BookOpen className="h-3.5 w-3.5" /></span>
+                        <span className={`rounded-lg p-1.5 text-white shadow-card transition duration-300 ${gradFor(r.course_title)}`}><BookOpen className="h-3.5 w-3.5" /></span>
                         {r.course_title}
                       </span>
                     </td>

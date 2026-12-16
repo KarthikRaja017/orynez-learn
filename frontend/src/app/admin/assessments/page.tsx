@@ -64,16 +64,16 @@ export default function AssessmentsPage() {
   return (
     <Shell admin>
       <FadeIn>
-        <div className="relative mb-7 overflow-hidden rounded-3xl bg-rainbow-soft p-6 ring-1 ring-inset ring-brand-100 shadow-card md:p-7">
+        <div className="relative mb-6 overflow-hidden rounded-2xl bg-rainbow-soft p-5 ring-1 ring-inset ring-brand-100 shadow-card md:p-6">
           <div className="bg-dotgrid pointer-events-none absolute inset-0 opacity-50" aria-hidden />
           <div className="relative flex flex-wrap items-center justify-between gap-4">
             <div className="min-w-0 flex-1 basis-64">
               <p className="gradient-text text-[11px] font-extrabold uppercase tracking-[0.16em]">Content</p>
-              <h1 className="mt-1 font-display text-[28px] font-extrabold leading-tight text-slate-900 md:text-[34px]">Assessments</h1>
+              <h1 className="mt-1 font-display text-2xl font-extrabold leading-tight text-slate-900 md:text-[28px]">Assessments</h1>
               <p className="mt-1.5 max-w-xl text-[15px] leading-relaxed text-slate-600">Reusable MCQ quizzes attached to courses.</p>
               <div className="mt-3.5 flex flex-wrap gap-2"><Badge tone="violet" dot>{rows.length} quizzes</Badge><Badge tone="teal" dot>{rows.reduce((n, a) => n + (a.question_count || 0), 0)} questions</Badge><Badge tone="orange" dot>{totalAttempts} attempts</Badge></div>
             </div>
-            <Float className="hidden shrink-0 sm:block"><QuizArt className="w-40 lg:w-48" /></Float>
+            <Float className="hidden shrink-0 sm:block"><QuizArt className="w-32 lg:w-40" /></Float>
             <ButtonLink href="/admin/assessments/new"><Plus className="h-4 w-4" /> New assessment</ButtonLink>
           </div>
         </div>
@@ -96,7 +96,7 @@ export default function AssessmentsPage() {
         <ErrorState message={error} onRetry={load} />
       ) : rows.length === 0 ? (
         <EmptyState
-          illustration={<Float><QuizArt className="w-full" /></Float>}
+          illustration={<Float><EmptySearchArt className="w-full" /></Float>}
           title="No assessments yet"
           body="Create a quiz with questions, options and a passing score to check what students have learned."
           action={<ButtonLink href="/admin/assessments/new"><Plus className="h-4 w-4" /> New assessment</ButtonLink>}
@@ -109,14 +109,14 @@ export default function AssessmentsPage() {
           action={<Button variant="secondary" onClick={() => setQ("")}>Clear search</Button>}
         />
       ) : (
-        <Stagger className="grid gap-5 md:grid-cols-2">
+        <Stagger className="grid gap-4 md:grid-cols-2">
           {filtered.map((a: any) => (
             <StaggerItem key={a.id} className="min-w-0">
               <Card className="card-hover group flex h-full flex-col overflow-hidden">
                 <div className={`h-1.5 w-full shrink-0 ${gradFor(`${a.id}-${a.title}`)}`} aria-hidden />
                 <div className="flex flex-1 flex-col p-6">
                 <div className="flex items-start gap-4">
-                  <span className={`rounded-2xl p-3 text-white shadow-card transition duration-300 group-hover:scale-110 group-hover:-rotate-3 ${gradFor(a.id)}`}>
+                  <span className={`rounded-2xl p-3 text-white shadow-card transition duration-300 ${gradFor(a.id)}`}>
                     <ClipboardList className="h-6 w-6" />
                   </span>
                   <div className="min-w-0 flex-1">

@@ -188,8 +188,8 @@ export default function QuizPage() {
       <Shell>
         <div aria-busy="true" aria-label="Loading assessment" className="mx-auto max-w-5xl">
           <Skeleton className="mb-4 h-5 w-72" />
-          <Skeleton className="h-72 w-full !rounded-[2rem]" />
-          <Skeleton className="mt-6 h-64 w-full !rounded-3xl" />
+          <Skeleton className="h-72 w-full !rounded-2xl" />
+          <Skeleton className="mt-6 h-64 w-full !rounded-2xl" />
         </div>
       </Shell>
     );
@@ -213,24 +213,24 @@ export default function QuizPage() {
 
         {/* ---------- Intro header ---------- */}
         <FadeIn>
-          <section className="relative overflow-hidden rounded-[2rem] border border-line bg-white shadow-card">
+          <section className="relative overflow-hidden rounded-2xl border border-line bg-white shadow-card">
             <div aria-hidden className="bg-rainbow-soft absolute inset-0" />
             <div aria-hidden className="bg-dotgrid absolute inset-0 opacity-60" />
             <div aria-hidden className="bg-rainbow-gradient absolute inset-x-0 top-0 h-1.5" />
             <div aria-hidden className="absolute -right-16 -top-16 h-52 w-52 rounded-full bg-pink-300/30 blur-3xl" />
             <div aria-hidden className="absolute -bottom-20 left-1/4 h-52 w-52 rounded-full bg-sky-300/30 blur-3xl" />
-            <div className="relative grid items-center gap-6 p-6 sm:p-8 md:grid-cols-[minmax(0,1fr)_240px]">
+            <div className="relative p-5 sm:p-6">
               <div className="min-w-0">
                 <span className="bg-rainbow-gradient inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-extrabold uppercase tracking-wide text-white shadow-glow">
                   <ClipboardList className="h-3.5 w-3.5" /> Assessment
                 </span>
-                <h1 className="mt-4 font-display text-3xl font-extrabold leading-tight tracking-tight text-slate-900 md:text-4xl">
+                <h1 className="mt-3 font-display text-2xl font-extrabold leading-tight tracking-tight text-slate-900 md:text-3xl">
                   {quiz.title}
                 </h1>
                 {quiz.description && (
                   <p className="mt-2.5 max-w-2xl text-[15px] leading-relaxed text-slate-600">{quiz.description}</p>
                 )}
-                <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
                   <MetaTile
                     tone={0}
                     icon={<HelpCircle className="h-4 w-4" />}
@@ -257,9 +257,6 @@ export default function QuizPage() {
                   />
                 </div>
               </div>
-              <Float className="hidden md:block">
-                <QuizArt className="mx-auto w-full max-w-[240px]" />
-              </Float>
             </div>
           </section>
         </FadeIn>
@@ -279,7 +276,7 @@ export default function QuizPage() {
           </FadeIn>
         ) : phase === "intro" ? (
           <FadeIn delay={0.08} className="mt-6">
-            <Card className="card-hover relative overflow-hidden p-6 hover:shadow-lift md:p-7">
+            <Card className="card-hover relative overflow-hidden p-5 hover:shadow-lift md:p-6">
               <div aria-hidden className="bg-rainbow-gradient absolute inset-x-0 top-0 h-1.5" />
               <h2 className="flex items-center gap-2.5 font-display text-lg font-bold text-slate-900">
                 <span className="bg-violet-gradient rounded-2xl p-2 text-white shadow-card"><Flag className="h-5 w-5" /></span>
@@ -336,15 +333,15 @@ export default function QuizPage() {
           </FadeIn>
         ) : phase === "result" && result ? (
           <FadeIn delay={0.05} className="mt-6">
-            <Card className="ring-gradient relative overflow-hidden p-6 md:p-8">
+            <Card className="ring-gradient relative overflow-hidden p-5 md:p-6">
               <div aria-hidden className="bg-rainbow-soft absolute inset-0" />
               {result.passed && <ConfettiBurst />}
               <div className="relative flex flex-col items-center text-center">
                 <Float>
                   {result.passed ? (
-                    <TrophyArt className="w-full max-w-[280px]" />
+                    <TrophyArt className="w-full max-w-[190px]" />
                   ) : (
-                    <QuizArt className="w-full max-w-[280px]" />
+                    <QuizArt className="w-full max-w-[190px]" />
                   )}
                 </Float>
                 <motion.p
@@ -464,7 +461,7 @@ export default function QuizPage() {
                   animate={{ opacity: 1, x: 0 }}
                   exit={{ opacity: 0, x: -32 }}
                   transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                  className="p-5 md:p-7"
+                  className="p-5 md:p-6"
                 >
                   <div className="flex items-start justify-between gap-4">
                     <h2 className="min-w-0 font-display text-xl font-bold leading-snug text-slate-900 md:text-2xl">
@@ -504,7 +501,7 @@ export default function QuizPage() {
                           }`}
                         >
                           <span
-                            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl font-display text-sm font-extrabold text-white shadow-card transition duration-200 group-hover:rotate-6 ${
+                            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl font-display text-sm font-extrabold text-white shadow-card transition duration-200 ${
                               GRADIENTS[oi % GRADIENTS.length]
                             } ${selected ? "scale-110" : ""}`}
                           >

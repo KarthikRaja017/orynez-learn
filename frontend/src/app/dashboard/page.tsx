@@ -77,7 +77,7 @@ function CourseCard({ c }: { c: DashCourse }) {
   return (
     <Link
       href={`/learn/${c.course_id}`}
-      className="card-hover group block h-full overflow-hidden rounded-3xl border border-line bg-white shadow-card hover:shadow-lift"
+      className="card-hover group block h-full overflow-hidden rounded-2xl border border-line bg-white shadow-card hover:shadow-lift"
     >
       <div aria-hidden className={`${grad} h-1.5`} />
       <div className="relative h-40 overflow-hidden">
@@ -93,7 +93,7 @@ function CourseCard({ c }: { c: DashCourse }) {
         <span className={`${grad} absolute bottom-3 right-3 rounded-full px-2.5 py-1 text-xs font-extrabold text-white shadow-card`}>
           {pct}%
         </span>
-        <span className={`${grad} absolute bottom-3 left-3 flex h-10 w-10 items-center justify-center rounded-full text-white shadow-lift transition duration-300 group-hover:scale-110`}>
+        <span className={`${grad} absolute bottom-3 left-3 flex h-10 w-10 items-center justify-center rounded-full text-white shadow-lift transition duration-300`}>
           <Play className="ml-0.5 h-4.5 w-4.5" />
         </span>
       </div>
@@ -157,7 +157,7 @@ export default function StudentDashboard() {
     return (
       <Shell>
         <div aria-busy="true" aria-label="Loading your dashboard" className="space-y-6">
-          <Skeleton tone="light" className="h-56 w-full !rounded-[2rem]" />
+          <Skeleton tone="light" className="h-56 w-full !rounded-2xl" />
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
             {[0, 1, 2, 3].map((i) => (
               <Skeleton key={i} tone="light" className="h-36" />
@@ -180,7 +180,7 @@ export default function StudentDashboard() {
     <Shell>
       {/* ---------- Hero greeting band ---------- */}
       <FadeIn>
-        <section className="ring-gradient relative overflow-hidden rounded-[2rem] shadow-pop">
+        <section className="ring-gradient relative overflow-hidden rounded-2xl shadow-pop">
           <Image
             src={IMAGES.hero}
             alt=""
@@ -190,13 +190,13 @@ export default function StudentDashboard() {
             priority
           />
           <div aria-hidden className="absolute inset-0 bg-rainbow-soft" />
-          <OrbitDecor className="pointer-events-none absolute -right-10 -top-10 w-72 opacity-80" />
-          <div className="relative grid items-center gap-6 p-6 sm:p-8 lg:grid-cols-[1.25fr_1fr] lg:p-10">
+          <OrbitDecor className="pointer-events-none absolute -right-10 -top-10 w-56 opacity-80" />
+          <div className="relative grid items-center gap-5 p-5 sm:p-6 lg:grid-cols-[1.25fr_1fr]">
             <div className="min-w-0">
               <span className="border border-line bg-white shadow-card inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.14em] text-brand-700">
                 <Sparkles className="h-3.5 w-3.5" /> Student portal
               </span>
-              <h1 className="mt-4 font-display text-3xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-4xl">
+              <h1 className="mt-3 font-display text-2xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-3xl">
                 {greeting()}, <span className="gradient-text">{firstName}</span>
               </h1>
               <p className="mt-2.5 max-w-xl leading-relaxed text-slate-600">
@@ -227,7 +227,7 @@ export default function StudentDashboard() {
                 </ButtonLink>
               </div>
             </div>
-            <div className="relative mx-auto hidden w-full max-w-[380px] md:block">
+            <div className="relative mx-auto hidden w-full max-w-[300px] md:block">
               <Float><DashboardArt className="h-auto w-full" /></Float>
             </div>
           </div>
@@ -235,8 +235,8 @@ export default function StudentDashboard() {
       </FadeIn>
 
       {/* ---------- Stat cards ---------- */}
-      <Stagger className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <StaggerItem>
+      <Stagger className="mt-5 grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <StaggerItem className="h-full">
           <StatCard
             tone="light"
             accent="violet"
@@ -246,7 +246,7 @@ export default function StudentDashboard() {
             sub="Assigned to you"
           />
         </StaggerItem>
-        <StaggerItem>
+        <StaggerItem className="h-full">
           <StatCard
             tone="light"
             accent="emerald"
@@ -256,7 +256,7 @@ export default function StudentDashboard() {
             sub="Courses finished"
           />
         </StaggerItem>
-        <StaggerItem>
+        <StaggerItem className="h-full">
           <StatCard
             tone="light"
             accent="blue"
@@ -266,7 +266,7 @@ export default function StudentDashboard() {
             sub="Keep the streak alive"
           />
         </StaggerItem>
-        <StaggerItem>
+        <StaggerItem className="h-full">
           <StatCard
             tone="light"
             accent="amber"
@@ -278,7 +278,7 @@ export default function StudentDashboard() {
         </StaggerItem>
       </Stagger>
 
-      <div className="mt-10 grid items-start gap-8 xl:grid-cols-3">
+      <div className="mt-8 grid items-start gap-6 xl:grid-cols-3">
         {/* ---------- Main column ---------- */}
         <div className="min-w-0 xl:col-span-2">
           <FadeIn delay={0.05}>
@@ -306,7 +306,7 @@ export default function StudentDashboard() {
                 }
               />
             ) : (
-              <Stagger className="grid gap-5 sm:grid-cols-2">
+              <Stagger className="grid gap-4 sm:grid-cols-2">
                 {data.courses.slice(0, 4).map((c) => (
                   <StaggerItem key={c.id}>
                     <CourseCard c={c} />
@@ -322,11 +322,11 @@ export default function StudentDashboard() {
                 title="Recommended for you"
                 sub="More courses picked to extend your learning."
               />
-              <div className="grid gap-5 sm:grid-cols-2">
+              <div className="grid gap-4 sm:grid-cols-2">
                 {data.recommended_courses.map((c) => (
                   <article
                     key={c.id}
-                    className="card-hover group overflow-hidden rounded-3xl border border-line bg-white shadow-card hover:shadow-lift"
+                    className="card-hover group overflow-hidden rounded-2xl border border-line bg-white shadow-card hover:shadow-lift"
                   >
                     <div aria-hidden className={`${courseGradient(c.id + c.title)} h-1.5`} />
                     <div className="relative h-36 overflow-hidden">
@@ -365,7 +365,7 @@ export default function StudentDashboard() {
         </div>
 
         {/* ---------- Side column ---------- */}
-        <div className="min-w-0 space-y-8">
+        <div className="min-w-0 space-y-6">
           <FadeIn delay={0.08}>
             <SectionTitle title="Overall progress" />
             <Card tone="light" className="relative overflow-hidden p-6">
@@ -380,7 +380,7 @@ export default function StudentDashboard() {
                   {data.completed_courses} of {data.total_courses} course
                   {data.total_courses === 1 ? "" : "s"} finished
                 </p>
-                <Float slow className="mt-4 w-32"><CertificateArt className="h-auto w-full" /></Float>
+                <Float slow className="mt-3 w-28"><CertificateArt className="h-auto w-full" /></Float>
                 <div className="mt-5 grid w-full grid-cols-2 gap-2.5">
                   <ButtonLink href="/my-courses" variant="light" size="sm">
                     <BookOpen className="h-4 w-4" /> My courses
@@ -398,7 +398,7 @@ export default function StudentDashboard() {
               <SectionTitle title="Announcements" />
               <div className="space-y-3">
                 {data.announcements.map((a, i) => (
-                  <article key={a.id} className="card-hover flex gap-3.5 rounded-3xl border border-line bg-white p-4 shadow-card hover:shadow-lift">
+                  <article key={a.id} className="card-hover flex gap-3.5 rounded-2xl border border-line bg-white p-4 shadow-card hover:shadow-lift">
                     <span className={`${COURSE_GRADIENTS[i % COURSE_GRADIENTS.length]} flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white shadow-card`}>
                       <Megaphone className="h-5 w-5" />
                     </span>

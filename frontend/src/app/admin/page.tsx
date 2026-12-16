@@ -15,7 +15,7 @@ import {
   Avatar, Badge, ButtonLink, Card, EmptyState, ErrorState, FadeIn,
   ProgressBar, Skeleton, Stagger, StaggerItem, StatCard,
 } from "@/components/ui";
-import { CoursesArt, DashboardArt, EmptyChartArt, Float, StudentsArt } from "@/components/illustrations";
+import { CoursesArt, DashboardArt, EmptyChartArt, Float, ReportsArt, StudentsArt } from "@/components/illustrations";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const GRADS = ["bg-violet-gradient","bg-blue-gradient","bg-teal-gradient","bg-green-gradient","bg-orange-gradient","bg-pink-gradient","bg-rainbow-gradient"];
@@ -83,12 +83,12 @@ export default function AdminDashboard() {
     <Shell admin>
       {/* Hero band */}
       <FadeIn>
-        <div className="relative overflow-hidden rounded-3xl bg-rainbow-soft ring-1 ring-inset ring-brand-100 shadow-card">
+        <div className="relative overflow-hidden rounded-2xl bg-rainbow-soft ring-1 ring-inset ring-brand-100 shadow-card">
           <div className="bg-dotgrid pointer-events-none absolute inset-0 opacity-60" aria-hidden />
-          <div className="relative flex flex-wrap items-center justify-between gap-5 p-6 md:p-8">
+          <div className="relative flex flex-wrap items-center justify-between gap-5 p-5 md:p-6">
             <div className="min-w-0 flex-1 basis-72">
               <p className="gradient-text text-[11px] font-extrabold uppercase tracking-[0.18em]">Admin console</p>
-              <h1 className="mt-1.5 font-display text-3xl font-extrabold leading-tight text-slate-900 md:text-4xl">Admin <span className="gradient-text">Dashboard</span></h1>
+              <h1 className="mt-1.5 font-display text-2xl font-extrabold leading-tight text-slate-900 md:text-[28px]">Admin <span className="gradient-text">Dashboard</span></h1>
               <p className="mt-1.5 max-w-xl text-[15px] leading-relaxed text-slate-600">
                 Everything happening across Orynez Learn, at a glance.
               </p>
@@ -98,7 +98,7 @@ export default function AdminDashboard() {
                 <Badge tone="orange" dot>{d.overall_completion_percent}% overall completion</Badge>
               </div>
             </div>
-            <Float className="hidden shrink-0 md:block"><DashboardArt className="w-52 lg:w-64" /></Float>
+            <Float className="hidden shrink-0 md:block"><DashboardArt className="w-40 lg:w-48" /></Float>
             <div className="flex w-full flex-wrap gap-2.5">
               <ButtonLink href="/admin/courses/new"><Plus className="h-4 w-4" /> New course</ButtonLink>
               <ButtonLink href="/admin/students/new" variant="secondary"><UserPlus className="h-4 w-4 text-teal-600" /> New student</ButtonLink>
@@ -111,14 +111,14 @@ export default function AdminDashboard() {
       {/* Stats */}
       <Stagger className="mt-5 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
         {stats.map((s) => (
-          <StaggerItem key={s.label} className="min-w-0">
+          <StaggerItem key={s.label} className="h-full min-w-0">
             <StatCard label={s.label} value={s.value} sub={s.sub} icon={s.icon} accent={s.accent} spark={s.spark} />
           </StaggerItem>
         ))}
       </Stagger>
 
       {/* Chart + popular */}
-      <div className="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-3 [&>*]:min-w-0">
+      <div className="mt-5 grid grid-cols-1 items-start gap-5 lg:grid-cols-3 [&>*]:min-w-0">
         <FadeIn delay={0.05} className="min-w-0 lg:col-span-2">
           <Card className="p-6">
             <div className="flex flex-wrap items-start justify-between gap-3">
@@ -187,14 +187,14 @@ export default function AdminDashboard() {
                 {d.popular_courses.map((c: any, i: number) => (
                   <Link key={c.id} href={`/admin/courses/${c.id}`}
                     className={`group flex items-center gap-3 rounded-2xl p-2 transition duration-300 hover:-translate-y-0.5 ${HOVERS[i % HOVERS.length]}`}>
-                    <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg font-display text-sm font-extrabold text-white transition group-hover:scale-110 ${gradFor(c.id)}`}>
+                    <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg font-display text-sm font-extrabold text-white transition ${gradFor(c.id)}`}>
                       {i + 1}
                     </span>
                     <span className="h-12 w-16 shrink-0 overflow-hidden rounded-xl ring-1 ring-line">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={c.thumbnail_url || courseImage(c.id)} alt=""
                         onError={(e) => { e.currentTarget.src = courseImage(c.id); }}
-                        className="h-full w-full object-cover transition duration-500 group-hover:scale-110" />
+                        className="h-full w-full object-cover transition duration-500" />
                     </span>
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-bold text-slate-800">{c.title}</p>
@@ -238,7 +238,7 @@ export default function AdminDashboard() {
                 {d.recent_students.map((s: any, i: number) => (
                   <li key={s.id}>
                     <Link href={`/admin/students/${s.id}`} className={`group flex items-center gap-3 rounded-xl px-2 py-3 transition duration-300 ${HOVERS[i % HOVERS.length]}`}>
-                      <Avatar name={s.full_name} size={40} className="transition duration-300 group-hover:scale-110" />
+                      <Avatar name={s.full_name} size={40} className="transition duration-300" />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-sm font-bold text-slate-800">{s.full_name}</span>
                         <span className="block truncate text-[13px] text-slate-500">{s.email}</span>
@@ -258,7 +258,7 @@ export default function AdminDashboard() {
             {d.recent_activity.length === 0 ? (
               <div className="mt-5">
                 <EmptyState
-                  illustration={<Float slow><EmptyChartArt className="w-full" /></Float>}
+                  illustration={<Float slow><ReportsArt className="w-full" /></Float>}
                   title="No learning activity yet"
                   body="Episode completions and other student activity will appear here as learning begins."
                 />

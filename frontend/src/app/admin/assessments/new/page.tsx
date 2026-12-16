@@ -164,7 +164,6 @@ export default function NewAssessmentPage() {
         eyebrow="Content"
         title="New assessment"
         subtitle="Build an MCQ quiz — mark one correct option per question and set the pass mark."
-        actions={<Float className="hidden md:block"><QuizArt className="w-32" /></Float>}
       />
 
       {error ? (
@@ -210,7 +209,7 @@ export default function NewAssessmentPage() {
                   <div className={`h-1.5 w-full ${GRADS[qi % GRADS.length]}`} aria-hidden />
                   <div className="p-6">
                   <div className="flex flex-wrap items-center gap-3">
-                    <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl font-display text-sm font-extrabold text-white shadow-glow transition hover:scale-110 ${GRADS[qi % GRADS.length]}`}>
+                    <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl font-display text-sm font-extrabold text-white shadow-glow transition ${GRADS[qi % GRADS.length]}`}>
                       {qi + 1}
                     </span>
                     <h2 className="font-display text-base font-bold text-slate-900">Question {qi + 1}</h2>
@@ -366,7 +365,7 @@ export default function NewAssessmentPage() {
                 </div>
               </Card>
               <Card className="bg-rainbow-soft p-5">
-                <Float><QuizArt className="mx-auto mb-2 w-36" /></Float>
+                <Float><QuizArt className="mx-auto mb-2 w-32" /></Float>
                 <p className="text-sm leading-relaxed text-slate-600">
                   Every question needs text, at least two filled options and exactly one correct answer.
                   Students must score at least <b className="text-slate-700">{form.passing_percent || "—"}%</b> to pass.

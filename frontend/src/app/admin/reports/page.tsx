@@ -84,16 +84,16 @@ export default function ReportsPage() {
   return (
     <Shell admin>
       <FadeIn>
-        <div className="relative mb-7 overflow-hidden rounded-3xl bg-rainbow-soft p-6 ring-1 ring-inset ring-brand-100 shadow-card md:p-7">
+        <div className="relative mb-6 overflow-hidden rounded-2xl bg-rainbow-soft p-5 ring-1 ring-inset ring-brand-100 shadow-card md:p-6">
           <div className="bg-dotgrid pointer-events-none absolute inset-0 opacity-50" aria-hidden />
           <div className="relative flex flex-wrap items-center justify-between gap-4">
             <div className="min-w-0 flex-1 basis-64">
               <p className="gradient-text text-[11px] font-extrabold uppercase tracking-[0.16em]">Insights</p>
-              <h1 className="mt-1 font-display text-[28px] font-extrabold leading-tight text-slate-900 md:text-[34px]">Reports &amp; Analytics</h1>
+              <h1 className="mt-1 font-display text-2xl font-extrabold leading-tight text-slate-900 md:text-[28px]">Reports &amp; Analytics</h1>
               <p className="mt-1.5 max-w-xl text-[15px] leading-relaxed text-slate-600">Student and course performance, with Excel, CSV and PDF export.</p>
               <div className="mt-3.5 flex flex-wrap gap-2"><Badge tone="violet" dot>{students.length} students</Badge><Badge tone="teal" dot>{courses.length} courses</Badge><Badge tone="orange" dot>{avgCompletion}% average completion</Badge></div>
             </div>
-            <Float className="hidden shrink-0 sm:block"><ReportsArt className="w-40 lg:w-48" /></Float>
+            <Float className="hidden shrink-0 sm:block"><ReportsArt className="w-32 lg:w-40" /></Float>
             
           </div>
         </div>
@@ -145,11 +145,11 @@ export default function ReportsPage() {
       ) : tab === "students" ? (
         <FadeIn>
           <Stagger className="mb-6 grid gap-4 sm:grid-cols-3">
-            <StaggerItem><StatCard label="Students in report" value={students.length}
+            <StaggerItem className="h-full"><StatCard label="Students in report" value={students.length}
               sub={`${activeStudents} active`} accent="violet" icon={<Users className="h-5 w-5" />} /></StaggerItem>
-            <StaggerItem><StatCard label="Episodes completed" value={totalEpisodesDone}
+            <StaggerItem className="h-full"><StatCard label="Episodes completed" value={totalEpisodesDone}
               sub="across these students" accent="emerald" icon={<PlayCircle className="h-5 w-5" />} /></StaggerItem>
-            <StaggerItem><StatCard label="Course enrollments" value={students.reduce((sum, s) => sum + (s.enrolled_courses || 0), 0)}
+            <StaggerItem className="h-full"><StatCard label="Course enrollments" value={students.reduce((sum, s) => sum + (s.enrolled_courses || 0), 0)}
               sub="total across these students" accent="blue" icon={<BookOpen className="h-5 w-5" />} /></StaggerItem>
           </Stagger>
 
@@ -178,7 +178,7 @@ export default function ReportsPage() {
                     <tr key={s.id || s.email} className={`group ${trClass()} ${HOVERS[i % HOVERS.length]}`}>
                       <td className={tdClass}>
                         <span className="flex items-center gap-3">
-                          <Avatar name={s.full_name || "?"} size={36} className="transition duration-300 group-hover:scale-110" />
+                          <Avatar name={s.full_name || "?"} size={36} className="transition duration-300" />
                           <span className="font-bold text-slate-800">{s.full_name}</span>
                         </span>
                       </td>
@@ -202,11 +202,11 @@ export default function ReportsPage() {
       ) : (
         <FadeIn>
           <Stagger className="mb-6 grid gap-4 sm:grid-cols-3">
-            <StaggerItem><StatCard label="Courses in report" value={courses.length}
+            <StaggerItem className="h-full"><StatCard label="Courses in report" value={courses.length}
               sub={`${totalEnrolled} total enrollments`} accent="violet" icon={<BookOpen className="h-5 w-5" />} /></StaggerItem>
-            <StaggerItem><StatCard label="Students completed" value={totalCompleted}
+            <StaggerItem className="h-full"><StatCard label="Students completed" value={totalCompleted}
               sub="finished a course" accent="emerald" icon={<Award className="h-5 w-5" />} /></StaggerItem>
-            <StaggerItem><StatCard label="Average completion rate" value={<><CountUp value={avgCompletion} />%</>}
+            <StaggerItem className="h-full"><StatCard label="Average completion rate" value={<><CountUp value={avgCompletion} />%</>}
               sub="across these courses" accent="amber" icon={<BarChart3 className="h-5 w-5" />} /></StaggerItem>
           </Stagger>
 
