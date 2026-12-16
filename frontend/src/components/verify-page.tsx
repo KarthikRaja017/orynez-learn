@@ -1,69 +1,265 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
-import { BadgeCheck, ShieldAlert, Search } from "lucide-react";
+import {
+  Award, BadgeCheck, BookOpen, CalendarDays, Hash, Lock, Search,
+  ShieldAlert, ShieldCheck, User,
+} from "lucide-react";
+import { fmtDate } from "@/lib/api";
 import { IMAGES } from "@/lib/images";
-import { Button } from "@/components/ui";
+import { Logo } from "@/components/layout";
+import { Avatar, Button, ButtonLink, FadeIn } from "@/components/ui";
+import { EmptyCertArt, OrbitDecor, SuccessArt, TrophyArt } from "@/components/illustrations";
+
+type VerifyResult = {
+  student_name: string;
+  course_title: string;
+  completion_percent: number;
+  issued_at: string;
+};
 
 export default function VerifyPage({ initialId = "" }: { initialId?: string }) {
-  
   const [id, setId] = useState(initialId);
-  const [result, setResult] = useState<any>(null);
+  const [result, setResult] = useState<VerifyResult | null>(null);
   const [error, setError] = useState("");
   const [checked, setChecked] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const autoRan = useRef(false);
 
-  async function verify(e?: React.FormEvent) {
-    e?.preventDefault();
-    setError(""); setResult(null);
-    try {
-      const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
-      const r = await fetch(`${API}/api/public/certificates/verify/${encodeURIComponent(id.trim())}`);
-      const j = await r.json();
-      if (!r.ok) throw new Error("Certificate not found");
-      setResult(j.data);
-    } catch { setError("No certificate matches that ID. Check the ID and try again."); }
-    setChecked(true);
-  }
-  useEffect(() => { if (initialId) verify(); }, []);
+  const verify = useCallback(
+    async (e?: React.FormEvent) => {
+      e?.preventDefault();
+      const certId = id.trim();
+      if (!certId) {
+        setError("Enter a certificate ID to verify it.");
+        setResult(null);
+        setChecked(true);
+        return;
+      }
+      setBusy(true);
+      setError("");
+      setResult(null);
+      try {
+        const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+        const r = await fetch(
+          `${API}/api/public/certificates/verify/${encodeURIComponent(certId)}`,
+        );
+        const j = await r.json();
+        if (!r.ok) throw new Error("Certificate not found");
+        setResult(j.data as VerifyResult);
+      } catch {
+        setError("No certificate matches that ID. Check the ID and try again.");
+      } finally {
+        setBusy(false);
+        setChecked(true);
+      }
+    },
+    [id],
+  );
+
+  useEffect(() => {
+    if (initialId && !autoRan.current) {
+      autoRan.current = true;
+      void verify();
+    }
+    // Auto-verify once on mount when an ID arrives in the URL.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
-    <div className="min-h-screen bg-[#0b1020] text-white">
-      <header className="mx-auto flex max-w-5xl items-center justify-between px-6 py-5">
-        <Link href="/"><Image src="/brand_assets/orynez-learn-logo.png" alt="Orynez Learn" width={170} height={54} className="h-11 w-auto" /></Link>
-        <Link href="/login" className="rounded-xl bg-violet-600 px-5 py-2.5 text-sm font-bold">Sign in</Link>
-      </header>
-      <main className="mx-auto max-w-3xl px-6 py-10">
-        <div className="relative overflow-hidden rounded-3xl">
-          <Image src={IMAGES.graduation} alt="Graduation" width={1200} height={500} className="h-48 w-full object-cover" />
-          <div className="absolute inset-0 bg-black/50" />
-          <h1 className="absolute bottom-5 left-6 text-3xl font-extrabold">Verify a certificate</h1>
+    <div className="bg-portal relative min-h-screen overflow-x-clip text-white">
+      <div aria-hidden className="bg-dotgrid pointer-events-none fixed inset-0 opacity-40" />
+
+      <header className="relative border-b border-white/10 bg-ink-900/70 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+          <Logo className="h-10 sm:h-11" />
+          <ButtonLink href="/login" size="sm" className="sm:!px-5 sm:!py-2.5 sm:!text-sm">
+            Sign in
+          </ButtonLink>
         </div>
-        <form onSubmit={verify} className="mt-6 flex gap-2">
-          <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            <input value={id} onChange={(e) => setId(e.target.value)} placeholder="Enter certificate ID, e.g. OL-2026-ABC123"
-              className="w-full rounded-xl border border-white/15 bg-white/5 py-3 pl-9 pr-3 text-sm outline-none placeholder:text-slate-500 focus:border-violet-400" />
+      </header>
+
+      <main className="relative mx-auto max-w-3xl px-4 pb-20 pt-8 sm:px-6 sm:pt-12">
+        {/* ---------- Hero banner ---------- */}
+        <FadeIn>
+          <div className="ring-gradient relative overflow-hidden rounded-[2rem] shadow-pop">
+            <Image
+              src={IMAGES.graduation}
+              alt=""
+              fill
+              sizes="(max-width: 768px) 100vw, 768px"
+              className="object-cover opacity-40"
+              priority
+            />
+            <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-ink-900/95 via-ink-900/75 to-brand-900/40" />
+            <OrbitDecor className="pointer-events-none absolute -right-8 -top-8 w-56 opacity-70" />
+            <div className="relative flex items-center justify-between gap-4 p-7 sm:p-10">
+              <div className="min-w-0">
+                <span className="glass inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.14em] text-emerald-300">
+                  <ShieldCheck className="h-3.5 w-3.5" /> Public verification
+                </span>
+                <h1 className="mt-4 font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
+                  Verify a <span className="gradient-text">certificate</span>
+                </h1>
+                <p className="mt-2.5 max-w-md text-[15px] leading-relaxed text-slate-300">
+                  Enter the unique ID printed on an Orynez Learn certificate to confirm
+                  it was genuinely issued.
+                </p>
+              </div>
+              <div className="hidden w-40 shrink-0 sm:block">
+                <TrophyArt className="animate-float h-auto w-full" />
+              </div>
+            </div>
           </div>
-          <Button type="submit">Verify</Button>
-        </form>
+        </FadeIn>
+
+        {/* ---------- Search card ---------- */}
+        <FadeIn delay={0.08}>
+          <form onSubmit={verify} className="glass-strong mt-6 rounded-[2rem] p-5 shadow-lift sm:p-6">
+            <label htmlFor="cert-id" className="text-sm font-bold text-slate-200">
+              Certificate ID
+            </label>
+            <div className="mt-2 flex flex-col gap-2.5 sm:flex-row">
+              <div className="relative flex-1">
+                <Hash className="pointer-events-none absolute left-3.5 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-slate-400" />
+                <input
+                  id="cert-id"
+                  value={id}
+                  onChange={(e) => setId(e.target.value)}
+                  placeholder="e.g. OL-2026-ABC123"
+                  autoComplete="off"
+                  spellCheck={false}
+                  aria-label="Certificate ID"
+                  className="w-full rounded-xl border border-white/15 bg-white/[0.06] py-3 pl-11 pr-3.5 font-mono text-sm font-semibold tracking-wide text-white outline-none transition placeholder:font-sans placeholder:text-slate-500 focus:border-brand-400 focus:bg-white/[0.09] focus:ring-4 focus:ring-brand-500/20"
+                />
+              </div>
+              <Button type="submit" size="lg" loading={busy} className="shrink-0">
+                {!busy && <Search className="h-4.5 w-4.5" />}
+                {busy ? "Verifying…" : "Verify"}
+              </Button>
+            </div>
+            <p className="mt-3 flex items-center gap-1.5 text-[13px] text-slate-400">
+              <Lock className="h-3.5 w-3.5 shrink-0" />
+              Verification shows only the certificate facts — no student account
+              information is exposed.
+            </p>
+          </form>
+        </FadeIn>
+
+        {/* ---------- Result: valid ---------- */}
         {checked && result && (
-          <div className="mt-6 rounded-3xl border border-emerald-400/40 bg-emerald-500/10 p-6">
-            <div className="flex items-center gap-3"><BadgeCheck className="h-10 w-10 text-emerald-400" /><div><p className="text-lg font-extrabold text-emerald-300">Valid certificate</p><p className="text-sm text-slate-300">Issued by Orynez Learn</p></div></div>
-            <dl className="mt-5 space-y-2 text-sm">
-              <div className="flex justify-between border-b border-white/10 pb-2"><dt className="text-slate-400">Recipient</dt><dd className="font-bold">{result.student_name}</dd></div>
-              <div className="flex justify-between border-b border-white/10 pb-2"><dt className="text-slate-400">Course</dt><dd className="font-bold">{result.course_title}</dd></div>
-              <div className="flex justify-between border-b border-white/10 pb-2"><dt className="text-slate-400">Completion</dt><dd className="font-bold">{result.completion_percent}%</dd></div>
-              <div className="flex justify-between"><dt className="text-slate-400">Issued</dt><dd className="font-bold">{new Date(result.issued_at).toLocaleDateString("en-IN")}</dd></div>
-            </dl>
-          </div>
+          <FadeIn delay={0.05}>
+            <section
+              aria-live="polite"
+              className="relative mt-6 overflow-hidden rounded-[2rem] border border-emerald-400/40 bg-emerald-500/[0.08] p-6 shadow-lift sm:p-8"
+            >
+              <div aria-hidden className="absolute -right-10 -top-10 h-44 w-44 rounded-full bg-emerald-400/15 blur-3xl" />
+              <div className="relative flex flex-wrap items-center gap-4">
+                <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 text-white shadow-lift">
+                  <BadgeCheck className="h-8 w-8" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <h2 className="font-display text-2xl font-extrabold text-emerald-300">
+                    Valid certificate
+                  </h2>
+                  <p className="text-sm text-slate-300">
+                    This certificate was issued by Orynez Learn.
+                  </p>
+                </div>
+                <div className="hidden w-28 shrink-0 md:block">
+                  <SuccessArt className="h-auto w-full" />
+                </div>
+              </div>
+
+              <dl className="relative mt-7 grid gap-3 sm:grid-cols-2">
+                <div className="glass rounded-2xl p-4">
+                  <dt className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.12em] text-slate-400">
+                    <User className="h-3.5 w-3.5" /> Recipient
+                  </dt>
+                  <dd className="mt-2 flex items-center gap-2.5">
+                    <Avatar name={result.student_name} size={34} />
+                    <span className="min-w-0 truncate font-display text-lg font-bold">
+                      {result.student_name}
+                    </span>
+                  </dd>
+                </div>
+                <div className="glass rounded-2xl p-4">
+                  <dt className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.12em] text-slate-400">
+                    <BookOpen className="h-3.5 w-3.5" /> Course
+                  </dt>
+                  <dd className="mt-2 font-display text-lg font-bold leading-snug">
+                    {result.course_title}
+                  </dd>
+                </div>
+                <div className="glass rounded-2xl p-4">
+                  <dt className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.12em] text-slate-400">
+                    <Award className="h-3.5 w-3.5" /> Completion
+                  </dt>
+                  <dd className="mt-2 font-display text-lg font-bold">
+                    {Math.round(result.completion_percent)}%
+                    <span className="ml-2 text-sm font-semibold text-emerald-300">of the course</span>
+                  </dd>
+                </div>
+                <div className="glass rounded-2xl p-4">
+                  <dt className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.12em] text-slate-400">
+                    <CalendarDays className="h-3.5 w-3.5" /> Issued
+                  </dt>
+                  <dd className="mt-2 font-display text-lg font-bold">{fmtDate(result.issued_at)}</dd>
+                </div>
+              </dl>
+
+              <p className="relative mt-5 break-all text-center font-mono text-xs tracking-wide text-slate-400">
+                Certificate ID · {id.trim()}
+              </p>
+            </section>
+          </FadeIn>
         )}
-        {checked && error && (
-          <div className="mt-6 flex items-center gap-3 rounded-3xl border border-rose-400/40 bg-rose-500/10 p-6">
-            <ShieldAlert className="h-8 w-8 text-rose-400" /><p className="text-sm font-medium text-rose-200">{error}</p>
-          </div>
+
+        {/* ---------- Result: invalid ---------- */}
+        {checked && !result && error && (
+          <FadeIn delay={0.05}>
+            <section
+              role="alert"
+              className="mt-6 flex flex-col items-center rounded-[2rem] border border-rose-400/40 bg-rose-500/[0.08] px-6 py-10 text-center shadow-lift"
+            >
+              <div className="w-full max-w-[220px]">
+                <EmptyCertArt className="h-auto w-full" />
+              </div>
+              <span className="mt-2 flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-500/20 text-rose-300 ring-1 ring-inset ring-rose-400/30">
+                <ShieldAlert className="h-6 w-6" />
+              </span>
+              <h2 className="mt-4 font-display text-xl font-extrabold text-rose-200">
+                Certificate not verified
+              </h2>
+              <p className="mt-1.5 max-w-md text-sm leading-relaxed text-rose-100/80">{error}</p>
+            </section>
+          </FadeIn>
         )}
-        <p className="mt-6 text-center text-xs text-slate-500">Verification shows only the certificate facts — no student account information is exposed.</p>
+
+        {/* ---------- How it works strip ---------- */}
+        {!checked && (
+          <FadeIn delay={0.16}>
+            <div className="mt-6 grid gap-4 sm:grid-cols-3">
+              {[
+                { icon: Hash, title: "Find the ID", body: "It is printed on the certificate, below the completion date." },
+                { icon: Search, title: "Enter & verify", body: "Paste the ID above — no account or sign-in is needed." },
+                { icon: BadgeCheck, title: "See the facts", body: "Recipient, course, completion and issue date, straight from our records." },
+              ].map((s) => (
+                <div key={s.title} className="glass card-hover rounded-3xl p-5">
+                  <span className="bg-brand-gradient-soft inline-flex rounded-2xl p-2.5 text-brand-300 ring-1 ring-inset ring-white/10">
+                    <s.icon className="h-5 w-5" />
+                  </span>
+                  <h2 className="mt-3 font-display text-base font-bold">{s.title}</h2>
+                  <p className="mt-1 text-sm leading-relaxed text-slate-400">{s.body}</p>
+                </div>
+              ))}
+            </div>
+          </FadeIn>
+        )}
+
+        <p className="mt-10 text-center text-xs text-slate-500">
+          Orynez Learn · Learn. Grow. Achieve. · Powered by Orynez
+        </p>
       </main>
     </div>
   );
