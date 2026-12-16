@@ -22,10 +22,10 @@ export function useToast(): ToastApi {
   return useContext(ToastContext);
 }
 
-const KIND_STYLE: Record<ToastKind, { icon: typeof CheckCircle2; ring: string; iconColor: string }> = {
-  success: { icon: CheckCircle2, ring: "border-emerald-400/40", iconColor: "text-emerald-400" },
-  error: { icon: AlertCircle, ring: "border-rose-400/40", iconColor: "text-rose-400" },
-  info: { icon: Info, ring: "border-sky-400/40", iconColor: "text-sky-400" },
+const KIND_STYLE: Record<ToastKind, { icon: typeof CheckCircle2; bar: string; tile: string }> = {
+  success: { icon: CheckCircle2, bar: "bg-green-gradient", tile: "bg-emerald-50 text-emerald-600 ring-emerald-100" },
+  error: { icon: AlertCircle, bar: "bg-pink-gradient", tile: "bg-rose-50 text-rose-600 ring-rose-100" },
+  info: { icon: Info, bar: "bg-blue-gradient", tile: "bg-sky-50 text-sky-600 ring-sky-100" },
 };
 
 export function ToastProvider({ children }: { children: ReactNode }) {
@@ -59,22 +59,25 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               <motion.div
                 key={t.id}
                 layout
-                initial={{ opacity: 0, y: 16, scale: 0.97 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: 8, scale: 0.97 }}
-                transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-                className={`pointer-events-auto flex items-start gap-3 rounded-2xl border bg-[#0d1230]/95 p-4 shadow-pop backdrop-blur-xl ${s.ring}`}
+                initial={{ opacity: 0, x: 64, scale: 0.96 }}
+                animate={{ opacity: 1, x: 0, scale: 1 }}
+                exit={{ opacity: 0, x: 48, scale: 0.96 }}
+                transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                className="pointer-events-auto relative flex items-start gap-3 overflow-hidden rounded-2xl border border-line bg-white/95 p-4 pl-5 shadow-pop backdrop-blur-xl"
                 role="status"
               >
-                <Icon className={`mt-0.5 h-5 w-5 shrink-0 ${s.iconColor}`} />
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-bold text-white">{t.title}</p>
-                  {t.body && <p className="mt-0.5 text-sm leading-snug text-slate-300">{t.body}</p>}
+                <span aria-hidden className={`absolute inset-y-0 left-0 w-1.5 ${s.bar}`} />
+                <span className={`rounded-xl p-2 ring-1 ring-inset ${s.tile}`}>
+                  <Icon className="h-5 w-5 shrink-0" />
+                </span>
+                <div className="min-w-0 flex-1 pt-1">
+                  <p className="text-sm font-bold text-slate-900">{t.title}</p>
+                  {t.body && <p className="mt-0.5 text-sm leading-snug text-slate-500">{t.body}</p>}
                 </div>
                 <button
                   onClick={() => setToasts((x) => x.filter((y) => y.id !== t.id))}
                   aria-label="Dismiss notification"
-                  className="rounded-lg p-1 text-slate-400 transition hover:bg-white/10 hover:text-white"
+                  className="rounded-lg p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
                 >
                   <X className="h-4 w-4" />
                 </button>

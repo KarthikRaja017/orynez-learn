@@ -267,7 +267,7 @@ export default function BulkUploadPage() {
             )}
           </div>
 
-          <div className="space-y-4 lg:sticky lg:top-24">
+          <div className="min-w-0 space-y-4 lg:sticky lg:top-24">
             <Card className="p-5">
               <h2 className="font-display font-bold text-slate-900">File format</h2>
               <p className="mt-1.5 text-sm leading-relaxed text-slate-500">

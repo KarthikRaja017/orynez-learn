@@ -1,14 +1,14 @@
 "use client";
 import { ReactNode, useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, animate, useInView, useReducedMotion } from "framer-motion";
 import {
   X, Loader2, Search, Eye, EyeOff, ChevronLeft, ChevronRight, AlertTriangle,
 } from "lucide-react";
 
 /* ============================================================
    ORYNEZ LEARN — UI primitives
-   tone="light" → admin / light surfaces · tone="dark" → student portal
+   Light white theme everywhere; tone="dark" is kept as a legacy alias and renders the same bright surfaces
    Add/edit flows are full PAGES — there is intentionally no Modal here.
    ConfirmDialog exists only for destructive-action confirmation.
    ============================================================ */
@@ -16,6 +16,24 @@ import {
 export type Tone = "light" | "dark";
 
 const cx = (...parts: unknown[]) => parts.filter(Boolean).join(" ");
+
+/** Animated number counter — counts up when scrolled into view. */
+export function CountUp({ value, suffix = "", className = "" }: { value: number; suffix?: string; className?: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const inView = useInView(ref, { once: true, margin: "-40px" });
+  const reduce = useReducedMotion();
+  const [display, setDisplay] = useState(reduce ? value : 0);
+  useEffect(() => {
+    if (!inView) return;
+    if (reduce) { setDisplay(value); return; }
+    const controls = animate(0, value, {
+      duration: 1.1, ease: [0.22, 1, 0.36, 1],
+      onUpdate: (v) => setDisplay(Math.round(v)),
+    });
+    return () => controls.stop();
+  }, [inView, value, reduce]);
+  return <span ref={ref} className={className}>{display.toLocaleString("en-IN")}{suffix}</span>;
+}
 
 /* ---------------- Motion helpers ---------------- */
 
@@ -73,8 +91,8 @@ const BUTTON_STYLES: Record<ButtonVariant, string> = {
     "bg-white border border-line text-slate-800 shadow-card hover:border-brand-300 hover:text-brand-700",
   ghost: "text-slate-600 hover:bg-slate-100 hover:text-slate-900",
   danger: "bg-rose-600 text-white shadow-sm hover:bg-rose-500 active:bg-rose-700",
-  light: "bg-white/10 text-white border border-white/20 backdrop-blur hover:bg-white/20",
-  "dark-ghost": "text-slate-300 hover:bg-white/10 hover:text-white",
+  light: "bg-white text-brand-700 border border-brand-200 shadow-card hover:border-brand-400 hover:text-brand-800",
+  "dark-ghost": "text-slate-600 hover:bg-slate-100 hover:text-slate-900",
 };
 const BUTTON_SIZES: Record<ButtonSize, string> = {
   sm: "px-3 py-1.5 text-xs rounded-lg gap-1.5",
@@ -98,8 +116,8 @@ export function Button({
       title={title}
       aria-label={ariaLabel}
       className={cx(
-        "inline-flex select-none items-center justify-center font-bold transition-all duration-200",
-        "disabled:cursor-not-allowed disabled:opacity-50",
+        "inline-flex select-none items-center justify-center font-bold transition-all duration-200 hover:-translate-y-px active:translate-y-0 active:scale-[0.97]",
+        "disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0",
         BUTTON_STYLES[variant],
         BUTTON_SIZES[size],
         className,
@@ -145,7 +163,7 @@ export function Card({
         "rounded-3xl",
         tone === "light"
           ? "border border-line bg-white shadow-card"
-          : "glass text-white",
+          : "glass text-slate-900",
         className,
       )}
     >
@@ -191,15 +209,13 @@ export function Avatar({
 /* ---------------- Form fields ---------------- */
 
 const fieldLabel = (tone: Tone) =>
-  cx("mb-1.5 flex items-center gap-1 text-sm font-bold", tone === "dark" ? "text-slate-200" : "text-slate-700");
+  cx("mb-1.5 flex items-center gap-1 text-sm font-bold", "text-slate-700");
 
 const inputBase = (tone: Tone, error?: string) =>
   cx(
     "w-full rounded-xl px-3.5 py-2.5 text-sm font-medium outline-none transition",
-    tone === "dark"
-      ? "border border-white/15 bg-white/[0.06] text-white placeholder:text-slate-500 focus:border-brand-400 focus:bg-white/[0.09] focus:ring-4 focus:ring-brand-500/20"
-      : "border border-line bg-white text-slate-900 placeholder:text-slate-400 shadow-[inset_0_1px_2px_rgba(16,24,64,0.04)] focus:border-brand-400 focus:ring-4 focus:ring-brand-100",
-    error && (tone === "dark" ? "!border-rose-400/70 focus:!ring-rose-500/20" : "!border-rose-300 focus:!ring-rose-100"),
+    "border border-line bg-white text-slate-900 placeholder:text-slate-400 shadow-[inset_0_1px_2px_rgba(16,24,64,0.04)] focus:border-brand-400 focus:ring-4 focus:ring-brand-100",
+    error && "!border-rose-300 focus:!ring-rose-100",
   );
 
 export function Field({
@@ -220,7 +236,7 @@ export function Field({
       {error ? (
         <p role="alert" className="mt-1.5 text-[13px] font-semibold text-rose-500">{error}</p>
       ) : hint ? (
-        <p className={cx("mt-1.5 text-[13px]", tone === "dark" ? "text-slate-400" : "text-slate-500")}>{hint}</p>
+        <p className={cx("mt-1.5 text-[13px]", "text-slate-500")}>{hint}</p>
       ) : null}
     </div>
   );
@@ -268,7 +284,7 @@ export function PasswordInput({
           aria-label={show ? "Hide password" : "Show password"}
           className={cx(
             "absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-1.5 transition",
-            tone === "dark" ? "text-slate-400 hover:bg-white/10 hover:text-white" : "text-slate-400 hover:bg-slate-100 hover:text-slate-700",
+            "text-slate-400 hover:bg-slate-100 hover:text-slate-700",
           )}
         >
           {show ? <EyeOff className="h-4.5 w-4.5" /> : <Eye className="h-4.5 w-4.5" />}
@@ -325,21 +341,19 @@ export function Switch({
       onClick={() => onChange(!checked)}
       className={cx(
         "flex w-full items-center justify-between gap-4 rounded-2xl border px-4 py-3 text-left transition",
-        tone === "dark"
-          ? "border-white/12 bg-white/[0.05] hover:bg-white/[0.08]"
-          : "border-line bg-white hover:border-brand-200",
+"border-line bg-white hover:border-brand-200",
       )}
     >
       <span>
-        <span className={cx("block text-sm font-bold", tone === "dark" ? "text-white" : "text-slate-800")}>{label}</span>
+        <span className={cx("block text-sm font-bold", "text-slate-800")}>{label}</span>
         {description && (
-          <span className={cx("mt-0.5 block text-[13px]", tone === "dark" ? "text-slate-400" : "text-slate-500")}>{description}</span>
+          <span className={cx("mt-0.5 block text-[13px]", "text-slate-500")}>{description}</span>
         )}
       </span>
       <span
         className={cx(
           "relative h-6.5 w-12 shrink-0 rounded-full transition-colors duration-200",
-          checked ? "bg-brand-gradient" : tone === "dark" ? "bg-white/15" : "bg-slate-200",
+          checked ? "bg-brand-gradient" : "bg-slate-200",
         )}
       >
         <span
@@ -387,7 +401,7 @@ export function Badge({
   children, tone = "slate", dot = false,
 }: {
   children: ReactNode;
-  tone?: "slate" | "green" | "violet" | "amber" | "rose" | "blue" | "dark";
+  tone?: "slate" | "green" | "violet" | "amber" | "rose" | "blue" | "dark" | "teal" | "pink" | "orange";
   dot?: boolean;
 }) {
   const tones: Record<string, string> = {
@@ -397,11 +411,15 @@ export function Badge({
     amber: "bg-amber-50 text-amber-800 ring-amber-200",
     rose: "bg-rose-50 text-rose-700 ring-rose-200",
     blue: "bg-sky-50 text-sky-700 ring-sky-200",
-    dark: "bg-white/10 text-slate-200 ring-white/20",
+    dark: "bg-slate-100 text-slate-700 ring-slate-200",
+    teal: "bg-teal-50 text-teal-700 ring-teal-200",
+    pink: "bg-pink-50 text-pink-700 ring-pink-200",
+    orange: "bg-orange-50 text-orange-700 ring-orange-200",
   };
   const dots: Record<string, string> = {
     slate: "bg-slate-400", green: "bg-emerald-500", violet: "bg-brand-500",
     amber: "bg-amber-500", rose: "bg-rose-500", blue: "bg-sky-500", dark: "bg-slate-300",
+    teal: "bg-teal-500", pink: "bg-pink-500", orange: "bg-orange-500",
   };
   return (
     <span className={cx("inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold ring-1 ring-inset", tones[tone])}>
@@ -421,13 +439,13 @@ export function ProgressBar({
       aria-valuenow={Math.round(pct)}
       aria-valuemin={0}
       aria-valuemax={100}
-      className={cx("w-full overflow-hidden rounded-full", height, tone === "dark" ? "bg-white/12" : "bg-slate-100", className)}
+      className={cx("w-full overflow-hidden rounded-full", height, "bg-slate-100", className)}
     >
       <motion.div
         initial={{ width: 0 }}
         animate={{ width: `${pct}%` }}
         transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-        className="progress-stripes h-full rounded-full bg-gradient-to-r from-brand-600 via-brand-500 to-accent-500"
+        className="progress-stripes h-full rounded-full bg-gradient-to-r from-brand-600 via-fuchsia-500 to-orange-400"
       />
     </div>
   );
@@ -447,11 +465,11 @@ export function ProgressRing({
         <defs>
           <linearGradient id={gid} x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stopColor="#8b5cf6" />
-            <stop offset="100%" stopColor="#38bdf8" />
+            <stop offset="55%" stopColor="#ec4899" /><stop offset="100%" stopColor="#f97316" />
           </linearGradient>
         </defs>
         <circle cx={size / 2} cy={size / 2} r={r} fill="none"
-          stroke={tone === "dark" ? "rgba(255,255,255,0.12)" : "#e8eaf4"} strokeWidth={stroke} />
+          stroke="#e8eaf4" strokeWidth={stroke} />
         <motion.circle
           cx={size / 2} cy={size / 2} r={r} fill="none"
           stroke={`url(#${gid})`} strokeWidth={stroke} strokeLinecap="round"
@@ -462,11 +480,11 @@ export function ProgressRing({
         />
       </svg>
       <span className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className={cx("font-display font-extrabold", tone === "dark" ? "text-white" : "text-slate-900")}
+        <span className={cx("font-display font-extrabold", "text-slate-900")}
           style={{ fontSize: size * 0.24 }}>
           {Math.round(pct)}%
         </span>
-        {label && <span className={cx("text-[11px] font-semibold", tone === "dark" ? "text-slate-400" : "text-slate-500")}>{label}</span>}
+        {label && <span className={cx("text-[11px] font-semibold", "text-slate-500")}>{label}</span>}
       </span>
     </div>
   );
@@ -479,11 +497,11 @@ export function StatCard({
   accent?: "violet" | "blue" | "emerald" | "amber" | "rose"; tone?: Tone; spark?: number[];
 }) {
   const accents: Record<string, string> = {
-    violet: "bg-brand-50 text-brand-600 ring-brand-100",
-    blue: "bg-sky-50 text-sky-600 ring-sky-100",
-    emerald: "bg-emerald-50 text-emerald-600 ring-emerald-100",
-    amber: "bg-amber-50 text-amber-600 ring-amber-100",
-    rose: "bg-rose-50 text-rose-600 ring-rose-100",
+    violet: "bg-violet-gradient text-white shadow-glow",
+    blue: "bg-blue-gradient text-white shadow-[0_8px_24px_-8px_rgba(37,99,235,0.55)]",
+    emerald: "bg-teal-gradient text-white shadow-[0_8px_24px_-8px_rgba(13,148,136,0.55)]",
+    amber: "bg-orange-gradient text-white shadow-[0_8px_24px_-8px_rgba(234,88,12,0.55)]",
+    rose: "bg-pink-gradient text-white shadow-[0_8px_24px_-8px_rgba(219,39,119,0.55)]",
   };
   const sparkColor: Record<string, string> = {
     violet: "#7c3aed", blue: "#0ea5e9", emerald: "#10b981", amber: "#f59e0b", rose: "#f43f5e",
@@ -494,7 +512,7 @@ export function StatCard({
       <div className="flex items-start justify-between gap-3">
         <span className={cx(
           "inline-flex rounded-2xl p-2.5 ring-1 ring-inset",
-          tone === "dark" ? "bg-white/10 text-brand-300 ring-white/10" : accents[accent],
+          accents[accent],
         )}>
           {icon}
         </span>
@@ -511,11 +529,11 @@ export function StatCard({
           </svg>
         )}
       </div>
-      <p className={cx("mt-4 font-display text-[28px] font-extrabold leading-none", tone === "dark" ? "text-white" : "text-slate-900")}>
-        {value}
+      <p className={cx("mt-4 font-display text-[28px] font-extrabold leading-none", "text-slate-900")}>
+        {typeof value === "number" ? <CountUp value={value} /> : value}
       </p>
-      <p className={cx("mt-1.5 text-sm font-bold", tone === "dark" ? "text-slate-300" : "text-slate-600")}>{label}</p>
-      {sub && <p className={cx("mt-0.5 text-[13px]", tone === "dark" ? "text-slate-400" : "text-slate-400")}>{sub}</p>}
+      <p className={cx("mt-1.5 text-sm font-bold", "text-slate-600")}>{label}</p>
+      {sub && <p className={cx("mt-0.5 text-[13px]", "text-slate-400")}>{sub}</p>}
     </Card>
   );
 }
@@ -523,14 +541,14 @@ export function StatCard({
 /* ---------------- States: skeleton / empty / error / loading ---------------- */
 
 export function Skeleton({ className = "", tone = "light" }: { className?: string; tone?: Tone }) {
-  return <div aria-hidden className={cx("rounded-2xl", tone === "dark" ? "skeleton" : "skeleton-light", className)} />;
+  return <div aria-hidden className={cx("rounded-2xl", "skeleton-light", className)} />;
 }
 
 export function SkeletonCards({ count = 6, tone = "light" }: { count?: number; tone?: Tone }) {
   return (
     <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true" aria-label="Loading">
       {Array.from({ length: count }).map((_, i) => (
-        <div key={i} className={cx("overflow-hidden rounded-3xl", tone === "dark" ? "glass" : "border border-line bg-white shadow-card")}>
+        <div key={i} className={cx("overflow-hidden rounded-3xl", "border border-line bg-white shadow-card")}>
           <Skeleton tone={tone} className="h-44 !rounded-none" />
           <div className="space-y-3 p-5">
             <Skeleton tone={tone} className="h-5 w-3/4" />
@@ -545,7 +563,7 @@ export function SkeletonCards({ count = 6, tone = "light" }: { count?: number; t
 
 export function SkeletonRows({ count = 6, tone = "light" }: { count?: number; tone?: Tone }) {
   return (
-    <div className={cx("space-y-3 rounded-3xl p-5", tone === "dark" ? "glass" : "border border-line bg-white shadow-card")} aria-busy="true" aria-label="Loading">
+    <div className={cx("space-y-3 rounded-3xl p-5", "border border-line bg-white shadow-card")} aria-busy="true" aria-label="Loading">
       {Array.from({ length: count }).map((_, i) => (
         <div key={i} className="flex items-center gap-4">
           <Skeleton tone={tone} className="h-10 w-10 !rounded-full" />
@@ -569,15 +587,13 @@ export function EmptyState({
     <div
       className={cx(
         "flex flex-col items-center justify-center rounded-3xl px-6 py-14 text-center",
-        tone === "dark"
-          ? "glass"
-          : "border border-dashed border-slate-300 bg-white/60",
+"border border-dashed border-brand-200 bg-gradient-to-b from-white to-brand-50/50",
       )}
     >
       {illustration && <div className="mb-5 w-full max-w-[260px]">{illustration}</div>}
-      <p className={cx("font-display text-lg font-bold", tone === "dark" ? "text-white" : "text-slate-900")}>{title}</p>
+      <p className={cx("font-display text-lg font-bold", "text-slate-900")}>{title}</p>
       {body && (
-        <p className={cx("mt-1.5 max-w-md text-sm leading-relaxed", tone === "dark" ? "text-slate-400" : "text-slate-500")}>
+        <p className={cx("mt-1.5 max-w-md text-sm leading-relaxed", "text-slate-500")}>
           {body}
         </p>
       )}
@@ -594,16 +610,16 @@ export function ErrorState({
       role="alert"
       className={cx(
         "flex flex-col items-center rounded-3xl px-6 py-12 text-center",
-        tone === "dark" ? "border border-rose-400/30 bg-rose-500/10" : "border border-rose-200 bg-rose-50",
+        "border border-rose-200 bg-rose-50",
       )}
     >
-      <span className={cx("rounded-2xl p-3", tone === "dark" ? "bg-rose-500/20 text-rose-300" : "bg-rose-100 text-rose-600")}>
+      <span className={cx("rounded-2xl p-3", "bg-rose-100 text-rose-600")}>
         <AlertTriangle className="h-6 w-6" />
       </span>
-      <p className={cx("mt-4 font-display text-lg font-bold", tone === "dark" ? "text-white" : "text-rose-900")}>{title}</p>
-      <p className={cx("mt-1 max-w-md text-sm", tone === "dark" ? "text-rose-200" : "text-rose-700")}>{message}</p>
+      <p className={cx("mt-4 font-display text-lg font-bold", "text-rose-900")}>{title}</p>
+      <p className={cx("mt-1 max-w-md text-sm", "text-rose-700")}>{message}</p>
       {onRetry && (
-        <Button variant={tone === "dark" ? "light" : "secondary"} className="mt-5" onClick={onRetry}>
+        <Button variant="secondary" className="mt-5" onClick={onRetry}>
           Try again
         </Button>
       )}
@@ -613,7 +629,7 @@ export function ErrorState({
 
 export function Loading({ label = "Loading…", tone = "light" }: { label?: string; tone?: Tone }) {
   return (
-    <div className={cx("flex items-center justify-center gap-2.5 py-16", tone === "dark" ? "text-slate-400" : "text-slate-500")}>
+    <div className={cx("flex items-center justify-center gap-2.5 py-16", "text-slate-500")}>
       <Loader2 className="h-5 w-5 animate-spin text-brand-500" />
       <span className="text-sm font-semibold">{label}</span>
     </div>
@@ -632,17 +648,17 @@ export function Breadcrumbs({
           const last = i === items.length - 1;
           return (
             <li key={i} className="flex items-center gap-1.5">
-              {i > 0 && <ChevronRight className={cx("h-3.5 w-3.5", tone === "dark" ? "text-slate-500" : "text-slate-300")} />}
+              {i > 0 && <ChevronRight className={cx("h-3.5 w-3.5", "text-slate-300")} />}
               {item.href && !last ? (
                 <Link
                   href={item.href}
-                  className={cx("font-semibold transition hover:text-brand-500", tone === "dark" ? "text-slate-400" : "text-slate-500")}
+                  className={cx("font-semibold transition hover:text-brand-500", "text-slate-500")}
                 >
                   {item.label}
                 </Link>
               ) : (
                 <span aria-current={last ? "page" : undefined}
-                  className={cx("font-bold", tone === "dark" ? "text-white" : "text-slate-900")}>
+                  className={cx("font-bold", "text-slate-900")}>
                   {item.label}
                 </span>
               )}
@@ -660,12 +676,13 @@ export function Tabs<T extends string>({
   tabs: Array<{ value: T; label: string; count?: number }>;
   value: T; onChange: (v: T) => void; tone?: Tone;
 }) {
+  const pillId = useId();
   return (
     <div
       role="tablist"
       className={cx(
         "inline-flex max-w-full flex-wrap gap-1 rounded-2xl p-1",
-        tone === "dark" ? "bg-white/[0.06] ring-1 ring-inset ring-white/10" : "bg-white shadow-card ring-1 ring-inset ring-line",
+        "bg-white shadow-card ring-1 ring-inset ring-line",
       )}
     >
       {tabs.map((t) => {
@@ -680,16 +697,14 @@ export function Tabs<T extends string>({
               "inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition-all",
               active
                 ? "bg-brand-gradient text-white shadow-glow"
-                : tone === "dark"
-                  ? "text-slate-400 hover:bg-white/10 hover:text-white"
-                  : "text-slate-600 hover:bg-slate-100 hover:text-slate-900",
+: "text-slate-600 hover:bg-slate-100 hover:text-slate-900",
             )}
           >
             {t.label}
             {t.count !== undefined && (
               <span className={cx(
-                "rounded-full px-1.5 py-0.5 text-[11px] font-extrabold leading-none",
-                active ? "bg-white/25 text-white" : tone === "dark" ? "bg-white/10 text-slate-300" : "bg-slate-100 text-slate-500",
+                "relative rounded-full px-1.5 py-0.5 text-[11px] font-extrabold leading-none",
+                active ? "bg-white/25 text-white" : "bg-slate-100 text-slate-500",
               )}>
                 {t.count}
               </span>
@@ -715,9 +730,7 @@ export function Pagination({
       "inline-flex h-9 min-w-9 items-center justify-center rounded-xl px-2 text-sm font-bold transition",
       active
         ? "bg-brand-gradient text-white shadow-glow"
-        : tone === "dark"
-          ? "text-slate-300 hover:bg-white/10"
-          : "bg-white text-slate-600 ring-1 ring-inset ring-line hover:text-brand-700",
+: "bg-white text-slate-600 ring-1 ring-inset ring-line hover:text-brand-700",
     );
   return (
     <nav aria-label="Pagination" className="mt-6 flex items-center justify-center gap-1.5">
@@ -749,9 +762,9 @@ export function FormSection({
 }: { title: string; description?: string; children: ReactNode; tone?: Tone }) {
   return (
     <Card tone={tone} className="p-6 md:p-7">
-      <h2 className={cx("font-display text-base font-bold", tone === "dark" ? "text-white" : "text-slate-900")}>{title}</h2>
+      <h2 className={cx("font-display text-base font-bold", "text-slate-900")}>{title}</h2>
       {description && (
-        <p className={cx("mt-1 text-sm", tone === "dark" ? "text-slate-400" : "text-slate-500")}>{description}</p>
+        <p className={cx("mt-1 text-sm", "text-slate-500")}>{description}</p>
       )}
       <div className="mt-5 space-y-4">{children}</div>
     </Card>
@@ -768,10 +781,10 @@ export function FormActions({
     <div
       className={cx(
         "sticky bottom-4 z-20 flex flex-wrap items-center justify-end gap-3 rounded-2xl p-3 shadow-lift",
-        tone === "dark" ? "glass-strong" : "border border-line bg-white/95 backdrop-blur",
+        "border border-line bg-white/95 backdrop-blur",
       )}
     >
-      <Button type="button" variant={tone === "dark" ? "dark-ghost" : "ghost"} onClick={onCancel}>
+      <Button type="button" variant="ghost" onClick={onCancel}>
         {cancelLabel}
       </Button>
       <Button type="submit" loading={submitting} disabled={disabled} className="min-w-40">
@@ -789,7 +802,7 @@ export function TableShell({
   return (
     <div className={cx(
       "overflow-hidden rounded-3xl",
-      tone === "dark" ? "glass" : "border border-line bg-white shadow-card",
+      "border border-line bg-white shadow-card",
       className,
     )}>
       <div className="overflow-x-auto">{children}</div>
@@ -800,13 +813,13 @@ export function TableShell({
 export const thClass = (tone: Tone = "light") =>
   cx(
     "px-5 py-3.5 text-left text-[11px] font-extrabold uppercase tracking-[0.08em]",
-    tone === "dark" ? "text-slate-400" : "text-slate-400",
+    "text-slate-400",
   );
 export const tdClass = "px-5 py-4 align-middle";
 export const trClass = (tone: Tone = "light") =>
   cx(
     "border-t transition-colors",
-    tone === "dark" ? "border-white/[0.06] hover:bg-white/[0.04]" : "border-slate-100 hover:bg-brand-50/40",
+    "border-slate-100 hover:bg-brand-50/40",
   );
 
 /* ---------------- Confirm dialog (destructive actions only) ---------------- */

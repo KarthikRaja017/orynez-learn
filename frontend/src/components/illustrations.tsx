@@ -1,11 +1,12 @@
 "use client";
-import { useId } from "react";
+import { useId, type ReactNode } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 
 /* ============================================================
    ORYNEZ LEARN — Illustration system
-   Cohesive flat SVG art: violet → electric-blue gradients,
-   layered cards, orbit rings, soft shadows. Works on dark
-   (student) and light (admin) surfaces.
+   Cohesive flat SVG art for the bright white theme: violet, blue,
+   teal, orange, pink and green — layered cards, orbit rings,
+   soft shadows, sparkles. Illustrated and alive on every screen.
    ============================================================ */
 
 function useGrad() {
@@ -15,6 +16,9 @@ function useGrad() {
     blue: `g-blue-${raw}`,
     soft: `g-soft-${raw}`,
     warm: `g-warm-${raw}`,
+    pink: `g-pink-${raw}`,
+    teal: `g-teal-${raw}`,
+    rainbow: `g-rainbow-${raw}`,
   };
 }
 
@@ -38,6 +42,19 @@ function Defs({ g }: { g: ReturnType<typeof useGrad> }) {
         <stop offset="0%" stopColor="#fbbf24" />
         <stop offset="100%" stopColor="#f97316" />
       </linearGradient>
+      <linearGradient id={g.pink} x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stopColor="#f472b6" />
+        <stop offset="100%" stopColor="#db2777" />
+      </linearGradient>
+      <linearGradient id={g.teal} x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stopColor="#2dd4bf" />
+        <stop offset="100%" stopColor="#0d9488" />
+      </linearGradient>
+      <linearGradient id={g.rainbow} x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stopColor="#7c3aed" />
+        <stop offset="52%" stopColor="#ec4899" />
+        <stop offset="100%" stopColor="#f97316" />
+      </linearGradient>
     </defs>
   );
 }
@@ -57,7 +74,7 @@ export function HeroScene({ className = "" }: { className?: string }) {
     <svg viewBox="0 0 560 440" className={className} role="img" aria-label="Online learning illustration">
       <Defs g={g} />
       {/* backdrop blob + orbit rings */}
-      <circle cx="280" cy="215" r="168" fill={`url(#${g.soft})`} opacity="0.14" />
+      <circle cx="280" cy="215" r="168" fill={`url(#${g.soft})`} opacity="0.75" />
       <circle cx="280" cy="215" r="196" fill="none" stroke="#8b5cf6" strokeOpacity="0.35" strokeWidth="1.5" strokeDasharray="3 9" />
       <circle cx="280" cy="215" r="228" fill="none" stroke="#38bdf8" strokeOpacity="0.22" strokeWidth="1.5" />
       <circle cx="476" cy="215" r="7" fill="#38bdf8" />
@@ -366,5 +383,297 @@ export function OrbitDecor({ className = "" }: { className?: string }) {
       <rect x="48" y="110" width="44" height="8" rx="4" fill="#c4b5fd" />
       <rect x="48" y="126" width="58" height="7" rx="3.5" fill="rgba(255,255,255,0.45)" />
     </svg>
+  );
+}
+
+/* ============================================================
+   Colorful scene library — bright multi-hue illustrations for
+   heroes, dashboards, empty states and success moments.
+   ============================================================ */
+
+/** Gentle floating wrapper for illustration accents (transform-only). */
+export function Float({ children, className = "", slow = false }: { children: ReactNode; className?: string; slow?: boolean }) {
+  return <div className={`${slow ? "animate-float-slow" : "animate-float"} ${className}`}>{children}</div>;
+}
+
+const CONFETTI = [
+  { x: -120, y: -90, r: 220, c: "#7c3aed", s: 10 }, { x: -70, y: -130, r: -160, c: "#ec4899", s: 8 },
+  { x: -20, y: -150, r: 300, c: "#f97316", s: 9 }, { x: 30, y: -140, r: -240, c: "#14b8a6", s: 8 },
+  { x: 80, y: -120, r: 180, c: "#38bdf8", s: 10 }, { x: 125, y: -80, r: -300, c: "#f59e0b", s: 8 },
+  { x: -140, y: -30, r: 140, c: "#22c55e", s: 7 }, { x: 145, y: -25, r: -140, c: "#8b5cf6", s: 7 },
+  { x: -95, y: -60, r: 260, c: "#f43f5e", s: 6 }, { x: 100, y: -55, r: -200, c: "#06b6d4", s: 6 },
+  { x: -45, y: -105, r: 190, c: "#a3e635", s: 6 }, { x: 55, y: -100, r: -280, c: "#fb7185", s: 6 },
+];
+
+/** Celebration confetti burst — certificate claim, quiz pass, course complete. */
+export function ConfettiBurst({ className = "" }: { className?: string }) {
+  const reduce = useReducedMotion();
+  if (reduce) return null;
+  return (
+    <div aria-hidden className={`pointer-events-none absolute left-1/2 top-1/2 z-20 ${className}`}>
+      {CONFETTI.map((p, i) => (
+        <motion.span
+          key={i}
+          initial={{ x: 0, y: 0, rotate: 0, opacity: 1, scale: 1 }}
+          animate={{ x: p.x, y: [0, p.y, p.y + 90], rotate: p.r, opacity: [1, 1, 0], scale: [1, 1, 0.7] }}
+          transition={{ duration: 1.6, delay: i * 0.03, ease: [0.22, 1, 0.36, 1], times: [0, 0.55, 1] }}
+          className="absolute rounded-[2px]"
+          style={{ width: p.s, height: p.s * 0.62, background: p.c }}
+        />
+      ))}
+    </div>
+  );
+}
+
+function Scene({ label, className, children }: { label: string; className?: string; children: ReactNode }) {
+  return (
+    <svg viewBox="0 0 320 240" className={className} role="img" aria-label={label}>
+      {children}
+    </svg>
+  );
+}
+
+/** Login / landing hero — laptop, books, rocket, stars. */
+export function LoginArt({ className }: ArtProps) {
+  const g = useGrad();
+  return (
+    <Scene label="Learning illustration" className={className}>
+      <Defs g={g} />
+      <circle cx="160" cy="118" r="102" fill="#ede9fe" />
+      <circle cx="160" cy="118" r="102" fill="none" stroke="#c4b5fd" strokeDasharray="3 7" strokeWidth="2" />
+      <circle cx="52" cy="52" r="16" fill="#fef3c7" />
+      <circle cx="272" cy="66" r="22" fill="#fce7f3" />
+      <circle cx="262" cy="188" r="14" fill="#ccfbf1" />
+      {/* laptop */}
+      <rect x="82" y="82" width="156" height="104" rx="14" fill="#ffffff" stroke="#e2e8f0" strokeWidth="2" />
+      <rect x="94" y="94" width="132" height="80" rx="9" fill={`url(#${g.rainbow})`} />
+      <circle cx="160" cy="134" r="21" fill="#ffffff" opacity="0.95" />
+      <path d="M153 123 L172 134 L153 145 Z" fill="#7c3aed" />
+      <rect x="70" y="186" width="180" height="12" rx="6" fill="#cbd5e1" />
+      <rect x="140" y="186" width="40" height="12" rx="6" fill="#94a3b8" />
+      {/* book stack */}
+      <rect x="30" y="176" width="58" height="14" rx="4" fill={`url(#${g.teal})`} />
+      <rect x="36" y="160" width="50" height="14" rx="4" fill={`url(#${g.warm})`} />
+      <rect x="42" y="144" width="42" height="14" rx="4" fill={`url(#${g.pink})`} />
+      {/* rocket */}
+      <g transform="translate(238 26) rotate(24)">
+        <path d="M20 0 C34 14 36 34 30 52 L10 52 C4 34 6 14 20 0 Z" fill="#ffffff" stroke="#e2e8f0" strokeWidth="2" />
+        <circle cx="20" cy="26" r="8" fill="#38bdf8" stroke="#0284c7" strokeWidth="2.5" />
+        <path d="M10 44 L-4 62 L12 58 Z" fill="#f97316" />
+        <path d="M30 44 L44 62 L28 58 Z" fill="#ec4899" />
+        <path d="M14 52 Q20 72 26 52 Z" fill="#fbbf24" />
+      </g>
+      {spark(66, 92, 9, "#f59e0b")}
+      {spark(252, 128, 8, "#8b5cf6")}
+      {spark(112, 44, 7, "#ec4899")}
+      {spark(206, 208, 7, "#14b8a6")}
+      <circle cx="96" cy="216" r="4" fill="#38bdf8" />
+      <circle cx="232" cy="96" r="4" fill="#f97316" />
+    </Scene>
+  );
+}
+
+/** Student dashboard hero — goal flag on a colorful path. */
+export function DashboardArt({ className }: ArtProps) {
+  const g = useGrad();
+  return (
+    <Scene label="Progress illustration" className={className}>
+      <Defs g={g} />
+      <circle cx="160" cy="118" r="100" fill="#e0f2fe" />
+      <path d="M28 196 C90 150 120 196 168 150 C210 110 238 140 292 96" fill="none" stroke={`url(#${g.rainbow})`} strokeWidth="7" strokeLinecap="round" strokeDasharray="1 16" />
+      {/* steps */}
+      <rect x="40" y="182" width="52" height="16" rx="8" fill={`url(#${g.teal})`} />
+      <rect x="104" y="156" width="52" height="16" rx="8" fill={`url(#${g.blue})`} />
+      <rect x="168" y="128" width="52" height="16" rx="8" fill={`url(#${g.pink})`} />
+      <rect x="228" y="98" width="56" height="16" rx="8" fill={`url(#${g.warm})`} />
+      {/* flag */}
+      <rect x="252" y="34" width="5" height="66" rx="2.5" fill="#475569" />
+      <path d="M257 36 L292 46 L257 58 Z" fill={`url(#${g.rainbow})`} />
+      <circle cx="254" cy="32" r="6" fill="#f59e0b" />
+      {/* check badges */}
+      <circle cx="66" cy="168" r="13" fill="#22c55e" stroke="#ffffff" strokeWidth="3" />
+      <path d="M59 168 L64 173 L73 162" fill="none" stroke="#ffffff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="130" cy="142" r="13" fill="#22c55e" stroke="#ffffff" strokeWidth="3" />
+      <path d="M123 142 L128 147 L137 136" fill="none" stroke="#ffffff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="194" cy="114" r="13" fill="#ffffff" stroke="#ec4899" strokeWidth="3" />
+      <circle cx="194" cy="114" r="4.5" fill="#ec4899" />
+      {spark(56, 66, 9, "#f59e0b")}
+      {spark(118, 44, 7, "#8b5cf6")}
+      {spark(282, 168, 8, "#14b8a6")}
+      <circle cx="92" cy="104" r="5" fill="#f472b6" />
+      <circle cx="222" cy="60" r="4" fill="#38bdf8" />
+    </Scene>
+  );
+}
+
+/** Courses — colorful book stack with play badge. */
+export function CoursesArt({ className }: ArtProps) {
+  const g = useGrad();
+  return (
+    <Scene label="Courses illustration" className={className}>
+      <Defs g={g} />
+      <circle cx="160" cy="120" r="98" fill="#fef3c7" />
+      <rect x="78" y="168" width="164" height="30" rx="8" fill={`url(#${g.teal})`} />
+      <rect x="90" y="138" width="140" height="30" rx="8" fill={`url(#${g.pink})`} />
+      <rect x="102" y="108" width="116" height="30" rx="8" fill={`url(#${g.blue})`} />
+      <rect x="114" y="78" width="92" height="30" rx="8" fill={`url(#${g.rainbow})`} />
+      {[92, 104, 116, 128].map((y, i) => (
+        <rect key={y} x={126 + i * 0} y={y} width="52" height="6" rx="3" fill="#ffffff" opacity="0.85" transform={`translate(${i * -12} 0)`} />
+      ))}
+      <circle cx="228" cy="84" r="27" fill="#ffffff" stroke="#e2e8f0" strokeWidth="2" />
+      <circle cx="228" cy="84" r="19" fill={`url(#${g.warm})`} />
+      <path d="M222 74 L238 84 L222 94 Z" fill="#ffffff" />
+      <circle cx="84" cy="72" r="17" fill="#ffffff" stroke="#e2e8f0" strokeWidth="2" />
+      <path d="M84 60 L88 69 L97 70 L90 76 L92 85 L84 80 L76 85 L78 76 L71 70 L80 69 Z" fill="#f59e0b" />
+      {spark(262, 150, 8, "#8b5cf6")}
+      {spark(58, 132, 7, "#ec4899")}
+      <circle cx="248" cy="196" r="5" fill="#14b8a6" />
+      <circle cx="66" cy="204" r="4" fill="#38bdf8" />
+    </Scene>
+  );
+}
+
+/** Certificate — big seal, ribbons, sparkles. */
+export function CertificateArt({ className }: ArtProps) {
+  const g = useGrad();
+  return (
+    <Scene label="Certificate illustration" className={className}>
+      <Defs g={g} />
+      <circle cx="160" cy="118" r="100" fill="#fce7f3" />
+      <rect x="62" y="52" width="196" height="138" rx="14" fill="#ffffff" stroke="#e2e8f0" strokeWidth="2" />
+      <rect x="62" y="52" width="196" height="14" rx="7" fill={`url(#${g.rainbow})`} />
+      <rect x="116" y="84" width="88" height="11" rx="5.5" fill="#334155" />
+      <rect x="96" y="106" width="128" height="7" rx="3.5" fill="#cbd5e1" />
+      <rect x="108" y="120" width="104" height="7" rx="3.5" fill="#e2e8f0" />
+      <rect x="84" y="158" width="56" height="6" rx="3" fill="#cbd5e1" />
+      <rect x="180" y="158" width="56" height="6" rx="3" fill="#cbd5e1" />
+      {/* seal */}
+      <path d="M146 176 L138 214 L156 202 L164 216 L168 178 Z" fill="#db2777" />
+      <path d="M174 176 L182 214 L164 202 L156 216 L152 178 Z" fill="#f97316" opacity="0.9" />
+      <circle cx="160" cy="162" r="24" fill={`url(#${g.warm})`} stroke="#ffffff" strokeWidth="3" />
+      <path d="M160 148 L164.5 157.5 L175 158.5 L167 165.5 L169.5 176 L160 170 L150.5 176 L153 165.5 L145 158.5 L155.5 157.5 Z" fill="#ffffff" />
+      {spark(48, 70, 9, "#f59e0b")}
+      {spark(276, 84, 8, "#8b5cf6")}
+      {spark(262, 176, 7, "#14b8a6")}
+      <circle cx="52" cy="168" r="5" fill="#38bdf8" />
+      <circle cx="282" cy="128" r="4" fill="#ec4899" />
+    </Scene>
+  );
+}
+
+/** Students — colorful avatar group. */
+export function StudentsArt({ className }: ArtProps) {
+  const g = useGrad();
+  const people: Array<[number, number, string, string]> = [
+    [96, 108, "#fde68a", "#7c3aed"], [160, 88, "#fca5a5", "#0ea5e9"], [224, 108, "#a7f3d0", "#db2777"],
+    [128, 156, "#bfdbfe", "#f97316"], [192, 156, "#ddd6fe", "#0d9488"],
+  ];
+  return (
+    <Scene label="Students illustration" className={className}>
+      <Defs g={g} />
+      <circle cx="160" cy="120" r="100" fill="#ccfbf1" />
+      {people.map(([x, y, skin, shirt]) => (
+        <g key={`${x}-${y}`}>
+          <path d={`M ${x - 26} ${y + 52} C ${x - 26} ${y + 24} ${x + 26} ${y + 24} ${x + 26} ${y + 52} Z`} fill={shirt} />
+          <circle cx={x} cy={y} r="21" fill={skin} stroke="#ffffff" strokeWidth="3" />
+          <path d={`M ${x - 21} ${y - 4} A 21 21 0 0 1 ${x + 21} ${y - 4} L ${x + 21} ${y - 12} A 21 21 0 0 0 ${x - 21} ${y - 12} Z`} fill="#334155" opacity="0.85" />
+          <circle cx={x - 7} cy={y + 3} r="2.4" fill="#1e293b" />
+          <circle cx={x + 7} cy={y + 3} r="2.4" fill="#1e293b" />
+          <path d={`M ${x - 6} ${y + 10} Q ${x} ${y + 15} ${x + 6} ${y + 10}`} fill="none" stroke="#1e293b" strokeWidth="2.2" strokeLinecap="round" />
+        </g>
+      ))}
+      {spark(48, 56, 8, "#f59e0b")}
+      {spark(276, 60, 8, "#8b5cf6")}
+      {spark(160, 34, 7, "#ec4899")}
+    </Scene>
+  );
+}
+
+/** Reports — colorful bars, line, donut. */
+export function ReportsArt({ className }: ArtProps) {
+  const g = useGrad();
+  const bars: Array<[number, number, string]> = [
+    [70, 64, "#8b5cf6"], [104, 96, "#38bdf8"], [138, 78, "#14b8a6"], [172, 118, "#ec4899"], [206, 92, "#f97316"],
+  ];
+  return (
+    <Scene label="Reports illustration" className={className}>
+      <Defs g={g} />
+      <circle cx="160" cy="118" r="100" fill="#e0f2fe" />
+      <rect x="48" y="44" width="224" height="156" rx="16" fill="#ffffff" stroke="#e2e8f0" strokeWidth="2" />
+      <rect x="66" y="60" width="72" height="9" rx="4.5" fill="#334155" />
+      <rect x="66" y="76" width="44" height="6" rx="3" fill="#cbd5e1" />
+      {bars.map(([x, h, c]) => (
+        <rect key={x} x={x} y={182 - h} width="24" height={h} rx="7" fill={c} />
+      ))}
+      <polyline points="82,140 116,112 150,126 184,84 218,102" fill="none" stroke="#f59e0b" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+      {[82, 116, 150, 184, 218].map((x, i) => (
+        <circle key={x} cx={x} cy={[140, 112, 126, 84, 102][i]} r="5.5" fill="#ffffff" stroke="#f59e0b" strokeWidth="3" />
+      ))}
+      <circle cx="248" cy="78" r="17" fill="none" stroke="#e2e8f0" strokeWidth="8" />
+      <circle cx="248" cy="78" r="17" fill="none" stroke={`url(#${g.rainbow})`} strokeWidth="8" strokeDasharray="74 107" strokeLinecap="round" transform="rotate(-90 248 78)" />
+      {spark(38, 60, 7, "#ec4899")}
+      {spark(288, 176, 8, "#f59e0b")}
+    </Scene>
+  );
+}
+
+/** Settings — colorful gears and sliders. */
+export function SettingsArt({ className }: ArtProps) {
+  const g = useGrad();
+  const gear = (cx: number, cy: number, r: number, fill: string) => (
+    <g key={`${cx}-${cy}`}>
+      {Array.from({ length: 8 }).map((_, i) => (
+        <rect key={i} x={cx - 5} y={cy - r - 9} width="10" height="16" rx="4" fill={fill}
+          transform={`rotate(${i * 45} ${cx} ${cy})`} />
+      ))}
+      <circle cx={cx} cy={cy} r={r} fill={fill} />
+      <circle cx={cx} cy={cy} r={r * 0.45} fill="#ffffff" />
+    </g>
+  );
+  return (
+    <Scene label="Settings illustration" className={className}>
+      <Defs g={g} />
+      <circle cx="160" cy="118" r="100" fill="#ede9fe" />
+      {gear(126, 104, 40, "#8b5cf6")}
+      {gear(206, 146, 30, "#f97316")}
+      {gear(216, 66, 20, "#14b8a6")}
+      <rect x="64" y="176" width="192" height="10" rx="5" fill="#e2e8f0" />
+      <rect x="64" y="176" width="128" height="10" rx="5" fill={`url(#${g.rainbow})`} />
+      <circle cx="192" cy="181" r="13" fill="#ffffff" stroke="#db2777" strokeWidth="4" />
+      {spark(56, 66, 8, "#f59e0b")}
+      {spark(272, 196, 7, "#38bdf8")}
+    </Scene>
+  );
+}
+
+/** Notes — notebook, pencil, sticky notes. */
+export function NotesArt({ className }: ArtProps) {
+  const g = useGrad();
+  return (
+    <Scene label="Notes illustration" className={className}>
+      <Defs g={g} />
+      <circle cx="160" cy="118" r="100" fill="#fef3c7" />
+      <rect x="92" y="44" width="128" height="156" rx="14" fill="#ffffff" stroke="#e2e8f0" strokeWidth="2" />
+      <rect x="92" y="44" width="20" height="156" rx="10" fill={`url(#${g.rainbow})`} />
+      {[76, 98, 120, 142].map((y, i) => (
+        <rect key={y} x="128" y={y} width={i % 2 ? 58 : 74} height="8" rx="4" fill={["#c4b5fd", "#fbcfe8", "#99f6e4", "#fed7aa"][i]} />
+      ))}
+      <circle cx="102" cy="66" r="4" fill="#ffffff" />
+      <circle cx="102" cy="96" r="4" fill="#ffffff" />
+      <circle cx="102" cy="126" r="4" fill="#ffffff" />
+      <circle cx="102" cy="156" r="4" fill="#ffffff" />
+      {/* pencil */}
+      <g transform="translate(216 118) rotate(32)">
+        <rect x="-9" y="-58" width="18" height="84" rx="4" fill="#f59e0b" />
+        <path d="M-9 26 L0 48 L9 26 Z" fill="#fde68a" />
+        <path d="M-3.5 39 L0 48 L3.5 39 Z" fill="#334155" />
+        <rect x="-9" y="-70" width="18" height="14" rx="4" fill="#ec4899" />
+      </g>
+      <rect x="44" y="140" width="46" height="46" rx="8" fill="#fbcfe8" transform="rotate(-8 67 163)" />
+      <rect x="54" y="154" width="26" height="5" rx="2.5" fill="#db2777" transform="rotate(-8 67 163)" />
+      <rect x="54" y="165" width="18" height="5" rx="2.5" fill="#f472b6" transform="rotate(-8 67 163)" />
+      {spark(262, 56, 8, "#8b5cf6")}
+      {spark(56, 72, 7, "#14b8a6")}
+    </Scene>
   );
 }

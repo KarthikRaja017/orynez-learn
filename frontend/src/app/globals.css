@@ -2,8 +2,8 @@
 
 /* ============================================================
    ORYNEZ LEARN — Design System
-   Sora (display) + Figtree (body) · violet → electric-blue brand
-   Student portal: premium dark navy · Admin portal: clean light SaaS
+   Sora (display) + Figtree (body) · bright, colorful, white-based theme
+   Violet brand + blue/teal/orange/pink/green accents everywhere
    ============================================================ */
 
 @theme {
@@ -43,7 +43,7 @@
   --shadow-card: 0 1px 2px rgba(16, 24, 64, 0.05), 0 8px 24px -12px rgba(16, 24, 64, 0.12);
   --shadow-lift: 0 2px 4px rgba(16, 24, 64, 0.06), 0 20px 40px -16px rgba(76, 29, 149, 0.25);
   --shadow-glow: 0 8px 32px -8px rgba(124, 58, 237, 0.55);
-  --shadow-pop: 0 24px 64px -16px rgba(5, 8, 26, 0.45);
+  --shadow-pop: 0 24px 64px -16px rgba(76, 29, 149, 0.28);
 
   --radius-xl2: 1.25rem;
   --radius-xl3: 1.75rem;
@@ -105,16 +105,16 @@ h1, h2, h3, h4, .font-display {
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: #c9cce0; border-radius: 99px; border: 2px solid transparent; background-clip: padding-box; }
 ::-webkit-scrollbar-thumb:hover { background: #a5a9c9; background-clip: padding-box; border: 2px solid transparent; }
-.dark-scroll ::-webkit-scrollbar-thumb { background: #2c3468; border: 2px solid transparent; background-clip: padding-box; }
-.dark-scroll ::-webkit-scrollbar-thumb:hover { background: #3d478a; background-clip: padding-box; border: 2px solid transparent; }
+.dark-scroll ::-webkit-scrollbar-thumb { background: #c9cce0; border: 2px solid transparent; background-clip: padding-box; }
+.dark-scroll ::-webkit-scrollbar-thumb:hover { background: #a5a9c9; background-clip: padding-box; border: 2px solid transparent; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }
 
 /* ---------- Signature surfaces & effects ---------- */
 
-/* Brand gradient text */
+/* Brand gradient text (saturated, readable on white) */
 .gradient-text {
-  background: linear-gradient(92deg, #c4b5fd 0%, #8b5cf6 38%, #38bdf8 100%);
+  background: linear-gradient(92deg, #7c3aed 0%, #db2777 48%, #ea580c 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -134,16 +134,30 @@ h1, h2, h3, h4, .font-display {
   background-image: linear-gradient(120deg, rgba(124, 58, 237, 0.16), rgba(56, 189, 248, 0.14));
 }
 
-/* Dark portal backdrop: layered gradient mesh + dotted grid */
+/* Colorful accent gradients — rotate across cards, chips, progress, tiles */
+.bg-rainbow-gradient { background-image: linear-gradient(120deg, #7c3aed 0%, #db2777 52%, #f97316 100%); }
+.bg-violet-gradient  { background-image: linear-gradient(120deg, #8b5cf6, #6d28d9); }
+.bg-blue-gradient    { background-image: linear-gradient(120deg, #38bdf8, #2563eb); }
+.bg-teal-gradient    { background-image: linear-gradient(120deg, #2dd4bf, #0d9488); }
+.bg-green-gradient   { background-image: linear-gradient(120deg, #4ade80, #16a34a); }
+.bg-orange-gradient  { background-image: linear-gradient(120deg, #fbbf24, #ea580c); }
+.bg-pink-gradient    { background-image: linear-gradient(120deg, #f472b6, #db2777); }
+.bg-rainbow-soft {
+  background-image: linear-gradient(120deg, rgba(124,58,237,0.12), rgba(219,39,119,0.10) 52%, rgba(249,115,22,0.12));
+}
+
+/* Light portal backdrop: white with a soft multi-hue pastel mesh */
 .bg-portal {
-  background-color: var(--color-ink-900);
+  background-color: #fbfbfe;
   background-image:
-    radial-gradient(900px 520px at 85% -10%, rgba(124, 58, 237, 0.28), transparent 60%),
-    radial-gradient(760px 480px at -10% 20%, rgba(37, 99, 235, 0.20), transparent 55%),
-    radial-gradient(620px 420px at 55% 115%, rgba(14, 165, 233, 0.14), transparent 60%);
+    radial-gradient(900px 520px at 88% -10%, rgba(167, 139, 250, 0.20), transparent 60%),
+    radial-gradient(760px 480px at -10% 12%, rgba(56, 189, 248, 0.16), transparent 55%),
+    radial-gradient(640px 440px at 58% 112%, rgba(251, 146, 60, 0.14), transparent 60%),
+    radial-gradient(520px 380px at 8% 88%, rgba(52, 211, 153, 0.12), transparent 60%),
+    radial-gradient(520px 380px at 96% 72%, rgba(244, 114, 182, 0.12), transparent 60%);
 }
 .bg-dotgrid {
-  background-image: radial-gradient(rgba(148, 163, 255, 0.16) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(124, 58, 237, 0.13) 1px, transparent 1px);
   background-size: 22px 22px;
 }
 .bg-dotgrid-light {
@@ -151,22 +165,24 @@ h1, h2, h3, h4, .font-display {
   background-size: 22px 22px;
 }
 
-/* Glass panel on dark */
+/* Glass panel on light */
 .glass {
-  background: linear-gradient(160deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.03));
-  border: 1px solid rgba(255, 255, 255, 0.10);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.88), rgba(255, 255, 255, 0.72));
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  box-shadow: 0 8px 32px -16px rgba(76, 29, 149, 0.18);
   backdrop-filter: blur(14px);
 }
 .glass-strong {
-  background: linear-gradient(160deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.045));
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.96), rgba(255, 255, 255, 0.86));
+  border: 1px solid rgba(226, 232, 240, 0.95);
+  box-shadow: 0 16px 44px -18px rgba(76, 29, 149, 0.22);
   backdrop-filter: blur(18px);
 }
 
-/* Gradient border card (dark) */
+/* Gradient border card (light, rainbow edge) */
 .ring-gradient {
   position: relative;
-  background: linear-gradient(160deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.03));
+  background: #ffffff;
   border: 1px solid transparent;
   background-clip: padding-box;
 }
@@ -176,7 +192,7 @@ h1, h2, h3, h4, .font-display {
   inset: 0;
   border-radius: inherit;
   padding: 1px;
-  background: linear-gradient(140deg, rgba(167, 139, 250, 0.65), rgba(56, 189, 248, 0.35) 45%, rgba(255, 255, 255, 0.06));
+  background: linear-gradient(140deg, #8b5cf6, #ec4899 45%, #f97316 80%, #14b8a6);
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
@@ -193,7 +209,7 @@ h1, h2, h3, h4, .font-display {
 
 /* Skeleton shimmer */
 .skeleton {
-  background: linear-gradient(90deg, rgba(148, 163, 255, 0.10) 25%, rgba(148, 163, 255, 0.22) 50%, rgba(148, 163, 255, 0.10) 75%);
+  background: linear-gradient(90deg, #eceef6 25%, #f7f8fc 50%, #eceef6 75%);
   background-size: 800px 100%;
   animation: var(--animate-shimmer);
 }
