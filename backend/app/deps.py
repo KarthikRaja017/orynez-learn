@@ -50,7 +50,7 @@ def require_student(user=Depends(get_current_user)):
 
 def has_enrollment(conn, student_id, course_id):
     row = conn.execute(
-        "SELECT id FROM course_enrollments WHERE student_id=%s AND course_id=%s AND status='active'",
+        "SELECT id FROM course_enrollments WHERE student_id=%s AND course_id=%s AND status IN ('active','completed')",
         (student_id, course_id)).fetchone()
     return row is not None
 

@@ -13,7 +13,7 @@ def _not_found(msg="Not found"):
 
 def _enrolled_course_ids(conn, student_id):
     return {str(r["course_id"]) for r in conn.execute(
-        "SELECT course_id FROM course_enrollments WHERE student_id=%s AND status='active'", (student_id,)).fetchall()}
+        "SELECT course_id FROM course_enrollments WHERE student_id=%s AND status IN ('active','completed')", (student_id,)).fetchall()}
 
 @router.get("/dashboard")
 def student_dashboard(user=Depends(require_student)):
@@ -23,7 +23,7 @@ def student_dashboard(user=Depends(require_student)):
             "(SELECT COUNT(*) FROM course_chapters WHERE course_id=c.id) AS chapter_count, "
             "(SELECT COUNT(*) FROM course_episodes WHERE course_id=c.id AND is_published=TRUE) AS episode_count "
             "FROM course_enrollments e JOIN courses c ON c.id=e.course_id "
-            "WHERE e.student_id=%s AND e.status='active' ORDER BY e.enrolled_at DESC", (user["id"],)).fetchall()
+            "WHERE e.student_id=%s AND e.status IN ('active','completed') ORDER BY e.enrolled_at DESC", (user["id"],)).fetchall()
         courses = []
         total_done = 0
         for e in enr:
@@ -43,7 +43,7 @@ def student_dashboard(user=Depends(require_student)):
         notifs = conn.execute("SELECT COUNT(*) c FROM notifications WHERE user_id=%s AND is_read=FALSE", (user["id"],)).fetchone()["c"]
         announcements = [dict(r) for r in conn.execute(
             "SELECT * FROM announcements WHERE is_active=TRUE AND (scope='platform' OR course_id IN "
-            "(SELECT course_id FROM course_enrollments WHERE student_id=%s AND status='active')) ORDER BY created_at DESC LIMIT 5",
+            "(SELECT course_id FROM course_enrollments WHERE student_id=%s AND status IN ('active','completed'))) ORDER BY created_at DESC LIMIT 5",
             (user["id"],)).fetchall()]
         recommended = []
         enrolled_ids = {str(e["course_id"]) for e in enr}
@@ -70,7 +70,7 @@ def my_courses(q: Optional[str] = None, user=Depends(require_student)):
             "SELECT e.*, c.title, c.subtitle, c.thumbnail_url, c.banner_url, c.instructor_name, c.difficulty, c.description, "
             "(SELECT COUNT(*) FROM course_chapters WHERE course_id=c.id) AS chapter_count, "
             "(SELECT COUNT(*) FROM course_episodes WHERE course_id=c.id AND is_published=TRUE) AS episode_count "
-            "FROM course_enrollments e JOIN courses c ON c.id=e.course_id WHERE e.student_id=%s AND e.status='active' "
+            "FROM course_enrollments e JOIN courses c ON c.id=e.course_id WHERE e.student_id=%s AND e.status IN ('active','completed') "
             "ORDER BY e.enrolled_at DESC", (user["id"],)).fetchall()
         out = []
         for e in rows:
@@ -371,7 +371,7 @@ def student_search(q: str, user=Depends(require_student)):
         rows = [r for r in rows if str(r["course_id"]) in ids]
         courses = [dict(r) for r in conn.execute(
             "SELECT c.id, c.title FROM courses c JOIN course_enrollments en ON en.course_id=c.id "
-            "WHERE en.student_id=%s AND en.status='active' AND c.title ILIKE %s", (user["id"], like)).fetchall()]
+            "WHERE en.student_id=%s AND en.status IN ('active','completed') AND c.title ILIKE %s", (user["id"], like)).fetchall()]
     return {"success": True, "data": {"courses": courses, "episodes": rows}}
 
 # ---------------- Drive streaming skeleton ----------------

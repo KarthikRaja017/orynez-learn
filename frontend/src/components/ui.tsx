@@ -15,7 +15,7 @@ import {
 
 export type Tone = "light" | "dark";
 
-const cx = (...parts: Array<string | false | undefined>) => parts.filter(Boolean).join(" ");
+const cx = (...parts: Array<string | false | null | undefined>) => parts.filter(Boolean).join(" ");
 
 /* ---------------- Motion helpers ---------------- */
 
