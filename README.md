@@ -11,11 +11,12 @@ students, enrollments, assessments, certificates, announcements and reports.
 ```
 orynez-learn/
 ├── frontend/     Next.js 16 App Router, React 19, TypeScript, Tailwind CSS 4,
-│                 Bricolage Grotesque (display) + Plus Jakarta Sans (body),
+│                 Sora (display) + Figtree (body), Framer Motion,
 │                 Lucide icons, Recharts. Dark student portal, light admin.
 ├── backend/      Python FastAPI, Pydantic, raw SQL via psycopg (NO ORM),
 │                 bcrypt, JWT access + refresh, slowapi rate limiting.
-├── migrations/   PostgreSQL 001–004 (UUID primary keys, FKs, indexes, uniques).
+├── migrations/   PostgreSQL 001–005 (UUID primary keys, FKs, indexes, uniques,
+│                 RLS hardening in 005).
 └── docs/         go-live.md, google-drive-setup.md (separate, complete).
 ```
 
@@ -34,7 +35,7 @@ cd backend
 python -m venv .venv; .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 copy .env.example .env        # fill DATABASE_URL, JWT secrets, SEED_ADMIN_PASSWORD
-python -m app.migrate         # applies migrations 001-004
+python -m app.migrate         # applies migrations 001-005
 python -m app.seed            # roles, permissions, categories, super admin
 uvicorn app.main:app --reload --port 8000
 

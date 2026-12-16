@@ -1,13 +1,227 @@
 @import "tailwindcss";
 
+/* ============================================================
+   ORYNEZ LEARN — Design System
+   Sora (display) + Figtree (body) · violet → electric-blue brand
+   Student portal: premium dark navy · Admin portal: clean light SaaS
+   ============================================================ */
+
 @theme {
-  --font-display: "Bricolage Grotesque", sans-serif;
-  --font-sans: "Plus Jakarta Sans", sans-serif;
+  --font-display: "Sora", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Figtree", ui-sans-serif, system-ui, sans-serif;
+
+  /* Brand violet */
+  --color-brand-50: #f3f0ff;
+  --color-brand-100: #e9e4ff;
+  --color-brand-200: #d4c8ff;
+  --color-brand-300: #b79dff;
+  --color-brand-400: #9668fb;
+  --color-brand-500: #7c3aed;
+  --color-brand-600: #6d28d9;
+  --color-brand-700: #5b21b6;
+  --color-brand-800: #4c1d95;
+  --color-brand-900: #3b1478;
+
+  /* Electric blue accent */
+  --color-accent-300: #7dd3fc;
+  --color-accent-400: #38bdf8;
+  --color-accent-500: #0ea5e9;
+  --color-accent-600: #2563eb;
+
+  /* Ink / navy surfaces (student portal) */
+  --color-ink-950: #05081a;
+  --color-ink-900: #070b1f;
+  --color-ink-850: #0a0f28;
+  --color-ink-800: #0e1433;
+  --color-ink-700: #161e45;
+  --color-ink-600: #1f2a5c;
+
+  /* Light admin surfaces */
+  --color-paper: #f5f6fb;
+  --color-line: #e6e8f2;
+
+  --shadow-card: 0 1px 2px rgba(16, 24, 64, 0.05), 0 8px 24px -12px rgba(16, 24, 64, 0.12);
+  --shadow-lift: 0 2px 4px rgba(16, 24, 64, 0.06), 0 20px 40px -16px rgba(76, 29, 149, 0.25);
+  --shadow-glow: 0 8px 32px -8px rgba(124, 58, 237, 0.55);
+  --shadow-pop: 0 24px 64px -16px rgba(5, 8, 26, 0.45);
+
+  --radius-xl2: 1.25rem;
+  --radius-xl3: 1.75rem;
+
+  --animate-fade-up: fade-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-float-slow: float 11s ease-in-out infinite;
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  --animate-spin-slow: spin 14s linear infinite;
+  --animate-pulse-dot: pulse-dot 2s ease-in-out infinite;
+
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+  @keyframes shimmer {
+    from { background-position: -400px 0; }
+    to { background-position: 400px 0; }
+  }
+  @keyframes pulse-dot {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.55); }
+    50% { box-shadow: 0 0 0 6px rgba(56, 189, 248, 0); }
+  }
 }
 
-html { font-family: var(--font-sans); }
-h1, h2, h3, .font-display { font-family: var(--font-display); }
+html {
+  font-family: var(--font-sans);
+  scroll-behavior: smooth;
+}
 
-::-webkit-scrollbar { width: 8px; height: 8px; }
-::-webkit-scrollbar-thumb { background: #c7c9d1; border-radius: 8px; }
-.dark-scroll ::-webkit-scrollbar-thumb { background: #3f3f56; }
+body {
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.015em;
+}
+
+::selection {
+  background: rgba(124, 58, 237, 0.85);
+  color: #fff;
+}
+
+/* Accessible, visible keyboard focus everywhere */
+:focus-visible {
+  outline: 2px solid var(--color-brand-400);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Scrollbars */
+::-webkit-scrollbar { width: 9px; height: 9px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #c9cce0; border-radius: 99px; border: 2px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-thumb:hover { background: #a5a9c9; background-clip: padding-box; border: 2px solid transparent; }
+.dark-scroll ::-webkit-scrollbar-thumb { background: #2c3468; border: 2px solid transparent; background-clip: padding-box; }
+.dark-scroll ::-webkit-scrollbar-thumb:hover { background: #3d478a; background-clip: padding-box; border: 2px solid transparent; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
+
+/* ---------- Signature surfaces & effects ---------- */
+
+/* Brand gradient text */
+.gradient-text {
+  background: linear-gradient(92deg, #c4b5fd 0%, #8b5cf6 38%, #38bdf8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.gradient-text-light {
+  background: linear-gradient(92deg, #6d28d9 0%, #7c3aed 45%, #0284c7 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Primary brand gradient (buttons, hero bands) */
+.bg-brand-gradient {
+  background-image: linear-gradient(120deg, #6d28d9 0%, #7c3aed 45%, #2563eb 100%);
+}
+.bg-brand-gradient-soft {
+  background-image: linear-gradient(120deg, rgba(124, 58, 237, 0.16), rgba(56, 189, 248, 0.14));
+}
+
+/* Dark portal backdrop: layered gradient mesh + dotted grid */
+.bg-portal {
+  background-color: var(--color-ink-900);
+  background-image:
+    radial-gradient(900px 520px at 85% -10%, rgba(124, 58, 237, 0.28), transparent 60%),
+    radial-gradient(760px 480px at -10% 20%, rgba(37, 99, 235, 0.20), transparent 55%),
+    radial-gradient(620px 420px at 55% 115%, rgba(14, 165, 233, 0.14), transparent 60%);
+}
+.bg-dotgrid {
+  background-image: radial-gradient(rgba(148, 163, 255, 0.16) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+.bg-dotgrid-light {
+  background-image: radial-gradient(rgba(109, 40, 217, 0.14) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+/* Glass panel on dark */
+.glass {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.03));
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  backdrop-filter: blur(14px);
+}
+.glass-strong {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.045));
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(18px);
+}
+
+/* Gradient border card (dark) */
+.ring-gradient {
+  position: relative;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.03));
+  border: 1px solid transparent;
+  background-clip: padding-box;
+}
+.ring-gradient::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(140deg, rgba(167, 139, 250, 0.65), rgba(56, 189, 248, 0.35) 45%, rgba(255, 255, 255, 0.06));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* Hover lift for cards */
+.card-hover {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s, border-color 0.35s;
+}
+.card-hover:hover {
+  transform: translateY(-4px);
+}
+
+/* Skeleton shimmer */
+.skeleton {
+  background: linear-gradient(90deg, rgba(148, 163, 255, 0.10) 25%, rgba(148, 163, 255, 0.22) 50%, rgba(148, 163, 255, 0.10) 75%);
+  background-size: 800px 100%;
+  animation: var(--animate-shimmer);
+}
+.skeleton-light {
+  background: linear-gradient(90deg, #eceef6 25%, #f7f8fc 50%, #eceef6 75%);
+  background-size: 800px 100%;
+  animation: var(--animate-shimmer);
+}
+
+/* Thin progress shimmer overlay */
+.progress-stripes {
+  background-image: linear-gradient(45deg, rgba(255, 255, 255, 0.22) 25%, transparent 25%, transparent 50%, rgba(255, 255, 255, 0.22) 50%, rgba(255, 255, 255, 0.22) 75%, transparent 75%);
+  background-size: 14px 14px;
+}
+
+/* Number inputs: hide spinners for cleaner forms */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
