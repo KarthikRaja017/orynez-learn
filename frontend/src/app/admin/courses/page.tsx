@@ -1,134 +1,228 @@
 "use client";
 
 export const dynamic = "force-dynamic";
-import { useEffect, useState } from "react";
-import Link from "next/link";
-import Image from "next/image";
-import { Plus, Copy, Eye, Trash2, Pencil } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  BookOpen, Copy, Eye, Layers, Pencil, PlayCircle, Plus, Trash2, Users,
+} from "lucide-react";
 import { api } from "@/lib/api";
 import { courseImage } from "@/lib/images";
 import { Shell, PageHeader } from "@/components/layout";
-import { Button, Badge, Skeleton, EmptyState, ErrorState, SearchInput, Modal, Input, Textarea, Select, ConfirmDialog } from "@/components/ui";
+import { useToast } from "@/components/toast";
+import {
+  Badge, Button, ButtonLink, Card, ConfirmDialog, EmptyState, ErrorState,
+  FadeIn, SearchInput, Select, SkeletonCards, Stagger, StaggerItem,
+} from "@/components/ui";
+import { EmptyCoursesArt, EmptySearchArt } from "@/components/illustrations";
 
-const EMPTY = { title: "", subtitle: "", description: "", thumbnail_url: "", banner_url: "", category_id: "", instructor_name: "", difficulty: "Beginner", estimated_duration_minutes: 0, status: "Draft", visibility: "enrolled", learning_objectives: "", prerequisites: "", what_you_will_learn: "" };
+/* eslint-disable @typescript-eslint/no-explicit-any */
+
+const statusTone = (s: string) =>
+  s === "Published" ? "green" as const : s === "Archived" ? "slate" as const : "amber" as const;
 
 export default function AdminCourses() {
+  const toast = useToast();
   const [courses, setCourses] = useState<any[]>([]);
-  const [cats, setCats] = useState<any[]>([]);
   const [q, setQ] = useState("");
   const [status, setStatus] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [formOpen, setFormOpen] = useState(false);
-  const [editing, setEditing] = useState<any>(null);
-  const [form, setForm] = useState<any>(EMPTY);
   const [del, setDel] = useState<any>(null);
-  const [msg, setMsg] = useState("");
+  const [deleting, setDeleting] = useState(false);
+  const [busyId, setBusyId] = useState<string>("");
+  const firstLoad = useRef(true);
 
-  async function load() {
+  const load = useCallback(async (query: string, st: string) => {
     setLoading(true);
     try {
-      const d: any = await api(`/api/admin/courses?q=${encodeURIComponent(q)}${status ? `&status=${status}` : ""}`);
-      setCourses(d);
-      setCats(await api("/api/admin/categories") as any);
-    } catch (e) { setError(e instanceof Error ? e.message : "Failed to load"); }
+      const d: any = await api(`/api/admin/courses?q=${encodeURIComponent(query)}${st ? `&status=${st}` : ""}`);
+      setCourses(Array.isArray(d) ? d : []);
+      setError("");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Failed to load courses");
+    }
     setLoading(false);
-  }
-  useEffect(() => { const v = new URLSearchParams(window.location.search).get("q"); if (v) setQ(v); load(); }, []);
+  }, []);
 
-  function openNew() { setEditing(null); setForm(EMPTY); setFormOpen(true); }
-  function openEdit(c: any) {
-    setEditing(c);
-    setForm({ ...EMPTY, ...c, category_id: c.category_id || "", learning_objectives: (c.learning_objectives || []).join("\n"), prerequisites: (c.prerequisites || []).join("\n"), what_you_will_learn: (c.what_you_will_learn || []).join("\n") });
-    setFormOpen(true);
-  }
-  async function save() {
-    const payload = { ...form, estimated_duration_minutes: Number(form.estimated_duration_minutes) || 0, category_id: form.category_id || null,
-      learning_objectives: form.learning_objectives.split("\n").map((s: string) => s.trim()).filter(Boolean),
-      prerequisites: form.prerequisites.split("\n").map((s: string) => s.trim()).filter(Boolean),
-      what_you_will_learn: form.what_you_will_learn.split("\n").map((s: string) => s.trim()).filter(Boolean) };
+  // Honour ?q= from the top-bar search, then live-search with a small debounce.
+  useEffect(() => {
+    const v = new URLSearchParams(window.location.search).get("q") || "";
+    setQ(v);
+    load(v, "");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (firstLoad.current) { firstLoad.current = false; return; }
+    const t = window.setTimeout(() => load(q, status), 350);
+    return () => window.clearTimeout(t);
+  }, [q, status, load]);
+
+  async function duplicate(c: any) {
+    setBusyId(`dup-${c.id}`);
     try {
-      if (editing) await api(`/api/admin/courses/${editing.id}`, { method: "PUT", body: JSON.stringify(payload) });
-      else await api("/api/admin/courses", { method: "POST", body: JSON.stringify(payload) });
-      setFormOpen(false); load();
-    } catch (e) { setMsg(e instanceof Error ? e.message : "Save failed"); }
+      await api(`/api/admin/courses/${c.id}/duplicate`, { method: "POST" });
+      toast.success("Course duplicated", `A copy of "${c.title}" was created as a draft.`);
+      load(q, status);
+    } catch (e) {
+      toast.error("Could not duplicate course", e instanceof Error ? e.message : "Duplicate failed");
+    }
+    setBusyId("");
   }
-  async function duplicate(c: any) { await api(`/api/admin/courses/${c.id}/duplicate`, { method: "POST" }); load(); }
-  async function togglePublish(c: any) { await api(`/api/admin/courses/${c.id}/${c.status === "Published" ? "unpublish" : "publish"}`, { method: "POST" }); load(); }
+
+  async function togglePublish(c: any) {
+    setBusyId(`pub-${c.id}`);
+    try {
+      await api(`/api/admin/courses/${c.id}/${c.status === "Published" ? "unpublish" : "publish"}`, { method: "POST" });
+      toast.success(
+        c.status === "Published" ? "Course unpublished" : "Course published",
+        c.status === "Published" ? `"${c.title}" is no longer live for students.` : `"${c.title}" is now live for students.`,
+      );
+      load(q, status);
+    } catch (e) {
+      toast.error("Could not update course", e instanceof Error ? e.message : "Update failed");
+    }
+    setBusyId("");
+  }
+
+  async function remove() {
+    if (!del) return;
+    setDeleting(true);
+    try {
+      await api(`/api/admin/courses/${del.id}`, { method: "DELETE" });
+      toast.success("Course deleted", `"${del.title}" and its content were removed.`);
+      setDel(null);
+      load(q, status);
+    } catch (e) {
+      toast.error("Could not delete course", e instanceof Error ? e.message : "Delete failed");
+    }
+    setDeleting(false);
+  }
+
+  const filtering = q.trim() !== "" || status !== "";
 
   return (
     <Shell admin>
-      <PageHeader title="Courses" subtitle="Create, publish and manage all courses." actions={<Button onClick={openNew}><Plus className="h-4 w-4" /> New course</Button>} />
-      <div className="mb-5 flex flex-wrap gap-3">
-        <div className="w-full sm:w-72"><SearchInput value={q} onChange={setQ} placeholder="Search courses…" /></div>
-        <select value={status} onChange={(e) => setStatus(e.target.value)} className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm">
-          <option value="">All statuses</option><option>Draft</option><option>Published</option><option>Archived</option>
-        </select>
-        <Button variant="secondary" onClick={load}>Search</Button>
-      </div>
-      {msg && <p className="mb-4 rounded-xl bg-rose-50 px-3 py-2 text-sm font-medium text-rose-700">{msg}</p>}
-      {loading ? <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{[1, 2, 3].map((i) => <Skeleton key={i} className="h-64" />)}</div>
-        : error ? <ErrorState message={error} />
-        : courses.length === 0 ? <EmptyState title="No courses yet" body="Create your first course to start teaching." />
-        : <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {courses.map((c: any) => (
-            <div key={c.id} className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
-              <div className="relative h-44">
-                <Image src={c.thumbnail_url || courseImage(c.id)} alt={c.title} fill className="object-cover" />
-                <span className="absolute left-3 top-3"><Badge tone={c.status === "Published" ? "green" : c.status === "Archived" ? "slate" : "amber"}>{c.status}</Badge></span>
-              </div>
-              <div className="p-5">
-                <h3 className="text-lg font-bold leading-snug">{c.title}</h3>
-                <p className="mt-1 text-sm text-slate-500">{c.category_name || "Uncategorised"} · {c.instructor_name || "—"} · {c.chapter_count} chapters · {c.episode_count} episodes · {c.enrollment_count} enrolled</p>
-                <div className="mt-4 flex flex-wrap gap-2">
-                  <Link href={`/admin/courses/${c.id}`}><Button variant="secondary" className="!py-2 !text-xs"><Eye className="h-3.5 w-3.5" /> Manage</Button></Link>
-                  <Button variant="secondary" className="!py-2 !text-xs" onClick={() => openEdit(c)}><Pencil className="h-3.5 w-3.5" /> Edit</Button>
-                  <Button variant="secondary" className="!py-2 !text-xs" onClick={() => duplicate(c)}><Copy className="h-3.5 w-3.5" /> Duplicate</Button>
-                  <Button variant="secondary" className="!py-2 !text-xs" onClick={() => togglePublish(c)}>{c.status === "Published" ? "Unpublish" : "Publish"}</Button>
-                  <Button variant="ghost" className="!py-2 !text-xs !text-rose-600" onClick={() => setDel(c)}><Trash2 className="h-3.5 w-3.5" /> Delete</Button>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>}
+      <PageHeader
+        eyebrow="Content"
+        title="Courses"
+        subtitle="Create, publish and manage all courses."
+        actions={<ButtonLink href="/admin/courses/new"><Plus className="h-4 w-4" /> New course</ButtonLink>}
+      />
 
-      <Modal open={formOpen} onClose={() => setFormOpen(false)} title={editing ? "Edit course" : "New course"}>
-        <div className="space-y-3">
-          <Input label="Title" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
-          <Input label="Subtitle" value={form.subtitle} onChange={(e) => setForm({ ...form, subtitle: e.target.value })} />
-          <Textarea label="Description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
-          <div className="grid grid-cols-2 gap-3">
-            <Select label="Category" value={form.category_id} onChange={(e) => setForm({ ...form, category_id: e.target.value })}>
-              <option value="">— None —</option>{cats.map((c: any) => <option key={c.id} value={c.id}>{c.name}</option>)}
-            </Select>
-            <Select label="Difficulty" value={form.difficulty} onChange={(e) => setForm({ ...form, difficulty: e.target.value })}>
-              <option>Beginner</option><option>Intermediate</option><option>Advanced</option><option>All Levels</option>
-            </Select>
-          </div>
-          <div className="grid grid-cols-2 gap-3">
-            <Select label="Status" value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })}>
+      <FadeIn>
+        <Card className="mb-6 flex flex-wrap items-center gap-3 p-4">
+          <SearchInput value={q} onChange={setQ} placeholder="Search courses…" className="w-full sm:w-80" />
+          <div className="w-full sm:w-52">
+            <Select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Filter by status">
+              <option value="">All statuses</option>
               <option>Draft</option><option>Published</option><option>Archived</option>
             </Select>
-            <Select label="Visibility" value={form.visibility} onChange={(e) => setForm({ ...form, visibility: e.target.value })}>
-              <option value="enrolled">Enrolled students</option><option value="public">Public (recommended)</option><option value="hidden">Hidden</option>
-            </Select>
           </div>
-          <Input label="Instructor name" value={form.instructor_name} onChange={(e) => setForm({ ...form, instructor_name: e.target.value })} />
-          <Input label="Thumbnail URL" value={form.thumbnail_url} onChange={(e) => setForm({ ...form, thumbnail_url: e.target.value })} placeholder="https://… (leave blank for auto image)" />
-          <Input label="Banner URL" value={form.banner_url} onChange={(e) => setForm({ ...form, banner_url: e.target.value })} placeholder="https://… (optional)" />
-          <Input label="Estimated duration (minutes)" type="number" value={form.estimated_duration_minutes} onChange={(e) => setForm({ ...form, estimated_duration_minutes: e.target.value })} />
-          <Textarea label="What students will learn (one per line)" value={form.what_you_will_learn} onChange={(e) => setForm({ ...form, what_you_will_learn: e.target.value })} />
-          <Textarea label="Learning objectives (one per line)" value={form.learning_objectives} onChange={(e) => setForm({ ...form, learning_objectives: e.target.value })} />
-          <Textarea label="Prerequisites (one per line)" value={form.prerequisites} onChange={(e) => setForm({ ...form, prerequisites: e.target.value })} />
-          <div className="flex justify-end gap-2 pt-2">
-            <Button variant="secondary" onClick={() => setFormOpen(false)}>Cancel</Button>
-            <Button onClick={save} disabled={!form.title.trim()}>Save course</Button>
-          </div>
-        </div>
-      </Modal>
-      <ConfirmDialog open={!!del} onClose={() => setDel(null)} title="Delete course?"
+          {!loading && !error && (
+            <p className="ml-auto text-sm font-semibold text-slate-500" aria-live="polite">
+              {courses.length} course{courses.length === 1 ? "" : "s"}{filtering ? " matching your filters" : ""}
+            </p>
+          )}
+        </Card>
+      </FadeIn>
+
+      {loading ? (
+        <SkeletonCards count={6} />
+      ) : error ? (
+        <ErrorState message={error} onRetry={() => load(q, status)} />
+      ) : courses.length === 0 ? (
+        filtering ? (
+          <EmptyState
+            illustration={<EmptySearchArt className="w-full" />}
+            title="No courses match your filters"
+            body="Try a different search term, or clear the status filter to see every course."
+            action={<Button variant="secondary" onClick={() => { setQ(""); setStatus(""); }}>Clear filters</Button>}
+          />
+        ) : (
+          <EmptyState
+            illustration={<EmptyCoursesArt className="w-full" />}
+            title="No courses yet"
+            body="Create your first course to start teaching — add chapters and episodes in the builder."
+            action={<ButtonLink href="/admin/courses/new"><Plus className="h-4 w-4" /> New course</ButtonLink>}
+          />
+        )
+      ) : (
+        <Stagger className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {courses.map((c: any) => (
+            <StaggerItem key={c.id} className="min-w-0">
+              <Card className="card-hover flex h-full flex-col overflow-hidden">
+                <div className="relative">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={c.thumbnail_url || courseImage(c.id)} alt=""
+                    onError={(e) => { e.currentTarget.src = courseImage(c.id); }}
+                    className="h-44 w-full object-cover" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-ink-950/45 via-transparent to-transparent" />
+                  <span className="absolute left-3 top-3">
+                    <Badge tone={statusTone(c.status)} dot>{c.status}</Badge>
+                  </span>
+                  {c.category_name && (
+                    <span className="absolute bottom-3 left-3">
+                      <Badge tone="dark">{c.category_name}</Badge>
+                    </span>
+                  )}
+                </div>
+                <div className="flex flex-1 flex-col p-5">
+                  <h3 className="font-display text-lg font-bold leading-snug text-slate-900">{c.title}</h3>
+                  <p className="mt-1 text-sm text-slate-500">
+                    {c.category_name || "Uncategorised"} · {c.instructor_name || "Instructor TBA"}
+                  </p>
+                  <div className="mt-4 grid grid-cols-3 gap-2 text-center">
+                    <div className="rounded-xl bg-paper px-2 py-2.5 ring-1 ring-inset ring-line">
+                      <p className="flex items-center justify-center gap-1 font-display text-base font-extrabold text-slate-900">
+                        <Layers className="h-3.5 w-3.5 text-brand-500" />{c.chapter_count}
+                      </p>
+                      <p className="text-[11px] font-bold uppercase tracking-wide text-slate-400">Chapters</p>
+                    </div>
+                    <div className="rounded-xl bg-paper px-2 py-2.5 ring-1 ring-inset ring-line">
+                      <p className="flex items-center justify-center gap-1 font-display text-base font-extrabold text-slate-900">
+                        <PlayCircle className="h-3.5 w-3.5 text-brand-500" />{c.episode_count}
+                      </p>
+                      <p className="text-[11px] font-bold uppercase tracking-wide text-slate-400">Episodes</p>
+                    </div>
+                    <div className="rounded-xl bg-paper px-2 py-2.5 ring-1 ring-inset ring-line">
+                      <p className="flex items-center justify-center gap-1 font-display text-base font-extrabold text-slate-900">
+                        <Users className="h-3.5 w-3.5 text-brand-500" />{c.enrollment_count}
+                      </p>
+                      <p className="text-[11px] font-bold uppercase tracking-wide text-slate-400">Enrolled</p>
+                    </div>
+                  </div>
+                  <div className="mt-auto flex flex-wrap gap-2 pt-5">
+                    <ButtonLink href={`/admin/courses/${c.id}`} size="sm"><BookOpen className="h-3.5 w-3.5" /> Manage</ButtonLink>
+                    <ButtonLink href={`/admin/courses/${c.id}/edit`} variant="secondary" size="sm">
+                      <Pencil className="h-3.5 w-3.5" /> Edit
+                    </ButtonLink>
+                    <Button variant="secondary" size="sm" loading={busyId === `dup-${c.id}`} onClick={() => duplicate(c)}>
+                      <Copy className="h-3.5 w-3.5" /> Duplicate
+                    </Button>
+                    <Button variant="secondary" size="sm" loading={busyId === `pub-${c.id}`} onClick={() => togglePublish(c)}>
+                      <Eye className="h-3.5 w-3.5" /> {c.status === "Published" ? "Unpublish" : "Publish"}
+                    </Button>
+                    <Button variant="ghost" size="sm" className="!text-rose-600 hover:!bg-rose-50"
+                      ariaLabel={`Delete ${c.title}`} onClick={() => setDel(c)}>
+                      <Trash2 className="h-3.5 w-3.5" /> Delete
+                    </Button>
+                  </div>
+                </div>
+              </Card>
+            </StaggerItem>
+          ))}
+        </Stagger>
+      )}
+
+      <ConfirmDialog
+        open={!!del}
+        onClose={() => setDel(null)}
+        title="Delete course?"
         body={`Delete "${del?.title}"? All its chapters, episodes, enrollments and progress will be removed.`}
-        onConfirm={async () => { await api(`/api/admin/courses/${del.id}`, { method: "DELETE" }); load(); }} />
+        busy={deleting}
+        onConfirm={remove}
+      />
     </Shell>
   );
 }

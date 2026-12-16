@@ -1,97 +1,163 @@
 "use client";
-import { useEffect, useState } from "react";
-import { Plus, Trash2 } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import {
+  BookOpen, ClipboardList, Clock, ListChecks, Plus, Repeat, Target, Trash2,
+} from "lucide-react";
 import { api, fmtDate } from "@/lib/api";
 import { Shell, PageHeader } from "@/components/layout";
-import { Button, Badge, Skeleton, EmptyState, ErrorState, Modal, Input, Textarea, Select, ConfirmDialog } from "@/components/ui";
+import { useToast } from "@/components/toast";
+import {
+  Badge, Button, ButtonLink, Card, ConfirmDialog, EmptyState, ErrorState,
+  FadeIn, SearchInput, SkeletonCards, Stagger, StaggerItem,
+} from "@/components/ui";
+import { EmptySearchArt, QuizArt } from "@/components/illustrations";
 
-type Q = { question_text: string; points: number; options: { option_text: string; is_correct: boolean }[] };
+/* eslint-disable @typescript-eslint/no-explicit-any */
 
 export default function AssessmentsPage() {
+  const toast = useToast();
   const [rows, setRows] = useState<any[]>([]);
-  const [courses, setCourses] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [open, setOpen] = useState(false);
   const [del, setDel] = useState<any>(null);
-  const [form, setForm] = useState({ course_id: "", title: "", description: "", passing_percent: 60, time_limit_minutes: "", max_attempts: "" });
-  const [questions, setQuestions] = useState<Q[]>([{ question_text: "", points: 1, options: [{ option_text: "", is_correct: true }, { option_text: "", is_correct: false }] }]);
+  const [deleting, setDeleting] = useState(false);
+  const [q, setQ] = useState("");
 
-  async function load() {
+  const load = useCallback(async () => {
     setLoading(true);
-    try { setRows(await api("/api/admin/assessments") as any); setCourses(await api("/api/admin/courses?per_page=100") as any); }
-    catch (e) { setError(e instanceof Error ? e.message : "Failed to load"); }
-    setLoading(false);
-  }
-  useEffect(() => { load(); }, []);
-
-  function addQuestion() { setQuestions([...questions, { question_text: "", points: 1, options: [{ option_text: "", is_correct: true }, { option_text: "", is_correct: false }] }]); }
-  function addOption(qi: number) {
-    const qs = [...questions]; qs[qi].options.push({ option_text: "", is_correct: false }); setQuestions(qs);
-  }
-  function setCorrect(qi: number, oi: number) {
-    const qs = [...questions]; qs[qi].options = qs[qi].options.map((o, i) => ({ ...o, is_correct: i === oi })); setQuestions(qs);
-  }
-  async function save() {
     try {
-      await api("/api/admin/assessments", { method: "POST", body: JSON.stringify({
-        ...form, passing_percent: Number(form.passing_percent),
-        time_limit_minutes: form.time_limit_minutes ? Number(form.time_limit_minutes) : null,
-        max_attempts: form.max_attempts ? Number(form.max_attempts) : null,
-        course_id: form.course_id || null, questions,
-      }) });
-      setOpen(false); load();
-    } catch (e) { alert(e instanceof Error ? e.message : "Save failed"); }
+      setRows(await api("/api/admin/assessments") as any);
+      setError("");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Failed to load assessments");
+    }
+    setLoading(false);
+  }, []);
+  useEffect(() => { load(); }, [load]);
+
+  async function remove() {
+    if (!del) return;
+    setDeleting(true);
+    try {
+      await api(`/api/admin/assessments/${del.id}`, { method: "DELETE" });
+      toast.success("Assessment deleted", `"${del.title}" and its attempts were removed.`);
+      setDel(null);
+      load();
+    } catch (e) {
+      toast.error("Could not delete assessment", e instanceof Error ? e.message : "Delete failed");
+    }
+    setDeleting(false);
   }
+
+  const filtered = rows.filter((a) =>
+    [a.title, a.course_title].some((v) =>
+      String(v || "").toLowerCase().includes(q.trim().toLowerCase())));
+  const totalAttempts = rows.reduce((sum, a) => sum + (a.attempt_count || 0), 0);
 
   return (
     <Shell admin>
-      <PageHeader title="Assessments" subtitle="Reusable MCQ quizzes attached to courses or chapters."
-        actions={<Button onClick={() => setOpen(true)}><Plus className="h-4 w-4" /> New assessment</Button>} />
-      {loading ? <Skeleton className="h-96 w-full" /> : error ? <ErrorState message={error} />
-        : rows.length === 0 ? <EmptyState title="No assessments yet" body="Create a quiz with questions, options and a passing score." />
-        : <div className="grid gap-4 md:grid-cols-2">
-          {rows.map((a: any) => (
-            <div key={a.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-              <div className="flex items-start justify-between gap-3">
-                <div><p className="font-bold">{a.title}</p><p className="mt-1 text-sm text-slate-500">{a.course_title || "No course"} · {a.question_count} questions · {a.attempt_count} attempts</p></div>
-                <Button variant="ghost" className="!text-rose-600" onClick={() => setDel(a)}><Trash2 className="h-4 w-4" /></Button>
-              </div>
-              <div className="mt-3 flex gap-2"><Badge tone="violet">Pass {a.passing_percent}%</Badge>{a.time_limit_minutes && <Badge tone="slate">{a.time_limit_minutes} min</Badge>}{a.max_attempts && <Badge tone="slate">Max {a.max_attempts} attempts</Badge>}<span className="ml-auto text-xs text-slate-400">{fmtDate(a.created_at)}</span></div>
-            </div>
-          ))}
-        </div>}
-      <Modal open={open} onClose={() => setOpen(false)} title="New assessment">
-        <div className="space-y-3">
-          <Select label="Course" value={form.course_id} onChange={(e) => setForm({ ...form, course_id: e.target.value })}>
-            <option value="">— Select course —</option>{courses.map((c: any) => <option key={c.id} value={c.id}>{c.title}</option>)}
-          </Select>
-          <Input label="Title" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
-          <Textarea label="Description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
-          <div className="grid grid-cols-3 gap-3">
-            <Input label="Passing %" type="number" value={form.passing_percent} onChange={(e) => setForm({ ...form, passing_percent: Number(e.target.value) })} />
-            <Input label="Time limit (min)" type="number" value={form.time_limit_minutes} onChange={(e) => setForm({ ...form, time_limit_minutes: e.target.value })} />
-            <Input label="Max attempts" type="number" value={form.max_attempts} onChange={(e) => setForm({ ...form, max_attempts: e.target.value })} />
-          </div>
-          {questions.map((q, qi) => (
-            <div key={qi} className="rounded-2xl border border-slate-200 p-4">
-              <Input label={`Question ${qi + 1}`} value={q.question_text} onChange={(e) => { const qs = [...questions]; qs[qi].question_text = e.target.value; setQuestions(qs); }} />
-              {q.options.map((o, oi) => (
-                <div key={oi} className="mt-2 flex items-center gap-2">
-                  <input type="radio" name={`q${qi}`} checked={o.is_correct} onChange={() => setCorrect(qi, oi)} className="accent-violet-600" />
-                  <input value={o.option_text} onChange={(e) => { const qs = [...questions]; qs[qi].options[oi].option_text = e.target.value; setQuestions(qs); }} placeholder={`Option ${oi + 1}`} className="flex-1 rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none" />
-                  <span className="text-xs text-slate-400">{o.is_correct ? "Correct" : ""}</span>
+      <PageHeader
+        eyebrow="Content"
+        title="Assessments"
+        subtitle="Reusable MCQ quizzes attached to courses."
+        actions={<ButtonLink href="/admin/assessments/new"><Plus className="h-4 w-4" /> New assessment</ButtonLink>}
+      />
+
+      <FadeIn>
+        <Card className="mb-6 flex flex-wrap items-center gap-3 p-4">
+          <SearchInput value={q} onChange={setQ} placeholder="Search assessments or courses…" className="w-full sm:w-80" />
+          {!loading && !error && (
+            <p className="ml-auto text-sm font-semibold text-slate-500" aria-live="polite">
+              {filtered.length} assessment{filtered.length === 1 ? "" : "s"} · {totalAttempts} attempt{totalAttempts === 1 ? "" : "s"}
+            </p>
+          )}
+        </Card>
+      </FadeIn>
+
+      {loading ? (
+        <SkeletonCards count={4} />
+      ) : error ? (
+        <ErrorState message={error} onRetry={load} />
+      ) : rows.length === 0 ? (
+        <EmptyState
+          illustration={<QuizArt className="w-full" />}
+          title="No assessments yet"
+          body="Create a quiz with questions, options and a passing score to check what students have learned."
+          action={<ButtonLink href="/admin/assessments/new"><Plus className="h-4 w-4" /> New assessment</ButtonLink>}
+        />
+      ) : filtered.length === 0 ? (
+        <EmptyState
+          illustration={<EmptySearchArt className="w-full" />}
+          title="No assessments match your search"
+          body="Try a different quiz title or course name."
+          action={<Button variant="secondary" onClick={() => setQ("")}>Clear search</Button>}
+        />
+      ) : (
+        <Stagger className="grid gap-5 md:grid-cols-2">
+          {filtered.map((a: any) => (
+            <StaggerItem key={a.id} className="min-w-0">
+              <Card className="card-hover flex h-full flex-col p-6">
+                <div className="flex items-start gap-4">
+                  <span className="rounded-2xl bg-brand-50 p-3 text-brand-600 ring-1 ring-inset ring-brand-100">
+                    <ClipboardList className="h-6 w-6" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="font-display text-lg font-bold leading-snug text-slate-900">{a.title}</p>
+                    <p className="mt-1 flex items-center gap-1.5 text-sm font-medium text-slate-500">
+                      <BookOpen className="h-3.5 w-3.5 shrink-0 text-brand-400" />
+                      <span className="truncate">{a.course_title || "No course"}</span>
+                    </p>
+                  </div>
+                  <Button variant="ghost" size="sm" className="!text-rose-600 hover:!bg-rose-50"
+                    ariaLabel={`Delete assessment ${a.title}`} onClick={() => setDel(a)}>
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
                 </div>
-              ))}
-              <Button variant="ghost" className="mt-2 !text-xs" onClick={() => addOption(qi)}>+ Add option</Button>
-            </div>
+
+                <div className="mt-5 grid grid-cols-2 gap-2.5 text-center sm:grid-cols-4">
+                  <div className="rounded-xl bg-paper px-2 py-3 ring-1 ring-inset ring-line">
+                    <p className="flex items-center justify-center gap-1 font-display text-base font-extrabold text-slate-900">
+                      <ListChecks className="h-3.5 w-3.5 text-brand-500" />{a.question_count}
+                    </p>
+                    <p className="mt-0.5 text-[11px] font-bold uppercase tracking-wide text-slate-400">Questions</p>
+                  </div>
+                  <div className="rounded-xl bg-paper px-2 py-3 ring-1 ring-inset ring-line">
+                    <p className="flex items-center justify-center gap-1 font-display text-base font-extrabold text-slate-900">
+                      <Target className="h-3.5 w-3.5 text-brand-500" />{a.passing_percent}%
+                    </p>
+                    <p className="mt-0.5 text-[11px] font-bold uppercase tracking-wide text-slate-400">Pass mark</p>
+                  </div>
+                  <div className="rounded-xl bg-paper px-2 py-3 ring-1 ring-inset ring-line">
+                    <p className="flex items-center justify-center gap-1 font-display text-base font-extrabold text-slate-900">
+                      <Clock className="h-3.5 w-3.5 text-brand-500" />{a.time_limit_minutes || "—"}
+                    </p>
+                    <p className="mt-0.5 text-[11px] font-bold uppercase tracking-wide text-slate-400">Minutes</p>
+                  </div>
+                  <div className="rounded-xl bg-paper px-2 py-3 ring-1 ring-inset ring-line">
+                    <p className="flex items-center justify-center gap-1 font-display text-base font-extrabold text-slate-900">
+                      <Repeat className="h-3.5 w-3.5 text-brand-500" />{a.attempt_count}
+                    </p>
+                    <p className="mt-0.5 text-[11px] font-bold uppercase tracking-wide text-slate-400">Attempts</p>
+                  </div>
+                </div>
+
+                <div className="mt-4 flex flex-wrap items-center gap-2">
+                  <Badge tone="violet" dot>Pass {a.passing_percent}%</Badge>
+                  {a.time_limit_minutes ? <Badge tone="blue">{a.time_limit_minutes} min limit</Badge> : <Badge tone="slate">No time limit</Badge>}
+                  {a.max_attempts ? <Badge tone="amber">Max {a.max_attempts} attempts</Badge> : <Badge tone="slate">Unlimited attempts</Badge>}
+                  <span className="ml-auto text-xs font-semibold text-slate-400">{fmtDate(a.created_at)}</span>
+                </div>
+              </Card>
+            </StaggerItem>
           ))}
-          <Button variant="secondary" onClick={addQuestion}>+ Add question</Button>
-          <div className="flex justify-end gap-2"><Button variant="secondary" onClick={() => setOpen(false)}>Cancel</Button><Button onClick={save} disabled={!form.title.trim() || !form.course_id}>Save assessment</Button></div>
-        </div>
-      </Modal>
-      <ConfirmDialog open={!!del} onClose={() => setDel(null)} title="Delete assessment?" body={`Delete "${del?.title}" and all its attempts?`}
-        onConfirm={async () => { await api(`/api/admin/assessments/${del.id}`, { method: "DELETE" }); load(); }} />
+        </Stagger>
+      )}
+
+      <ConfirmDialog
+        open={!!del} onClose={() => setDel(null)} title="Delete assessment?"
+        body={`Delete "${del?.title}" and all its attempts?`}
+        busy={deleting} onConfirm={remove}
+      />
     </Shell>
   );
 }

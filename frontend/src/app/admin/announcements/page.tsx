@@ -1,69 +1,146 @@
 "use client";
-import { useEffect, useState } from "react";
-import { Plus, Megaphone, Trash2 } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { BookOpen, Globe2, Megaphone, Plus, Trash2 } from "lucide-react";
 import { api, fmtDate } from "@/lib/api";
 import { Shell, PageHeader } from "@/components/layout";
-import { Button, Badge, Skeleton, EmptyState, ErrorState, Modal, Input, Textarea, Select, ConfirmDialog } from "@/components/ui";
+import { useToast } from "@/components/toast";
+import {
+  Badge, Button, ButtonLink, Card, ConfirmDialog, EmptyState, ErrorState,
+  FadeIn, SearchInput, SkeletonRows, Stagger, StaggerItem, Tabs,
+} from "@/components/ui";
+import { AnnouncementArt, EmptySearchArt } from "@/components/illustrations";
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+
+type ScopeFilter = "all" | "platform" | "course";
 
 export default function AnnouncementsPage() {
+  const toast = useToast();
   const [rows, setRows] = useState<any[]>([]);
-  const [courses, setCourses] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [open, setOpen] = useState(false);
   const [del, setDel] = useState<any>(null);
-  const [form, setForm] = useState({ title: "", message: "", scope: "platform", course_id: "" });
+  const [deleting, setDeleting] = useState(false);
+  const [q, setQ] = useState("");
+  const [scope, setScope] = useState<ScopeFilter>("all");
 
-  async function load() {
+  const load = useCallback(async () => {
     setLoading(true);
-    try { setRows(await api("/api/admin/announcements") as any); setCourses(await api("/api/admin/courses?per_page=100") as any); }
-    catch (e) { setError(e instanceof Error ? e.message : "Failed to load"); }
-    setLoading(false);
-  }
-  useEffect(() => { load(); }, []);
-
-  async function save() {
     try {
-      await api("/api/admin/announcements", { method: "POST", body: JSON.stringify({ ...form, course_id: form.scope === "course" ? form.course_id : null }) });
-      setOpen(false); setForm({ title: "", message: "", scope: "platform", course_id: "" }); load();
-    } catch (e) { alert(e instanceof Error ? e.message : "Publish failed"); }
+      setRows(await api("/api/admin/announcements") as any);
+      setError("");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Failed to load announcements");
+    }
+    setLoading(false);
+  }, []);
+  useEffect(() => { load(); }, [load]);
+
+  async function remove() {
+    if (!del) return;
+    setDeleting(true);
+    try {
+      await api(`/api/admin/announcements/${del.id}`, { method: "DELETE" });
+      toast.success("Announcement deleted", `"${del.title}" was removed.`);
+      setDel(null);
+      load();
+    } catch (e) {
+      toast.error("Could not delete announcement", e instanceof Error ? e.message : "Delete failed");
+    }
+    setDeleting(false);
   }
+
+  const platformCount = rows.filter((a) => a.scope === "platform").length;
+  const courseCount = rows.length - platformCount;
+  const filtered = rows.filter((a) => {
+    if (scope !== "all" && a.scope !== scope) return false;
+    const needle = q.trim().toLowerCase();
+    if (!needle) return true;
+    return [a.title, a.message, a.course_title].some((v) =>
+      String(v || "").toLowerCase().includes(needle));
+  });
 
   return (
     <Shell admin>
-      <PageHeader title="Announcements" subtitle="Platform-wide or course-specific announcements. Publishing notifies the relevant students."
-        actions={<Button onClick={() => setOpen(true)}><Plus className="h-4 w-4" /> New announcement</Button>} />
-      {loading ? <Skeleton className="h-96 w-full" /> : error ? <ErrorState message={error} />
-        : rows.length === 0 ? <EmptyState title="No announcements yet" body="Publish your first announcement to reach all students or one course." />
-        : rows.map((a: any) => (
-          <div key={a.id} className="mb-3 flex items-start gap-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <Megaphone className="mt-0.5 h-5 w-5 shrink-0 text-violet-600" />
-            <div className="flex-1">
-              <p className="font-bold">{a.title} <Badge tone={a.scope === "platform" ? "violet" : "blue"}>{a.scope === "platform" ? "Platform-wide" : `Course: ${a.course_title || ""}`}</Badge></p>
-              <p className="mt-1 text-sm text-slate-600">{a.message}</p>
-              <p className="mt-1 text-xs text-slate-400">{fmtDate(a.created_at)}</p>
-            </div>
-            <Button variant="ghost" className="!text-rose-600" onClick={() => setDel(a)}><Trash2 className="h-4 w-4" /></Button>
-          </div>
-        ))}
-      <Modal open={open} onClose={() => setOpen(false)} title="New announcement">
-        <div className="space-y-3">
-          <Input label="Title" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
-          <Textarea label="Message" value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} />
-          <Select label="Audience" value={form.scope} onChange={(e) => setForm({ ...form, scope: e.target.value })}>
-            <option value="platform">All students (platform-wide)</option>
-            <option value="course">One course only</option>
-          </Select>
-          {form.scope === "course" && (
-            <Select label="Course" value={form.course_id} onChange={(e) => setForm({ ...form, course_id: e.target.value })}>
-              <option value="">— Select course —</option>{courses.map((c: any) => <option key={c.id} value={c.id}>{c.title}</option>)}
-            </Select>
-          )}
-          <div className="flex justify-end gap-2"><Button variant="secondary" onClick={() => setOpen(false)}>Cancel</Button><Button onClick={save} disabled={!form.title.trim() || !form.message.trim()}>Publish announcement</Button></div>
-        </div>
-      </Modal>
-      <ConfirmDialog open={!!del} onClose={() => setDel(null)} title="Delete announcement?" body={`Delete "${del?.title}"?`}
-        onConfirm={async () => { await api(`/api/admin/announcements/${del.id}`, { method: "DELETE" }); load(); }} />
+      <PageHeader
+        eyebrow="Content"
+        title="Announcements"
+        subtitle="Platform-wide or course-specific announcements. Publishing notifies the relevant students."
+        actions={<ButtonLink href="/admin/announcements/new"><Plus className="h-4 w-4" /> New announcement</ButtonLink>}
+      />
+
+      <FadeIn>
+        <Card className="mb-6 flex flex-wrap items-center gap-3 p-4">
+          <Tabs<ScopeFilter>
+            value={scope}
+            onChange={setScope}
+            tabs={[
+              { value: "all", label: "All", count: rows.length },
+              { value: "platform", label: "Platform-wide", count: platformCount },
+              { value: "course", label: "Course", count: courseCount },
+            ]}
+          />
+          <SearchInput value={q} onChange={setQ} placeholder="Search announcements…" className="w-full sm:ml-auto sm:w-72" />
+        </Card>
+      </FadeIn>
+
+      {loading ? (
+        <SkeletonRows count={5} />
+      ) : error ? (
+        <ErrorState message={error} onRetry={load} />
+      ) : rows.length === 0 ? (
+        <EmptyState
+          illustration={<AnnouncementArt className="w-full" />}
+          title="No announcements yet"
+          body="Publish your first announcement to reach all students or one course."
+          action={<ButtonLink href="/admin/announcements/new"><Plus className="h-4 w-4" /> New announcement</ButtonLink>}
+        />
+      ) : filtered.length === 0 ? (
+        <EmptyState
+          illustration={<EmptySearchArt className="w-full" />}
+          title="No announcements match"
+          body="Try a different search term or audience filter."
+          action={<Button variant="secondary" onClick={() => { setQ(""); setScope("all"); }}>Clear filters</Button>}
+        />
+      ) : (
+        <Stagger className="space-y-4">
+          {filtered.map((a: any) => (
+            <StaggerItem key={a.id}>
+              <Card className="card-hover flex items-start gap-4 p-5 md:p-6">
+                <span className={`shrink-0 rounded-2xl p-3 ring-1 ring-inset ${
+                  a.scope === "platform"
+                    ? "bg-brand-50 text-brand-600 ring-brand-100"
+                    : "bg-sky-50 text-sky-600 ring-sky-100"
+                }`}>
+                  <Megaphone className="h-6 w-6" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <p className="font-display text-lg font-bold leading-snug text-slate-900">{a.title}</p>
+                    {a.scope === "platform" ? (
+                      <Badge tone="violet" dot><Globe2 className="h-3 w-3" /> Platform-wide</Badge>
+                    ) : (
+                      <Badge tone="blue" dot><BookOpen className="h-3 w-3" /> {a.course_title || "Course"}</Badge>
+                    )}
+                  </div>
+                  <p className="mt-1.5 whitespace-pre-line text-sm leading-relaxed text-slate-600">{a.message}</p>
+                  <p className="mt-2.5 text-xs font-semibold text-slate-400">{fmtDate(a.created_at)}</p>
+                </div>
+                <Button variant="ghost" size="sm" className="!text-rose-600 hover:!bg-rose-50"
+                  ariaLabel={`Delete announcement ${a.title}`} onClick={() => setDel(a)}>
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              </Card>
+            </StaggerItem>
+          ))}
+        </Stagger>
+      )}
+
+      <ConfirmDialog
+        open={!!del} onClose={() => setDel(null)} title="Delete announcement?"
+        body={`Delete "${del?.title}"? Students will no longer see it.`}
+        busy={deleting} onConfirm={remove}
+      />
     </Shell>
   );
 }

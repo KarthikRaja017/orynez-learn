@@ -1,76 +1,206 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { Ban, Plus, Trash2 } from "lucide-react";
 import { api, fmtDate } from "@/lib/api";
 import { Shell, PageHeader } from "@/components/layout";
-import { Button, Badge, Skeleton, EmptyState, ErrorState, Select, ConfirmDialog } from "@/components/ui";
+import { useToast } from "@/components/toast";
+import {
+  Avatar, Badge, Button, ButtonLink, Card, ConfirmDialog, EmptyState,
+  ErrorState, FadeIn, Pagination, SearchInput, Select, SkeletonRows,
+  TableShell, tdClass, thClass, trClass,
+} from "@/components/ui";
+import { EmptySearchArt, EmptyStudentsArt } from "@/components/illustrations";
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+
+const PAGE_SIZE = 15;
+const statusTone = (s: string) =>
+  s === "active" ? "green" as const : s === "completed" ? "violet" as const : "slate" as const;
 
 export default function EnrollmentsPage() {
+  const toast = useToast();
   const [rows, setRows] = useState<any[]>([]);
   const [courses, setCourses] = useState<any[]>([]);
-  const [students, setStudents] = useState<any[]>([]);
   const [courseId, setCourseId] = useState("");
-  const [studentId, setStudentId] = useState("");
+  const [q, setQ] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [del, setDel] = useState<any>(null);
-  const [msg, setMsg] = useState("");
+  const [deleting, setDeleting] = useState(false);
+  const [deactivatingId, setDeactivatingId] = useState<string>("");
+  const [page, setPage] = useState(1);
 
-  async function load() {
+  const load = useCallback(async (cid: string) => {
     setLoading(true);
     try {
-      const d: any = await api(`/api/admin/enrollments${courseId ? `?course_id=${courseId}` : ""}`);
-      setRows(d);
+      const d: any = await api(`/api/admin/enrollments${cid ? `?course_id=${cid}` : ""}`);
+      setRows(Array.isArray(d) ? d : []);
       setCourses(await api("/api/admin/courses?per_page=100") as any);
-      setStudents(await api("/api/admin/students?per_page=100") as any);
-    } catch (e) { setError(e instanceof Error ? e.message : "Failed to load"); }
+      setError("");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Failed to load enrollments");
+    }
     setLoading(false);
-  }
-  useEffect(() => { load(); }, []);
+  }, []);
 
-  async function enroll() {
-    if (!studentId || !courseId) { setMsg("Choose a student and a course first."); return; }
-    try { await api("/api/admin/enrollments", { method: "POST", body: JSON.stringify({ student_id: studentId, course_id: courseId }) }); setMsg("Enrolled successfully."); load(); }
-    catch (e) { setMsg(e instanceof Error ? e.message : "Enrollment failed"); }
+  useEffect(() => { load(""); }, [load]);
+
+  function changeCourse(cid: string) {
+    setCourseId(cid);
+    setPage(1);
+    load(cid);
   }
+
+  async function deactivate(r: any) {
+    setDeactivatingId(r.id);
+    try {
+      await api(`/api/admin/enrollments/${r.id}/deactivate`, { method: "POST" });
+      toast.success("Enrollment deactivated", `${r.student_name} no longer has active access to ${r.course_title}.`);
+      load(courseId);
+    } catch (e) {
+      toast.error("Could not deactivate", e instanceof Error ? e.message : "Deactivate failed");
+    }
+    setDeactivatingId("");
+  }
+
+  async function remove() {
+    if (!del) return;
+    setDeleting(true);
+    try {
+      await api(`/api/admin/enrollments/${del.id}`, { method: "DELETE" });
+      toast.success("Enrollment removed", `${del.student_name} was removed from ${del.course_title}.`);
+      setDel(null);
+      load(courseId);
+    } catch (e) {
+      toast.error("Could not remove enrollment", e instanceof Error ? e.message : "Remove failed");
+    }
+    setDeleting(false);
+  }
+
+  const filtered = rows.filter((r) => {
+    const needle = q.trim().toLowerCase();
+    if (!needle) return true;
+    return [r.student_name, r.student_email, r.course_title]
+      .some((v) => String(v || "").toLowerCase().includes(needle));
+  });
+  const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const safePage = Math.min(page, pageCount);
+  const pageRows = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+  const activeCount = rows.filter((r) => r.status === "active").length;
 
   return (
     <Shell admin>
-      <PageHeader title="Enrollments" subtitle="Assign courses to students, individually or in bulk." />
-      <div className="mb-6 flex flex-wrap items-end gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-        <div className="w-64"><Select label="Student" value={studentId} onChange={(e) => setStudentId(e.target.value)}>
-          <option value="">— Select student —</option>{students.map((s: any) => <option key={s.id} value={s.id}>{s.full_name} ({s.email})</option>)}
-        </Select></div>
-        <div className="w-64"><Select label="Course" value={courseId} onChange={(e) => setCourseId(e.target.value)}>
-          <option value="">— Select course —</option>{courses.map((c: any) => <option key={c.id} value={c.id}>{c.title}</option>)}
-        </Select></div>
-        <Button onClick={enroll}>Enroll student</Button>
-        <Button variant="secondary" onClick={load}>Filter / refresh</Button>
-      </div>
-      {msg && <p className="mb-4 rounded-xl bg-violet-50 px-3 py-2 text-sm font-medium text-violet-800">{msg}</p>}
-      {loading ? <Skeleton className="h-96 w-full" /> : error ? <ErrorState message={error} />
-        : rows.length === 0 ? <EmptyState title="No enrollments yet" body="Enroll a student in a course using the form above." />
-        : <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
-          <table className="w-full min-w-[680px] text-sm">
-            <thead><tr className="border-b border-slate-100 text-left text-xs uppercase text-slate-400">
-              <th className="px-4 py-3">Student</th><th className="px-4 py-3">Course</th><th className="px-4 py-3">Status</th><th className="px-4 py-3">Enrolled</th><th className="px-4 py-3">Dates</th><th className="px-4 py-3 text-right">Actions</th>
-            </tr></thead>
-            <tbody>{rows.map((r: any) => (
-              <tr key={r.id} className="border-b border-slate-50 hover:bg-slate-50">
-                <td className="px-4 py-3 font-semibold">{r.student_name}<span className="block text-xs font-normal text-slate-400">{r.student_email}</span></td>
-                <td className="px-4 py-3">{r.course_title}</td>
-                <td className="px-4 py-3"><Badge tone={r.status === "active" ? "green" : r.status === "completed" ? "violet" : "slate"}>{r.status}</Badge></td>
-                <td className="px-4 py-3">{fmtDate(r.enrolled_at)}</td>
-                <td className="px-4 py-3 text-slate-500">{r.start_date ? fmtDate(r.start_date) : "—"} → {r.end_date ? fmtDate(r.end_date) : "—"}</td>
-                <td className="px-4 py-3 text-right">
-                  {r.status === "active" && <Button variant="ghost" className="!px-2 !py-1.5 !text-xs" onClick={async () => { await api(`/api/admin/enrollments/${r.id}/deactivate`, { method: "POST" }); load(); }}>Deactivate</Button>}
-                  <Button variant="ghost" className="!px-2 !py-1.5 !text-xs !text-rose-600" onClick={() => setDel(r)}>Remove</Button>
-                </td>
-              </tr>
-            ))}</tbody>
-          </table>
-        </div>}
-      <ConfirmDialog open={!!del} onClose={() => setDel(null)} title="Remove enrollment?" body={`Remove ${del?.student_name} from ${del?.course_title}? Their progress for this course is kept in history.`}
-        onConfirm={async () => { await api(`/api/admin/enrollments/${del.id}`, { method: "DELETE" }); load(); }} />
+      <PageHeader
+        eyebrow="People"
+        title="Enrollments"
+        subtitle="Assign courses to students and manage their access."
+        actions={<ButtonLink href="/admin/enrollments/new"><Plus className="h-4 w-4" /> New enrollment</ButtonLink>}
+      />
+
+      <FadeIn>
+        <Card className="mb-6 flex flex-wrap items-center gap-3 p-4">
+          <SearchInput
+            value={q}
+            onChange={(v) => { setQ(v); setPage(1); }}
+            placeholder="Search student or course…"
+            className="w-full sm:w-80"
+          />
+          <div className="w-full sm:w-72">
+            <Select value={courseId} onChange={(e) => changeCourse(e.target.value)} aria-label="Filter by course">
+              <option value="">All courses</option>
+              {courses.map((c: any) => <option key={c.id} value={c.id}>{c.title}</option>)}
+            </Select>
+          </div>
+          {!loading && !error && (
+            <p className="ml-auto text-sm font-semibold text-slate-500" aria-live="polite">
+              {filtered.length} enrollment{filtered.length === 1 ? "" : "s"} · {activeCount} active
+            </p>
+          )}
+        </Card>
+      </FadeIn>
+
+      {loading ? (
+        <SkeletonRows count={8} />
+      ) : error ? (
+        <ErrorState message={error} onRetry={() => load(courseId)} />
+      ) : rows.length === 0 ? (
+        <EmptyState
+          illustration={<EmptyStudentsArt className="w-full" />}
+          title="No enrollments yet"
+          body={courseId
+            ? "No students are enrolled in this course yet. Enroll the first one."
+            : "Enroll a student in a course so they can start learning."}
+          action={<ButtonLink href="/admin/enrollments/new"><Plus className="h-4 w-4" /> New enrollment</ButtonLink>}
+        />
+      ) : filtered.length === 0 ? (
+        <EmptyState
+          illustration={<EmptySearchArt className="w-full" />}
+          title="No enrollments match your search"
+          body="Try a different student name, email or course title."
+          action={<Button variant="secondary" onClick={() => setQ("")}>Clear search</Button>}
+        />
+      ) : (
+        <FadeIn>
+          <TableShell>
+            <table className="w-full min-w-[820px] text-sm">
+              <thead>
+                <tr className="bg-paper/70">
+                  <th className={thClass()}>Student</th>
+                  <th className={thClass()}>Course</th>
+                  <th className={thClass()}>Status</th>
+                  <th className={thClass()}>Enrolled</th>
+                  <th className={thClass()}>Access dates</th>
+                  <th className={`${thClass()} text-right`}>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {pageRows.map((r: any) => (
+                  <tr key={r.id} className={trClass()}>
+                    <td className={tdClass}>
+                      <span className="flex items-center gap-3">
+                        <Avatar name={r.student_name || "?"} size={40} />
+                        <span className="min-w-0">
+                          <span className="block truncate font-bold text-slate-800">{r.student_name}</span>
+                          <span className="block truncate text-xs font-medium text-slate-400">{r.student_email}</span>
+                        </span>
+                      </span>
+                    </td>
+                    <td className={`${tdClass} font-semibold text-slate-700`}>{r.course_title}</td>
+                    <td className={tdClass}><Badge tone={statusTone(r.status)} dot>{r.status}</Badge></td>
+                    <td className={`${tdClass} font-medium text-slate-500`}>{fmtDate(r.enrolled_at)}</td>
+                    <td className={`${tdClass} font-medium text-slate-500`}>
+                      {r.start_date ? fmtDate(r.start_date) : "—"} → {r.end_date ? fmtDate(r.end_date) : "—"}
+                    </td>
+                    <td className={`${tdClass} text-right`}>
+                      <span className="inline-flex items-center gap-1">
+                        {r.status === "active" && (
+                          <Button variant="ghost" size="sm" loading={deactivatingId === r.id}
+                            ariaLabel={`Deactivate ${r.student_name} in ${r.course_title}`}
+                            onClick={() => deactivate(r)}>
+                            <Ban className="h-3.5 w-3.5" /> Deactivate
+                          </Button>
+                        )}
+                        <Button variant="ghost" size="sm" className="!text-rose-600 hover:!bg-rose-50"
+                          ariaLabel={`Remove ${r.student_name} from ${r.course_title}`}
+                          onClick={() => setDel(r)}>
+                          <Trash2 className="h-3.5 w-3.5" /> Remove
+                        </Button>
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </TableShell>
+          <Pagination page={safePage} pageCount={pageCount} onPage={setPage} />
+        </FadeIn>
+      )}
+
+      <ConfirmDialog
+        open={!!del} onClose={() => setDel(null)} title="Remove enrollment?"
+        body={`Remove ${del?.student_name} from ${del?.course_title}? Their progress for this course is kept in history.`}
+        confirmLabel="Remove" busy={deleting} onConfirm={remove}
+      />
     </Shell>
   );
 }

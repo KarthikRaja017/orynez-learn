@@ -1,42 +1,188 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { useParams } from "next/navigation";
+import {
+  Award, BookOpen, CalendarDays, Clock, Mail, PlayCircle, Plus, UserPlus,
+} from "lucide-react";
 import { api, fmtDate } from "@/lib/api";
-import { Shell, PageHeader } from "@/components/layout";
-import { Card, Badge, Skeleton, EmptyState, ErrorState, Button, ProgressBar } from "@/components/ui";
+import { Shell } from "@/components/layout";
+import {
+  Avatar, Badge, Breadcrumbs, ButtonLink, Card, EmptyState, ErrorState,
+  FadeIn, ProgressBar, Skeleton, Stagger, StaggerItem, StatCard,
+} from "@/components/ui";
+import { EmptyChartArt, EmptyCoursesArt, OrbitDecor } from "@/components/illustrations";
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
 
 export default function StudentDetail() {
-  const [id, setId] = useState("");
-  useEffect(() => { setId(window.location.pathname.split("/").pop() || ""); }, []);
+  const { id } = useParams<{ id: string }>();
   const [s, setS] = useState<any>(null);
   const [error, setError] = useState("");
-  useEffect(() => { if (id) api(`/api/admin/students/${id}`).then(setS).catch((e) => setError(e.message)); }, [id]);
-  if (error) return <Shell admin><ErrorState message={error} /></Shell>;
-  if (!s) return <Shell admin><Skeleton className="h-96 w-full" /></Shell>;
+
+  const load = useCallback(() => {
+    setError("");
+    api(`/api/admin/students/${id}`).then(setS)
+      .catch((e) => setError(e instanceof Error ? e.message : "Failed to load student"));
+  }, [id]);
+  useEffect(() => { load(); }, [load]);
+
+  if (error) {
+    return (
+      <Shell admin>
+        <Breadcrumbs items={[{ label: "Students", href: "/admin/students" }, { label: "Student" }]} />
+        <ErrorState message={error} onRetry={load} />
+      </Shell>
+    );
+  }
+  if (!s) {
+    return (
+      <Shell admin>
+        <div aria-busy="true" aria-label="Loading student">
+          <Skeleton className="h-48 w-full" />
+          <div className="mt-5 grid gap-4 sm:grid-cols-3">
+            {[1, 2, 3].map((i) => <Skeleton key={i} className="h-32" />)}
+          </div>
+          <Skeleton className="mt-5 h-64 w-full" />
+        </div>
+      </Shell>
+    );
+  }
+
+  const enrollments: any[] = s.enrollments || [];
+  const activity: any[] = s.recent_activity || [];
+  const avgProgress = enrollments.length
+    ? Math.round(enrollments.reduce((sum, e) => sum + (e.progress_percent || 0), 0) / enrollments.length)
+    : 0;
+
   return (
     <Shell admin>
-      <PageHeader title={s.full_name} subtitle={`${s.email} · @${s.username} · Registered ${fmtDate(s.created_at)}`} />
-      <div className="grid grid-cols-3 gap-4">
-        <Card className="p-5"><p className="text-2xl font-extrabold">{s.active_enrollments}</p><p className="text-sm text-slate-500">Active enrollments</p></Card>
-        <Card className="p-5"><p className="text-2xl font-extrabold">{s.completed_episodes}</p><p className="text-sm text-slate-500">Episodes completed</p></Card>
-        <Card className="p-5"><p className="text-sm"><Badge tone={s.status === "active" ? "green" : "slate"}>{s.status}</Badge></p><p className="mt-2 text-sm text-slate-500">Last login: {s.last_login_at ? fmtDate(s.last_login_at) : "Never"}</p></Card>
-      </div>
-      <h2 className="mb-3 mt-8 text-lg font-bold">Enrolled courses</h2>
-      {s.enrollments?.length === 0 ? <EmptyState title="No enrollments" body="Assign a course from the Enrollments page." /> :
-        s.enrollments.map((e: any) => (
-          <Card key={e.id} className="mb-3 p-5">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div><p className="font-bold">{e.course_title}</p><p className="text-xs text-slate-500">Enrolled {fmtDate(e.enrolled_at)} · {e.status}</p></div>
-              <span className="text-sm font-bold">{Math.round(e.progress_percent)}%</span>
+      <Breadcrumbs items={[
+        { label: "Students", href: "/admin/students" },
+        { label: s.full_name },
+      ]} />
+
+      {/* Profile header */}
+      <FadeIn>
+        <div className="relative overflow-hidden rounded-3xl bg-brand-gradient text-white shadow-glow">
+          <OrbitDecor className="pointer-events-none absolute -right-8 -top-12 hidden h-56 w-80 opacity-70 md:block" />
+          <div className="relative flex flex-wrap items-center gap-5 p-6 md:p-8">
+            <Avatar name={s.full_name} size={84} className="!ring-4 !ring-white/30" />
+            <div className="min-w-0 flex-1 basis-64">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <h1 className="font-display text-3xl font-extrabold leading-tight">{s.full_name}</h1>
+                <Badge tone={s.status === "active" ? "green" : s.status === "suspended" ? "rose" : "slate"} dot>
+                  {s.status}
+                </Badge>
+              </div>
+              <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1.5 text-sm font-medium text-white/85">
+                <span className="inline-flex items-center gap-1.5"><Mail className="h-4 w-4" /> {s.email}</span>
+                <span>@{s.username}</span>
+                <span className="inline-flex items-center gap-1.5">
+                  <CalendarDays className="h-4 w-4" /> Registered {fmtDate(s.created_at)}
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Clock className="h-4 w-4" /> Last login: {s.last_login_at ? fmtDate(s.last_login_at) : "Never"}
+                </span>
+              </div>
             </div>
-            <ProgressBar value={e.progress_percent} className="mt-3" />
-            <p className="mt-2 text-xs text-slate-500">{e.completed_episodes}/{e.total_episodes} episodes completed</p>
-          </Card>
-        ))}
-      <h2 className="mb-3 mt-8 text-lg font-bold">Recent activity</h2>
-      {s.recent_activity?.length === 0 ? <p className="text-sm text-slate-500">No activity yet.</p> :
-        s.recent_activity.map((a: any) => (
-          <p key={a.id} className="border-b border-slate-100 py-2 text-sm"><span className="font-semibold">{a.activity_type}</span> — {a.description} <span className="text-xs text-slate-400">· {fmtDate(a.created_at)}</span></p>
-        ))}
+            <ButtonLink href="/admin/enrollments/new" variant="light">
+              <UserPlus className="h-4 w-4" /> Enroll in a course
+            </ButtonLink>
+          </div>
+        </div>
+      </FadeIn>
+
+      {/* Stats */}
+      <Stagger className="mt-5 grid gap-4 sm:grid-cols-3">
+        <StaggerItem>
+          <StatCard label="Active enrollments" value={s.active_enrollments}
+            sub={`${enrollments.length} total enrollment${enrollments.length === 1 ? "" : "s"}`}
+            accent="violet" icon={<BookOpen className="h-5 w-5" />} />
+        </StaggerItem>
+        <StaggerItem>
+          <StatCard label="Episodes completed" value={s.completed_episodes}
+            sub="across all enrolled courses"
+            accent="emerald" icon={<PlayCircle className="h-5 w-5" />} />
+        </StaggerItem>
+        <StaggerItem>
+          <StatCard label="Average progress" value={`${avgProgress}%`}
+            sub={enrollments.length ? "across enrolled courses" : "no enrollments yet"}
+            accent="amber" icon={<Award className="h-5 w-5" />} />
+        </StaggerItem>
+      </Stagger>
+
+      <div className="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
+        {/* Enrolled courses */}
+        <FadeIn delay={0.05}>
+          <h2 className="mb-4 font-display text-xl font-extrabold text-slate-900">Enrolled courses</h2>
+          {enrollments.length === 0 ? (
+            <EmptyState
+              illustration={<EmptyCoursesArt className="w-full" />}
+              title="No enrollments"
+              body="Assign a course from the Enrollments page so this student can start learning."
+              action={<ButtonLink href="/admin/enrollments/new"><Plus className="h-4 w-4" /> New enrollment</ButtonLink>}
+            />
+          ) : (
+            <Stagger className="space-y-4">
+              {enrollments.map((e: any) => (
+                <StaggerItem key={e.id}>
+                  <Card className="card-hover p-5">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="font-display font-bold text-slate-900">{e.course_title}</p>
+                        <p className="mt-0.5 text-[13px] font-medium text-slate-500">
+                          Enrolled {fmtDate(e.enrolled_at)}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2.5">
+                        <Badge tone={e.status === "active" ? "green" : e.status === "completed" ? "violet" : "slate"} dot>
+                          {e.status}
+                        </Badge>
+                        <span className="font-display text-lg font-extrabold text-brand-600">
+                          {Math.round(e.progress_percent)}%
+                        </span>
+                      </div>
+                    </div>
+                    <ProgressBar value={e.progress_percent} className="mt-4" />
+                    <p className="mt-2 text-[13px] font-medium text-slate-500">
+                      {e.completed_episodes}/{e.total_episodes} episodes completed
+                    </p>
+                  </Card>
+                </StaggerItem>
+              ))}
+            </Stagger>
+          )}
+        </FadeIn>
+
+        {/* Activity timeline */}
+        <FadeIn delay={0.1}>
+          <h2 className="mb-4 font-display text-xl font-extrabold text-slate-900">Recent activity</h2>
+          {activity.length === 0 ? (
+            <EmptyState
+              illustration={<EmptyChartArt className="w-full" />}
+              title="No activity yet"
+              body="Episode completions and other learning activity will appear here."
+            />
+          ) : (
+            <Card className="p-6">
+              <ol className="relative space-y-5 border-l-2 border-brand-100 pl-6">
+                {activity.map((a: any) => (
+                  <li key={a.id} className="relative">
+                    <span className="absolute -left-[31px] top-1 h-2.5 w-2.5 rounded-full bg-brand-gradient ring-4 ring-brand-50" />
+                    <p className="text-sm font-bold capitalize text-slate-800">
+                      {String(a.activity_type || "Activity").replace(/_/g, " ")}
+                    </p>
+                    {a.description && (
+                      <p className="mt-0.5 text-sm leading-relaxed text-slate-600">{a.description}</p>
+                    )}
+                    <p className="mt-0.5 text-xs font-semibold text-slate-400">{fmtDate(a.created_at)}</p>
+                  </li>
+                ))}
+              </ol>
+            </Card>
+          )}
+        </FadeIn>
+      </div>
     </Shell>
   );
 }

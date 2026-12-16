@@ -1,112 +1,264 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Plus, Upload, KeyRound, Trash2, Eye } from "lucide-react";
+import {
+  Check, Copy, Eye, KeyRound, Plus, ShieldAlert, Trash2, Upload, X,
+} from "lucide-react";
 import { api, fmtDate } from "@/lib/api";
 import { Shell, PageHeader } from "@/components/layout";
-import { Button, Badge, Skeleton, EmptyState, ErrorState, SearchInput, Modal, Input, Select, ConfirmDialog } from "@/components/ui";
+import { useToast } from "@/components/toast";
+import {
+  Avatar, Badge, Button, ButtonLink, Card, ConfirmDialog, EmptyState,
+  ErrorState, FadeIn, Pagination, SearchInput, Select, SkeletonRows,
+  TableShell, tdClass, thClass, trClass,
+} from "@/components/ui";
+import { EmptySearchArt, EmptyStudentsArt } from "@/components/illustrations";
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+
+const PAGE_SIZE = 15;
+const statusTone = (s: string) =>
+  s === "active" ? "green" as const : s === "suspended" ? "rose" as const : "slate" as const;
 
 export default function AdminStudents() {
+  const toast = useToast();
   const [students, setStudents] = useState<any[]>([]);
   const [q, setQ] = useState("");
   const [status, setStatus] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [formOpen, setFormOpen] = useState(false);
-  const [form, setForm] = useState({ full_name: "", email: "", phone: "", username: "", password: "" });
-  const [created, setCreated] = useState<any>(null);
   const [del, setDel] = useState<any>(null);
+  const [deleting, setDeleting] = useState(false);
   const [reset, setReset] = useState<any>(null);
-  const [bulk, setBulk] = useState<any>(null);
-  const fileRef = useRef<HTMLInputElement>(null);
+  const [resettingId, setResettingId] = useState<string>("");
+  const [copied, setCopied] = useState(false);
+  const [page, setPage] = useState(1);
+  const firstLoad = useRef(true);
 
-  async function load() {
+  const load = useCallback(async (query: string, st: string) => {
     setLoading(true);
-    try { const d: any = await api(`/api/admin/students?q=${encodeURIComponent(q)}${status ? `&status=${status}` : ""}`); setStudents(d); }
-    catch (e) { setError(e instanceof Error ? e.message : "Failed to load"); }
-    setLoading(false);
-  }
-  useEffect(() => { load(); }, []);
-
-  async function save() {
     try {
-      const d: any = await api("/api/admin/students", { method: "POST", body: JSON.stringify(form) });
-      setCreated(d); setFormOpen(false); load();
-    } catch (e) { alert(e instanceof Error ? e.message : "Create failed"); }
-  }
+      const d: any = await api(`/api/admin/students?q=${encodeURIComponent(query)}${st ? `&status=${st}` : ""}`);
+      setStudents(Array.isArray(d) ? d : []);
+      setError("");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Failed to load students");
+    }
+    setLoading(false);
+  }, []);
+
+  useEffect(() => { load("", ""); }, [load]);
+  useEffect(() => {
+    if (firstLoad.current) { firstLoad.current = false; return; }
+    setPage(1);
+    const t = window.setTimeout(() => load(q, status), 350);
+    return () => window.clearTimeout(t);
+  }, [q, status, load]);
+
   async function doReset(s: any) {
-    const d: any = await api(`/api/admin/students/${s.id}/reset-password`, { method: "POST" });
-    setReset({ ...s, temporary_password: d.temporary_password });
+    setResettingId(s.id);
+    try {
+      const d: any = await api(`/api/admin/students/${s.id}/reset-password`, { method: "POST" });
+      setReset({ ...s, temporary_password: d.temporary_password });
+      setCopied(false);
+      toast.success("Password reset", `A new temporary password was generated for ${s.full_name}.`);
+    } catch (e) {
+      toast.error("Could not reset password", e instanceof Error ? e.message : "Reset failed");
+    }
+    setResettingId("");
   }
-  async function uploadBulk(file: File) {
-    const fd = new FormData(); fd.append("file", file);
-    const token = localStorage.getItem("ol_access");
-    const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
-    const r = await fetch(`${API}/api/admin/students/bulk-upload`, { method: "POST", headers: { Authorization: `Bearer ${token}` }, body: fd });
-    const j = await r.json();
-    if (!r.ok) { alert(j.detail?.message || "Upload failed"); return; }
-    setBulk(j.data); load();
+
+  async function copyPassword() {
+    if (!reset?.temporary_password) return;
+    try {
+      await navigator.clipboard.writeText(reset.temporary_password);
+      setCopied(true);
+      toast.success("Copied", "Temporary password copied to your clipboard.");
+    } catch {
+      toast.info("Copy manually", "Select the password text and copy it.");
+    }
   }
+
+  async function remove() {
+    if (!del) return;
+    setDeleting(true);
+    try {
+      await api(`/api/admin/students/${del.id}`, { method: "DELETE" });
+      toast.success("Student deleted", `${del.full_name} and their learning data were removed.`);
+      setDel(null);
+      load(q, status);
+    } catch (e) {
+      toast.error("Could not delete student", e instanceof Error ? e.message : "Delete failed");
+    }
+    setDeleting(false);
+  }
+
+  const filtering = q.trim() !== "" || status !== "";
+  const pageCount = Math.max(1, Math.ceil(students.length / PAGE_SIZE));
+  const safePage = Math.min(page, pageCount);
+  const pageRows = students.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
   return (
     <Shell admin>
-      <PageHeader title="Students" subtitle="Manage student accounts, enrollments and access."
-        actions={<><input ref={fileRef} type="file" accept=".csv,.xlsx,.xls" className="hidden" onChange={(e) => e.target.files?.[0] && uploadBulk(e.target.files[0])} />
-          <Button variant="secondary" onClick={() => fileRef.current?.click()}><Upload className="h-4 w-4" /> Bulk upload (CSV / Excel)</Button>
-          <Button onClick={() => setFormOpen(true)}><Plus className="h-4 w-4" /> New student</Button></>} />
-      <div className="mb-5 flex flex-wrap gap-3">
-        <div className="w-full sm:w-72"><SearchInput value={q} onChange={setQ} placeholder="Search name, email…" /></div>
-        <select value={status} onChange={(e) => setStatus(e.target.value)} className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm">
-          <option value="">All statuses</option><option value="active">Active</option><option value="inactive">Inactive</option><option value="suspended">Suspended</option>
-        </select>
-        <Button variant="secondary" onClick={load}>Search</Button>
-      </div>
-      {created?.temporary_password && <p className="mb-4 rounded-xl bg-emerald-50 px-3 py-2 text-sm font-medium text-emerald-800">Student created. Temporary password (share once, securely): <b>{created.temporary_password}</b></p>}
-      {reset && <p className="mb-4 rounded-xl bg-amber-50 px-3 py-2 text-sm font-medium text-amber-800">New temporary password for {reset.full_name}: <b>{reset.temporary_password}</b> — share it once, securely.</p>}
-      {loading ? <Skeleton className="h-96 w-full" /> : error ? <ErrorState message={error} />
-        : students.length === 0 ? <EmptyState title="No students yet" body="Create a student or bulk-upload a CSV/Excel file." />
-        : <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
-          <table className="w-full min-w-[720px] text-sm">
-            <thead><tr className="border-b border-slate-100 text-left text-xs uppercase text-slate-400">
-              <th className="px-4 py-3">Student</th><th className="px-4 py-3">Email</th><th className="px-4 py-3">Phone</th><th className="px-4 py-3">Enrollments</th><th className="px-4 py-3">Status</th><th className="px-4 py-3">Registered</th><th className="px-4 py-3 text-right">Actions</th>
-            </tr></thead>
-            <tbody>{students.map((s: any) => (
-              <tr key={s.id} className="border-b border-slate-50 hover:bg-slate-50">
-                <td className="px-4 py-3 font-semibold">{s.full_name}<span className="block text-xs font-normal text-slate-400">@{s.username}</span></td>
-                <td className="px-4 py-3">{s.email}</td><td className="px-4 py-3">{s.phone || "—"}</td>
-                <td className="px-4 py-3">{s.active_enrollments}</td>
-                <td className="px-4 py-3"><Badge tone={s.status === "active" ? "green" : "slate"}>{s.status}</Badge></td>
-                <td className="px-4 py-3 text-slate-500">{fmtDate(s.created_at)}</td>
-                <td className="px-4 py-3 text-right">
-                  <Link href={`/admin/students/${s.id}`}><Button variant="ghost" className="!px-2 !py-1.5 !text-xs"><Eye className="h-4 w-4" /></Button></Link>
-                  <Button variant="ghost" className="!px-2 !py-1.5 !text-xs" onClick={() => doReset(s)} title="Reset password"><KeyRound className="h-4 w-4" /></Button>
-                  <Button variant="ghost" className="!px-2 !py-1.5 !text-xs !text-rose-600" onClick={() => setDel(s)}><Trash2 className="h-4 w-4" /></Button>
-                </td>
-              </tr>
-            ))}</tbody>
-          </table>
-        </div>}
-      <Modal open={formOpen} onClose={() => setFormOpen(false)} title="New student">
-        <div className="space-y-3">
-          <Input label="Full name" value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} />
-          <Input label="Email" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
-          <Input label="Phone" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
-          <Input label="Username (optional)" value={form.username} onChange={(e) => setForm({ ...form, username: e.target.value })} />
-          <Input label="Password (optional — a temporary one is generated if blank)" type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
-          <p className="text-xs text-slate-500">Passwords are hashed with bcrypt and never stored in plain text.</p>
-          <div className="flex justify-end gap-2"><Button variant="secondary" onClick={() => setFormOpen(false)}>Cancel</Button><Button onClick={save} disabled={!form.full_name.trim() || !form.email.trim()}>Create student</Button></div>
-        </div>
-      </Modal>
-      <Modal open={!!bulk} onClose={() => setBulk(null)} title="Bulk upload result">
-        <p className="text-sm">Created <b>{bulk?.created_count}</b> students. Temporary passwords:</p>
-        <ul className="mt-3 max-h-64 space-y-2 overflow-y-auto text-sm">
-          {bulk?.created?.map((c: any) => <li key={c.email} className="rounded-lg bg-slate-50 px-3 py-2">{c.email} — <b>{c.temporary_password}</b></li>)}
-        </ul>
-        {bulk?.errors?.length > 0 && <div className="mt-3"><p className="text-sm font-bold text-rose-600">Errors</p>{bulk.errors.map((e: any, i: number) => <p key={i} className="text-xs text-rose-600">Row {e.row}: {e.error}</p>)}</div>}
-        <p className="mt-3 text-xs text-slate-500">Share temporary passwords once, securely. They are not stored in plain text.</p>
-      </Modal>
-      <ConfirmDialog open={!!del} onClose={() => setDel(null)} title="Delete student?" body={`Delete ${del?.full_name}? Their enrollments, progress, notes and certificates will be removed.`}
-        onConfirm={async () => { await api(`/api/admin/students/${del.id}`, { method: "DELETE" }); load(); }} />
+      <PageHeader
+        eyebrow="People"
+        title="Students"
+        subtitle="Manage student accounts, enrollments and access."
+        actions={
+          <>
+            <ButtonLink href="/admin/students/bulk-upload" variant="secondary">
+              <Upload className="h-4 w-4" /> Bulk upload
+            </ButtonLink>
+            <ButtonLink href="/admin/students/new"><Plus className="h-4 w-4" /> New student</ButtonLink>
+          </>
+        }
+      />
+
+      {reset?.temporary_password && (
+        <FadeIn>
+          <div role="alert" className="mb-6 overflow-hidden rounded-3xl border border-amber-200 bg-amber-50 shadow-card">
+            <div className="flex flex-wrap items-center gap-4 p-5">
+              <span className="rounded-2xl bg-amber-100 p-3 text-amber-700 ring-1 ring-inset ring-amber-200">
+                <ShieldAlert className="h-6 w-6" />
+              </span>
+              <div className="min-w-0 flex-1 basis-64">
+                <p className="font-display font-bold text-amber-900">
+                  New temporary password for {reset.full_name}
+                </p>
+                <p className="mt-0.5 text-sm text-amber-800">
+                  Share it once, securely — it will not be shown again. The student should change it after signing in.
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <code className="rounded-xl bg-white px-4 py-2.5 font-mono text-base font-bold tracking-wide text-slate-900 ring-1 ring-inset ring-amber-200">
+                  {reset.temporary_password}
+                </code>
+                <Button variant="secondary" size="sm" onClick={copyPassword}>
+                  {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
+                  {copied ? "Copied" : "Copy"}
+                </Button>
+                <button type="button" aria-label="Dismiss temporary password"
+                  onClick={() => setReset(null)}
+                  className="rounded-lg p-2 text-amber-700 transition hover:bg-amber-100">
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+          </div>
+        </FadeIn>
+      )}
+
+      <FadeIn>
+        <Card className="mb-6 flex flex-wrap items-center gap-3 p-4">
+          <SearchInput value={q} onChange={setQ} placeholder="Search name, email…" className="w-full sm:w-80" />
+          <div className="w-full sm:w-52">
+            <Select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Filter by status">
+              <option value="">All statuses</option>
+              <option value="active">Active</option>
+              <option value="inactive">Inactive</option>
+              <option value="suspended">Suspended</option>
+            </Select>
+          </div>
+          {!loading && !error && (
+            <p className="ml-auto text-sm font-semibold text-slate-500" aria-live="polite">
+              {students.length} student{students.length === 1 ? "" : "s"}{filtering ? " matching your filters" : ""}
+            </p>
+          )}
+        </Card>
+      </FadeIn>
+
+      {loading ? (
+        <SkeletonRows count={8} />
+      ) : error ? (
+        <ErrorState message={error} onRetry={() => load(q, status)} />
+      ) : students.length === 0 ? (
+        filtering ? (
+          <EmptyState
+            illustration={<EmptySearchArt className="w-full" />}
+            title="No students match your filters"
+            body="Try a different search term, or clear the status filter to see everyone."
+            action={<Button variant="secondary" onClick={() => { setQ(""); setStatus(""); }}>Clear filters</Button>}
+          />
+        ) : (
+          <EmptyState
+            illustration={<EmptyStudentsArt className="w-full" />}
+            title="No students yet"
+            body="Create a student one at a time, or bulk-upload a whole class from CSV or Excel."
+            action={
+              <div className="flex flex-wrap justify-center gap-2.5">
+                <ButtonLink href="/admin/students/new"><Plus className="h-4 w-4" /> New student</ButtonLink>
+                <ButtonLink href="/admin/students/bulk-upload" variant="secondary"><Upload className="h-4 w-4" /> Bulk upload</ButtonLink>
+              </div>
+            }
+          />
+        )
+      ) : (
+        <FadeIn>
+          <TableShell>
+            <table className="w-full min-w-[820px] text-sm">
+              <thead>
+                <tr className="bg-paper/70">
+                  <th className={thClass()}>Student</th>
+                  <th className={thClass()}>Email</th>
+                  <th className={thClass()}>Phone</th>
+                  <th className={thClass()}>Enrollments</th>
+                  <th className={thClass()}>Status</th>
+                  <th className={thClass()}>Registered</th>
+                  <th className={`${thClass()} text-right`}>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {pageRows.map((s: any) => (
+                  <tr key={s.id} className={trClass()}>
+                    <td className={tdClass}>
+                      <Link href={`/admin/students/${s.id}`} className="flex items-center gap-3">
+                        <Avatar name={s.full_name} size={40} />
+                        <span className="min-w-0">
+                          <span className="block truncate font-bold text-slate-800">{s.full_name}</span>
+                          <span className="block truncate text-xs font-medium text-slate-400">@{s.username}</span>
+                        </span>
+                      </Link>
+                    </td>
+                    <td className={`${tdClass} font-medium text-slate-600`}>{s.email}</td>
+                    <td className={`${tdClass} font-medium text-slate-600`}>{s.phone || "—"}</td>
+                    <td className={tdClass}>
+                      <Badge tone={s.active_enrollments > 0 ? "violet" : "slate"}>{s.active_enrollments} active</Badge>
+                    </td>
+                    <td className={tdClass}><Badge tone={statusTone(s.status)} dot>{s.status}</Badge></td>
+                    <td className={`${tdClass} font-medium text-slate-500`}>{fmtDate(s.created_at)}</td>
+                    <td className={`${tdClass} text-right`}>
+                      <span className="inline-flex items-center gap-1">
+                        <Link href={`/admin/students/${s.id}`} aria-label={`View ${s.full_name}`}
+                          className="rounded-lg p-2 text-slate-500 transition hover:bg-brand-50 hover:text-brand-700">
+                          <Eye className="h-4 w-4" />
+                        </Link>
+                        <button type="button" aria-label={`Reset password for ${s.full_name}`}
+                          title="Reset password" disabled={resettingId === s.id}
+                          onClick={() => doReset(s)}
+                          className="rounded-lg p-2 text-slate-500 transition hover:bg-amber-50 hover:text-amber-700 disabled:opacity-40">
+                          <KeyRound className="h-4 w-4" />
+                        </button>
+                        <button type="button" aria-label={`Delete ${s.full_name}`}
+                          onClick={() => setDel(s)}
+                          className="rounded-lg p-2 text-rose-500 transition hover:bg-rose-50 hover:text-rose-600">
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </TableShell>
+          <Pagination page={safePage} pageCount={pageCount} onPage={setPage} />
+        </FadeIn>
+      )}
+
+      <ConfirmDialog
+        open={!!del} onClose={() => setDel(null)} title="Delete student?"
+        body={`Delete ${del?.full_name}? Their enrollments, progress, notes and certificates will be removed.`}
+        busy={deleting} onConfirm={remove}
+      />
     </Shell>
   );
 }
