@@ -205,7 +205,7 @@ export default function CourseBuilder() {
               <Card className="card-hover overflow-hidden">
                 <div className={`h-1.5 w-full ${GRADS[ci % GRADS.length]}`} aria-hidden />
                 <div className={`flex flex-wrap items-center gap-3.5 px-5 py-4 ring-1 ring-inset ${SOFTS[ci % SOFTS.length]}`}>
-                  <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl font-display text-base font-extrabold text-white shadow-glow transition hover:scale-110 ${GRADS[ci % GRADS.length]}`}>
+                  <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl font-display text-base font-extrabold text-white shadow-glow transition ${GRADS[ci % GRADS.length]}`}>
                     {ch.chapter_number}
                   </span>
                   <div className="min-w-0 flex-1">

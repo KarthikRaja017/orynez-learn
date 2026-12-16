@@ -10,7 +10,7 @@ import {
   ProgressBar, SearchInput, SkeletonRows, Stagger, StaggerItem, StatCard, TableShell,
   tdClass, thClass, trClass,
 } from "@/components/ui";
-import { CertificateArt, EmptySearchArt, Float } from "@/components/illustrations";
+import { CertificateArt, EmptyCertArt, EmptySearchArt, Float } from "@/components/illustrations";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -67,16 +67,16 @@ export default function AdminCertificates() {
   return (
     <Shell admin>
       <FadeIn>
-        <div className="relative mb-7 overflow-hidden rounded-3xl bg-rainbow-soft p-6 ring-1 ring-inset ring-brand-100 shadow-card md:p-7">
+        <div className="relative mb-6 overflow-hidden rounded-2xl bg-rainbow-soft p-5 ring-1 ring-inset ring-brand-100 shadow-card md:p-6">
           <div className="bg-dotgrid pointer-events-none absolute inset-0 opacity-50" aria-hidden />
           <div className="relative flex flex-wrap items-center justify-between gap-4">
             <div className="min-w-0 flex-1 basis-64">
               <p className="gradient-text text-[11px] font-extrabold uppercase tracking-[0.16em]">People</p>
-              <h1 className="mt-1 font-display text-[28px] font-extrabold leading-tight text-slate-900 md:text-[34px]">Certificates</h1>
+              <h1 className="mt-1 font-display text-2xl font-extrabold leading-tight text-slate-900 md:text-[28px]">Certificates</h1>
               <p className="mt-1.5 max-w-xl text-[15px] leading-relaxed text-slate-600">All certificates issued across the platform. Each one has a public verification page.</p>
               <div className="mt-3.5 flex flex-wrap gap-2"><Badge tone="orange" dot>{rows.length} issued</Badge><Badge tone="violet" dot>{uniqueStudents} certified students</Badge><Badge tone="teal" dot>{avgCompletion}% average completion</Badge></div>
             </div>
-            <Float className="hidden shrink-0 sm:block"><CertificateArt className="w-40 lg:w-48" /></Float>
+            <Float className="hidden shrink-0 sm:block"><CertificateArt className="w-32 lg:w-40" /></Float>
             
           </div>
         </div>
@@ -84,11 +84,11 @@ export default function AdminCertificates() {
 
       {!loading && !error && rows.length > 0 && (
         <Stagger className="mb-6 grid gap-4 sm:grid-cols-3">
-          <StaggerItem><StatCard label="Certificates issued" value={rows.length}
+          <StaggerItem className="h-full"><StatCard label="Certificates issued" value={rows.length}
             sub="across all courses" accent="amber" icon={<Award className="h-5 w-5" />} /></StaggerItem>
-          <StaggerItem><StatCard label="Certified students" value={uniqueStudents}
+          <StaggerItem className="h-full"><StatCard label="Certified students" value={uniqueStudents}
             sub="unique certificate holders" accent="violet" icon={<BadgeCheck className="h-5 w-5" />} /></StaggerItem>
-          <StaggerItem><StatCard label="Average completion" value={<><CountUp value={avgCompletion} />%</>}
+          <StaggerItem className="h-full"><StatCard label="Average completion" value={<><CountUp value={avgCompletion} />%</>}
             sub="at time of issue" accent="emerald" icon={<Check className="h-5 w-5" />} /></StaggerItem>
         </Stagger>
       )}
@@ -115,7 +115,7 @@ export default function AdminCertificates() {
         <ErrorState message={error} onRetry={load} />
       ) : rows.length === 0 ? (
         <EmptyState
-          illustration={<Float><CertificateArt className="w-full" /></Float>}
+          illustration={<Float><EmptyCertArt className="w-full" /></Float>}
           title="No certificates issued yet"
           body="Certificates are issued automatically when a student meets a course's completion requirement."
         />
@@ -159,7 +159,7 @@ export default function AdminCertificates() {
                     </td>
                     <td className={tdClass}>
                       <span className="flex items-center gap-3">
-                        <Avatar name={c.student_name || "?"} size={36} className="transition duration-300 group-hover:scale-110" />
+                        <Avatar name={c.student_name || "?"} size={36} className="transition duration-300" />
                         <span className="font-bold text-slate-800">{c.student_name}</span>
                       </span>
                     </td>

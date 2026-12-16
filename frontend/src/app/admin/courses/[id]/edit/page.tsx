@@ -5,7 +5,6 @@ import { api } from "@/lib/api";
 import { Shell, PageHeader } from "@/components/layout";
 import { Breadcrumbs, ErrorState, FadeIn, Skeleton } from "@/components/ui";
 import { CourseForm, CourseFormValues, courseToForm } from "@/components/course-form";
-import { CoursesArt, Float } from "@/components/illustrations";
 
 export default function EditCoursePage() {
   const { id } = useParams<{ id: string }>();
@@ -34,7 +33,6 @@ export default function EditCoursePage() {
         eyebrow="Content"
         title="Edit course"
         subtitle={title ? `Update the details for "${title}".` : "Update the course details."}
-        actions={<Float className="hidden md:block"><CoursesArt className="w-32" /></Float>}
       />
       {error ? (
         <ErrorState message={error} onRetry={load} />

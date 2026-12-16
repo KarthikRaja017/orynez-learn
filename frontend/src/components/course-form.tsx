@@ -145,13 +145,13 @@ export function CourseForm({
   const duration = Number(form.estimated_duration_minutes) || 0;
 
   return (
-    <form onSubmit={submit} noValidate className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
-      <div className="relative overflow-hidden rounded-3xl bg-rainbow-soft p-5 ring-1 ring-inset ring-brand-100 shadow-card xl:col-span-2 md:p-6">
+    <form onSubmit={submit} noValidate className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="relative overflow-hidden rounded-2xl bg-rainbow-soft p-5 ring-1 ring-inset ring-brand-100 shadow-card xl:col-span-2">
         <div className="bg-dotgrid pointer-events-none absolute inset-0 opacity-50" aria-hidden />
         <div className="relative flex flex-wrap items-center justify-between gap-4">
           <div className="min-w-0 flex-1 basis-60">
             <p className="gradient-text text-[11px] font-extrabold uppercase tracking-[0.16em]">{mode === "create" ? "New course" : "Edit course"}</p>
-            <p className="mt-1 font-display text-xl font-extrabold text-slate-900">{form.title.trim() || "Design your next course"}</p>
+            <p className="mt-1 line-clamp-2 break-words font-display text-xl font-extrabold text-slate-900">{form.title.trim() || "Design your next course"}</p>
             <div className="mt-3 flex flex-wrap gap-2">
               <Badge tone={form.status === "Published" ? "green" : form.status === "Archived" ? "slate" : "amber"} dot>{form.status}</Badge>
               <Badge tone="pink">{form.difficulty}</Badge>
@@ -159,11 +159,11 @@ export function CourseForm({
               {duration > 0 && <Badge tone="orange">{Math.floor(duration / 60)}h {duration % 60}m</Badge>}
             </div>
           </div>
-          <Float className="hidden shrink-0 sm:block"><CoursesArt className="w-36 lg:w-44" /></Float>
+          <Float className="hidden shrink-0 sm:block"><CoursesArt className="w-32 lg:w-40" /></Float>
         </div>
       </div>
-      <div className="min-w-0 space-y-6">
-        <FadeIn><div className="rounded-[26px] bg-violet-gradient p-[1.5px] shadow-card"><FormSection title="Basics" description="How the course is named and introduced to students.">
+      <div className="min-w-0 space-y-5">
+        <FadeIn><div className="rounded-[18px] bg-violet-gradient p-[1.5px] shadow-card"><FormSection title="Basics" description="How the course is named and introduced to students.">
           <Input label="Course title" required value={form.title} onChange={set("title")}
             error={errors.title || undefined} placeholder="e.g. Full-Stack Development with React & FastAPI" />
           <Input label="Subtitle" value={form.subtitle} onChange={set("subtitle")}
@@ -190,14 +190,14 @@ export function CourseForm({
           </div>
         </FormSection></div></FadeIn>
 
-        <FadeIn delay={0.05}><div className="rounded-[26px] bg-pink-gradient p-[1.5px] shadow-card"><FormSection title="Media" description="Artwork for the course card and detail page. Leave blank to use an auto image.">
+        <FadeIn delay={0.05}><div className="rounded-[18px] bg-pink-gradient p-[1.5px] shadow-card"><FormSection title="Media" description="Artwork for the course card and detail page. Leave blank to use an auto image.">
           <Input label="Thumbnail URL" value={form.thumbnail_url} onChange={set("thumbnail_url")}
             placeholder="https://… (leave blank for auto image)" />
           <Input label="Banner URL" value={form.banner_url} onChange={set("banner_url")}
             placeholder="https://… (optional wide banner)" />
         </FormSection></div></FadeIn>
 
-        <FadeIn delay={0.1}><div className="rounded-[26px] bg-teal-gradient p-[1.5px] shadow-card"><FormSection title="Curriculum details" description="One point per line — each line becomes a bullet on the course page.">
+        <FadeIn delay={0.1}><div className="rounded-[18px] bg-teal-gradient p-[1.5px] shadow-card"><FormSection title="Curriculum details" description="One point per line — each line becomes a bullet on the course page.">
           <Textarea label="What students will learn" rows={4} value={form.what_you_will_learn} onChange={set("what_you_will_learn")}
             placeholder={"Build REST APIs with FastAPI\nModel data in PostgreSQL\nDeploy to production"} />
           <Textarea label="Learning objectives" rows={4} value={form.learning_objectives} onChange={set("learning_objectives")}
@@ -206,7 +206,7 @@ export function CourseForm({
             placeholder={"Basic Python\nA laptop with internet access"} />
         </FormSection></div></FadeIn>
 
-        <FadeIn delay={0.15}><div className="rounded-[26px] bg-orange-gradient p-[1.5px] shadow-card"><FormSection title="Publishing" description="Control whether students can see and open this course.">
+        <FadeIn delay={0.15}><div className="rounded-[18px] bg-orange-gradient p-[1.5px] shadow-card"><FormSection title="Publishing" description="Control whether students can see and open this course.">
           <div className="grid gap-4 sm:grid-cols-2">
             <Select label="Status" value={form.status} onChange={set("status")}
               hint={form.status === "Published" ? "Live for students now." : form.status === "Archived" ? "Retired — hidden from new enrollments." : "Work in progress — not visible to students."}>
@@ -253,12 +253,12 @@ export function CourseForm({
               <Badge tone="pink">{form.difficulty}</Badge>
               <Badge tone="teal">{form.visibility === "public" ? "Public" : form.visibility === "hidden" ? "Hidden" : "Enrolled only"}</Badge>
             </div>
-            <h3 className="mt-3 font-display text-lg font-bold leading-snug text-slate-900">
+            <h3 className="mt-3 line-clamp-2 break-words font-display text-lg font-bold leading-snug text-slate-900">
               {form.title.trim() || "Your course title"}
             </h3>
-            {form.subtitle.trim() && <p className="mt-1 text-sm leading-relaxed text-slate-500">{form.subtitle}</p>}
+            {form.subtitle.trim() && <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-slate-500">{form.subtitle}</p>}
             <div className="mt-4 space-y-1.5 text-sm text-slate-500">
-              <p className="flex items-center gap-2"><User className="h-4 w-4 text-violet-600" /> {form.instructor_name.trim() || "Instructor to be announced"}</p>
+              <p className="flex min-w-0 items-center gap-2"><User className="h-4 w-4 shrink-0 text-violet-600" /> {form.instructor_name.trim() || "Instructor to be announced"}</p>
               <p className="flex items-center gap-2"><Clock className="h-4 w-4 text-orange-500" /> {duration > 0 ? `${Math.floor(duration / 60)}h ${duration % 60}m estimated` : "Duration not set"}</p>
               <p className="flex items-center gap-2"><Layers className="h-4 w-4 text-teal-600" /> {cats.find((c) => String(c.id) === String(form.category_id))?.name || "Uncategorised"}</p>
             </div>

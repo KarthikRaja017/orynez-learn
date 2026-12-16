@@ -93,7 +93,7 @@ export default function NewStudentPage() {
             <div className="h-1.5 w-full bg-rainbow-gradient" aria-hidden />
             <ConfettiBurst />
             <div className="bg-rainbow-soft px-6 pb-2 pt-8 text-center">
-              <Float><SuccessArt className="mx-auto w-52" /></Float>
+              <Float><SuccessArt className="mx-auto w-44" /></Float>
               <h2 className="mt-2 font-display text-2xl font-extrabold text-slate-900">Student created</h2>
               <p className="mx-auto mt-1.5 max-w-md text-sm leading-relaxed text-slate-500">
                 Share this temporary password with {form.full_name.trim() || "the student"} once, securely.
@@ -165,7 +165,7 @@ export default function NewStudentPage() {
                 <div className="h-1.5 w-full bg-rainbow-gradient" aria-hidden />
                 <div className="p-5">
                 <div className="flex items-center gap-3.5">
-                  <Avatar name={form.full_name.trim() || "New Student"} size={52} className="transition duration-300 hover:scale-110" />
+                  <Avatar name={form.full_name.trim() || "New Student"} size={52} className="transition duration-300" />
                   <div className="min-w-0">
                     <p className="truncate font-display font-bold text-slate-900">
                       {form.full_name.trim() || "Student name"}

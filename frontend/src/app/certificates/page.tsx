@@ -6,7 +6,7 @@ import {
 } from "lucide-react";
 import { api, fmtDate } from "@/lib/api";
 import { IMAGES } from "@/lib/images";
-import { Shell, PageHeader } from "@/components/layout";
+import { Shell, PageHeader, BrandLockup } from "@/components/layout";
 import {
   Button, ButtonLink, EmptyState, ErrorState, FadeIn, Skeleton,
   Stagger, StaggerItem,
@@ -29,7 +29,7 @@ export type Certificate = {
  */
 export function CertificateCard({ cert }: { cert: Certificate }) {
   return (
-    <div className="bg-rainbow-gradient rounded-[1.9rem] p-[3px] shadow-pop transition duration-300 hover:-translate-y-1 hover:shadow-lift">
+    <div className="bg-rainbow-gradient rounded-3xl p-[3px] shadow-pop transition duration-300 hover:-translate-y-1 hover:shadow-lift">
       <div className="relative overflow-hidden rounded-[1.75rem] bg-white text-center text-slate-900">
         {/* faint watermark + corner flourishes */}
         <div aria-hidden className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-[0.05]">
@@ -43,21 +43,13 @@ export function CertificateCard({ cert }: { cert: Certificate }) {
 
           <div className="relative">
             <div className="flex justify-center">
-              <span className="inline-flex rounded-2xl bg-gradient-to-br from-brand-500 via-brand-600 to-brand-800 px-4 py-2 shadow-[0_10px_28px_-12px_rgba(59,20,120,0.65)]">
-                <Image
-                  src="/brand_assets/orynez-learn-logo.png"
-                  alt="Orynez Learn"
-                  width={220}
-                  height={70}
-                  className="h-12 w-auto sm:h-14"
-                />
-              </span>
+              <BrandLockup size="lg" />
             </div>
 
             <p className="gradient-text-light mt-5 text-[11px] font-extrabold uppercase tracking-[0.34em] sm:text-xs">
               Certificate of Completion
             </p>
-            <div aria-hidden className="mx-auto mt-3 flex max-w-[220px] items-center gap-2">
+            <div aria-hidden className="mx-auto mt-3 flex max-w-[190px] items-center gap-2">
               <span className="h-px flex-1 bg-gradient-to-r from-transparent to-brand-400" />
               <Sparkles className="h-3.5 w-3.5 text-brand-500" />
               <span className="h-px flex-1 bg-gradient-to-l from-transparent to-brand-400" />
@@ -162,20 +154,20 @@ export default function CertificatesPage() {
             subtitle="Certificates you have earned. Share the ID with anyone — they can verify it online in seconds."
           />
         </div>
-        <Float className="hidden w-44 shrink-0 sm:block lg:w-52">
+        <Float className="hidden w-36 shrink-0 sm:block lg:w-44">
           <CertificateArt className="h-auto w-full" />
         </Float>
       </div>
 
       {loading ? (
-        <div className="grid gap-8 lg:grid-cols-2" aria-busy="true" aria-label="Loading certificates">
-          <Skeleton tone="light" className="h-[420px] !rounded-[2rem]" />
-          <Skeleton tone="light" className="hidden h-[420px] !rounded-[2rem] lg:block" />
+        <div className="grid gap-6 lg:grid-cols-2" aria-busy="true" aria-label="Loading certificates">
+          <Skeleton tone="light" className="h-[380px] !rounded-2xl" />
+          <Skeleton tone="light" className="hidden h-[380px] !rounded-2xl lg:block" />
         </div>
       ) : error ? (
         <ErrorState tone="light" message={error} onRetry={load} />
       ) : certs.length === 0 ? (
-        <div className="grid items-stretch gap-6 lg:grid-cols-[1.2fr_1fr]">
+        <div className="grid items-stretch gap-5 lg:grid-cols-[1.2fr_1fr]">
           <EmptyState
             tone="light"
             illustration={<EmptyCertArt className="h-auto w-full" />}
@@ -187,7 +179,7 @@ export default function CertificatesPage() {
               </ButtonLink>
             }
           />
-          <div className="ring-gradient relative overflow-hidden rounded-3xl shadow-card">
+          <div className="ring-gradient relative overflow-hidden rounded-2xl shadow-card">
             <Image
               src={IMAGES.graduation}
               alt="Graduates celebrating"
@@ -197,7 +189,7 @@ export default function CertificatesPage() {
             />
             <div aria-hidden className="absolute inset-0 bg-rainbow-soft" />
             <OrbitDecor className="pointer-events-none absolute -right-8 -top-8 w-48 opacity-70" />
-            <div className="relative flex h-full min-h-[280px] flex-col justify-end p-6">
+            <div className="relative flex h-full min-h-[240px] flex-col justify-end p-5">
               <div className="mb-2 w-32">
                 <Float><TrophyArt className="h-auto w-full" /></Float>
               </div>
@@ -212,7 +204,7 @@ export default function CertificatesPage() {
       ) : (
         <>
           <FadeIn>
-            <div className="bg-rainbow-soft mb-8 flex flex-wrap items-center gap-4 rounded-3xl border border-line p-5 shadow-card">
+            <div className="bg-rainbow-soft mb-6 flex flex-wrap items-center gap-4 rounded-2xl border border-line p-5 shadow-card">
               <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-lift">
                 <Award className="h-6 w-6" />
               </span>
@@ -231,7 +223,7 @@ export default function CertificatesPage() {
             </div>
           </FadeIn>
 
-          <Stagger className="grid items-start gap-8 xl:grid-cols-2">
+          <Stagger className="grid items-start gap-6 xl:grid-cols-2">
             {certs.map((c, i) => (
               <StaggerItem key={c.id}>
                 <div className="relative">

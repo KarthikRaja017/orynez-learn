@@ -13,7 +13,7 @@ import {
   Badge, Button, ButtonLink, Card, ConfirmDialog, EmptyState, ErrorState,
   FadeIn, SearchInput, Select, SkeletonCards, Stagger, StaggerItem,
 } from "@/components/ui";
-import { CoursesArt, EmptySearchArt, Float } from "@/components/illustrations";
+import { CoursesArt, EmptyCoursesArt, EmptySearchArt, Float } from "@/components/illustrations";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -109,12 +109,12 @@ export default function AdminCourses() {
   return (
     <Shell admin>
       <FadeIn>
-        <div className="relative mb-7 overflow-hidden rounded-3xl bg-rainbow-soft p-6 ring-1 ring-inset ring-brand-100 shadow-card md:p-7">
+        <div className="relative mb-6 overflow-hidden rounded-2xl bg-rainbow-soft p-5 ring-1 ring-inset ring-brand-100 shadow-card md:p-6">
           <div className="bg-dotgrid pointer-events-none absolute inset-0 opacity-50" aria-hidden />
           <div className="relative flex flex-wrap items-center justify-between gap-4">
             <div className="min-w-0 flex-1 basis-64">
               <p className="gradient-text text-[11px] font-extrabold uppercase tracking-[0.16em]">Content</p>
-              <h1 className="mt-1 font-display text-[28px] font-extrabold leading-tight text-slate-900 md:text-[34px]">Courses</h1>
+              <h1 className="mt-1 font-display text-2xl font-extrabold leading-tight text-slate-900 md:text-[28px]">Courses</h1>
               <p className="mt-1.5 max-w-xl text-[15px] leading-relaxed text-slate-600">Create, publish and manage all courses.</p>
               <div className="mt-3.5 flex flex-wrap gap-2">
                 <Badge tone="violet" dot>{courses.length} total</Badge>
@@ -122,7 +122,7 @@ export default function AdminCourses() {
                 <Badge tone="orange" dot>{courses.filter((c) => c.status === "Draft").length} drafts</Badge>
               </div>
             </div>
-            <Float className="hidden shrink-0 sm:block"><CoursesArt className="w-40 lg:w-48" /></Float>
+            <Float className="hidden shrink-0 sm:block"><CoursesArt className="w-32 lg:w-40" /></Float>
             <ButtonLink href="/admin/courses/new"><Plus className="h-4 w-4" /> New course</ButtonLink>
           </div>
         </div>
@@ -159,14 +159,14 @@ export default function AdminCourses() {
           />
         ) : (
           <EmptyState
-            illustration={<Float><CoursesArt className="w-full" /></Float>}
+            illustration={<Float><EmptyCoursesArt className="w-full" /></Float>}
             title="No courses yet"
             body="Create your first course to start teaching — add chapters and episodes in the builder."
             action={<ButtonLink href="/admin/courses/new"><Plus className="h-4 w-4" /> New course</ButtonLink>}
           />
         )
       ) : (
-        <Stagger className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <Stagger className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {courses.map((c: any) => (
             <StaggerItem key={c.id} className="min-w-0">
               <Card className="card-hover group flex h-full flex-col overflow-hidden">
@@ -187,7 +187,7 @@ export default function AdminCourses() {
                   )}
                 </div>
                 <div className="flex flex-1 flex-col p-5">
-                  <h3 className="font-display text-lg font-bold leading-snug text-slate-900">{c.title}</h3>
+                  <h3 className="line-clamp-2 break-words font-display text-lg font-bold leading-snug text-slate-900">{c.title}</h3>
                   <p className="mt-1 text-sm text-slate-500">
                     {c.category_name || "Uncategorised"} · {c.instructor_name || "Instructor TBA"}
                   </p>

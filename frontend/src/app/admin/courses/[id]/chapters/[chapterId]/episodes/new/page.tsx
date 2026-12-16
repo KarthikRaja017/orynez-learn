@@ -183,7 +183,7 @@ export default function AddEpisodePage() {
                       className="h-40 w-full object-cover transition duration-500 group-hover:scale-105" />
                   ) : (
                     <div className="bg-rainbow-soft flex h-40 w-full items-center justify-center">
-                      <span className="bg-brand-gradient flex h-14 w-14 animate-float items-center justify-center rounded-full text-white shadow-glow transition group-hover:scale-110">
+                      <span className="bg-brand-gradient flex h-14 w-14 animate-float items-center justify-center rounded-full text-white shadow-glow transition">
                         <Play className="h-6 w-6 fill-current" />
                       </span>
                     </div>

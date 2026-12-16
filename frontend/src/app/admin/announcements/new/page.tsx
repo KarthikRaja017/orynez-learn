@@ -80,7 +80,6 @@ export default function NewAnnouncementPage() {
         eyebrow="Content"
         title="New announcement"
         subtitle="Publishing notifies the relevant students right away."
-        actions={<Float className="hidden md:block"><AnnouncementArt className="w-32" /></Float>}
       />
 
       {error ? (
@@ -128,7 +127,7 @@ export default function NewAnnouncementPage() {
                             : "border-line bg-white hover:border-brand-200 hover:bg-brand-50/40"
                         }`}
                       >
-                        <span className={`inline-flex rounded-xl p-2 text-white shadow-card transition duration-300 group-hover:scale-110 ${
+                        <span className={`inline-flex rounded-xl p-2 text-white shadow-card transition duration-300 ${
                           opt.value === "platform" ? "bg-rainbow-gradient" : "bg-blue-gradient"
                         } ${active ? "" : "opacity-70"}`}>
                           <opt.icon className="h-4.5 w-4.5" />
@@ -161,7 +160,7 @@ export default function NewAnnouncementPage() {
               <p className="gradient-text text-[11px] font-extrabold uppercase tracking-[0.16em]">
                 How students see it
               </p>
-              <div className="overflow-hidden rounded-3xl bg-rainbow-soft shadow-card ring-1 ring-inset ring-brand-100">
+              <div className="overflow-hidden rounded-2xl bg-rainbow-soft shadow-card ring-1 ring-inset ring-brand-100">
                 <div className="h-1.5 w-full bg-rainbow-gradient" aria-hidden />
                 <div className="p-5">
                 <div className="flex items-center justify-between">
@@ -202,7 +201,7 @@ export default function NewAnnouncementPage() {
                 </div>
               </div>
               <Card className="bg-rainbow-soft px-6 py-4">
-                <Float><AnnouncementArt className="mx-auto w-full max-w-[220px]" /></Float>
+                <Float><AnnouncementArt className="mx-auto w-full max-w-[180px]" /></Float>
               </Card>
             </div>
           </form>

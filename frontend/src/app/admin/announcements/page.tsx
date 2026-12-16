@@ -70,16 +70,16 @@ export default function AnnouncementsPage() {
   return (
     <Shell admin>
       <FadeIn>
-        <div className="relative mb-7 overflow-hidden rounded-3xl bg-rainbow-soft p-6 ring-1 ring-inset ring-brand-100 shadow-card md:p-7">
+        <div className="relative mb-6 overflow-hidden rounded-2xl bg-rainbow-soft p-5 ring-1 ring-inset ring-brand-100 shadow-card md:p-6">
           <div className="bg-dotgrid pointer-events-none absolute inset-0 opacity-50" aria-hidden />
           <div className="relative flex flex-wrap items-center justify-between gap-4">
             <div className="min-w-0 flex-1 basis-64">
               <p className="gradient-text text-[11px] font-extrabold uppercase tracking-[0.16em]">Content</p>
-              <h1 className="mt-1 font-display text-[28px] font-extrabold leading-tight text-slate-900 md:text-[34px]">Announcements</h1>
+              <h1 className="mt-1 font-display text-2xl font-extrabold leading-tight text-slate-900 md:text-[28px]">Announcements</h1>
               <p className="mt-1.5 max-w-xl text-[15px] leading-relaxed text-slate-600">Platform-wide or course-specific announcements. Publishing notifies the relevant students.</p>
               <div className="mt-3.5 flex flex-wrap gap-2"><Badge tone="pink" dot>{platformCount} platform-wide</Badge><Badge tone="teal" dot>{courseCount} course</Badge><Badge tone="orange" dot>{rows.length} total</Badge></div>
             </div>
-            <Float className="hidden shrink-0 sm:block"><AnnouncementArt className="w-40 lg:w-48" /></Float>
+            <Float className="hidden shrink-0 sm:block"><AnnouncementArt className="w-32 lg:w-40" /></Float>
             <ButtonLink href="/admin/announcements/new"><Plus className="h-4 w-4" /> New announcement</ButtonLink>
           </div>
         </div>
@@ -106,7 +106,7 @@ export default function AnnouncementsPage() {
         <ErrorState message={error} onRetry={load} />
       ) : rows.length === 0 ? (
         <EmptyState
-          illustration={<Float><AnnouncementArt className="w-full" /></Float>}
+          illustration={<Float><EmptySearchArt className="w-full" /></Float>}
           title="No announcements yet"
           body="Publish your first announcement to reach all students or one course."
           action={<ButtonLink href="/admin/announcements/new"><Plus className="h-4 w-4" /> New announcement</ButtonLink>}
@@ -124,14 +124,14 @@ export default function AnnouncementsPage() {
             <StaggerItem key={a.id}>
               <Card className="card-hover group relative flex items-start gap-4 overflow-hidden p-5 md:p-6">
                 <span className={`absolute inset-y-0 left-0 w-1.5 ${a.scope === "platform" ? "bg-rainbow-gradient" : gradFor(a.course_title || a.id)}`} aria-hidden />
-                <span className={`shrink-0 rounded-2xl p-3 text-white shadow-card transition duration-300 group-hover:scale-110 group-hover:-rotate-3 ${
+                <span className={`shrink-0 rounded-2xl p-3 text-white shadow-card transition duration-300 ${
                   a.scope === "platform" ? "bg-rainbow-gradient" : "bg-blue-gradient"
                 }`}>
                   <Megaphone className="h-6 w-6" />
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2.5">
-                    <p className="font-display text-lg font-bold leading-snug text-slate-900">{a.title}</p>
+                    <p className="line-clamp-2 break-words font-display text-lg font-bold leading-snug text-slate-900">{a.title}</p>
                     {a.scope === "platform" ? (
                       <Badge tone="pink" dot><Globe2 className="h-3 w-3" /> Platform-wide</Badge>
                     ) : (

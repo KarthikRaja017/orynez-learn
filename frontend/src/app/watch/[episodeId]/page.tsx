@@ -14,7 +14,7 @@ import {
   Input, Skeleton, Stagger, StaggerItem, Tabs, Textarea,
 } from "@/components/ui";
 import {
-  ConfettiBurst, Float, LoginArt, NotesArt, SuccessArt, TrophyArt,
+  ConfettiBurst, Float, LoginArt, NotesArt, SuccessArt, TrophyArt, EmptyNotesArt,
 } from "@/components/illustrations";
 import { useToast } from "@/components/toast";
 
@@ -182,10 +182,10 @@ export default function WatchPage() {
           <Skeleton className="mb-4 h-5 w-72" />
           <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
             <div className="space-y-6">
-              <Skeleton className="aspect-video w-full !rounded-[2rem]" />
-              <Skeleton className="h-52 w-full !rounded-3xl" />
+              <Skeleton className="aspect-video w-full !rounded-2xl" />
+              <Skeleton className="h-52 w-full !rounded-2xl" />
             </div>
-            <Skeleton className="h-96 w-full !rounded-3xl" />
+            <Skeleton className="h-96 w-full !rounded-2xl" />
           </div>
         </div>
       </Shell>
@@ -219,7 +219,7 @@ export default function WatchPage() {
                 className="bg-rainbow-gradient absolute -inset-2 rounded-[2.5rem] opacity-30 blur-2xl"
               />
               {ep.preview_url ? (
-                <div className="relative overflow-hidden rounded-[2rem] bg-slate-950 shadow-pop ring-4 ring-white">
+                <div className="relative overflow-hidden rounded-2xl bg-slate-950 shadow-pop ring-4 ring-white">
                   <iframe
                     src={ep.preview_url}
                     className="aspect-video w-full"
@@ -229,7 +229,7 @@ export default function WatchPage() {
                   />
                 </div>
               ) : (
-                <div className="relative overflow-hidden rounded-[2rem] border border-line bg-white shadow-card">
+                <div className="relative overflow-hidden rounded-2xl border border-line bg-white shadow-card">
                   <div aria-hidden className="bg-rainbow-soft absolute inset-0" />
                   <div aria-hidden className="bg-dotgrid absolute inset-0 opacity-60" />
                   <div aria-hidden className="bg-rainbow-gradient absolute inset-x-0 top-0 h-1.5" />
@@ -259,7 +259,7 @@ export default function WatchPage() {
           {/* Celebration */}
           {justCompleted && (
             <FadeIn className="mt-6">
-              <Card className="ring-gradient relative overflow-hidden p-6 md:p-7">
+              <Card className="ring-gradient relative overflow-hidden p-5 md:p-6">
                 <div aria-hidden className="bg-rainbow-soft absolute inset-0" />
                 <ConfettiBurst />
                 <div className="relative flex flex-col items-center gap-5 text-center sm:flex-row sm:text-left">
@@ -305,7 +305,7 @@ export default function WatchPage() {
 
           {/* Episode header */}
           <FadeIn delay={0.05} className="mt-6">
-            <Card className="card-hover relative overflow-hidden p-6 hover:shadow-lift md:p-7">
+            <Card className="card-hover relative overflow-hidden p-5 hover:shadow-lift md:p-6">
               <div aria-hidden className="bg-rainbow-gradient absolute inset-x-0 top-0 h-1.5" />
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="min-w-0 max-w-2xl">
@@ -385,7 +385,7 @@ export default function WatchPage() {
             </div>
 
             {tab === "notes" ? (
-              <Card className="card-hover p-6 hover:shadow-lift md:p-7">
+              <Card className="card-hover p-5 hover:shadow-lift md:p-6">
                 <h2 className="flex items-center gap-2.5 font-display text-lg font-bold text-slate-900">
                   <span className="bg-pink-gradient rounded-2xl p-2 text-white shadow-card"><StickyNote className="h-5 w-5" /></span>
                   Capture a thought
@@ -431,7 +431,7 @@ export default function WatchPage() {
                       <EmptyState
                         title="No notes yet for this episode"
                         body="Jot down key ideas, questions or timestamps while you watch — they will be saved here and under Notes & Saved."
-                        illustration={<Float><NotesArt className="w-full" /></Float>}
+                        illustration={<Float><EmptyNotesArt className="w-full" /></Float>}
                       />
                     </div>
                   ) : (
@@ -451,7 +451,7 @@ export default function WatchPage() {
                 </div>
               </Card>
             ) : (
-              <Card className="card-hover p-6 hover:shadow-lift md:p-7">
+              <Card className="card-hover p-5 hover:shadow-lift md:p-6">
                 <h2 className="flex items-center gap-2.5 font-display text-lg font-bold text-slate-900">
                   <span className="bg-blue-gradient rounded-2xl p-2 text-white shadow-card"><Download className="h-5 w-5" /></span>
                   Downloadable resources
@@ -459,7 +459,7 @@ export default function WatchPage() {
                 {resources.length === 0 ? (
                   <>
                     <Float slow className="mt-2">
-                      <NotesArt className="mx-auto w-full max-w-[220px]" />
+                      <EmptyNotesArt className="mx-auto w-full max-w-[180px]" />
                     </Float>
                     <p className="text-center text-sm leading-relaxed text-slate-500">
                       No resources are attached to this episode yet. Slides, worksheets or links from your
@@ -479,7 +479,7 @@ export default function WatchPage() {
                             rel="noreferrer"
                             className={`card-hover group flex items-center gap-3.5 rounded-2xl bg-white p-4 ring-1 ring-inset transition hover:shadow-lift ${SOFT_TILES[i % SOFT_TILES.length].split(" ")[1]}`}
                           >
-                            <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-white shadow-card transition group-hover:rotate-6 group-hover:scale-110 ${GRADIENTS[i % GRADIENTS.length]}`}>
+                            <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-white shadow-card transition ${GRADIENTS[i % GRADIENTS.length]}`}>
                               <FileText className="h-5 w-5" />
                             </span>
                             <span className="min-w-0 flex-1">
@@ -504,7 +504,7 @@ export default function WatchPage() {
                 {ep.prev_episode_id ? (
                   <Link
                     href={`/watch/${ep.prev_episode_id}`}
-                    className="card-hover group relative overflow-hidden rounded-3xl border border-line bg-white p-5 shadow-card transition hover:shadow-lift"
+                    className="card-hover group relative overflow-hidden rounded-2xl border border-line bg-white p-5 shadow-card transition hover:shadow-lift"
                   >
                     <span aria-hidden className="bg-blue-gradient absolute inset-y-0 left-0 w-1.5" />
                     <span className="inline-flex items-center gap-1 text-xs font-extrabold uppercase tracking-wide text-sky-700">
@@ -520,7 +520,7 @@ export default function WatchPage() {
                 {ep.next_episode_id && (
                   <Link
                     href={`/watch/${ep.next_episode_id}`}
-                    className="card-hover group relative overflow-hidden rounded-3xl border border-line bg-white p-5 text-right shadow-card transition hover:shadow-lift"
+                    className="card-hover group relative overflow-hidden rounded-2xl border border-line bg-white p-5 text-right shadow-card transition hover:shadow-lift"
                   >
                     <span aria-hidden className="bg-rainbow-gradient absolute inset-y-0 right-0 w-1.5" />
                     <span className="gradient-text inline-flex items-center gap-1 text-xs font-extrabold uppercase tracking-wide">
@@ -614,7 +614,7 @@ export default function WatchPage() {
               {bookmarks.length === 0 ? (
                 <>
                   <Float slow className="mt-1">
-                    <NotesArt className="mx-auto w-full max-w-[180px]" />
+                    <NotesArt className="mx-auto w-full max-w-[150px]" />
                   </Float>
                   <p className="text-center text-sm leading-relaxed text-slate-500">
                     No bookmarks yet. Save a moment you want to revisit — it will show up here with its timestamp.

@@ -165,15 +165,15 @@ export default function LearnPage() {
       <Shell>
         <div aria-busy="true" aria-label="Loading course">
           <Skeleton className="mb-4 h-5 w-56" />
-          <Skeleton className="h-80 w-full !rounded-[2rem]" />
+          <Skeleton className="h-80 w-full !rounded-2xl" />
           <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
             <div className="space-y-6">
-              <Skeleton className="h-56 w-full !rounded-3xl" />
-              <Skeleton className="h-72 w-full !rounded-3xl" />
+              <Skeleton className="h-56 w-full !rounded-2xl" />
+              <Skeleton className="h-72 w-full !rounded-2xl" />
             </div>
             <div className="space-y-6">
-              <Skeleton className="h-64 w-full !rounded-3xl" />
-              <Skeleton className="h-48 w-full !rounded-3xl" />
+              <Skeleton className="h-64 w-full !rounded-2xl" />
+              <Skeleton className="h-48 w-full !rounded-2xl" />
             </div>
           </div>
         </div>
@@ -198,14 +198,14 @@ export default function LearnPage() {
 
       {/* ---------- Bright pastel hero ---------- */}
       <FadeIn>
-        <section className="relative overflow-hidden rounded-[2rem] border border-line bg-white shadow-card">
+        <section className="relative overflow-hidden rounded-2xl border border-line bg-white shadow-card">
           <div aria-hidden className="bg-rainbow-soft absolute inset-0" />
           <div aria-hidden className="bg-dotgrid absolute inset-0 opacity-60" />
           <div aria-hidden className="bg-rainbow-gradient absolute inset-x-0 top-0 h-1.5" />
           <div aria-hidden className="absolute -right-16 -top-16 h-56 w-56 rounded-full bg-pink-300/30 blur-3xl" />
           <div aria-hidden className="absolute -bottom-20 left-1/3 h-56 w-56 rounded-full bg-sky-300/30 blur-3xl" />
 
-          <div className="relative flex flex-col gap-8 p-6 sm:p-8 lg:flex-row lg:items-center lg:justify-between lg:p-10">
+          <div className="relative flex flex-col gap-6 p-5 sm:p-6 lg:flex-row lg:items-center lg:justify-between">
             <div className="min-w-0 max-w-3xl">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="bg-rainbow-gradient inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-extrabold uppercase tracking-wide text-white shadow-glow">
@@ -222,7 +222,7 @@ export default function LearnPage() {
                 )}
               </div>
 
-              <h1 className="mt-4 font-display text-3xl font-extrabold leading-[1.08] tracking-tight text-slate-900 sm:text-4xl lg:text-[44px]">
+              <h1 className="mt-3 break-words font-display text-2xl font-extrabold leading-[1.12] tracking-tight text-slate-900 sm:text-3xl lg:text-4xl">
                 {course.title}
               </h1>
 
@@ -245,8 +245,8 @@ export default function LearnPage() {
               </div>
 
               {continueEpisode && (
-                <div className="mt-7 flex flex-wrap items-center gap-3">
-                  <ButtonLink href={`/watch/${continueEpisode.id}`} size="lg" className="transition hover:-translate-y-0.5 hover:scale-[1.02] active:scale-[0.98]">
+                <div className="mt-6 flex flex-wrap items-center gap-3">
+                  <ButtonLink href={`/watch/${continueEpisode.id}`} size="lg" className="transition hover:-translate-y-0.5 active:scale-[0.98]">
                     <Play className="h-5 w-5 fill-current" />
                     {allDone ? "Watch again" : progress > 0 ? "Continue learning" : "Start course"}
                   </ButtonLink>
@@ -259,12 +259,12 @@ export default function LearnPage() {
               )}
             </div>
 
-            <div className="w-full shrink-0 space-y-4 lg:w-[360px]">
+            <div className="w-full shrink-0 space-y-4 lg:w-[320px]">
               <motion.div
                 initial={{ opacity: 0, scale: 0.96, rotate: 1 }}
                 animate={{ opacity: 1, scale: 1, rotate: 0 }}
                 transition={{ duration: 0.55, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
-                className="group relative aspect-video overflow-hidden rounded-3xl shadow-lift ring-4 ring-white"
+                className="group relative aspect-video overflow-hidden rounded-2xl shadow-lift ring-4 ring-white"
               >
                 <Image
                   src={course.banner_url || course.thumbnail_url || courseImage(course.id)}
@@ -279,7 +279,7 @@ export default function LearnPage() {
                 </span>
               </motion.div>
 
-              <div className="glass-strong flex items-center gap-5 rounded-3xl p-5">
+              <div className="glass-strong flex items-center gap-5 rounded-2xl p-5">
                 <ProgressRing value={progress} size={96} label="complete" />
                 <div className="min-w-0">
                   <p className="font-display text-lg font-bold text-slate-900">
@@ -301,7 +301,7 @@ export default function LearnPage() {
         {/* ---------- Main column ---------- */}
         <div className="min-w-0 space-y-6">
           <FadeIn delay={0.05}>
-            <Card className="card-hover p-6 hover:shadow-lift md:p-7">
+            <Card className="card-hover p-5 hover:shadow-lift md:p-6">
               <SectionTitle tone={1} icon={<BookOpen className="h-5 w-5" />} title="About this course" />
               <p className="mt-4 whitespace-pre-line text-[15px] leading-relaxed text-slate-600">
                 {course.description || "No description has been added for this course yet."}
@@ -337,7 +337,7 @@ export default function LearnPage() {
                   <ol className="mt-4 space-y-2.5">
                     {course.learning_objectives.map((item, i) => (
                       <li key={i} className="group flex items-start gap-3 rounded-2xl p-2 text-sm leading-relaxed text-slate-600 transition hover:bg-slate-50">
-                        <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-[11px] font-extrabold text-white shadow-card transition group-hover:scale-110 ${GRADIENTS[i % GRADIENTS.length]}`}>
+                        <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-[11px] font-extrabold text-white shadow-card transition ${GRADIENTS[i % GRADIENTS.length]}`}>
                           {i + 1}
                         </span>
                         <span className="pt-0.5">{item}</span>
@@ -396,7 +396,7 @@ export default function LearnPage() {
                           className="flex w-full items-center gap-3 p-4 text-left transition hover:bg-brand-50/50 sm:gap-4 sm:p-5"
                         >
                           <span
-                            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl font-display text-sm font-extrabold text-white shadow-card transition hover:scale-105 ${
+                            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl font-display text-sm font-extrabold text-white shadow-card transition ${
                               chapterDone ? "bg-green-gradient" : GRADIENTS[ci % GRADIENTS.length]
                             }`}
                           >
@@ -440,7 +440,7 @@ export default function LearnPage() {
                                       className="group flex items-center gap-3 border-b border-slate-100 bg-white px-4 py-3.5 transition last:border-0 hover:bg-brand-50/60 sm:px-5"
                                     >
                                       <span
-                                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white shadow-card transition group-hover:scale-110 ${
+                                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white shadow-card transition ${
                                           ep.is_completed ? "bg-green-gradient" : GRADIENTS[(ci + ei) % GRADIENTS.length]
                                         }`}
                                       >
@@ -522,7 +522,7 @@ export default function LearnPage() {
                 </p>
               )}
               {continueEpisode ? (
-                <ButtonLink href={`/watch/${continueEpisode.id}`} size="lg" className="mt-5 w-full transition hover:-translate-y-0.5 hover:scale-[1.01] active:scale-[0.98]">
+                <ButtonLink href={`/watch/${continueEpisode.id}`} size="lg" className="mt-5 w-full transition hover:-translate-y-0.5 active:scale-[0.98]">
                   <Play className="h-5 w-5 fill-current" />
                   {allDone ? "Watch again" : progress > 0 ? "Continue learning" : "Start course"}
                 </ButtonLink>
@@ -561,7 +561,7 @@ export default function LearnPage() {
                     >
                       <div className="flex items-start justify-between gap-3">
                         <p className="min-w-0 font-display text-[15px] font-bold text-slate-900">{a.title}</p>
-                        <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-white shadow-card transition group-hover:rotate-6 group-hover:scale-110 ${GRADIENTS[(ai + 3) % GRADIENTS.length]}`}>
+                        <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-white shadow-card transition ${GRADIENTS[(ai + 3) % GRADIENTS.length]}`}>
                           <ClipboardList className="h-4 w-4" />
                         </span>
                       </div>
@@ -596,11 +596,11 @@ export default function LearnPage() {
                 <>
                   <Float className="relative mt-2">
                     {certificateId ? (
-                      <TrophyArt className="mx-auto w-full max-w-[240px]" />
+                      <TrophyArt className="mx-auto w-full max-w-[200px]" />
                     ) : certEligible ? (
-                      <CertificateArt className="mx-auto w-full max-w-[240px]" />
+                      <CertificateArt className="mx-auto w-full max-w-[200px]" />
                     ) : (
-                      <EmptyCertArt className="mx-auto w-full max-w-[240px]" />
+                      <EmptyCertArt className="mx-auto w-full max-w-[200px]" />
                     )}
                   </Float>
                   <p className="text-center text-sm leading-relaxed text-slate-600">
@@ -645,7 +645,7 @@ export default function LearnPage() {
               ) : (
                 <>
                   <Float slow>
-                    <EmptyCertArt className="mx-auto mt-2 w-full max-w-[240px] opacity-90" />
+                    <EmptyCertArt className="mx-auto mt-2 w-full max-w-[200px] opacity-90" />
                   </Float>
                   <p className="text-center text-sm leading-relaxed text-slate-500">
                     Certificates are not enabled for this course.

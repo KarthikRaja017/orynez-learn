@@ -141,7 +141,6 @@ export default function NewEnrollmentPage() {
         eyebrow="People"
         title="New enrollment"
         subtitle="Pick a student and a course — access starts as soon as you enroll them."
-        actions={<Float className="hidden md:block"><StudentsArt className="w-32" /></Float>}
       />
 
       {error ? (
@@ -153,16 +152,16 @@ export default function NewEnrollmentPage() {
       ) : students.length === 0 || courses.length === 0 ? (
         <div className="grid gap-6 md:grid-cols-2">
           {students.length === 0 && (
-            <div className="rounded-3xl border border-dashed border-teal-200 bg-rainbow-soft px-6 py-10 text-center">
-              <Float className="mx-auto w-full max-w-[240px]"><StudentsArt className="w-full" /></Float>
+            <div className="rounded-2xl border border-dashed border-teal-200 bg-rainbow-soft px-6 py-6 text-center">
+              <Float className="mx-auto w-full max-w-[180px]"><StudentsArt className="w-full" /></Float>
               <p className="mt-4 font-display text-lg font-bold text-slate-900">No students to enroll yet</p>
               <p className="mx-auto mt-1 max-w-sm text-sm text-slate-500">Create a student account first, then come back to enroll them.</p>
               <div className="mt-5"><ButtonLink href="/admin/students/new"><UserPlus className="h-4 w-4" /> New student</ButtonLink></div>
             </div>
           )}
           {courses.length === 0 && (
-            <div className="rounded-3xl border border-dashed border-pink-200 bg-rainbow-soft px-6 py-10 text-center">
-              <Float className="mx-auto w-full max-w-[240px]"><CoursesArt className="w-full" /></Float>
+            <div className="rounded-2xl border border-dashed border-pink-200 bg-rainbow-soft px-6 py-6 text-center">
+              <Float className="mx-auto w-full max-w-[180px]"><CoursesArt className="w-full" /></Float>
               <p className="mt-4 font-display text-lg font-bold text-slate-900">No courses to enroll in yet</p>
               <p className="mx-auto mt-1 max-w-sm text-sm text-slate-500">Create a course first, then enroll students into it.</p>
               <div className="mt-5"><ButtonLink href="/admin/courses/new"><BookOpen className="h-4 w-4" /> New course</ButtonLink></div>

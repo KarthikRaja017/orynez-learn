@@ -151,7 +151,7 @@ export default function NotificationsPage() {
         }
       />
         </div>
-        <Float className="hidden w-40 shrink-0 sm:block lg:w-48"><AnnouncementArt className="h-auto w-full" /></Float>
+        <Float className="hidden w-36 shrink-0 sm:block lg:w-44"><AnnouncementArt className="h-auto w-full" /></Float>
       </div>
 
       {loading ? (
@@ -213,8 +213,8 @@ export default function NotificationsPage() {
                     <article
                       className={
                         n.is_read
-                          ? "card-hover flex items-start gap-4 rounded-3xl border border-line bg-white p-5 opacity-90 shadow-card hover:shadow-lift"
-                          : "ring-gradient card-hover relative flex items-start gap-4 overflow-hidden rounded-3xl p-5 shadow-lift"
+                          ? "card-hover flex items-start gap-4 rounded-2xl border border-line bg-white p-5 opacity-90 shadow-card hover:shadow-lift"
+                          : "ring-gradient card-hover relative flex items-start gap-4 overflow-hidden rounded-2xl p-5 shadow-lift"
                       }
                     >
                       {!n.is_read && (

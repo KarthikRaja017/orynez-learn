@@ -71,18 +71,18 @@ export default function VerifyPage({ initialId = "" }: { initialId?: string }) {
       <div aria-hidden className="bg-dotgrid pointer-events-none fixed inset-0 opacity-40" />
 
       <header className="relative border-b border-line bg-white/85 shadow-card backdrop-blur-xl">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <Logo className="h-10 sm:h-11" />
+        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-3 px-4 sm:h-[72px] sm:px-6">
+          <Logo size="md" />
           <ButtonLink href="/login" size="sm" className="sm:!px-5 sm:!py-2.5 sm:!text-sm">
             Sign in
           </ButtonLink>
         </div>
       </header>
 
-      <main className="relative mx-auto max-w-3xl px-4 pb-20 pt-8 sm:px-6 sm:pt-12">
+      <main className="relative mx-auto max-w-3xl px-4 pb-16 pt-6 sm:px-6 sm:pt-10">
         {/* ---------- Hero banner ---------- */}
         <FadeIn>
-          <div className="ring-gradient relative overflow-hidden rounded-[2rem] shadow-pop">
+          <div className="ring-gradient relative overflow-hidden rounded-3xl shadow-pop">
             <Image
               src={IMAGES.graduation}
               alt=""
@@ -93,12 +93,12 @@ export default function VerifyPage({ initialId = "" }: { initialId?: string }) {
             />
             <div aria-hidden className="absolute inset-0 bg-rainbow-soft" />
             <OrbitDecor className="pointer-events-none absolute -right-8 -top-8 w-56 opacity-70" />
-            <div className="relative flex items-center justify-between gap-4 p-7 sm:p-10">
+            <div className="relative flex items-center justify-between gap-4 p-5 sm:p-7">
               <div className="min-w-0">
                 <span className="border border-line bg-white shadow-card inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.14em] text-emerald-600">
                   <ShieldCheck className="h-3.5 w-3.5" /> Public verification
                 </span>
-                <h1 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+                <h1 className="mt-3 font-display text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
                   Verify a <span className="gradient-text">certificate</span>
                 </h1>
                 <p className="mt-2.5 max-w-md text-[15px] leading-relaxed text-slate-600">
@@ -106,7 +106,7 @@ export default function VerifyPage({ initialId = "" }: { initialId?: string }) {
                   it was genuinely issued.
                 </p>
               </div>
-              <div className="hidden w-40 shrink-0 sm:block">
+              <div className="hidden w-36 shrink-0 sm:block">
                 <Float><CertificateArt className="h-auto w-full" /></Float>
               </div>
             </div>
@@ -115,7 +115,7 @@ export default function VerifyPage({ initialId = "" }: { initialId?: string }) {
 
         {/* ---------- Search card ---------- */}
         <FadeIn delay={0.08}>
-          <form onSubmit={verify} className="border border-line bg-white/95 shadow-card mt-6 rounded-[2rem] p-5 shadow-lift sm:p-6">
+          <form onSubmit={verify} className="border border-line bg-white/95 shadow-card mt-5 rounded-2xl p-5 shadow-lift sm:p-6">
             <label htmlFor="cert-id" className="text-sm font-bold text-slate-800">
               Certificate ID
             </label>
@@ -130,7 +130,7 @@ export default function VerifyPage({ initialId = "" }: { initialId?: string }) {
                   autoComplete="off"
                   spellCheck={false}
                   aria-label="Certificate ID"
-                  className="w-full rounded-xl border border-line bg-slate-50 py-3 pl-11 pr-3.5 font-mono text-sm font-semibold tracking-wide text-slate-900 outline-none transition placeholder:font-sans placeholder:text-slate-500 focus:border-brand-400 focus:bg-white focus:ring-4 focus:ring-brand-100"
+                  className="h-11 w-full rounded-xl border border-line bg-slate-50 pl-11 pr-3.5 font-mono text-sm font-semibold tracking-wide text-slate-900 outline-none transition placeholder:font-sans placeholder:text-slate-500 focus:border-brand-400 focus:bg-white focus:ring-4 focus:ring-brand-100"
                 />
               </div>
               <Button type="submit" size="lg" loading={busy} className="shrink-0">
@@ -151,7 +151,7 @@ export default function VerifyPage({ initialId = "" }: { initialId?: string }) {
           <FadeIn delay={0.05}>
             <section
               aria-live="polite"
-              className="relative mt-6 overflow-hidden rounded-[2rem] border border-emerald-200 bg-emerald-50 p-6 shadow-lift sm:p-8"
+              className="relative mt-5 overflow-hidden rounded-3xl border border-emerald-200 bg-emerald-50 p-5 shadow-lift sm:p-6"
             >
               <ConfettiBurst />
               <div aria-hidden className="absolute -right-10 -top-10 h-44 w-44 rounded-full bg-emerald-300/30 blur-3xl" />
@@ -172,7 +172,7 @@ export default function VerifyPage({ initialId = "" }: { initialId?: string }) {
                 </div>
               </div>
 
-              <dl className="relative mt-7 grid gap-3 sm:grid-cols-2">
+              <dl className="relative mt-5 grid gap-3 sm:grid-cols-2">
                 <div className="border border-line bg-white shadow-card rounded-2xl p-4">
                   <dt className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.12em] text-slate-400">
                     <User className="h-3.5 w-3.5" /> Recipient
@@ -221,9 +221,9 @@ export default function VerifyPage({ initialId = "" }: { initialId?: string }) {
           <FadeIn delay={0.05}>
             <section
               role="alert"
-              className="mt-6 flex flex-col items-center rounded-[2rem] border border-rose-200 bg-rose-50 px-6 py-10 text-center shadow-lift"
+              className="mt-5 flex flex-col items-center rounded-3xl border border-rose-200 bg-rose-50 px-6 py-8 text-center shadow-lift"
             >
-              <div className="w-full max-w-[220px]">
+              <div className="w-full max-w-[190px]">
                 <EmptyCertArt className="h-auto w-full" />
               </div>
               <span className="mt-2 flex h-12 w-12 items-center justify-center rounded-2xl bg-pink-gradient text-white shadow-card">
@@ -246,7 +246,7 @@ export default function VerifyPage({ initialId = "" }: { initialId?: string }) {
                 { icon: Search, tile: "bg-blue-gradient", title: "Enter & verify", body: "Paste the ID above — no account or sign-in is needed." },
                 { icon: BadgeCheck, tile: "bg-teal-gradient", title: "See the facts", body: "Recipient, course, completion and issue date, straight from our records." },
               ].map((s) => (
-                <div key={s.title} className="border border-line bg-white shadow-card card-hover rounded-3xl p-5">
+                <div key={s.title} className="border border-line bg-white shadow-card card-hover rounded-2xl p-5">
                   <span className={`${s.tile} inline-flex rounded-2xl p-2.5 text-white shadow-card`}>
                     <s.icon className="h-5 w-5" />
                   </span>
@@ -258,7 +258,7 @@ export default function VerifyPage({ initialId = "" }: { initialId?: string }) {
           </FadeIn>
         )}
 
-        <p className="mt-10 text-center text-xs text-slate-500">
+        <p className="mt-8 text-center text-xs text-slate-500">
           Orynez Learn · Learn. Grow. Achieve. · Powered by Orynez
         </p>
       </main>

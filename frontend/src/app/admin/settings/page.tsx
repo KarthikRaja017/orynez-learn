@@ -61,16 +61,16 @@ export default function SettingsPage() {
   return (
     <Shell admin>
       <FadeIn>
-        <div className="relative mb-7 overflow-hidden rounded-3xl bg-rainbow-soft p-6 ring-1 ring-inset ring-brand-100 shadow-card md:p-7">
+        <div className="relative mb-6 overflow-hidden rounded-2xl bg-rainbow-soft p-5 ring-1 ring-inset ring-brand-100 shadow-card md:p-6">
           <div className="bg-dotgrid pointer-events-none absolute inset-0 opacity-50" aria-hidden />
           <div className="relative flex flex-wrap items-center justify-between gap-4">
             <div className="min-w-0 flex-1 basis-64">
               <p className="gradient-text text-[11px] font-extrabold uppercase tracking-[0.16em]">Insights</p>
-              <h1 className="mt-1 font-display text-[28px] font-extrabold leading-tight text-slate-900 md:text-[34px]">Settings</h1>
+              <h1 className="mt-1 font-display text-2xl font-extrabold leading-tight text-slate-900 md:text-[28px]">Settings</h1>
               <p className="mt-1.5 max-w-xl text-[15px] leading-relaxed text-slate-600">Platform settings, integrations and the admin audit trail.</p>
               <div className="mt-3.5 flex flex-wrap gap-2"><Badge tone="violet" dot>Platform</Badge><Badge tone="teal" dot>Integrations</Badge><Badge tone="pink" dot>{logs.length} audit actions</Badge></div>
             </div>
-            <Float className="hidden shrink-0 sm:block"><SettingsArt className="w-40 lg:w-48" /></Float>
+            <Float className="hidden shrink-0 sm:block"><SettingsArt className="w-32 lg:w-40" /></Float>
             
           </div>
         </div>
@@ -124,7 +124,7 @@ export default function SettingsPage() {
                 <h2 className="mb-3 font-display text-lg font-bold text-slate-900">Integrations</h2>
                 <Stagger className="space-y-4">
                   <StaggerItem><Card className="card-hover group flex items-start gap-4 p-5">
-                    <span className="shrink-0 rounded-2xl bg-blue-gradient p-3 text-white shadow-card transition duration-300 group-hover:scale-110 group-hover:-rotate-3">
+                    <span className="shrink-0 rounded-2xl bg-blue-gradient p-3 text-white shadow-card transition duration-300">
                       <HardDrive className="h-6 w-6" />
                     </span>
                     <div className="min-w-0">
@@ -140,7 +140,7 @@ export default function SettingsPage() {
                     </div>
                   </Card></StaggerItem>
                   <StaggerItem><Card className="card-hover group flex items-start gap-4 p-5">
-                    <span className="shrink-0 rounded-2xl bg-teal-gradient p-3 text-white shadow-card transition duration-300 group-hover:scale-110 group-hover:-rotate-3">
+                    <span className="shrink-0 rounded-2xl bg-teal-gradient p-3 text-white shadow-card transition duration-300">
                       <Database className="h-6 w-6" />
                     </span>
                     <div className="min-w-0">
@@ -159,7 +159,7 @@ export default function SettingsPage() {
                     </div>
                   </Card></StaggerItem>
                   <StaggerItem><Card className="card-hover group flex items-start gap-4 p-5">
-                    <span className="shrink-0 rounded-2xl bg-pink-gradient p-3 text-white shadow-card transition duration-300 group-hover:scale-110 group-hover:-rotate-3">
+                    <span className="shrink-0 rounded-2xl bg-pink-gradient p-3 text-white shadow-card transition duration-300">
                       <LifeBuoy className="h-6 w-6" />
                     </span>
                     <div className="min-w-0">
@@ -202,7 +202,7 @@ export default function SettingsPage() {
                     <li key={l.id} className="group relative">
                       <span className={`absolute -left-[31px] top-1 h-2.5 w-2.5 rounded-full ring-4 ring-white ${GRADS[i % GRADS.length]}`} />
                       <div className="flex items-start gap-3">
-                        <Avatar name={l.actor_name || "System"} size={34} className="transition duration-300 group-hover:scale-110" />
+                        <Avatar name={l.actor_name || "System"} size={34} className="transition duration-300" />
                         <div className="min-w-0 flex-1">
                           <p className="text-sm leading-relaxed text-slate-600">
                             <span className="font-bold text-slate-800">{l.actor_name || "System"}</span>

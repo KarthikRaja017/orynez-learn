@@ -4,408 +4,715 @@ import { motion, useReducedMotion } from "framer-motion";
 
 /* ============================================================
    ORYNEZ LEARN — Illustration system
-   Cohesive flat SVG art for the bright white theme: violet, blue,
-   teal, orange, pink and green — layered cards, orbit rings,
-   soft shadows, sparkles. Illustrated and alive on every screen.
+   Professional product illustration: refined geometric panels,
+   dashboard / data / document motifs, fine slate line work on
+   white surfaces. Orynez violet leads; blue and teal support,
+   amber appears sparingly as a single accent. No characters,
+   no faces, no sticker decoration.
    ============================================================ */
+
+const C = {
+  violet: "#7c3aed",
+  violetDeep: "#5b21b6",
+  violetMid: "#8b5cf6",
+  violetSoft: "#ede9fe",
+  violetLine: "#ddd6fe",
+  violetPale: "#f5f3ff",
+  blue: "#2563eb",
+  blueSoft: "#dbeafe",
+  bluePale: "#eff6ff",
+  teal: "#0f766e",
+  tealMid: "#14b8a6",
+  tealSoft: "#ccfbf1",
+  amber: "#d97706",
+  amberSoft: "#fef3c7",
+  ink: "#1e293b",
+  slate: "#64748b",
+  faint: "#94a3b8",
+  line: "#e2e8f0",
+  wash: "#f1f5f9",
+  paper: "#ffffff",
+} as const;
+
+type ArtProps = { className?: string };
 
 function useGrad() {
   const raw = useId().replace(/[^a-zA-Z0-9]/g, "");
   return {
     brand: `g-brand-${raw}`,
+    violet: `g-violet-${raw}`,
     blue: `g-blue-${raw}`,
-    soft: `g-soft-${raw}`,
-    warm: `g-warm-${raw}`,
-    pink: `g-pink-${raw}`,
     teal: `g-teal-${raw}`,
-    rainbow: `g-rainbow-${raw}`,
+    amber: `g-amber-${raw}`,
+    soft: `g-soft-${raw}`,
+    area: `g-area-${raw}`,
+    dots: `g-dots-${raw}`,
+    shadow: `g-shadow-${raw}`,
   };
 }
+type G = ReturnType<typeof useGrad>;
 
-function Defs({ g }: { g: ReturnType<typeof useGrad> }) {
+function Defs({ g }: { g: G }) {
   return (
     <defs>
       <linearGradient id={g.brand} x1="0" y1="0" x2="1" y2="1">
         <stop offset="0%" stopColor="#8b5cf6" />
-        <stop offset="55%" stopColor="#7c3aed" />
+        <stop offset="58%" stopColor="#7c3aed" />
         <stop offset="100%" stopColor="#2563eb" />
+      </linearGradient>
+      <linearGradient id={g.violet} x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stopColor="#a78bfa" />
+        <stop offset="100%" stopColor="#6d28d9" />
       </linearGradient>
       <linearGradient id={g.blue} x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stopColor="#38bdf8" />
+        <stop offset="0%" stopColor="#60a5fa" />
         <stop offset="100%" stopColor="#2563eb" />
-      </linearGradient>
-      <linearGradient id={g.soft} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stopColor="#ede9fe" />
-        <stop offset="100%" stopColor="#dbeafe" />
-      </linearGradient>
-      <linearGradient id={g.warm} x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stopColor="#fbbf24" />
-        <stop offset="100%" stopColor="#f97316" />
-      </linearGradient>
-      <linearGradient id={g.pink} x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stopColor="#f472b6" />
-        <stop offset="100%" stopColor="#db2777" />
       </linearGradient>
       <linearGradient id={g.teal} x1="0" y1="0" x2="1" y2="1">
         <stop offset="0%" stopColor="#2dd4bf" />
-        <stop offset="100%" stopColor="#0d9488" />
+        <stop offset="100%" stopColor="#0f766e" />
       </linearGradient>
-      <linearGradient id={g.rainbow} x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0%" stopColor="#7c3aed" />
-        <stop offset="52%" stopColor="#ec4899" />
-        <stop offset="100%" stopColor="#f97316" />
+      <linearGradient id={g.amber} x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stopColor="#fbbf24" />
+        <stop offset="100%" stopColor="#d97706" />
       </linearGradient>
+      <linearGradient id={g.soft} x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stopColor="#f5f3ff" />
+        <stop offset="100%" stopColor="#eff6ff" />
+      </linearGradient>
+      <linearGradient id={g.area} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#7c3aed" stopOpacity="0.28" />
+        <stop offset="100%" stopColor="#7c3aed" stopOpacity="0.02" />
+      </linearGradient>
+      <pattern id={g.dots} width="14" height="14" patternUnits="userSpaceOnUse">
+        <circle cx="1.6" cy="1.6" r="1.6" fill="#c4b5fd" opacity="0.6" />
+      </pattern>
+      <filter id={g.shadow} x="-30%" y="-30%" width="160%" height="170%">
+        <feDropShadow dx="0" dy="7" stdDeviation="9" floodColor="#312e81" floodOpacity="0.10" />
+      </filter>
     </defs>
   );
 }
 
-const spark = (x: number, y: number, s: number, fill: string, opacity = 1) => (
-  <path
-    d={`M ${x} ${y - s} Q ${x + s * 0.18} ${y - s * 0.18} ${x + s} ${y} Q ${x + s * 0.18} ${y + s * 0.18} ${x} ${y + s} Q ${x - s * 0.18} ${y + s * 0.18} ${x - s} ${y} Q ${x - s * 0.18} ${y - s * 0.18} ${x} ${y - s} Z`}
-    fill={fill}
-    opacity={opacity}
-  />
-);
+/* ---------- shared primitives ---------- */
 
-/** Large hero composition — login panel, landing, dashboard. */
-export function HeroScene({ className = "" }: { className?: string }) {
-  const g = useGrad();
+/** Rounded text-line bar. */
+function Bar({ x, y, w, h = 6, fill = C.line, opacity = 1 }: { x: number; y: number; w: number; h?: number; fill?: string; opacity?: number }) {
+  return <rect x={x} y={y} width={w} height={h} rx={h / 2} fill={fill} opacity={opacity} />;
+}
+
+/** White product panel with hairline border and soft shadow. */
+function Panel({ g, x, y, w, h, r = 16, fill = C.paper, stroke = C.line }: { g: G; x: number; y: number; w: number; h: number; r?: number; fill?: string; stroke?: string }) {
+  return <rect x={x} y={y} width={w} height={h} rx={r} fill={fill} stroke={stroke} filter={`url(#${g.shadow})`} />;
+}
+
+/** Fine check mark centred on (cx, cy). */
+function Check({ cx, cy, s = 7, stroke = C.paper, width = 2.6 }: { cx: number; cy: number; s?: number; stroke?: string; width?: number }) {
   return (
-    <svg viewBox="0 0 560 440" className={className} role="img" aria-label="Online learning illustration">
-      <Defs g={g} />
-      {/* backdrop blob + orbit rings */}
-      <circle cx="280" cy="215" r="168" fill={`url(#${g.soft})`} opacity="0.75" />
-      <circle cx="280" cy="215" r="196" fill="none" stroke="#8b5cf6" strokeOpacity="0.35" strokeWidth="1.5" strokeDasharray="3 9" />
-      <circle cx="280" cy="215" r="228" fill="none" stroke="#38bdf8" strokeOpacity="0.22" strokeWidth="1.5" />
-      <circle cx="476" cy="215" r="7" fill="#38bdf8" />
-      <circle cx="120" cy="62" r="5" fill="#a78bfa" />
-      <circle cx="84" cy="300" r="4" fill="#38bdf8" opacity="0.8" />
-
-      {/* main player card */}
-      <g>
-        <rect x="118" y="96" width="324" height="228" rx="26" fill="#0e1433" stroke="rgba(255,255,255,0.14)" />
-        <rect x="118" y="96" width="324" height="228" rx="26" fill={`url(#${g.brand})`} opacity="0.16" />
-        <rect x="138" y="116" width="284" height="132" rx="18" fill={`url(#${g.brand})`} />
-        <circle cx="280" cy="182" r="34" fill="rgba(255,255,255,0.22)" />
-        <circle cx="280" cy="182" r="26" fill="#ffffff" />
-        <path d="M272 168 L296 182 L272 196 Z" fill="#6d28d9" />
-        <rect x="138" y="262" width="150" height="12" rx="6" fill="#e2e8f0" opacity="0.9" />
-        <rect x="138" y="284" width="96" height="9" rx="4.5" fill="#94a3b8" opacity="0.7" />
-        <rect x="330" y="262" width="92" height="30" rx="15" fill="#ffffff" opacity="0.14" />
-        <rect x="342" y="273" width="68" height="8" rx="4" fill="#c4b5fd" />
-        {/* progress track */}
-        <rect x="138" y="306" width="284" height="7" rx="3.5" fill="rgba(255,255,255,0.14)" />
-        <rect x="138" y="306" width="196" height="7" rx="3.5" fill={`url(#${g.blue})`} />
-      </g>
-
-      {/* floating certificate chip */}
-      <g className="origin-center">
-        <rect x="356" y="52" width="150" height="64" rx="18" fill="#ffffff" />
-        <circle cx="386" cy="84" r="17" fill={`url(#${g.warm})`} />
-        <path d="M379 84 l5 5 l9 -10" stroke="#fff" strokeWidth="3.2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-        <rect x="412" y="70" width="76" height="10" rx="5" fill="#1e293b" />
-        <rect x="412" y="88" width="52" height="8" rx="4" fill="#94a3b8" />
-      </g>
-
-      {/* floating progress chip */}
-      <g>
-        <rect x="40" y="238" width="148" height="78" rx="18" fill="#ffffff" />
-        <circle cx="76" cy="277" r="21" fill="none" stroke="#e2e8f0" strokeWidth="7" />
-        <circle cx="76" cy="277" r="21" fill="none" stroke={`url(#${g.brand})`} strokeWidth="7"
-          strokeLinecap="round" strokeDasharray="132" strokeDashoffset="33" transform="rotate(-90 76 277)" />
-        <rect x="108" y="258" width="62" height="10" rx="5" fill="#1e293b" />
-        <rect x="108" y="276" width="44" height="8" rx="4" fill="#94a3b8" />
-        <rect x="108" y="292" width="54" height="8" rx="4" fill="#c4b5fd" />
-      </g>
-
-      {/* floating quiz chip */}
-      <g>
-        <rect x="392" y="300" width="132" height="58" rx="16" fill="#ffffff" />
-        <rect x="408" y="316" width="26" height="26" rx="8" fill={`url(#${g.blue})`} />
-        <path d="M415 329 l5 5 l9 -10" stroke="#fff" strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-        <rect x="444" y="318" width="62" height="9" rx="4.5" fill="#1e293b" />
-        <rect x="444" y="334" width="42" height="8" rx="4" fill="#94a3b8" />
-      </g>
-
-      {spark(96, 120, 13, "#a78bfa")}
-      {spark(492, 150, 10, "#38bdf8", 0.9)}
-      {spark(452, 392, 9, "#c4b5fd", 0.8)}
-      {spark(70, 372, 8, "#7dd3fc", 0.8)}
-    </svg>
+    <path
+      d={`M ${cx - s} ${cy + s * 0.1} L ${cx - s * 0.28} ${cy + s * 0.78} L ${cx + s} ${cy - s * 0.72}`}
+      fill="none" stroke={stroke} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round"
+    />
   );
 }
 
-type ArtProps = { className?: string };
-
-function Frame({ children, className }: { children: React.ReactNode; className?: string }) {
+/** Progress ring with a violet arc. pct is 0..1. */
+function Ring({ cx, cy, r, pct, stroke = C.violet, track = C.line, width = 6 }: { cx: number; cy: number; r: number; pct: number; stroke?: string; track?: string; width?: number }) {
+  const circ = 2 * Math.PI * r;
   return (
-    <svg viewBox="0 0 320 220" className={className} role="img" aria-hidden>
+    <g>
+      <circle cx={cx} cy={cy} r={r} fill="none" stroke={track} strokeWidth={width} />
+      <circle
+        cx={cx} cy={cy} r={r} fill="none" stroke={stroke} strokeWidth={width} strokeLinecap="round"
+        strokeDasharray={`${circ * pct} ${circ}`} transform={`rotate(-90 ${cx} ${cy})`}
+      />
+    </g>
+  );
+}
+
+/** Initials avatar — abstract cohort marker, never a face. */
+function Initials({ cx, cy, r, text, bg, fg }: { cx: number; cy: number; r: number; text: string; bg: string; fg: string }) {
+  return (
+    <g>
+      <circle cx={cx} cy={cy} r={r} fill={bg} />
+      <text x={cx} y={cy + 0.5} textAnchor="middle" dominantBaseline="central" fontSize={r * 0.72} fontWeight="600" fill={fg} letterSpacing="0.4">
+        {text}
+      </text>
+    </g>
+  );
+}
+
+/** Small geometric plus marker (registration-mark style, not a sparkle). */
+function Plus({ x, y, s = 5, stroke = C.faint, opacity = 0.8 }: { x: number; y: number; s?: number; stroke?: string; opacity?: number }) {
+  return <path d={`M ${x - s} ${y} H ${x + s} M ${x} ${y - s} V ${y + s}`} stroke={stroke} strokeWidth="1.6" strokeLinecap="round" opacity={opacity} />;
+}
+
+/** Window chrome: three quiet dots and a hairline. */
+function Chrome({ x, y, w }: { x: number; y: number; w: number }) {
+  return (
+    <g>
+      <circle cx={x + 14} cy={y + 13} r="3.4" fill="#c4b5fd" />
+      <circle cx={x + 27} cy={y + 13} r="3.4" fill={C.line} />
+      <circle cx={x + 40} cy={y + 13} r="3.4" fill={C.line} />
+      <line x1={x} y1={y + 26} x2={x + w} y2={y + 26} stroke={C.line} strokeWidth="1" />
+    </g>
+  );
+}
+
+function Scene({ label, className, children }: { label: string; className?: string; children: ReactNode }) {
+  return (
+    <svg viewBox="0 0 320 240" className={className} role="img" aria-label={label}>
       {children}
     </svg>
   );
 }
 
-function Base({ g }: { g: ReturnType<typeof useGrad> }) {
+/** Empty states share the 320x240 canvas; composition stays distinct per type. */
+function Frame({ className, children }: { className?: string; children: ReactNode }) {
+  return (
+    <svg viewBox="0 0 320 240" className={className} role="img" aria-hidden>
+      {children}
+    </svg>
+  );
+}
+
+/** Quiet backdrop for empty states: one pale disc, one hairline arc. */
+function EmptyBase({ g }: { g: G }) {
   return (
     <>
       <Defs g={g} />
-      <circle cx="160" cy="108" r="82" fill={`url(#${g.soft})`} opacity="0.55" />
-      <circle cx="160" cy="108" r="98" fill="none" stroke="#8b5cf6" strokeOpacity="0.3" strokeWidth="1.5" strokeDasharray="3 8" />
-      <ellipse cx="160" cy="192" rx="86" ry="10" fill="#312e81" opacity="0.10" />
-      {spark(58, 52, 9, "#a78bfa", 0.9)}
-      {spark(266, 66, 7, "#38bdf8", 0.9)}
-      <circle cx="248" cy="150" r="4" fill="#38bdf8" opacity="0.7" />
-      <circle cx="66" cy="146" r="3.5" fill="#a78bfa" opacity="0.8" />
+      <circle cx="160" cy="112" r="86" fill={`url(#${g.soft})`} />
+      <circle cx="160" cy="112" r="104" fill="none" stroke={C.violetLine} strokeWidth="1.2" strokeDasharray="2 7" />
+      <rect x="238" y="26" width="56" height="42" fill={`url(#${g.dots})`} opacity="0.7" />
+      <Plus x={46} y={58} stroke="#c4b5fd" />
     </>
   );
 }
 
-export function EmptyCoursesArt({ className }: ArtProps) {
+/* ============================================================
+   Hero — large refined product dashboard composition
+   ============================================================ */
+export function HeroScene({ className = "" }: { className?: string }) {
   const g = useGrad();
   return (
-    <Frame className={className}>
-      <Base g={g} />
-      <rect x="92" y="62" width="136" height="104" rx="16" fill="#ffffff" stroke="#e2e8f0" />
-      <rect x="92" y="62" width="136" height="52" rx="16" fill={`url(#${g.brand})`} />
-      <circle cx="160" cy="88" r="17" fill="rgba(255,255,255,0.25)" />
-      <path d="M155 79 L170 88 L155 97 Z" fill="#fff" />
-      <rect x="108" y="128" width="86" height="10" rx="5" fill="#1e293b" />
-      <rect x="108" y="146" width="58" height="8" rx="4" fill="#cbd5e1" />
-      <rect x="196" y="42" width="52" height="52" rx="14" fill="#ffffff" stroke="#e2e8f0" transform="rotate(8 222 68)" />
-      <path d="M222 56 v24 M210 68 h24" stroke="#7c3aed" strokeWidth="5" strokeLinecap="round" transform="rotate(8 222 68)" />
-    </Frame>
-  );
-}
+    <svg viewBox="0 0 560 440" className={className} role="img" aria-label="Orynez Learn dashboard illustration">
+      <Defs g={g} />
+      <rect x="22" y="22" width="516" height="396" rx="30" fill={`url(#${g.soft})`} />
+      <rect x="404" y="38" width="112" height="70" fill={`url(#${g.dots})`} />
+      <circle cx="478" cy="372" r="92" fill="none" stroke={C.violet} strokeOpacity="0.16" strokeWidth="1.4" />
+      <circle cx="478" cy="372" r="64" fill="none" stroke={C.blue} strokeOpacity="0.14" strokeWidth="1.4" strokeDasharray="2 7" />
+      <Plus x={56} y={64} stroke="#a78bfa" />
+      <Plus x={512} y={150} s={4} stroke={C.faint} opacity={0.6} />
 
-export function EmptyNotesArt({ className }: ArtProps) {
-  const g = useGrad();
-  return (
-    <Frame className={className}>
-      <Base g={g} />
-      <rect x="104" y="44" width="112" height="140" rx="14" fill="#ffffff" stroke="#e2e8f0" transform="rotate(-4 160 114)" />
-      <rect x="122" y="68" width="66" height="10" rx="5" fill="#1e293b" transform="rotate(-4 160 114)" />
-      {[92, 112, 132].map((y, i) => (
-        <rect key={y} x="122" y={y} width={i === 2 ? 44 : 76} height="8" rx="4" fill="#cbd5e1" transform="rotate(-4 160 114)" />
-      ))}
-      <rect x="196" y="96" width="16" height="74" rx="8" fill={`url(#${g.warm})`} transform="rotate(24 204 133)" />
-      <path d="M216 158 l10 20 l-18 -4 Z" fill="#1e293b" transform="rotate(24 204 133)" />
-      <circle cx="102" cy="66" r="16" fill={`url(#${g.brand})`} />
-      <path d="M96 66 l4.5 4.5 L110 61" stroke="#fff" strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-    </Frame>
-  );
-}
-
-export function EmptyBellArt({ className }: ArtProps) {
-  const g = useGrad();
-  return (
-    <Frame className={className}>
-      <Base g={g} />
-      <path d="M160 48 a40 40 0 0 1 40 40 c0 26 8 34 14 40 H106 c6 -6 14 -14 14 -40 a40 40 0 0 1 40 -40 Z" fill={`url(#${g.brand})`} />
-      <circle cx="160" cy="146" r="12" fill={`url(#${g.warm})`} />
-      <circle cx="160" cy="42" r="7" fill="#38bdf8" />
-      <path d="M96 84 a72 72 0 0 1 20 -34 M224 84 a72 72 0 0 0 -20 -34" stroke="#a78bfa" strokeWidth="5" fill="none" strokeLinecap="round" opacity="0.7" />
-      <circle cx="206" cy="66" r="13" fill="#f43f5e" />
-      <rect x="202" y="60" width="8" height="12" rx="4" fill="#fff" />
-    </Frame>
-  );
-}
-
-export function EmptyCertArt({ className }: ArtProps) {
-  const g = useGrad();
-  return (
-    <Frame className={className}>
-      <Base g={g} />
-      <rect x="76" y="58" width="168" height="112" rx="14" fill="#ffffff" stroke="#e2e8f0" />
-      <rect x="76" y="58" width="168" height="14" rx="7" fill={`url(#${g.brand})`} />
-      <rect x="120" y="90" width="80" height="11" rx="5.5" fill="#1e293b" />
-      <rect x="104" y="112" width="112" height="8" rx="4" fill="#cbd5e1" />
-      <rect x="126" y="128" width="68" height="8" rx="4" fill="#e2e8f0" />
-      <circle cx="206" cy="146" r="19" fill={`url(#${g.warm})`} />
-      <path d="M198 146 l6 6 l11 -12" stroke="#fff" strokeWidth="3.4" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M196 160 l-6 26 l14 -8 l12 10 l-4 -26" fill="#7c3aed" opacity="0.9" />
-    </Frame>
-  );
-}
-
-export function EmptySearchArt({ className }: ArtProps) {
-  const g = useGrad();
-  return (
-    <Frame className={className}>
-      <Base g={g} />
-      <rect x="84" y="58" width="120" height="96" rx="14" fill="#ffffff" stroke="#e2e8f0" />
-      <rect x="100" y="78" width="70" height="10" rx="5" fill="#1e293b" />
-      <rect x="100" y="98" width="88" height="8" rx="4" fill="#cbd5e1" />
-      <rect x="100" y="114" width="56" height="8" rx="4" fill="#e2e8f0" />
-      <circle cx="196" cy="128" r="34" fill="rgba(255,255,255,0.35)" stroke={`url(#${g.brand})`} strokeWidth="10" />
-      <line x1="220" y1="152" x2="248" y2="180" stroke="#6d28d9" strokeWidth="13" strokeLinecap="round" />
-    </Frame>
-  );
-}
-
-export function EmptyStudentsArt({ className }: ArtProps) {
-  const g = useGrad();
-  return (
-    <Frame className={className}>
-      <Base g={g} />
-      <circle cx="128" cy="92" r="26" fill={`url(#${g.brand})`} />
-      <path d="M92 168 a36 30 0 0 1 72 0 Z" fill="#4c1d95" />
-      <circle cx="196" cy="102" r="21" fill={`url(#${g.blue})`} />
-      <path d="M166 168 a30 25 0 0 1 60 0 Z" fill="#0369a1" />
-      <path d="M104 74 l24 -12 l24 12 l-24 10 Z" fill="#1e1b4b" />
-      <rect x="146" y="78" width="4" height="16" rx="2" fill="#fbbf24" />
-      <circle cx="148" cy="98" r="4" fill="#f59e0b" />
-    </Frame>
-  );
-}
-
-export function EmptyChartArt({ className }: ArtProps) {
-  const g = useGrad();
-  return (
-    <Frame className={className}>
-      <Base g={g} />
-      <rect x="80" y="52" width="160" height="124" rx="16" fill="#ffffff" stroke="#e2e8f0" />
-      <line x1="100" y1="156" x2="220" y2="156" stroke="#e2e8f0" strokeWidth="3" strokeLinecap="round" />
-      <rect x="108" y="122" width="20" height="34" rx="6" fill="#c4b5fd" />
-      <rect x="140" y="104" width="20" height="52" rx="6" fill="#8b5cf6" />
-      <rect x="172" y="84" width="20" height="72" rx="6" fill={`url(#${g.brand})`} />
-      <polyline points="104,116 146,96 180,74 216,60" fill="none" stroke="#0ea5e9" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M202 58 h16 v16" fill="none" stroke="#0ea5e9" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-    </Frame>
-  );
-}
-
-export function QuizArt({ className }: ArtProps) {
-  const g = useGrad();
-  return (
-    <Frame className={className}>
-      <Base g={g} />
-      <rect x="92" y="46" width="136" height="136" rx="16" fill="#ffffff" stroke="#e2e8f0" />
-      <rect x="110" y="64" width="76" height="11" rx="5.5" fill="#1e293b" />
-      {[92, 122, 152].map((y, i) => (
+      {/* main dashboard window */}
+      <Panel g={g} x={92} y={66} w={376} h={308} r={20} />
+      {/* sidebar */}
+      <path d="M92 86 a20 20 0 0 1 20 -20 h60 v308 h-60 a20 20 0 0 1 -20 -20 Z" fill="#f8fafc" />
+      <line x1="172" y1="66" x2="172" y2="374" stroke={C.line} />
+      <rect x="110" y="88" width="28" height="28" rx="8" fill={`url(#${g.brand})`} />
+      <path d="M124 96 l7 6 l-7 6 l-7 -6 Z" fill="#fff" opacity="0.95" />
+      <Bar x={110} y={128} w={44} h={6} fill={C.ink} opacity={0.75} />
+      {[152, 184, 216, 248].map((y, i) => (
         <g key={y}>
-          <rect x="110" y={y} width="100" height="22" rx="11" fill={i === 0 ? "#ede9fe" : "#f1f5f9"} stroke={i === 0 ? "#a78bfa" : "none"} />
-          <circle cx="124" cy={y + 11} r="6" fill={i === 0 ? "#7c3aed" : "#cbd5e1"} />
-          {i === 0 && <path d="M121 11 l2.5 2.5 L128 9" transform={`translate(0 ${y})`} stroke="#fff" strokeWidth="2" fill="none" strokeLinecap="round" />}
-          <rect x="140" y={y + 7} width={i === 1 ? 44 : 58} height="8" rx="4" fill="#94a3b8" />
+          {i === 0 && <rect x="104" y={y - 8} width="56" height="28" rx="8" fill={C.violetSoft} />}
+          <circle cx="116" cy={y + 6} r="4" fill={i === 0 ? C.violet : "#cbd5e1"} />
+          <Bar x={128} y={y + 3} w={i % 2 ? 24 : 30} h={5.5} fill={i === 0 ? C.violetDeep : C.faint} opacity={i === 0 ? 0.85 : 0.7} />
         </g>
       ))}
-      <circle cx="222" cy="56" r="20" fill={`url(#${g.warm})`} />
-      <path d="M222 44 v12 l8 6" stroke="#fff" strokeWidth="3.4" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-    </Frame>
-  );
-}
+      <rect x="104" y="322" width="56" height="36" rx="10" fill={C.violetPale} stroke={C.violetLine} />
+      <Bar x={114} y={332} w={36} h={5} fill={C.violet} opacity={0.8} />
+      <Bar x={114} y={343} w={26} h={5} fill="#c4b5fd" />
 
-export function SuccessArt({ className }: ArtProps) {
-  const g = useGrad();
-  return (
-    <Frame className={className}>
-      <Base g={g} />
-      <circle cx="160" cy="108" r="52" fill={`url(#${g.brand})`} />
-      <circle cx="160" cy="108" r="66" fill="none" stroke="#a78bfa" strokeWidth="2" strokeDasharray="4 8" opacity="0.7" />
-      <path d="M132 110 l20 20 l38 -42" stroke="#fff" strokeWidth="11" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-      {spark(84, 66, 11, "#fbbf24")}
-      {spark(240, 78, 9, "#38bdf8")}
-      {spark(228, 158, 8, "#a78bfa")}
-    </Frame>
-  );
-}
+      {/* header: search + account */}
+      <rect x="192" y="86" width="158" height="27" rx="13.5" fill={C.wash} />
+      <circle cx="209" cy="99.5" r="5.5" fill="none" stroke={C.faint} strokeWidth="1.8" />
+      <line x1="213.5" y1="104" x2="218" y2="108.5" stroke={C.faint} strokeWidth="1.8" strokeLinecap="round" />
+      <Bar x={226} y={97} w={64} h={5.5} fill="#cbd5e1" />
+      <rect x="392" y="90" width="34" height="19" rx="9.5" fill={C.tealSoft} opacity="0.75" />
+      <circle cx="402" cy="99.5" r="3" fill={C.teal} />
+      <Bar x={409} y={97} w={12} h={5} fill={C.teal} opacity={0.8} />
+      <Initials cx={446} cy={99.5} r={14} text="KR" bg={C.violetSoft} fg={C.violetDeep} />
 
-export function TrophyArt({ className }: ArtProps) {
-  const g = useGrad();
-  return (
-    <Frame className={className}>
-      <Base g={g} />
-      <path d="M118 52 h84 v34 a42 42 0 0 1 -84 0 Z" fill={`url(#${g.warm})`} />
-      <path d="M118 62 h-22 a24 24 0 0 0 26 30 M202 62 h22 a24 24 0 0 1 -26 30" fill="none" stroke="#f59e0b" strokeWidth="9" strokeLinecap="round" />
-      <rect x="150" y="124" width="20" height="22" fill="#d97706" />
-      <rect x="126" y="146" width="68" height="14" rx="6" fill="#92400e" />
-      <path d="M160 66 l5.5 11.5 L178 79 l-9 8.5 l2.4 12.5 L160 94 l-11.4 6 L151 87.5 L142 79 l12.5 -1.5 Z" fill="#fff7ed" />
-      {spark(84, 60, 10, "#fbbf24")}
-      {spark(242, 54, 8, "#38bdf8")}
-    </Frame>
-  );
-}
+      {/* KPI row */}
+      {[
+        { x: 192, kind: "ring" },
+        { x: 284, kind: "bars" },
+        { x: 376, kind: "line" },
+      ].map(({ x, kind }) => (
+        <g key={x}>
+          <rect x={x} y="130" width="82" height="60" rx="12" fill={C.paper} stroke={C.line} />
+          <Bar x={x + 12} y={142} w={34} h={5} fill={C.faint} opacity={0.8} />
+          <Bar x={x + 12} y={154} w={26} h={8} fill={C.ink} opacity={0.85} />
+          {kind === "ring" && <Ring cx={x + 62} cy={166} r={11} pct={0.72} width={4.5} />}
+          {kind === "bars" &&
+            [10, 17, 13, 22].map((h, i) => (
+              <rect key={i} x={x + 46 + i * 8} y={178 - h} width="5" height={h} rx="2" fill={i === 3 ? C.blue : "#bfdbfe"} />
+            ))}
+          {kind === "line" && (
+            <polyline points={`${x + 44},176 ${x + 54},166 ${x + 62},170 ${x + 72},158`} fill="none" stroke={C.tealMid} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+          )}
+        </g>
+      ))}
 
-export function UploadArt({ className }: ArtProps) {
-  const g = useGrad();
-  return (
-    <Frame className={className}>
-      <Base g={g} />
-      <path d="M104 158 a34 30 0 0 1 6 -59 a44 38 0 0 1 84 -6 a30 26 0 0 1 22 65 Z" fill={`url(#${g.soft})`} stroke="#c4b5fd" strokeWidth="2" />
-      <path d="M160 158 V104 M138 126 l22 -22 l22 22" stroke="#6d28d9" strokeWidth="9" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-      <rect x="96" y="170" width="128" height="10" rx="5" fill="#e2e8f0" />
-      <rect x="96" y="170" width="84" height="10" rx="5" fill={`url(#${g.brand})`} />
-    </Frame>
-  );
-}
+      {/* chart card */}
+      <rect x="192" y="204" width="266" height="102" rx="12" fill={C.paper} stroke={C.line} />
+      <Bar x={208} y={218} w={72} h={6} fill={C.ink} opacity={0.8} />
+      <circle cx="392" cy="221" r="3.4" fill={C.violet} />
+      <Bar x={400} y={218.5} w={26} h={5} fill={C.faint} />
+      <circle cx="434" cy="221" r="3.4" fill={C.blue} />
+      <Bar x={442} y={218.5} w={12} h={5} fill={C.faint} />
+      {[244, 262, 280].map((y) => (
+        <line key={y} x1="208" y1={y} x2="442" y2={y} stroke={C.wash} strokeWidth="1.4" />
+      ))}
+      <path d="M208 288 L252 266 L292 274 L334 248 L376 256 L442 232 L442 294 L208 294 Z" fill={`url(#${g.area})`} />
+      <polyline points="208,288 252,266 292,274 334,248 376,256 442,232" fill="none" stroke={C.violet} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+      <polyline points="208,292 252,282 292,284 334,270 376,274 442,258" fill="none" stroke={C.blue} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" opacity="0.75" />
+      {[[252, 266], [334, 248], [442, 232]].map(([cx, cy]) => (
+        <circle key={cx} cx={cx} cy={cy} r="4" fill="#fff" stroke={C.violet} strokeWidth="2.4" />
+      ))}
 
-export function AnnouncementArt({ className }: ArtProps) {
-  const g = useGrad();
-  return (
-    <Frame className={className}>
-      <Base g={g} />
-      <path d="M96 92 L196 58 v84 L96 122 Z" fill={`url(#${g.brand})`} />
-      <path d="M112 118 v34 a12 12 0 0 0 24 0 v-26" fill="#4c1d95" />
-      <path d="M212 78 a34 34 0 0 1 0 44 M228 64 a52 52 0 0 1 0 72" stroke="#38bdf8" strokeWidth="6" fill="none" strokeLinecap="round" />
-      <rect x="84" y="88" width="18" height="38" rx="8" fill="#312e81" />
-    </Frame>
-  );
-}
+      {/* course progress row */}
+      <rect x="192" y="318" width="266" height="40" rx="12" fill={C.paper} stroke={C.line} />
+      <rect x="204" y="328" width="20" height="20" rx="6" fill={`url(#${g.brand})`} />
+      <path d="M211 334 L219 338 L211 342 Z" fill="#fff" />
+      <Bar x={234} y={329} w={92} h={6} fill={C.ink} opacity={0.8} />
+      <rect x="234" y="342" width="150" height="5" rx="2.5" fill={C.wash} />
+      <rect x="234" y="342" width="104" height="5" rx="2.5" fill={`url(#${g.brand})`} />
+      <Bar x={404} y={333} w={36} h={7} fill={C.violet} opacity={0.85} />
 
-export function NotFoundArt({ className }: ArtProps) {
-  const g = useGrad();
-  return (
-    <Frame className={className}>
-      <Base g={g} />
-      <text x="160" y="128" textAnchor="middle" fontFamily="Sora, sans-serif" fontWeight="800" fontSize="76" fill={`url(#${g.brand})`}>
-        404
-      </text>
-      <rect x="106" y="146" width="108" height="10" rx="5" fill="#cbd5e1" />
-      <circle cx="238" cy="70" r="24" fill="rgba(255,255,255,0.4)" stroke="#7c3aed" strokeWidth="8" />
-      <line x1="255" y1="87" x2="276" y2="108" stroke="#6d28d9" strokeWidth="10" strokeLinecap="round" />
-    </Frame>
-  );
-}
+      {/* floating card: verified certificate */}
+      <Panel g={g} x={398} y={34} w={140} h={58} r={14} />
+      <circle cx="424" cy="63" r="14" fill="none" stroke={C.amber} strokeWidth="2" />
+      <circle cx="424" cy="63" r="9.5" fill={C.amberSoft} />
+      <Check cx={424} cy={63} s={5} stroke={C.amber} width={2.2} />
+      <Bar x={448} y={52} w={68} h={6.5} fill={C.ink} opacity={0.85} />
+      <Bar x={448} y={65} w={46} h={5.5} fill={C.faint} />
 
-/** Compact decorative strip — dashboard headers, form side panels. */
-export function OrbitDecor({ className = "" }: { className?: string }) {
-  const g = useGrad();
-  return (
-    <svg viewBox="0 0 320 200" className={className} aria-hidden>
-      <Defs g={g} />
-      <circle cx="230" cy="60" r="86" fill="none" stroke="#8b5cf6" strokeOpacity="0.4" strokeWidth="1.5" strokeDasharray="3 8" />
-      <circle cx="230" cy="60" r="58" fill={`url(#${g.brand})`} opacity="0.22" />
-      <circle cx="316" cy="60" r="6" fill="#38bdf8" />
-      <circle cx="196" cy="132" r="4.5" fill="#a78bfa" />
-      {spark(70, 50, 10, "#a78bfa", 0.9)}
-      {spark(120, 140, 7, "#38bdf8", 0.8)}
-      <rect x="34" y="96" width="86" height="54" rx="14" fill="rgba(255,255,255,0.10)" stroke="rgba(255,255,255,0.18)" />
-      <rect x="48" y="110" width="44" height="8" rx="4" fill="#c4b5fd" />
-      <rect x="48" y="126" width="58" height="7" rx="3.5" fill="rgba(255,255,255,0.45)" />
+      {/* floating card: cohort */}
+      <Panel g={g} x={34} y={282} w={152} h={76} r={14} />
+      <Initials cx={60} cy={308} r={13} text="AK" bg={C.violetSoft} fg={C.violetDeep} />
+      <Initials cx={84} cy={308} r={13} text="RS" bg={C.blueSoft} fg="#1d4ed8" />
+      <Initials cx={108} cy={308} r={13} text="MP" bg={C.tealSoft} fg={C.teal} />
+      <circle cx="132" cy="308" r="13" fill={C.wash} stroke="#fff" strokeWidth="2" />
+      <Bar x={126} y={305.5} w={12} h={5} fill={C.slate} />
+      <Bar x={52} y={332} w={74} h={6} fill={C.ink} opacity={0.8} />
+      <Bar x={52} y={344} w={104} h={5} fill={C.line} />
+      <rect x="52" y="344" width="72" height="5" rx="2.5" fill={C.tealMid} opacity="0.85" />
+
+      {/* floating chip: assessment score */}
+      <Panel g={g} x={410} y={344} w={128} h={56} r={14} />
+      <Ring cx={438} cy={372} r={15} pct={0.92} stroke={C.blue} width={5} />
+      <Bar x={462} y={360} w={52} h={6.5} fill={C.ink} opacity={0.85} />
+      <Bar x={462} y={373} w={36} h={5.5} fill={C.faint} />
     </svg>
   );
 }
 
 /* ============================================================
-   Colorful scene library — bright multi-hue illustrations for
-   heroes, dashboards, empty states and success moments.
+   Empty states — minimal line-art, one composition per type
    ============================================================ */
 
-/** Gentle floating wrapper for illustration accents (transform-only). */
+/** Ghost course cards with an add marker. */
+export function EmptyCoursesArt({ className }: ArtProps) {
+  const g = useGrad();
+  return (
+    <Frame className={className}>
+      <EmptyBase g={g} />
+      <rect x="78" y="66" width="104" height="92" rx="12" fill={C.paper} stroke={C.line} />
+      <rect x="78" y="66" width="104" height="40" rx="12" fill={C.violetPale} />
+      <rect x="78" y="94" width="104" height="12" fill={C.violetPale} />
+      <circle cx="130" cy="86" r="13" fill="none" stroke="#c4b5fd" strokeWidth="1.8" strokeDasharray="3 4" />
+      <path d="M126 80 L136 86 L126 92 Z" fill="#c4b5fd" />
+      <Bar x={92} y={118} w={64} h={6} fill="#cbd5e1" />
+      <Bar x={92} y={132} w={42} h={5.5} fill={C.line} />
+      <rect x="194" y="82" width="62" height="76" rx="12" fill="none" stroke="#cbd5e1" strokeWidth="1.6" strokeDasharray="5 5" />
+      <circle cx="225" cy="112" r="13" fill={C.violetSoft} />
+      <Plus x={225} y={112} s={5.5} stroke={C.violet} opacity={1} />
+      <Bar x={208} y={136} w={34} h={5} fill={C.line} />
+      <line x1="88" y1="186" x2="240" y2="186" stroke={C.line} strokeWidth="1.4" strokeLinecap="round" />
+    </Frame>
+  );
+}
+
+/** Blank page with faint ruled lines and a note tab. */
+export function EmptyNotesArt({ className }: ArtProps) {
+  const g = useGrad();
+  return (
+    <Frame className={className}>
+      <EmptyBase g={g} />
+      <rect x="186" y="62" width="44" height="44" rx="8" fill={C.amberSoft} opacity="0.65" transform="rotate(6 208 84)" />
+      <path d="M104 44 h84 l28 28 v124 a10 10 0 0 1 -10 10 h-102 a10 10 0 0 1 -10 -10 v-142 a10 10 0 0 1 10 -10 Z" fill={C.paper} stroke={C.line} />
+      <path d="M188 44 v28 h28" fill="none" stroke={C.line} strokeWidth="1.6" />
+      <line x1="118" y1="44" x2="118" y2="206" stroke={C.violetLine} strokeWidth="1.4" />
+      <Bar x={132} y={70} w={52} h={7} fill="#cbd5e1" />
+      {[94, 114, 134, 154].map((y, i) => (
+        <Bar key={y} x={132} y={y} w={i === 3 ? 38 : 62} h={5.5} fill={C.line} />
+      ))}
+      <circle cx="198" cy="182" r="14" fill={C.violetSoft} />
+      <path d="M192 188 L203 177 M198 175 h6 v6" stroke={C.violet} strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+    </Frame>
+  );
+}
+
+/** Fine-line bell inside a quiet ring — no notifications yet. */
+export function EmptyBellArt({ className }: ArtProps) {
+  const g = useGrad();
+  return (
+    <Frame className={className}>
+      <EmptyBase g={g} />
+      <circle cx="160" cy="112" r="58" fill={C.paper} stroke={C.line} />
+      <path
+        d="M160 76 a26 26 0 0 1 26 26 c0 16 5 22 9 27 h-70 c4 -5 9 -11 9 -27 a26 26 0 0 1 26 -26 Z"
+        fill="none" stroke={C.slate} strokeWidth="2.4" strokeLinejoin="round"
+      />
+      <circle cx="160" cy="70" r="4" fill="none" stroke={C.slate} strokeWidth="2.2" />
+      <path d="M150 140 a10 10 0 0 0 20 0" fill="none" stroke={C.slate} strokeWidth="2.4" strokeLinecap="round" />
+      <circle cx="188" cy="82" r="6" fill={C.paper} stroke="#c4b5fd" strokeWidth="2" />
+      <path d="M96 92 a76 76 0 0 1 14 -26 M224 92 a76 76 0 0 0 -14 -26" fill="none" stroke="#c4b5fd" strokeWidth="2" strokeLinecap="round" strokeDasharray="1 6" />
+      <Bar x={128} y={192} w={64} h={6} fill={C.line} />
+    </Frame>
+  );
+}
+
+/** Certificate outline with an empty dashed seal. */
+export function EmptyCertArt({ className }: ArtProps) {
+  const g = useGrad();
+  return (
+    <Frame className={className}>
+      <EmptyBase g={g} />
+      <rect x="66" y="58" width="188" height="118" rx="12" fill={C.paper} stroke={C.line} />
+      <rect x="78" y="70" width="164" height="94" rx="8" fill="none" stroke={C.violetLine} strokeWidth="1.4" strokeDasharray="4 5" />
+      <Bar x={140} y={86} w={40} h={4} fill="#c4b5fd" />
+      <Bar x={118} y={100} w={84} h={7} fill="#cbd5e1" />
+      <Bar x={104} y={116} w={112} h={5.5} fill={C.line} />
+      <Bar x={126} y={128} w={68} h={5.5} fill={C.line} />
+      <circle cx="160" cy="162" r="17" fill={C.paper} stroke="#cbd5e1" strokeWidth="1.8" strokeDasharray="4 4" />
+      <circle cx="160" cy="162" r="4" fill={C.line} />
+      <Bar x={92} y={150} w={36} h={5} fill={C.line} />
+      <Bar x={192} y={150} w={36} h={5} fill={C.line} />
+    </Frame>
+  );
+}
+
+/** Search field over ghost result rows. */
+export function EmptySearchArt({ className }: ArtProps) {
+  const g = useGrad();
+  return (
+    <Frame className={className}>
+      <EmptyBase g={g} />
+      <rect x="70" y="52" width="180" height="38" rx="19" fill={C.paper} stroke={C.line} />
+      <circle cx="96" cy="71" r="8" fill="none" stroke={C.violet} strokeWidth="2.4" />
+      <line x1="102" y1="77" x2="109" y2="84" stroke={C.violet} strokeWidth="2.6" strokeLinecap="round" />
+      <Bar x={120} y={68} w={76} h={6} fill="#cbd5e1" />
+      <rect x="216" y="62" width="22" height="18" rx="9" fill={C.violetSoft} />
+      <Plus x={227} y={71} s={4} stroke={C.violet} opacity={1} />
+      {[108, 142, 176].map((y, i) => (
+        <g key={y} opacity={1 - i * 0.28}>
+          <rect x="86" y={y} width="148" height="26" rx="9" fill="none" stroke="#cbd5e1" strokeWidth="1.5" strokeDasharray="5 5" />
+          <circle cx="104" cy={y + 13} r="6" fill={C.wash} />
+          <Bar x={118} y={y + 7} w={i === 1 ? 56 : 74} h={5.5} fill={C.line} />
+          <Bar x={118} y={y + 16} w={40} h={4.5} fill={C.wash} />
+        </g>
+      ))}
+    </Frame>
+  );
+}
+
+/** Dashed cohort nodes waiting for the first student. */
+export function EmptyStudentsArt({ className }: ArtProps) {
+  const g = useGrad();
+  const nodes: Array<[number, number]> = [[104, 84], [160, 66], [216, 84], [128, 140], [192, 140]];
+  return (
+    <Frame className={className}>
+      <EmptyBase g={g} />
+      <path d="M104 84 L160 66 L216 84 M104 84 L128 140 L192 140 L216 84 M160 66 L128 140 M160 66 L192 140" fill="none" stroke={C.violetLine} strokeWidth="1.4" strokeDasharray="3 5" />
+      {nodes.map(([cx, cy], i) => (
+        <g key={`${cx}-${cy}`}>
+          <circle cx={cx} cy={cy} r="19" fill={C.paper} stroke="#cbd5e1" strokeWidth="1.6" strokeDasharray="4 4" />
+          <circle cx={cx} cy={cy - 4} r="5" fill={C.line} />
+          <path d={`M ${cx - 8} ${cy + 11} a9 7 0 0 1 16 0`} fill={C.line} />
+          {i === 1 && <circle cx={cx + 15} cy={cy - 15} r="4" fill="#c4b5fd" />}
+        </g>
+      ))}
+      <circle cx="160" cy="182" r="14" fill={C.violetSoft} />
+      <Plus x={160} y={182} s={5.5} stroke={C.violet} opacity={1} />
+    </Frame>
+  );
+}
+
+/** Axes with ghost bars — no data yet. */
+export function EmptyChartArt({ className }: ArtProps) {
+  const g = useGrad();
+  return (
+    <Frame className={className}>
+      <EmptyBase g={g} />
+      <rect x="72" y="48" width="176" height="132" rx="14" fill={C.paper} stroke={C.line} />
+      <Bar x={90} y={64} w={56} h={6} fill="#cbd5e1" />
+      <Bar x={90} y={76} w={34} h={5} fill={C.line} />
+      {[104, 126, 148].map((y) => (
+        <line key={y} x1="92" y1={y} x2="228" y2={y} stroke={C.wash} strokeWidth="1.4" />
+      ))}
+      {[38, 58, 46, 72].map((h, i) => (
+        <rect key={i} x={102 + i * 34} y={160 - h} width="20" height={h} rx="5" fill="none" stroke="#cbd5e1" strokeWidth="1.6" strokeDasharray="4 4" />
+      ))}
+      <line x1="92" y1="160" x2="228" y2="160" stroke="#cbd5e1" strokeWidth="1.8" strokeLinecap="round" />
+      <polyline points="112,140 146,124 180,132 214,104" fill="none" stroke="#c4b5fd" strokeWidth="2.2" strokeLinecap="round" strokeDasharray="1 6" />
+    </Frame>
+  );
+}
+
+/* ============================================================
+   Spot illustrations — assessment, outcome, upload, messaging
+   ============================================================ */
+
+/** Assessment panel: segmented progress, options, timer ring. */
+export function QuizArt({ className }: ArtProps) {
+  const g = useGrad();
+  return (
+    <Frame className={className}>
+      <Defs g={g} />
+      <rect x="24" y="30" width="70" height="56" fill={`url(#${g.dots})`} opacity="0.8" />
+      <circle cx="272" cy="196" r="52" fill="none" stroke={C.violetLine} strokeWidth="1.3" strokeDasharray="2 7" />
+      <Panel g={g} x={62} y={24} w={196} h={192} r={16} />
+      <Bar x={82} y={42} w={64} h={7} fill={C.ink} opacity={0.85} />
+      <Bar x={82} y={55} w={40} h={5} fill={C.faint} />
+      <Ring cx={232} cy={50} r={14} pct={0.68} stroke={C.amber} track={C.amberSoft} width={4.5} />
+      <path d="M232 43 v7 l5 4" fill="none" stroke={C.slate} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      {[0, 1, 2, 3].map((i) => (
+        <rect key={i} x={82 + i * 40} y="74" width="34" height="5" rx="2.5" fill={i < 2 ? C.violet : C.line} opacity={i === 1 ? 0.65 : 1} />
+      ))}
+      <Bar x={82} y={92} w={128} h={7} fill={C.ink} opacity={0.75} />
+      <Bar x={82} y={104} w={84} h={6} fill="#cbd5e1" />
+      {[122, 150, 178].map((y, i) => (
+        <g key={y}>
+          <rect x="82" y={y} width="156" height="23" rx="8" fill={i === 0 ? C.violetPale : C.paper} stroke={i === 0 ? "#c4b5fd" : C.line} strokeWidth={i === 0 ? 1.6 : 1.2} />
+          <circle cx="97" cy={y + 11.5} r="6.5" fill={i === 0 ? C.violet : C.paper} stroke={i === 0 ? C.violet : "#cbd5e1"} strokeWidth="1.6" />
+          {i === 0 && <Check cx={97} cy={y + 11.5} s={3.4} width={1.8} />}
+          <Bar x={112} y={y + 8.5} w={i === 1 ? 58 : 78} h={6} fill={i === 0 ? C.violetDeep : C.faint} opacity={i === 0 ? 0.8 : 0.75} />
+        </g>
+      ))}
+    </Frame>
+  );
+}
+
+/** Confirmation: check inside a ring with a measured arc. */
+export function SuccessArt({ className }: ArtProps) {
+  const g = useGrad();
+  return (
+    <Frame className={className}>
+      <Defs g={g} />
+      <circle cx="160" cy="102" r="84" fill={`url(#${g.soft})`} />
+      <rect x="36" y="34" width="56" height="42" fill={`url(#${g.dots})`} opacity="0.8" />
+      <circle cx="160" cy="102" r="56" fill={C.paper} stroke={C.line} />
+      <circle cx="160" cy="102" r="56" fill="none" stroke={`url(#${g.brand})`} strokeWidth="5" strokeLinecap="round"
+        strokeDasharray="264 352" transform="rotate(-90 160 102)" />
+      <circle cx="160" cy="102" r="42" fill={C.violetPale} />
+      <path d="M138 104 L154 119 L184 84" fill="none" stroke={C.violet} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="216" cy="102" r="4.5" fill={C.blue} />
+      <circle cx="120" cy="60" r="3.5" fill={C.tealMid} />
+      <Plus x={232} y={56} stroke="#c4b5fd" />
+      <rect x="102" y="180" width="116" height="30" rx="15" fill={C.paper} stroke={C.line} />
+      <circle cx="122" cy="195" r="8" fill={C.tealSoft} />
+      <Check cx={122} cy={195} s={4} stroke={C.teal} width={2} />
+      <Bar x={138} y={192} w={58} h={6} fill={C.slate} />
+    </Frame>
+  );
+}
+
+/** Award medallion: concentric rings, faceted centre, laurel ticks. */
+export function TrophyArt({ className }: ArtProps) {
+  const g = useGrad();
+  const ticks = Array.from({ length: 7 }, (_, i) => 128 + i * 17);
+  return (
+    <Frame className={className}>
+      <Defs g={g} />
+      <circle cx="160" cy="104" r="88" fill={`url(#${g.soft})`} />
+      <circle cx="160" cy="104" r="104" fill="none" stroke={C.violetLine} strokeWidth="1.2" strokeDasharray="2 7" />
+      {/* ribbon tails */}
+      <path d="M132 146 L112 202 L136 190 L148 206 L156 152 Z" fill={C.violet} opacity="0.9" />
+      <path d="M188 146 L208 202 L184 190 L172 206 L164 152 Z" fill={C.blue} opacity="0.85" />
+      {/* laurel ticks */}
+      {ticks.map((deg) => {
+        const rad = (deg * Math.PI) / 180;
+        const x1 = 160 + 66 * Math.cos(rad), y1 = 104 + 66 * Math.sin(rad);
+        const x2 = 160 + 74 * Math.cos(rad), y2 = 104 + 74 * Math.sin(rad);
+        const radR = ((180 - deg) * Math.PI) / 180;
+        const x3 = 160 + 66 * Math.cos(radR), y3 = 104 + 66 * Math.sin(radR);
+        const x4 = 160 + 74 * Math.cos(radR), y4 = 104 + 74 * Math.sin(radR);
+        return (
+          <g key={deg} stroke="#a78bfa" strokeWidth="2.4" strokeLinecap="round">
+            <line x1={x1} y1={y1} x2={x2} y2={y2} />
+            <line x1={x3} y1={y3} x2={x4} y2={y4} />
+          </g>
+        );
+      })}
+      <circle cx="160" cy="104" r="54" fill={C.paper} stroke={C.line} />
+      <circle cx="160" cy="104" r="46" fill="none" stroke={`url(#${g.amber})`} strokeWidth="2.4" />
+      <circle cx="160" cy="104" r="38" fill={C.violetPale} />
+      {/* faceted diamond */}
+      <path d="M160 76 L182 100 L160 132 L138 100 Z" fill={`url(#${g.brand})`} />
+      <path d="M138 100 H182 M160 76 L150 100 L160 132 M160 76 L170 100 L160 132" fill="none" stroke="#fff" strokeOpacity="0.55" strokeWidth="1.6" />
+      <rect x="116" y="216" width="88" height="5" rx="2.5" fill={C.line} />
+      <rect x="136" y="216" width="48" height="5" rx="2.5" fill="#c4b5fd" />
+    </Frame>
+  );
+}
+
+/** Upload panel: dashed dropzone over file progress rows. */
+export function UploadArt({ className }: ArtProps) {
+  const g = useGrad();
+  return (
+    <Frame className={className}>
+      <Defs g={g} />
+      <rect x="232" y="26" width="62" height="48" fill={`url(#${g.dots})`} opacity="0.8" />
+      <circle cx="44" cy="198" r="40" fill="none" stroke={C.violetLine} strokeWidth="1.3" strokeDasharray="2 7" />
+      <Panel g={g} x={52} y={32} w={216} h={176} r={16} />
+      <rect x="72" y="52" width="176" height="82" rx="12" fill="#f8fafc" stroke="#c4b5fd" strokeWidth="1.6" strokeDasharray="6 5" />
+      <path d="M146 66 h20 l12 12 v34 a6 6 0 0 1 -6 6 h-26 a6 6 0 0 1 -6 -6 v-40 a6 6 0 0 1 6 -6 Z" fill={C.paper} stroke={C.line} strokeWidth="1.6" />
+      <path d="M166 66 v12 h12" fill="none" stroke={C.line} strokeWidth="1.6" />
+      <Bar x={148} y={92} w={24} h={4.5} fill={C.line} />
+      <Bar x={148} y={101} w={17} h={4.5} fill={C.wash} />
+      <circle cx="182" cy="112" r="14" fill={`url(#${g.brand})`} stroke="#fff" strokeWidth="3" />
+      <path d="M182 119 V105 M176 111 l6 -6 l6 6" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+      {[
+        { y: 150, pct: 1, done: true },
+        { y: 180, pct: 0.58, done: false },
+      ].map(({ y, pct, done }) => (
+        <g key={y}>
+          <rect x="72" y={y} width="26" height="26" rx="7" fill={done ? C.tealSoft : C.violetSoft} opacity="0.8" />
+          <Bar x={80} y={y + 8} w={10} h={4} fill={done ? C.teal : C.violet} opacity={0.85} />
+          <Bar x={80} y={y + 15} w={7} h={4} fill={done ? C.teal : C.violet} opacity={0.5} />
+          <Bar x={108} y={y + 3} w={72} h={6} fill={C.ink} opacity={0.75} />
+          <rect x="108" y={y + 15} width="104" height="5" rx="2.5" fill={C.wash} />
+          <rect x="108" y={y + 15} width={104 * pct} height="5" rx="2.5" fill={done ? C.tealMid : C.violet} />
+          {done ? (
+            <g><circle cx="234" cy={y + 13} r="9" fill={C.tealSoft} /><Check cx={234} cy={y + 13} s={4.4} stroke={C.teal} width={2.1} /></g>
+          ) : (
+            <Bar x={222} y={y + 9} w={24} h={7} fill={C.violet} opacity={0.85} />
+          )}
+        </g>
+      ))}
+    </Frame>
+  );
+}
+
+/** Announcement stack: pinned message over quieter message cards. */
+export function AnnouncementArt({ className }: ArtProps) {
+  const g = useGrad();
+  const rows = [
+    { y: 40, initials: "OL", bg: C.violetSoft, fg: C.violetDeep, pinned: true, opacity: 1 },
+    { y: 102, initials: "AK", bg: C.blueSoft, fg: "#1d4ed8", pinned: false, opacity: 0.92 },
+    { y: 164, initials: "RS", bg: C.tealSoft, fg: C.teal, pinned: false, opacity: 0.78 },
+  ];
+  return (
+    <Frame className={className}>
+      <Defs g={g} />
+      <circle cx="282" cy="42" r="44" fill="none" stroke={C.violetLine} strokeWidth="1.3" strokeDasharray="2 7" />
+      <rect x="22" y="176" width="56" height="42" fill={`url(#${g.dots})`} opacity="0.7" />
+      {rows.map(({ y, initials, bg, fg, pinned, opacity }, i) => (
+        <g key={y} opacity={opacity}>
+          {i === 0 ? (
+            <Panel g={g} x={52} y={y} w={216} h={52} r={13} />
+          ) : (
+            <rect x="52" y={y} width="216" height="52" rx="13" fill={C.paper} stroke={C.line} />
+          )}
+          <rect x="52" y={y} width="4" height="52" rx="2" fill={pinned ? C.violet : C.line} />
+          <Initials cx={82} cy={y + 26} r={14} text={initials} bg={bg} fg={fg} />
+          <Bar x={106} y={y + 14} w={pinned ? 82 : 64} h={6.5} fill={C.ink} opacity={0.82} />
+          <Bar x={106} y={y + 27} w={pinned ? 118 : 96} h={5.5} fill={C.faint} opacity={0.85} />
+          <Bar x={106} y={y + 38} w={58} h={5} fill={C.line} />
+          {pinned ? (
+            <g>
+              <rect x="214" y={y + 11} width="42" height="17" rx="8.5" fill={C.amberSoft} />
+              <circle cx="224" cy={y + 19.5} r="3" fill={C.amber} />
+              <Bar x={231} y={y + 17} w={17} h={5} fill={C.amber} />
+            </g>
+          ) : (
+            <circle cx="248" cy={y + 18} r="4" fill={i === 1 ? C.violet : C.line} />
+          )}
+        </g>
+      ))}
+    </Frame>
+  );
+}
+
+/** Geometric 404 over a dashed route grid. */
+export function NotFoundArt({ className }: ArtProps) {
+  const g = useGrad();
+  return (
+    <Frame className={className}>
+      <Defs g={g} />
+      <rect x="34" y="30" width="252" height="150" fill={`url(#${g.dots})`} opacity="0.55" />
+      <path d="M36 178 C96 150 128 188 172 158 C212 132 244 152 288 122" fill="none" stroke="#c4b5fd" strokeWidth="2" strokeLinecap="round" strokeDasharray="1 7" />
+      <circle cx="36" cy="178" r="5" fill={C.paper} stroke={C.violet} strokeWidth="2.4" />
+      <circle cx="288" cy="122" r="11" fill={C.paper} stroke={C.line} />
+      <path d="M284 118 l8 8 M292 118 l-8 8" stroke={C.amber} strokeWidth="2.4" strokeLinecap="round" />
+      <text x="160" y="122" textAnchor="middle" fontWeight="700" fontSize="82" letterSpacing="2" fill={`url(#${g.brand})`}>
+        404
+      </text>
+      <line x1="104" y1="142" x2="216" y2="142" stroke={C.line} strokeWidth="1.6" strokeLinecap="round" />
+      <rect x="96" y="160" width="128" height="32" rx="16" fill={C.paper} stroke={C.line} />
+      <circle cx="116" cy="176" r="6.5" fill="none" stroke={C.slate} strokeWidth="2.2" />
+      <line x1="121" y1="181" x2="126.5" y2="186.5" stroke={C.slate} strokeWidth="2.4" strokeLinecap="round" />
+      <Bar x={136} y={173} w={58} h={6} fill="#cbd5e1" />
+      <Plus x={58} y={58} stroke="#a78bfa" />
+      <Plus x={268} y={66} s={4} stroke={C.faint} opacity={0.6} />
+    </Frame>
+  );
+}
+
+/** Compact decorative strip — abstract arcs, dot grid, glass panel.
+    Reads on violet header surfaces and on light backgrounds alike. */
+export function OrbitDecor({ className = "" }: { className?: string }) {
+  const g = useGrad();
+  return (
+    <svg viewBox="0 0 320 200" className={className} aria-hidden>
+      <Defs g={g} />
+      <circle cx="238" cy="64" r="80" fill="none" stroke="#a78bfa" strokeOpacity="0.55" strokeWidth="1.4" strokeDasharray="2 7" />
+      <circle cx="238" cy="64" r="56" fill="none" stroke="#8b5cf6" strokeOpacity="0.4" strokeWidth="1.4" />
+      <circle cx="238" cy="64" r="32" fill={`url(#${g.brand})`} opacity="0.28" />
+      <circle cx="294" cy="64" r="5" fill="#38bdf8" />
+      <circle cx="206" cy="112" r="4" fill="#2dd4bf" opacity="0.9" />
+      <circle cx="238" cy="64" r="4.5" fill="#ffffff" opacity="0.9" />
+      <rect x="24" y="22" width="84" height="56" fill={`url(#${g.dots})`} opacity="0.75" />
+      <rect x="28" y="106" width="112" height="62" rx="13" fill="rgba(255,255,255,0.10)" stroke="rgba(255,255,255,0.28)" />
+      <rect x="28" y="106" width="112" height="62" rx="13" fill="none" stroke="#ddd6fe" strokeOpacity="0.5" />
+      <Bar x={44} y={122} w={48} h={6} fill="#c4b5fd" />
+      <Bar x={44} y={136} w={68} h={5.5} fill="#ffffff" opacity={0.55} />
+      <rect x="44" y="150" width="80" height="5" rx="2.5" fill="#ffffff" opacity="0.25" />
+      <rect x="44" y="150" width="52" height="5" rx="2.5" fill="#a78bfa" />
+      <Plus x={164} y={44} s={4.5} stroke="#c4b5fd" opacity={0.9} />
+      <Plus x={292} y={152} s={4} stroke="#94a3b8" opacity={0.7} />
+    </svg>
+  );
+}
+
+/** Subtle drift wrapper — a few pixels over several seconds, never bouncy.
+    Honours prefers-reduced-motion by rendering statically. */
 export function Float({ children, className = "", slow = false }: { children: ReactNode; className?: string; slow?: boolean }) {
-  return <div className={`${slow ? "animate-float-slow" : "animate-float"} ${className}`}>{children}</div>;
+  const reduce = useReducedMotion();
+  if (reduce) return <div className={className}>{children}</div>;
+  return (
+    <motion.div
+      className={className}
+      animate={{ y: [0, -4, 0] }}
+      transition={{ duration: slow ? 11 : 8, repeat: Infinity, ease: "easeInOut" }}
+    >
+      {children}
+    </motion.div>
+  );
 }
 
 const CONFETTI = [
-  { x: -120, y: -90, r: 220, c: "#7c3aed", s: 10 }, { x: -70, y: -130, r: -160, c: "#ec4899", s: 8 },
-  { x: -20, y: -150, r: 300, c: "#f97316", s: 9 }, { x: 30, y: -140, r: -240, c: "#14b8a6", s: 8 },
-  { x: 80, y: -120, r: 180, c: "#38bdf8", s: 10 }, { x: 125, y: -80, r: -300, c: "#f59e0b", s: 8 },
-  { x: -140, y: -30, r: 140, c: "#22c55e", s: 7 }, { x: 145, y: -25, r: -140, c: "#8b5cf6", s: 7 },
-  { x: -95, y: -60, r: 260, c: "#f43f5e", s: 6 }, { x: 100, y: -55, r: -200, c: "#06b6d4", s: 6 },
-  { x: -45, y: -105, r: 190, c: "#a3e635", s: 6 }, { x: 55, y: -100, r: -280, c: "#fb7185", s: 6 },
+  { x: -118, y: -88, r: 160, c: "#7c3aed", s: 9 }, { x: -72, y: -126, r: -120, c: "#2563eb", s: 7 },
+  { x: -22, y: -146, r: 200, c: "#14b8a6", s: 8 }, { x: 30, y: -138, r: -170, c: "#f59e0b", s: 7 },
+  { x: 80, y: -118, r: 140, c: "#8b5cf6", s: 9 }, { x: 124, y: -80, r: -200, c: "#38bdf8", s: 7 },
+  { x: -140, y: -32, r: 110, c: "#0f766e", s: 6 }, { x: 144, y: -28, r: -110, c: "#6d28d9", s: 6 },
+  { x: -94, y: -60, r: 180, c: "#60a5fa", s: 6 }, { x: 100, y: -56, r: -150, c: "#d97706", s: 6 },
+  { x: -46, y: -104, r: 130, c: "#a78bfa", s: 5 }, { x: 56, y: -100, r: -190, c: "#2dd4bf", s: 5 },
 ];
 
-/** Celebration confetti burst — certificate claim, quiz pass, course complete. */
+/** Celebration confetti burst — violet / blue / teal / amber only. */
 export function ConfettiBurst({ className = "" }: { className?: string }) {
   const reduce = useReducedMotion();
   if (reduce) return null;
@@ -425,255 +732,360 @@ export function ConfettiBurst({ className = "" }: { className?: string }) {
   );
 }
 
-function Scene({ label, className, children }: { label: string; className?: string; children: ReactNode }) {
-  return (
-    <svg viewBox="0 0 320 240" className={className} role="img" aria-label={label}>
-      {children}
-    </svg>
-  );
-}
+/* ============================================================
+   Scene library — one distinct product composition per surface
+   ============================================================ */
 
-/** Login / landing hero — laptop, books, rocket, stars. */
+/** Login / landing — lesson player window, course rows, progress ring card. */
 export function LoginArt({ className }: ArtProps) {
   const g = useGrad();
   return (
-    <Scene label="Learning illustration" className={className}>
+    <Scene label="Learning dashboard illustration" className={className}>
       <Defs g={g} />
-      <circle cx="160" cy="118" r="102" fill="#ede9fe" />
-      <circle cx="160" cy="118" r="102" fill="none" stroke="#c4b5fd" strokeDasharray="3 7" strokeWidth="2" />
-      <circle cx="52" cy="52" r="16" fill="#fef3c7" />
-      <circle cx="272" cy="66" r="22" fill="#fce7f3" />
-      <circle cx="262" cy="188" r="14" fill="#ccfbf1" />
-      {/* laptop */}
-      <rect x="82" y="82" width="156" height="104" rx="14" fill="#ffffff" stroke="#e2e8f0" strokeWidth="2" />
-      <rect x="94" y="94" width="132" height="80" rx="9" fill={`url(#${g.rainbow})`} />
-      <circle cx="160" cy="134" r="21" fill="#ffffff" opacity="0.95" />
-      <path d="M153 123 L172 134 L153 145 Z" fill="#7c3aed" />
-      <rect x="70" y="186" width="180" height="12" rx="6" fill="#cbd5e1" />
-      <rect x="140" y="186" width="40" height="12" rx="6" fill="#94a3b8" />
-      {/* book stack */}
-      <rect x="30" y="176" width="58" height="14" rx="4" fill={`url(#${g.teal})`} />
-      <rect x="36" y="160" width="50" height="14" rx="4" fill={`url(#${g.warm})`} />
-      <rect x="42" y="144" width="42" height="14" rx="4" fill={`url(#${g.pink})`} />
-      {/* rocket */}
-      <g transform="translate(238 26) rotate(24)">
-        <path d="M20 0 C34 14 36 34 30 52 L10 52 C4 34 6 14 20 0 Z" fill="#ffffff" stroke="#e2e8f0" strokeWidth="2" />
-        <circle cx="20" cy="26" r="8" fill="#38bdf8" stroke="#0284c7" strokeWidth="2.5" />
-        <path d="M10 44 L-4 62 L12 58 Z" fill="#f97316" />
-        <path d="M30 44 L44 62 L28 58 Z" fill="#ec4899" />
-        <path d="M14 52 Q20 72 26 52 Z" fill="#fbbf24" />
-      </g>
-      {spark(66, 92, 9, "#f59e0b")}
-      {spark(252, 128, 8, "#8b5cf6")}
-      {spark(112, 44, 7, "#ec4899")}
-      {spark(206, 208, 7, "#14b8a6")}
-      <circle cx="96" cy="216" r="4" fill="#38bdf8" />
-      <circle cx="232" cy="96" r="4" fill="#f97316" />
+      <circle cx="268" cy="46" r="58" fill="none" stroke={C.violetLine} strokeWidth="1.3" strokeDasharray="2 7" />
+      <rect x="18" y="150" width="62" height="56" fill={`url(#${g.dots})`} opacity="0.8" />
+      <Panel g={g} x={52} y={36} w={214} h={168} r={16} />
+      <Chrome x={52} y={36} w={214} />
+      <Bar x={112} y={49} w={72} h={6} fill={C.line} />
+      {/* lesson panel */}
+      <rect x="70" y="74" width="178" height="72" rx="12" fill={`url(#${g.brand})`} />
+      <circle cx="228" cy="84" r="30" fill="#ffffff" opacity="0.10" />
+      <circle cx="228" cy="84" r="19" fill="none" stroke="#ffffff" strokeOpacity="0.35" strokeWidth="1.4" />
+      <path d="M70 132 L128 108 L172 122 L248 96 L248 146 L70 146 Z" fill="#ffffff" opacity="0.10" />
+      <circle cx="159" cy="106" r="19" fill="#ffffff" />
+      <path d="M153 97 L169 106 L153 115 Z" fill={C.violet} />
+      <rect x="84" y="134" width="150" height="4.5" rx="2.25" fill="#ffffff" opacity="0.35" />
+      <rect x="84" y="134" width="94" height="4.5" rx="2.25" fill="#ffffff" />
+      {/* course rows */}
+      {[
+        { y: 158, grad: g.blue, pct: 0.82 },
+        { y: 182, grad: g.teal, pct: 0.46 },
+      ].map(({ y, grad, pct }) => (
+        <g key={y}>
+          <rect x="70" y={y} width="18" height="18" rx="5" fill={`url(#${grad})`} />
+          <Bar x={96} y={y + 1} w={74} h={6} fill={C.ink} opacity={0.78} />
+          <rect x="96" y={y + 12} width="92" height="4.5" rx="2.25" fill={C.wash} />
+          <rect x="96" y={y + 12} width={92 * pct} height="4.5" rx="2.25" fill={C.violet} opacity="0.85" />
+        </g>
+      ))}
+      {/* verified chip */}
+      <Panel g={g} x={20} y={24} w={96} h={36} r={11} />
+      <circle cx="40" cy="42" r="10" fill={C.tealSoft} />
+      <Check cx={40} cy={42} s={5} stroke={C.teal} width={2.2} />
+      <Bar x={58} y={36} w={44} h={6} fill={C.ink} opacity={0.82} />
+      <Bar x={58} y={47} w={30} h={5} fill={C.faint} />
+      {/* progress ring card */}
+      <Panel g={g} x={224} y={148} w={80} h={80} r={14} />
+      <Ring cx={264} cy={180} r={20} pct={0.75} width={6} />
+      <Bar x={254} y={174} w={20} h={7} fill={C.ink} opacity={0.85} />
+      <Bar x={246} y={210} w={36} h={5.5} fill={C.faint} />
     </Scene>
   );
 }
 
-/** Student dashboard hero — goal flag on a colorful path. */
+/** Dashboard — KPI tiles, area chart and a completion donut. */
 export function DashboardArt({ className }: ArtProps) {
   const g = useGrad();
   return (
-    <Scene label="Progress illustration" className={className}>
+    <Scene label="Analytics dashboard illustration" className={className}>
       <Defs g={g} />
-      <circle cx="160" cy="118" r="100" fill="#e0f2fe" />
-      <path d="M28 196 C90 150 120 196 168 150 C210 110 238 140 292 96" fill="none" stroke={`url(#${g.rainbow})`} strokeWidth="7" strokeLinecap="round" strokeDasharray="1 16" />
-      {/* steps */}
-      <rect x="40" y="182" width="52" height="16" rx="8" fill={`url(#${g.teal})`} />
-      <rect x="104" y="156" width="52" height="16" rx="8" fill={`url(#${g.blue})`} />
-      <rect x="168" y="128" width="52" height="16" rx="8" fill={`url(#${g.pink})`} />
-      <rect x="228" y="98" width="56" height="16" rx="8" fill={`url(#${g.warm})`} />
-      {/* flag */}
-      <rect x="252" y="34" width="5" height="66" rx="2.5" fill="#475569" />
-      <path d="M257 36 L292 46 L257 58 Z" fill={`url(#${g.rainbow})`} />
-      <circle cx="254" cy="32" r="6" fill="#f59e0b" />
-      {/* check badges */}
-      <circle cx="66" cy="168" r="13" fill="#22c55e" stroke="#ffffff" strokeWidth="3" />
-      <path d="M59 168 L64 173 L73 162" fill="none" stroke="#ffffff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx="130" cy="142" r="13" fill="#22c55e" stroke="#ffffff" strokeWidth="3" />
-      <path d="M123 142 L128 147 L137 136" fill="none" stroke="#ffffff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx="194" cy="114" r="13" fill="#ffffff" stroke="#ec4899" strokeWidth="3" />
-      <circle cx="194" cy="114" r="4.5" fill="#ec4899" />
-      {spark(56, 66, 9, "#f59e0b")}
-      {spark(118, 44, 7, "#8b5cf6")}
-      {spark(282, 168, 8, "#14b8a6")}
-      <circle cx="92" cy="104" r="5" fill="#f472b6" />
-      <circle cx="222" cy="60" r="4" fill="#38bdf8" />
+      <rect x="246" y="18" width="62" height="48" fill={`url(#${g.dots})`} opacity="0.8" />
+      <circle cx="36" cy="206" r="42" fill="none" stroke={C.violetLine} strokeWidth="1.3" strokeDasharray="2 7" />
+      <Panel g={g} x={36} y={30} w={248} h={180} r={16} />
+      <Bar x={56} y={48} w={78} h={7.5} fill={C.ink} opacity={0.85} />
+      <Bar x={56} y={61} w={48} h={5.5} fill={C.faint} />
+      <rect x="216" y="46" width="48" height="20" rx="10" fill={C.violetSoft} />
+      <circle cx="228" cy="56" r="3.2" fill={C.violet} />
+      <Bar x={236} y={53.5} w={18} h={5} fill={C.violetDeep} opacity={0.85} />
+      {/* KPI tiles */}
+      {[56, 132, 208].map((x, i) => (
+        <g key={x}>
+          <rect x={x} y="78" width="68" height="42" rx="10" fill="#f8fafc" stroke={C.line} />
+          <Bar x={x + 10} y={88} w={28} h={5} fill={C.faint} />
+          <Bar x={x + 10} y={99} w={22} h={8} fill={C.ink} opacity={0.85} />
+          {i === 0 && <polyline points={`${x + 42},110 ${x + 50},102 ${x + 56},105 ${x + 62},96`} fill="none" stroke={C.tealMid} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />}
+          {i === 1 && [7, 12, 9, 15].map((h, j) => <rect key={j} x={x + 42 + j * 6} y={112 - h} width="4" height={h} rx="1.6" fill={j === 3 ? C.blue : "#bfdbfe"} />)}
+          {i === 2 && <Ring cx={x + 54} cy={99} r={9} pct={0.64} width={3.6} />}
+        </g>
+      ))}
+      {/* area chart */}
+      {[140, 158, 176].map((y) => (
+        <line key={y} x1="56" y1={y} x2="196" y2={y} stroke={C.wash} strokeWidth="1.4" />
+      ))}
+      <path d="M56 188 L88 166 L116 174 L148 148 L196 138 L196 192 L56 192 Z" fill={`url(#${g.area})`} />
+      <polyline points="56,188 88,166 116,174 148,148 196,138" fill="none" stroke={C.violet} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+      {[[88, 166], [148, 148], [196, 138]].map(([cx, cy]) => (
+        <circle key={cx} cx={cx} cy={cy} r="3.8" fill="#fff" stroke={C.violet} strokeWidth="2.3" />
+      ))}
+      {/* donut + legend */}
+      <circle cx="240" cy="158" r="24" fill="none" stroke={C.wash} strokeWidth="9" />
+      <circle cx="240" cy="158" r="24" fill="none" stroke={C.violet} strokeWidth="9" strokeDasharray="86 151" transform="rotate(-90 240 158)" />
+      <circle cx="240" cy="158" r="24" fill="none" stroke={C.blue} strokeWidth="9" strokeDasharray="38 151" strokeDashoffset="-90" transform="rotate(-90 240 158)" />
+      <circle cx="240" cy="158" r="24" fill="none" stroke={C.tealMid} strokeWidth="9" strokeDasharray="20 151" strokeDashoffset="-132" transform="rotate(-90 240 158)" />
+      <Bar x={231} y={154} w={18} h={7} fill={C.ink} opacity={0.85} />
+      {[[C.violet, 192], [C.blue, 202]].map(([fill, y]) => (
+        <g key={String(y)}>
+          <circle cx="218" cy={Number(y)} r="3.2" fill={String(fill)} />
+          <Bar x={227} y={Number(y) - 2.5} w={30} h={5} fill={C.faint} />
+        </g>
+      ))}
     </Scene>
   );
 }
 
-/** Courses — colorful book stack with play badge. */
+/** Courses — structured catalogue grid with filters. */
 export function CoursesArt({ className }: ArtProps) {
   const g = useGrad();
+  const cards = [
+    { x: 56, y: 96, grad: g.brand, motif: "play", pct: 0.72 },
+    { x: 166, y: 96, grad: g.blue, motif: "code", pct: 0.4 },
+    { x: 56, y: 158, grad: g.teal, motif: "bars", pct: 0.9 },
+    { x: 166, y: 158, grad: g.violet, motif: "ring", pct: 0.24 },
+  ];
   return (
-    <Scene label="Courses illustration" className={className}>
+    <Scene label="Course catalogue illustration" className={className}>
       <Defs g={g} />
-      <circle cx="160" cy="120" r="98" fill="#fef3c7" />
-      <rect x="78" y="168" width="164" height="30" rx="8" fill={`url(#${g.teal})`} />
-      <rect x="90" y="138" width="140" height="30" rx="8" fill={`url(#${g.pink})`} />
-      <rect x="102" y="108" width="116" height="30" rx="8" fill={`url(#${g.blue})`} />
-      <rect x="114" y="78" width="92" height="30" rx="8" fill={`url(#${g.rainbow})`} />
-      {[92, 104, 116, 128].map((y, i) => (
-        <rect key={y} x={126 + i * 0} y={y} width="52" height="6" rx="3" fill="#ffffff" opacity="0.85" transform={`translate(${i * -12} 0)`} />
+      <circle cx="288" cy="206" r="44" fill="none" stroke={C.violetLine} strokeWidth="1.3" strokeDasharray="2 7" />
+      <Panel g={g} x={36} y={26} w={248} h={188} r={16} />
+      <Bar x={56} y={42} w={70} h={7.5} fill={C.ink} opacity={0.85} />
+      <rect x="176" y="38" width="88" height="22" rx="11" fill={C.wash} />
+      <circle cx="190" cy="49" r="4.6" fill="none" stroke={C.faint} strokeWidth="1.7" />
+      <line x1="193.5" y1="52.5" x2="197" y2="56" stroke={C.faint} strokeWidth="1.7" strokeLinecap="round" />
+      <Bar x={204} y={46.5} w={42} h={5} fill="#cbd5e1" />
+      {/* filter pills */}
+      {[
+        { x: 56, w: 44, active: true },
+        { x: 108, w: 52, active: false },
+        { x: 168, w: 44, active: false },
+        { x: 220, w: 44, active: false },
+      ].map(({ x, w, active }) => (
+        <g key={x}>
+          <rect x={x} y="68" width={w} height="19" rx="9.5" fill={active ? C.violet : C.paper} stroke={active ? C.violet : C.line} />
+          <Bar x={x + 11} y={75} w={w - 22} h={5} fill={active ? "#fff" : C.faint} opacity={active ? 0.95 : 0.85} />
+        </g>
       ))}
-      <circle cx="228" cy="84" r="27" fill="#ffffff" stroke="#e2e8f0" strokeWidth="2" />
-      <circle cx="228" cy="84" r="19" fill={`url(#${g.warm})`} />
-      <path d="M222 74 L238 84 L222 94 Z" fill="#ffffff" />
-      <circle cx="84" cy="72" r="17" fill="#ffffff" stroke="#e2e8f0" strokeWidth="2" />
-      <path d="M84 60 L88 69 L97 70 L90 76 L92 85 L84 80 L76 85 L78 76 L71 70 L80 69 Z" fill="#f59e0b" />
-      {spark(262, 150, 8, "#8b5cf6")}
-      {spark(58, 132, 7, "#ec4899")}
-      <circle cx="248" cy="196" r="5" fill="#14b8a6" />
-      <circle cx="66" cy="204" r="4" fill="#38bdf8" />
+      {cards.map(({ x, y, grad, motif, pct }) => (
+        <g key={`${x}-${y}`}>
+          <rect x={x} y={y} width="98" height="54" rx="10" fill={C.paper} stroke={C.line} />
+          <path d={`M${x} ${y + 10} a10 10 0 0 1 10 -10 h78 a10 10 0 0 1 10 10 v12 h-98 Z`} fill={`url(#${grad})`} />
+          <circle cx={x + 84} cy={y + 6} r="13" fill="#ffffff" opacity="0.14" />
+          {motif === "play" && <path d={`M${x + 13} ${y + 6} L${x + 22} ${y + 11} L${x + 13} ${y + 16} Z`} fill="#fff" />}
+          {motif === "code" && <path d={`M${x + 16} ${y + 6} L${x + 10} ${y + 11} L${x + 16} ${y + 16} M${x + 24} ${y + 6} L${x + 30} ${y + 11} L${x + 24} ${y + 16}`} fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />}
+          {motif === "bars" && [6, 11, 8].map((h, i) => <rect key={i} x={x + 11 + i * 7} y={y + 17 - h} width="4.4" height={h} rx="1.8" fill="#fff" opacity={0.65 + i * 0.16} />)}
+          {motif === "ring" && <circle cx={x + 17} cy={y + 11} r="6.5" fill="none" stroke="#fff" strokeWidth="2.6" strokeDasharray="30 41" strokeLinecap="round" transform={`rotate(-90 ${x + 17} ${y + 11})`} />}
+          <Bar x={x + 10} y={y + 29} w={56} h={6} fill={C.ink} opacity={0.8} />
+          <rect x={x + 10} y={y + 42} width="62" height="4.5" rx="2.25" fill={C.wash} />
+          <rect x={x + 10} y={y + 42} width={62 * pct} height="4.5" rx="2.25" fill={C.violet} opacity="0.85" />
+          <circle cx={x + 86} cy={y + 44} r="3" fill={C.tealMid} />
+        </g>
+      ))}
     </Scene>
   );
 }
 
-/** Certificate — big seal, ribbons, sparkles. */
+/** Certificate — minimal document, concentric seal, verification chip. */
 export function CertificateArt({ className }: ArtProps) {
   const g = useGrad();
   return (
     <Scene label="Certificate illustration" className={className}>
       <Defs g={g} />
-      <circle cx="160" cy="118" r="100" fill="#fce7f3" />
-      <rect x="62" y="52" width="196" height="138" rx="14" fill="#ffffff" stroke="#e2e8f0" strokeWidth="2" />
-      <rect x="62" y="52" width="196" height="14" rx="7" fill={`url(#${g.rainbow})`} />
-      <rect x="116" y="84" width="88" height="11" rx="5.5" fill="#334155" />
-      <rect x="96" y="106" width="128" height="7" rx="3.5" fill="#cbd5e1" />
-      <rect x="108" y="120" width="104" height="7" rx="3.5" fill="#e2e8f0" />
-      <rect x="84" y="158" width="56" height="6" rx="3" fill="#cbd5e1" />
-      <rect x="180" y="158" width="56" height="6" rx="3" fill="#cbd5e1" />
-      {/* seal */}
-      <path d="M146 176 L138 214 L156 202 L164 216 L168 178 Z" fill="#db2777" />
-      <path d="M174 176 L182 214 L164 202 L156 216 L152 178 Z" fill="#f97316" opacity="0.9" />
-      <circle cx="160" cy="162" r="24" fill={`url(#${g.warm})`} stroke="#ffffff" strokeWidth="3" />
-      <path d="M160 148 L164.5 157.5 L175 158.5 L167 165.5 L169.5 176 L160 170 L150.5 176 L153 165.5 L145 158.5 L155.5 157.5 Z" fill="#ffffff" />
-      {spark(48, 70, 9, "#f59e0b")}
-      {spark(276, 84, 8, "#8b5cf6")}
-      {spark(262, 176, 7, "#14b8a6")}
-      <circle cx="52" cy="168" r="5" fill="#38bdf8" />
-      <circle cx="282" cy="128" r="4" fill="#ec4899" />
+      <circle cx="160" cy="118" r="102" fill="none" stroke={C.violetLine} strokeWidth="1.2" strokeDasharray="2 7" />
+      <rect x="24" y="176" width="62" height="48" fill={`url(#${g.dots})`} opacity="0.75" />
+      <Panel g={g} x={54} y={46} w={212} h={146} r={12} />
+      <rect x="66" y="58" width="188" height="122" rx="8" fill="none" stroke={C.violetLine} strokeWidth="1.3" />
+      <rect x="142" y="72" width="36" height="4" rx="2" fill={`url(#${g.brand})`} />
+      <Bar x={118} y={86} w={84} h={8} fill={C.ink} opacity={0.85} />
+      <Bar x={102} y={103} w={116} h={5.5} fill={C.faint} opacity={0.85} />
+      <Bar x={130} y={116} w={60} h={9} fill={C.violet} opacity={0.9} />
+      <Bar x={112} y={133} w={96} h={5.5} fill={C.line} />
+      <Bar x={84} y={160} w={44} h={5} fill="#cbd5e1" />
+      <line x1="84" y1="172" x2="128" y2="172" stroke={C.line} strokeWidth="1.4" />
+      <Bar x={192} y={160} w={44} h={5} fill="#cbd5e1" />
+      <line x1="192" y1="172" x2="236" y2="172" stroke={C.line} strokeWidth="1.4" />
+      {/* seal overlapping the lower edge */}
+      <circle cx="160" cy="192" r="25" fill={C.paper} stroke={C.line} />
+      <circle cx="160" cy="192" r="20" fill="none" stroke={`url(#${g.amber})`} strokeWidth="2.2" />
+      <circle cx="160" cy="192" r="14.5" fill={C.amberSoft} opacity="0.8" />
+      <Check cx={160} cy={192} s={6.5} stroke={C.amber} width={2.8} />
+      {/* verification chip */}
+      <Panel g={g} x={208} y={22} w={98} h={36} r={11} />
+      <path d="M228 31 l8 3 v6 c0 6 -3.4 9.6 -8 11 c-4.6 -1.4 -8 -5 -8 -11 v-6 Z" fill={C.violetSoft} />
+      <Check cx={228} cy={41} s={4} stroke={C.violet} width={2} />
+      <Bar x={244} y={34} w={46} h={6} fill={C.ink} opacity={0.82} />
+      <Bar x={244} y={45} w={32} h={5} fill={C.faint} />
     </Scene>
   );
 }
 
-/** Students — colorful avatar group. */
+/** Students — cohort initials grid with per-learner progress. */
 export function StudentsArt({ className }: ArtProps) {
   const g = useGrad();
-  const people: Array<[number, number, string, string]> = [
-    [96, 108, "#fde68a", "#7c3aed"], [160, 88, "#fca5a5", "#0ea5e9"], [224, 108, "#a7f3d0", "#db2777"],
-    [128, 156, "#bfdbfe", "#f97316"], [192, 156, "#ddd6fe", "#0d9488"],
+  const tiles = [
+    { x: 56, y: 76, t: "AK", bg: C.violetSoft, fg: C.violetDeep, pct: 0.84 },
+    { x: 128, y: 76, t: "RS", bg: C.blueSoft, fg: "#1d4ed8", pct: 0.62 },
+    { x: 200, y: 76, t: "MP", bg: C.tealSoft, fg: C.teal, pct: 0.95 },
+    { x: 56, y: 140, t: "JT", bg: C.bluePale, fg: C.blue, pct: 0.48 },
+    { x: 128, y: 140, t: "SN", bg: C.amberSoft, fg: C.amber, pct: 0.71 },
+    { x: 200, y: 140, t: "+9", bg: C.wash, fg: C.slate, pct: 0.3 },
   ];
   return (
     <Scene label="Students illustration" className={className}>
       <Defs g={g} />
-      <circle cx="160" cy="120" r="100" fill="#ccfbf1" />
-      {people.map(([x, y, skin, shirt]) => (
+      <rect x="252" y="16" width="56" height="42" fill={`url(#${g.dots})`} opacity="0.8" />
+      <Panel g={g} x={36} y={30} w={248} h={180} r={16} />
+      <Bar x={56} y={47} w={72} h={7.5} fill={C.ink} opacity={0.85} />
+      <Bar x={56} y={60} w={44} h={5.5} fill={C.faint} />
+      <rect x="216" y="44" width="48" height="20" rx="10" fill={C.tealSoft} opacity="0.8" />
+      <circle cx="228" cy="54" r="3.2" fill={C.teal} />
+      <Bar x={236} y={51.5} w={18} h={5} fill={C.teal} />
+      <path d="M88 102 L160 102 L232 102 M88 166 L160 166 L232 166 M88 102 L88 166 M232 102 L232 166" fill="none" stroke={C.violetLine} strokeWidth="1.2" strokeDasharray="3 5" />
+      {tiles.map(({ x, y, t, bg, fg, pct }) => (
         <g key={`${x}-${y}`}>
-          <path d={`M ${x - 26} ${y + 52} C ${x - 26} ${y + 24} ${x + 26} ${y + 24} ${x + 26} ${y + 52} Z`} fill={shirt} />
-          <circle cx={x} cy={y} r="21" fill={skin} stroke="#ffffff" strokeWidth="3" />
-          <path d={`M ${x - 21} ${y - 4} A 21 21 0 0 1 ${x + 21} ${y - 4} L ${x + 21} ${y - 12} A 21 21 0 0 0 ${x - 21} ${y - 12} Z`} fill="#334155" opacity="0.85" />
-          <circle cx={x - 7} cy={y + 3} r="2.4" fill="#1e293b" />
-          <circle cx={x + 7} cy={y + 3} r="2.4" fill="#1e293b" />
-          <path d={`M ${x - 6} ${y + 10} Q ${x} ${y + 15} ${x + 6} ${y + 10}`} fill="none" stroke="#1e293b" strokeWidth="2.2" strokeLinecap="round" />
+          <rect x={x} y={y} width="64" height="54" rx="11" fill={C.paper} stroke={C.line} />
+          <Initials cx={x + 20} cy={y + 19} r={11} text={t} bg={bg} fg={fg} />
+          <Bar x={x + 37} y={y + 13} w={18} h={5.5} fill={C.ink} opacity={0.75} />
+          <Bar x={x + 37} y={y + 22} w={13} h={4.5} fill={C.faint} />
+          <rect x={x + 10} y={y + 40} width="44" height="4.5" rx="2.25" fill={C.wash} />
+          <rect x={x + 10} y={y + 40} width={44 * pct} height="4.5" rx="2.25" fill={pct > 0.9 ? C.tealMid : C.violet} opacity="0.85" />
         </g>
       ))}
-      {spark(48, 56, 8, "#f59e0b")}
-      {spark(276, 60, 8, "#8b5cf6")}
-      {spark(160, 34, 7, "#ec4899")}
     </Scene>
   );
 }
 
-/** Reports — colorful bars, line, donut. */
+/** Reports — bar chart with trend line and a KPI rail. */
 export function ReportsArt({ className }: ArtProps) {
   const g = useGrad();
-  const bars: Array<[number, number, string]> = [
-    [70, 64, "#8b5cf6"], [104, 96, "#38bdf8"], [138, 78, "#14b8a6"], [172, 118, "#ec4899"], [206, 92, "#f97316"],
+  const bars = [
+    { x: 62, h: 42, fill: "#c4b5fd" },
+    { x: 92, h: 64, fill: C.violetMid },
+    { x: 122, h: 52, fill: "#93c5fd" },
+    { x: 152, h: 82, fill: C.violet },
+    { x: 182, h: 68, fill: C.blue },
   ];
   return (
     <Scene label="Reports illustration" className={className}>
       <Defs g={g} />
-      <circle cx="160" cy="118" r="100" fill="#e0f2fe" />
-      <rect x="48" y="44" width="224" height="156" rx="16" fill="#ffffff" stroke="#e2e8f0" strokeWidth="2" />
-      <rect x="66" y="60" width="72" height="9" rx="4.5" fill="#334155" />
-      <rect x="66" y="76" width="44" height="6" rx="3" fill="#cbd5e1" />
-      {bars.map(([x, h, c]) => (
-        <rect key={x} x={x} y={182 - h} width="24" height={h} rx="7" fill={c} />
+      <circle cx="34" cy="40" r="36" fill="none" stroke={C.violetLine} strokeWidth="1.3" strokeDasharray="2 7" />
+      <Panel g={g} x={36} y={30} w={248} h={180} r={16} />
+      <Bar x={56} y={47} w={76} h={7.5} fill={C.ink} opacity={0.85} />
+      <Bar x={56} y={60} w={46} h={5.5} fill={C.faint} />
+      <circle cx="196" cy="53" r="3.4" fill={C.violet} />
+      <Bar x={204} y={50.5} w={24} h={5} fill={C.faint} />
+      <circle cx="238" cy="53" r="3.4" fill={C.tealMid} />
+      <Bar x={246} y={50.5} w={18} h={5} fill={C.faint} />
+      {[92, 116, 140].map((y) => (
+        <line key={y} x1="56" y1={y} x2="208" y2={y} stroke={C.wash} strokeWidth="1.4" />
       ))}
-      <polyline points="82,140 116,112 150,126 184,84 218,102" fill="none" stroke="#f59e0b" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-      {[82, 116, 150, 184, 218].map((x, i) => (
-        <circle key={x} cx={x} cy={[140, 112, 126, 84, 102][i]} r="5.5" fill="#ffffff" stroke="#f59e0b" strokeWidth="3" />
+      {bars.map(({ x, h, fill }) => (
+        <g key={x}>
+          <rect x={x} y={164 - h} width="20" height={h} rx="5" fill={fill} />
+          <Bar x={x + 4} y={172} w={12} h={4.5} fill={C.line} />
+        </g>
       ))}
-      <circle cx="248" cy="78" r="17" fill="none" stroke="#e2e8f0" strokeWidth="8" />
-      <circle cx="248" cy="78" r="17" fill="none" stroke={`url(#${g.rainbow})`} strokeWidth="8" strokeDasharray="74 107" strokeLinecap="round" transform="rotate(-90 248 78)" />
-      {spark(38, 60, 7, "#ec4899")}
-      {spark(288, 176, 8, "#f59e0b")}
+      <polyline points="72,128 102,108 132,118 162,88 192,100" fill="none" stroke={C.teal} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+      {[[72, 128], [132, 118], [192, 100]].map(([cx, cy]) => (
+        <circle key={cx} cx={cx} cy={cy} r="3.8" fill="#fff" stroke={C.teal} strokeWidth="2.3" />
+      ))}
+      <line x1="56" y1="164" x2="208" y2="164" stroke={C.line} strokeWidth="1.6" strokeLinecap="round" />
+      {/* KPI rail */}
+      <line x1="220" y1="76" x2="220" y2="196" stroke={C.wash} strokeWidth="1.6" />
+      {[
+        { y: 84, accent: C.violet },
+        { y: 124, accent: C.blue },
+        { y: 164, accent: C.tealMid },
+      ].map(({ y, accent }) => (
+        <g key={y}>
+          <rect x="232" y={y} width="4" height="26" rx="2" fill={accent} />
+          <Bar x={244} y={y + 2} w={24} h={7} fill={C.ink} opacity={0.85} />
+          <Bar x={244} y={y + 14} w={18} h={5} fill={C.faint} />
+        </g>
+      ))}
+      <Bar x={56} y={192} w={96} h={5.5} fill={C.line} />
+      <Bar x={164} y={192} w={44} h={5.5} fill={C.wash} />
     </Scene>
   );
 }
 
-/** Settings — colorful gears and sliders. */
+/** Settings — profile row, segmented control, toggles and a slider. */
 export function SettingsArt({ className }: ArtProps) {
   const g = useGrad();
-  const gear = (cx: number, cy: number, r: number, fill: string) => (
-    <g key={`${cx}-${cy}`}>
-      {Array.from({ length: 8 }).map((_, i) => (
-        <rect key={i} x={cx - 5} y={cy - r - 9} width="10" height="16" rx="4" fill={fill}
-          transform={`rotate(${i * 45} ${cx} ${cy})`} />
-      ))}
-      <circle cx={cx} cy={cy} r={r} fill={fill} />
-      <circle cx={cx} cy={cy} r={r * 0.45} fill="#ffffff" />
-    </g>
-  );
+  const toggles = [
+    { y: 132, on: true },
+    { y: 160, on: false },
+  ];
   return (
     <Scene label="Settings illustration" className={className}>
       <Defs g={g} />
-      <circle cx="160" cy="118" r="100" fill="#ede9fe" />
-      {gear(126, 104, 40, "#8b5cf6")}
-      {gear(206, 146, 30, "#f97316")}
-      {gear(216, 66, 20, "#14b8a6")}
-      <rect x="64" y="176" width="192" height="10" rx="5" fill="#e2e8f0" />
-      <rect x="64" y="176" width="128" height="10" rx="5" fill={`url(#${g.rainbow})`} />
-      <circle cx="192" cy="181" r="13" fill="#ffffff" stroke="#db2777" strokeWidth="4" />
-      {spark(56, 66, 8, "#f59e0b")}
-      {spark(272, 196, 7, "#38bdf8")}
+      <rect x="22" y="28" width="62" height="48" fill={`url(#${g.dots})`} opacity="0.8" />
+      <circle cx="282" cy="200" r="44" fill="none" stroke={C.violetLine} strokeWidth="1.3" strokeDasharray="2 7" />
+      <Panel g={g} x={56} y={26} w={208} h={188} r={16} />
+      <Initials cx={88} cy={56} r={16} text="KR" bg={C.violetSoft} fg={C.violetDeep} />
+      <Bar x={114} y={46} w={66} h={7} fill={C.ink} opacity={0.85} />
+      <Bar x={114} y={59} w={44} h={5.5} fill={C.faint} />
+      <rect x="208" y="46" width="38" height="20" rx="10" fill={C.paper} stroke={C.line} />
+      <Bar x={219} y={53.5} w={16} h={5} fill={C.slate} />
+      <line x1="76" y1="84" x2="244" y2="84" stroke={C.wash} strokeWidth="1.6" />
+      {/* segmented control */}
+      <rect x="76" y="94" width="168" height="26" rx="9" fill={C.wash} />
+      <rect x="79" y="97" width="54" height="20" rx="7" fill={C.paper} stroke={C.line} />
+      {[92, 148, 204].map((x, i) => (
+        <Bar key={x} x={x} y={104.5} w={28} h={5.5} fill={i === 0 ? C.violetDeep : C.faint} opacity={i === 0 ? 0.9 : 0.85} />
+      ))}
+      {toggles.map(({ y, on }) => (
+        <g key={y}>
+          <Bar x={76} y={y} w={72} h={6.5} fill={C.ink} opacity={0.78} />
+          <Bar x={76} y={y + 11} w={48} h={5} fill={C.faint} opacity={0.85} />
+          <rect x="204" y={y - 2} width="40" height="22" rx="11" fill={on ? C.violet : C.line} />
+          <circle cx={on ? 233 : 215} cy={y + 9} r="8" fill="#fff" />
+        </g>
+      ))}
+      {/* slider row */}
+      <Bar x={76} y={190} w={56} h={6.5} fill={C.ink} opacity={0.78} />
+      <rect x="150" y="192" width="94" height="5" rx="2.5" fill={C.wash} />
+      <rect x="150" y="192" width="58" height="5" rx="2.5" fill={`url(#${g.brand})`} />
+      <circle cx="208" cy="194.5" r="8" fill="#fff" stroke={C.violet} strokeWidth="2.6" />
     </Scene>
   );
 }
 
-/** Notes — notebook, pencil, sticky notes. */
+/** Notes — annotated document with a margin comment card. */
 export function NotesArt({ className }: ArtProps) {
   const g = useGrad();
   return (
     <Scene label="Notes illustration" className={className}>
       <Defs g={g} />
-      <circle cx="160" cy="118" r="100" fill="#fef3c7" />
-      <rect x="92" y="44" width="128" height="156" rx="14" fill="#ffffff" stroke="#e2e8f0" strokeWidth="2" />
-      <rect x="92" y="44" width="20" height="156" rx="10" fill={`url(#${g.rainbow})`} />
-      {[76, 98, 120, 142].map((y, i) => (
-        <rect key={y} x="128" y={y} width={i % 2 ? 58 : 74} height="8" rx="4" fill={["#c4b5fd", "#fbcfe8", "#99f6e4", "#fed7aa"][i]} />
+      <rect x="18" y="168" width="62" height="48" fill={`url(#${g.dots})`} opacity="0.8" />
+      <circle cx="286" cy="40" r="40" fill="none" stroke={C.violetLine} strokeWidth="1.3" strokeDasharray="2 7" />
+      <Panel g={g} x={66} y={26} w={152} h={188} r={12} />
+      <path d="M188 26 h18 l-9 22 l-9 -22 Z" fill={C.violet} opacity="0.9" />
+      <line x1="92" y1="26" x2="92" y2="214" stroke={C.violetLine} strokeWidth="1.4" />
+      <Bar x={106} y={44} w={62} h={8} fill={C.ink} opacity={0.85} />
+      <Bar x={106} y={59} w={38} h={5.5} fill={C.faint} />
+      <Bar x={106} y={80} w={92} h={5.5} fill="#cbd5e1" />
+      <rect x="102" y="92" width="100" height="13" rx="4" fill={C.amberSoft} opacity="0.85" />
+      <Bar x={106} y={96} w={84} h={5.5} fill={C.amber} opacity={0.75} />
+      <Bar x={106} y={114} w={76} h={5.5} fill={C.line} />
+      {[
+        { y: 134, done: true },
+        { y: 156, done: true },
+        { y: 178, done: false },
+      ].map(({ y, done }) => (
+        <g key={y}>
+          <rect x="106" y={y} width="13" height="13" rx="4" fill={done ? C.violet : C.paper} stroke={done ? C.violet : "#cbd5e1"} strokeWidth="1.6" />
+          {done && <Check cx={112.5} cy={y + 6.5} s={3.6} width={1.9} />}
+          <Bar x={128} y={y + 4} w={done ? 58 : 44} h={5.5} fill={done ? C.slate : "#cbd5e1"} opacity={done ? 0.85 : 1} />
+        </g>
       ))}
-      <circle cx="102" cy="66" r="4" fill="#ffffff" />
-      <circle cx="102" cy="96" r="4" fill="#ffffff" />
-      <circle cx="102" cy="126" r="4" fill="#ffffff" />
-      <circle cx="102" cy="156" r="4" fill="#ffffff" />
-      {/* pencil */}
-      <g transform="translate(216 118) rotate(32)">
-        <rect x="-9" y="-58" width="18" height="84" rx="4" fill="#f59e0b" />
-        <path d="M-9 26 L0 48 L9 26 Z" fill="#fde68a" />
-        <path d="M-3.5 39 L0 48 L3.5 39 Z" fill="#334155" />
-        <rect x="-9" y="-70" width="18" height="14" rx="4" fill="#ec4899" />
-      </g>
-      <rect x="44" y="140" width="46" height="46" rx="8" fill="#fbcfe8" transform="rotate(-8 67 163)" />
-      <rect x="54" y="154" width="26" height="5" rx="2.5" fill="#db2777" transform="rotate(-8 67 163)" />
-      <rect x="54" y="165" width="18" height="5" rx="2.5" fill="#f472b6" transform="rotate(-8 67 163)" />
-      {spark(262, 56, 8, "#8b5cf6")}
-      {spark(56, 72, 7, "#14b8a6")}
+      {/* margin comment */}
+      <Panel g={g} x={196} y={92} w={96} h={84} r={12} />
+      <Initials cx={216} cy={114} r={11} text="MP" bg={C.tealSoft} fg={C.teal} />
+      <Bar x={234} y={107} w={40} h={6} fill={C.ink} opacity={0.8} />
+      <Bar x={234} y={118} w={26} h={5} fill={C.faint} />
+      <Bar x={210} y={136} w={68} h={5.5} fill="#cbd5e1" />
+      <Bar x={210} y={147} w={50} h={5.5} fill={C.line} />
+      <rect x="210" y="158" width="40" height="14" rx="7" fill={C.violetSoft} />
+      <Bar x={220} y={162.5} w={20} h={5} fill={C.violetDeep} opacity={0.85} />
     </Scene>
   );
 }

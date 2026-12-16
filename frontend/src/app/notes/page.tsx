@@ -12,7 +12,7 @@ import {
   FadeIn, SearchInput, SkeletonRows, Stagger, StaggerItem,
 } from "@/components/ui";
 import { useToast } from "@/components/toast";
-import { EmptyNotesArt, Float, NotesArt, OrbitDecor } from "@/components/illustrations";
+import { EmptyNotesArt, EmptySearchArt, Float, NotesArt, OrbitDecor } from "@/components/illustrations";
 
 const NOTE_GRADIENTS = ["bg-violet-gradient", "bg-pink-gradient", "bg-blue-gradient", "bg-teal-gradient", "bg-orange-gradient", "bg-green-gradient"];
 
@@ -123,7 +123,7 @@ export default function NotesPage() {
         }
       />
         </div>
-        <Float className="hidden w-44 shrink-0 sm:block lg:w-52"><NotesArt className="h-auto w-full" /></Float>
+        <Float className="hidden w-36 shrink-0 sm:block lg:w-44"><NotesArt className="h-auto w-full" /></Float>
       </div>
 
       {loading ? (
@@ -134,17 +134,17 @@ export default function NotesPage() {
       ) : error ? (
         <ErrorState tone="light" message={error} onRetry={load} />
       ) : (
-        <div className="grid items-start gap-8 lg:grid-cols-2">
+        <div className="grid items-start gap-6 lg:grid-cols-2">
           {/* ---------- Notes column ---------- */}
           <section aria-label="My notes" className="min-w-0">
             <FadeIn>
-              <div className="relative mb-5 overflow-hidden rounded-3xl border border-line bg-white shadow-card">
+              <div className="relative mb-5 overflow-hidden rounded-2xl border border-line bg-white shadow-card">
                 <Image
                   src={IMAGES.notes}
                   alt=""
                   width={1000}
                   height={320}
-                  className="h-28 w-full object-cover opacity-15"
+                  className="h-24 w-full object-cover opacity-15"
                 />
                 <div aria-hidden className="absolute inset-0 bg-rainbow-soft" />
                 <div className="absolute inset-0 flex items-center gap-3.5 p-5">
@@ -237,13 +237,13 @@ export default function NotesPage() {
           {/* ---------- Bookmarks column ---------- */}
           <section aria-label="Bookmarks" className="min-w-0">
             <FadeIn delay={0.06}>
-              <div className="relative mb-5 overflow-hidden rounded-3xl border border-line bg-white shadow-card">
+              <div className="relative mb-5 overflow-hidden rounded-2xl border border-line bg-white shadow-card">
                 <Image
                   src={IMAGES.bookStack}
                   alt=""
                   width={1000}
                   height={320}
-                  className="h-28 w-full object-cover opacity-15"
+                  className="h-24 w-full object-cover opacity-15"
                 />
                 <div aria-hidden className="absolute inset-0 bg-rainbow-soft" />
                 <OrbitDecor className="pointer-events-none absolute -right-6 -top-8 w-40 opacity-70" />
@@ -267,7 +267,7 @@ export default function NotesPage() {
             {visibleBookmarks.length === 0 ? (
               <EmptyState
                 tone="light"
-                illustration={<EmptyNotesArt className="h-auto w-full" />}
+                illustration={<EmptySearchArt className="h-auto w-full" />}
                 title={bookmarks.length === 0 ? "No bookmarks yet" : "No bookmarks match your search"}
                 body={
                   bookmarks.length === 0

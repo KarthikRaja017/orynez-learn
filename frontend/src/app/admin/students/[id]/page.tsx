@@ -70,10 +70,10 @@ export default function StudentDetail() {
 
       {/* Profile header */}
       <FadeIn>
-        <div className="relative overflow-hidden rounded-3xl bg-rainbow-gradient text-white shadow-glow">
+        <div className="relative overflow-hidden rounded-2xl bg-rainbow-gradient text-white shadow-glow">
           <div className="bg-dotgrid pointer-events-none absolute inset-0 opacity-30" aria-hidden />
-          <div className="relative flex flex-wrap items-center gap-5 p-6 md:p-8">
-            <Avatar name={s.full_name} size={84} className="!ring-4 !ring-white/40 transition duration-300 hover:scale-105" />
+          <div className="relative flex flex-wrap items-center gap-5 p-5 md:p-6">
+            <Avatar name={s.full_name} size={84} className="!ring-4 !ring-white/40 transition duration-300" />
             <div className="min-w-0 flex-1 basis-64">
               <div className="flex flex-wrap items-center gap-2.5">
                 <h1 className="font-display text-3xl font-extrabold leading-tight">{s.full_name}</h1>
@@ -92,7 +92,7 @@ export default function StudentDetail() {
                 </span>
               </div>
             </div>
-            <Float className="hidden shrink-0 lg:block"><StudentsArt className="w-44 rounded-3xl bg-white/90 p-2 shadow-lift" /></Float>
+            <Float className="hidden shrink-0 lg:block"><StudentsArt className="w-36 rounded-2xl bg-white/90 p-2 shadow-lift" /></Float>
             <ButtonLink href="/admin/enrollments/new" variant="light">
               <UserPlus className="h-4 w-4" /> Enroll in a course
             </ButtonLink>
@@ -102,17 +102,17 @@ export default function StudentDetail() {
 
       {/* Stats */}
       <Stagger className="mt-5 grid gap-4 sm:grid-cols-3">
-        <StaggerItem>
+        <StaggerItem className="h-full">
           <StatCard label="Active enrollments" value={s.active_enrollments}
             sub={`${enrollments.length} total enrollment${enrollments.length === 1 ? "" : "s"}`}
             accent="violet" icon={<BookOpen className="h-5 w-5" />} />
         </StaggerItem>
-        <StaggerItem>
+        <StaggerItem className="h-full">
           <StatCard label="Episodes completed" value={s.completed_episodes}
             sub="across all enrolled courses"
             accent="emerald" icon={<PlayCircle className="h-5 w-5" />} />
         </StaggerItem>
-        <StaggerItem>
+        <StaggerItem className="h-full">
           <StatCard label="Average progress" value={<><CountUp value={avgProgress} />%</>}
             sub={enrollments.length ? "across enrolled courses" : "no enrollments yet"}
             accent="amber" icon={<Award className="h-5 w-5" />} />

@@ -110,7 +110,6 @@ export default function BulkUploadPage() {
         subtitle="Import a whole class from CSV or Excel. Each student gets a temporary password to share once, securely."
         actions={
           <div className="flex items-center gap-3">
-            <Float className="hidden md:block"><UploadArt className="w-28" /></Float>
             <Button variant="secondary" onClick={downloadSample}>
               <Download className="h-4 w-4 text-teal-600" /> Sample CSV
             </Button>
@@ -134,13 +133,13 @@ export default function BulkUploadPage() {
                 onDragLeave={() => setDragging(false)}
                 onDrop={(e) => { e.preventDefault(); setDragging(false); pickFile(e.dataTransfer.files?.[0]); }}
                 aria-label="Drop a CSV or Excel file here, or click to browse"
-                className={`flex w-full flex-col items-center justify-center rounded-3xl border-2 border-dashed px-6 py-10 text-center transition duration-300 ${
+                className={`flex w-full flex-col items-center justify-center rounded-2xl border-2 border-dashed px-6 py-10 text-center transition duration-300 ${
                   dragging
                     ? "scale-[1.01] border-fuchsia-400 bg-rainbow-soft shadow-lift"
                     : "border-brand-200 bg-rainbow-soft hover:border-fuchsia-300 hover:shadow-card"
                 }`}
               >
-                <Float className="w-full max-w-[240px]"><UploadArt className="w-full" /></Float>
+                <Float className="w-full max-w-[200px]"><UploadArt className="w-full" /></Float>
                 <span className="mt-2 font-display text-lg font-bold text-slate-900">
                   {dragging ? "Drop the file to upload" : "Drag & drop your file here"}
                 </span>
@@ -185,14 +184,14 @@ export default function BulkUploadPage() {
                 <div className="relative space-y-6">
                   {created.length > 0 && <ConfettiBurst />}
                   <Stagger className="grid gap-4 sm:grid-cols-3">
-                    <StaggerItem><StatCard label="Students created" value={result.created_count ?? created.length}
+                    <StaggerItem className="h-full"><StatCard label="Students created" value={result.created_count ?? created.length}
                       sub="accounts are ready to sign in" accent="emerald"
                       icon={<CheckCircle2 className="h-5 w-5" />} /></StaggerItem>
-                    <StaggerItem><StatCard label="Rows with errors" value={errors.length}
+                    <StaggerItem className="h-full"><StatCard label="Rows with errors" value={errors.length}
                       sub={errors.length ? "fix these rows and re-upload" : "every row imported cleanly"}
                       accent={errors.length ? "rose" : "blue"}
                       icon={<AlertTriangle className="h-5 w-5" />} /></StaggerItem>
-                    <StaggerItem><StatCard label="Temporary passwords" value={created.length}
+                    <StaggerItem className="h-full"><StatCard label="Temporary passwords" value={created.length}
                       sub="share once, securely — not stored in plain text" accent="amber"
                       icon={<Copy className="h-5 w-5" />} /></StaggerItem>
                   </Stagger>
@@ -305,7 +304,7 @@ export default function BulkUploadPage() {
                   "Copy the credentials, share them securely, then enroll students in courses.",
                 ].map((step, i) => (
                   <li key={step} className="flex gap-3">
-                    <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-xs font-extrabold text-white shadow-card transition hover:scale-110 ${GRADS[i % GRADS.length]}`}>
+                    <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-xs font-extrabold text-white shadow-card transition ${GRADS[i % GRADS.length]}`}>
                       {i + 1}
                     </span>
                     {step}

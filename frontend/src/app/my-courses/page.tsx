@@ -104,7 +104,7 @@ export default function MyCourses() {
             subtitle="Everything you are enrolled in, in one place. Pick up exactly where you left off."
           />
         </div>
-        <Float className="hidden w-44 shrink-0 sm:block lg:w-52">
+        <Float className="hidden w-36 shrink-0 sm:block lg:w-44">
           <CoursesArt className="h-auto w-full" />
         </Float>
       </div>
@@ -166,7 +166,7 @@ export default function MyCourses() {
           }
         />
       ) : (
-        <Stagger className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+        <Stagger className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {filtered.map((c) => {
             const pct = Math.round(c.progress_percent);
             const grad = courseGradient(c.course_id + c.title);
@@ -174,7 +174,7 @@ export default function MyCourses() {
               <StaggerItem key={c.id} className="h-full">
                 <Link
                   href={`/learn/${c.course_id}`}
-                  className="card-hover group block h-full overflow-hidden rounded-3xl border border-line bg-white shadow-card hover:shadow-lift"
+                  className="card-hover group block h-full overflow-hidden rounded-2xl border border-line bg-white shadow-card hover:shadow-lift"
                 >
                   <div aria-hidden className={`${grad} h-1.5`} />
                   <div className="relative h-44 overflow-hidden">
@@ -190,12 +190,12 @@ export default function MyCourses() {
                     <span className={`${grad} absolute bottom-3 right-3 rounded-full px-2.5 py-1 text-xs font-extrabold text-white shadow-card`}>
                       {pct}%
                     </span>
-                    <span className={`${grad} absolute bottom-3 left-3 flex h-10 w-10 items-center justify-center rounded-full text-white shadow-lift transition duration-300 group-hover:scale-110`}>
+                    <span className={`${grad} absolute bottom-3 left-3 flex h-10 w-10 items-center justify-center rounded-full text-white shadow-lift transition duration-300`}>
                       {pct >= 100 ? <Trophy className="h-4.5 w-4.5" /> : <Play className="ml-0.5 h-4.5 w-4.5" />}
                     </span>
                   </div>
                   <div className="p-5">
-                    <h2 className="font-display text-lg font-bold leading-snug text-slate-900">{c.title}</h2>
+                    <h2 className="line-clamp-2 break-words font-display text-lg font-bold leading-snug text-slate-900">{c.title}</h2>
                     <p className="mt-1 truncate text-sm text-slate-500">
                       {c.instructor_name || "Orynez Faculty"}
                     </p>

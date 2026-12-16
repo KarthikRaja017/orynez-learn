@@ -72,12 +72,12 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="bg-portal relative min-h-screen overflow-x-clip text-slate-900">
+    <div className="bg-portal relative min-h-dvh overflow-x-clip text-slate-900 lg:h-dvh lg:overflow-hidden">
       <div aria-hidden className="bg-dotgrid pointer-events-none fixed inset-0 opacity-40" />
 
-      <div className="relative grid min-h-screen lg:grid-cols-[1.05fr_1fr]">
+      <div className="relative grid min-h-dvh lg:h-full lg:min-h-0 lg:grid-cols-[1.05fr_1fr]">
         {/* ---------- Left art panel (desktop) ---------- */}
-        <section className="bg-rainbow-soft relative hidden overflow-hidden border-r border-line lg:flex lg:flex-col lg:justify-between lg:p-10 xl:p-14">
+        <section className="bg-rainbow-soft relative hidden overflow-hidden border-r border-line lg:flex lg:min-h-0 lg:flex-col lg:justify-between lg:p-8 xl:p-10">
           <Image
             src={IMAGES.students}
             alt=""
@@ -86,71 +86,71 @@ export default function LoginPage() {
             className="object-cover opacity-10"
           />
           <div aria-hidden className="bg-rainbow-soft absolute inset-0 opacity-80" />
-          <OrbitDecor className="pointer-events-none absolute -right-16 top-24 w-96 opacity-80" />
+          <OrbitDecor className="pointer-events-none absolute -right-16 top-16 w-72 opacity-50" />
 
           <div className="relative">
-            <Logo className="h-12" />
+            <Logo size="md" />
           </div>
 
-          <div className="relative max-w-xl">
+          <div className="relative mt-6 max-w-xl">
             <FadeIn>
-              <h1 className="font-display text-5xl font-extrabold leading-[1.06] tracking-tight text-slate-900 xl:text-6xl">
+              <h1 className="font-display text-4xl font-extrabold leading-[1.08] tracking-tight text-slate-900 xl:text-5xl">
                 Learn. <span className="gradient-text">Grow.</span>
                 <br />
                 Achieve.
               </h1>
-              <p className="mt-5 max-w-md text-lg leading-relaxed text-slate-600">
+              <p className="mt-3 max-w-md text-base leading-relaxed text-slate-600">
                 Your courses, progress and certificates — all in one beautiful place.
               </p>
             </FadeIn>
-            <FadeIn delay={0.12} className="mt-8 max-w-[460px]">
-              <Float><LoginArt className="h-auto w-full" /></Float>
+            <FadeIn delay={0.12} className="mt-4 max-w-[400px]">
+              <Float><LoginArt className="h-auto max-h-[220px] w-full xl:max-h-[300px]" /></Float>
             </FadeIn>
           </div>
 
-          <ul className="relative grid gap-3 xl:grid-cols-3">
+          <ul className="relative mt-6 grid gap-2.5 lg:grid-cols-3">
             {ART_BULLETS.map((b) => (
-              <li key={b.title} className="card-hover rounded-2xl border border-line bg-white p-4 shadow-card hover:shadow-lift">
+              <li key={b.title} className="card-hover rounded-2xl border border-line bg-white p-3 shadow-card hover:shadow-lift">
                 <span className={`${b.tile} inline-flex rounded-xl p-2 text-white shadow-card`}>
                   <b.icon className="h-4.5 w-4.5" />
                 </span>
-                <p className="mt-2.5 text-sm font-extrabold text-slate-900">{b.title}</p>
-                <p className="mt-1 text-[13px] leading-relaxed text-slate-600">{b.body}</p>
+                <p className="mt-2 text-[13px] font-extrabold leading-snug text-slate-900">{b.title}</p>
+                <p className="mt-0.5 text-xs leading-snug text-slate-600">{b.body}</p>
               </li>
             ))}
           </ul>
         </section>
 
         {/* ---------- Right form panel ---------- */}
-        <section className="flex flex-col px-4 py-6 sm:px-8 lg:py-10">
+        <section className="flex min-h-0 flex-col px-4 py-4 sm:px-8 lg:py-6">
           <div className="flex items-center justify-between gap-3">
             <span className="lg:hidden">
-              <Logo className="h-11" />
+              <Logo size="lg" />
             </span>
             <span className="hidden lg:block" />
             <Link
               href="/verify"
-              className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-bold text-slate-600 transition hover:bg-brand-50 hover:text-brand-700"
+              className="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-sm font-bold text-slate-600 transition hover:bg-brand-50 hover:text-brand-700"
             >
               <ShieldCheck className="h-4 w-4" /> Verify a certificate
             </Link>
           </div>
 
-          <div className="mx-auto w-full max-w-[240px] pt-4 lg:hidden"><Float><LoginArt className="h-auto w-full" /></Float></div>
-          <div className="flex flex-1 items-center justify-center py-10">
+          <div className="mx-auto w-full max-w-[168px] pt-2 lg:hidden"><Float><LoginArt className="h-auto w-full" /></Float></div>
+          <div className="flex min-h-0 flex-1 items-center justify-center py-4">
             <FadeIn className="w-full max-w-md">
-              <div className="ring-gradient rounded-[2rem] p-7 shadow-pop sm:p-9">
+              <div className="ring-gradient rounded-[1.75rem] p-6 shadow-pop sm:p-7">
                 <div className="flex items-center gap-3.5">
-                  <span className="bg-brand-gradient flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-white shadow-glow">
+                  <span className="bg-brand-gradient flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-white shadow-glow">
                     <GraduationCap className="h-6.5 w-6.5" />
                   </span>
                   <div>
-                    <h2 className="font-display text-[22px] font-extrabold leading-tight text-slate-900">Welcome back</h2>
+                    <h2 className="font-display text-xl font-extrabold leading-tight text-slate-900">Welcome back</h2>
                     <p className="text-sm text-slate-500">Sign in to continue learning</p>
                   </div>
                 </div>
 
-                <form onSubmit={submit} noValidate className="mt-7 space-y-4">
+                <form onSubmit={submit} noValidate className="mt-5 space-y-3.5">
                   <Input
                     label="Email"
                     tone="light"
@@ -202,7 +202,7 @@ export default function LoginPage() {
                   </Button>
                 </form>
 
-                <ul className="mt-6 space-y-1.5 text-[13px] font-medium text-slate-600">
+                <ul className="mt-4 space-y-1 text-xs font-medium text-slate-600">
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />
                     Students land on their dashboard; admins on the console.
@@ -214,7 +214,7 @@ export default function LoginPage() {
                 </ul>
               </div>
 
-              <p className="mt-6 text-center text-xs text-slate-500">
+              <p className="mt-4 text-center text-xs text-slate-500">
                 Forgot your password? Contact your administrator to reset it.
               </p>
             </FadeIn>
