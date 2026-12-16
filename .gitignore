@@ -52,3 +52,6 @@ desktop.ini
 *.swp
 *.swo
 *~
+
+# UI verification screenshots (local deliverable, not source)
+screenshots-ui/
