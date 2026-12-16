@@ -71,8 +71,8 @@ export default function VerifyPage({ initialId = "" }: { initialId?: string }) {
       <div aria-hidden className="bg-dotgrid pointer-events-none fixed inset-0 opacity-40" />
 
       <header className="relative border-b border-line bg-white/85 shadow-card backdrop-blur-xl">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <Logo className="h-10 sm:h-11" />
+        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-3 px-4 sm:h-[72px] sm:px-6">
+          <Logo size="md" />
           <ButtonLink href="/login" size="sm" className="sm:!px-5 sm:!py-2.5 sm:!text-sm">
             Sign in
           </ButtonLink>

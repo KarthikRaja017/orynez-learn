@@ -124,9 +124,9 @@ export default function Home() {
 
       {/* ---------- Sticky border border-line bg-white shadow-card nav ---------- */}
       <header className="sticky top-0 z-40 border-b border-line bg-white/85 shadow-card backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <Logo className="h-10 sm:h-11" />
-          <nav aria-label="Primary" className="flex items-center gap-1.5 sm:gap-3">
+        <div className="relative mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:h-[72px] sm:px-6">
+          <Logo size="md" />
+          <nav aria-label="Primary" className="flex items-center gap-1.5 sm:gap-2.5">
             <Link
               href="#how-it-works"
               className="hidden rounded-xl px-3 py-2 text-sm font-bold text-slate-600 transition hover:bg-brand-50 hover:text-brand-700 md:block"
@@ -139,9 +139,11 @@ export default function Home() {
             >
               Features
             </Link>
-            <ButtonLink href="/verify" variant="light" size="sm" className="sm:h-10 sm:!px-4 sm:!text-sm">
-              <BadgeCheck className="h-4 w-4" /> Verify certificate
-            </ButtonLink>
+            <span className="hidden sm:block">
+              <ButtonLink href="/verify" variant="light" size="sm" className="sm:h-10 sm:!px-4 sm:!text-sm">
+                <BadgeCheck className="h-4 w-4" /> Verify certificate
+              </ButtonLink>
+            </span>
             <ButtonLink href="/login" size="sm" className="sm:h-10 sm:!px-5 sm:!text-sm">
               Sign in <ArrowRight className="h-4 w-4" />
             </ButtonLink>
@@ -453,7 +455,7 @@ export default function Home() {
       <footer className="relative border-t border-line bg-white">
         <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div>
-            <Logo className="h-11" />
+            <Logo size="lg" />
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-slate-600">
               A modern learning management platform by Orynez — expert-led video
               courses, guided chapters, quizzes, progress tracking and verified

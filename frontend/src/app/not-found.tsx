@@ -16,7 +16,7 @@ export default function NotFound() {
 
       <header className="relative">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-4 sm:px-6">
-          <Logo className="h-10 sm:h-11" />
+          <Logo size="md" />
           <ButtonLink href="/login" size="sm" className="sm:!px-5 sm:!py-2.5 sm:!text-sm">
             Sign in <ArrowRight className="h-4 w-4" />
           </ButtonLink>

@@ -89,7 +89,7 @@ export default function LoginPage() {
           <OrbitDecor className="pointer-events-none absolute -right-16 top-16 w-72 opacity-50" />
 
           <div className="relative">
-            <Logo className="h-10" />
+            <Logo size="md" />
           </div>
 
           <div className="relative mt-6 max-w-xl">
@@ -125,7 +125,7 @@ export default function LoginPage() {
         <section className="flex min-h-0 flex-col px-4 py-4 sm:px-8 lg:py-6">
           <div className="flex items-center justify-between gap-3">
             <span className="lg:hidden">
-              <Logo className="h-11" />
+              <Logo size="lg" />
             </span>
             <span className="hidden lg:block" />
             <Link

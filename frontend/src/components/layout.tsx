@@ -15,61 +15,77 @@ import { Avatar } from "@/components/ui";
 const cx = (...parts: Array<string | false | undefined>) => parts.filter(Boolean).join(" ");
 
 /**
- * Supplied logo: white "Orynez" wordmark + violet "Learn" on transparency.
- * It only reads on a dark surface, so it always sits untouched on a solid
- * deep ink-violet tile with generous clear space — never on white, never on
- * a bright gradient (which washes the white wordmark out).
+ * Brand lockup for light surfaces. The supplied logo artwork has a white
+ * "Orynez" wordmark, so the full artwork only reads on dark — instead we
+ * use the extracted purple geometric mark (untouched, reads perfectly on
+ * white) beside a live-text wordmark: "Orynez" in ink navy, "Learn" in
+ * Orynez violet, Sora extrabold. No tile or background behind the logo.
  */
-const LOGO_TILE =
-  "bg-[#17102e] shadow-[0_10px_28px_-14px_rgba(23,16,46,0.65)] ring-1 ring-inset ring-white/10";
+const LOGO_SIZES = {
+  sm: { mark: "h-8 w-8", text: "text-lg" },
+  md: { mark: "h-9 w-9", text: "text-[21px]" },
+  lg: { mark: "h-11 w-11", text: "text-2xl" },
+} as const;
 
-export function Logo({ className = "h-10", href = "/" }: { className?: string; href?: string }) {
+export function BrandLockup({ size = "md" }: { size?: keyof typeof LOGO_SIZES }) {
+  const s = LOGO_SIZES[size];
+  return (
+    <span className="inline-flex items-center gap-2.5">
+      <Image
+        src="/brand_assets/orynez-mark.png"
+        alt=""
+        width={211}
+        height={218}
+        sizes="96px"
+        className={cx(s.mark, "shrink-0 object-contain transition-transform duration-300 group-hover:rotate-[8deg]")}
+        priority
+      />
+      <span
+        className={cx(
+          s.text,
+          "font-display font-extrabold leading-none tracking-tight text-slate-900",
+        )}
+      >
+        Orynez<span className="text-brand-600"> Learn</span>
+      </span>
+    </span>
+  );
+}
+
+export function Logo({
+  size = "md",
+  href = "/",
+}: {
+  size?: keyof typeof LOGO_SIZES;
+  href?: string;
+}) {
   return (
     <Link
       href={href}
-      className={cx(
-        "inline-flex shrink-0 items-center rounded-2xl px-4 py-2.5 transition-colors duration-200 hover:bg-[#201743]",
-        LOGO_TILE,
-      )}
       aria-label="Orynez Learn home"
+      className="group inline-flex shrink-0 items-center rounded-xl outline-none transition focus-visible:ring-4 focus-visible:ring-brand-100"
     >
-      <Image
-        src="/brand_assets/orynez-learn-logo.png"
-        alt="Orynez Learn"
-        width={710}
-        height={225}
-        sizes="180px"
-        className={`${className} w-auto`}
-        priority
-      />
+      <BrandLockup size={size} />
     </Link>
   );
 }
 
-/**
- * Collapsed-sidebar mark: the real logo image, cropped to its left portion
- * (the mark occupies roughly the first 30% of the 710x225 artwork) inside a
- * square ink tile. The image is rendered at h-9 (mark ≈ 34px wide) and
- * shifted so the mark is centred; the wordmark is clipped by overflow.
- */
+/** Collapsed-sidebar mark: extracted purple mark alone, on white. */
 function LogoMark({ href }: { href: string }) {
   return (
     <Link
       href={href}
       aria-label="Orynez Learn home"
       title="Orynez Learn"
-      className={cx(
-        "flex h-11 w-11 shrink-0 items-center overflow-hidden rounded-2xl transition-colors duration-200 hover:bg-[#201743]",
-        LOGO_TILE,
-      )}
+      className="group grid h-11 w-11 shrink-0 place-items-center rounded-xl outline-none transition hover:bg-brand-50 focus-visible:ring-4 focus-visible:ring-brand-100"
     >
       <Image
-        src="/brand_assets/orynez-learn-logo.png"
+        src="/brand_assets/orynez-mark.png"
         alt=""
-        width={710}
-        height={225}
-        sizes="120px"
-        className="h-9 w-auto max-w-none shrink-0 translate-x-[5px]"
+        width={211}
+        height={218}
+        sizes="88px"
+        className="h-9 w-9 object-contain transition-transform duration-300 group-hover:rotate-[8deg]"
         priority
       />
     </Link>
@@ -145,16 +161,22 @@ function SidebarContent({
   const sections = admin ? ADMIN_SECTIONS : STUDENT_SECTIONS;
   return (
     <div className="flex h-full flex-col">
-      <div className={cx("flex items-center px-5 pb-3 pt-5", collapsed && "justify-center px-2")}>
+      {/* Logo zone: same h-16 as the top header so the two align on one line */}
+      <div
+        className={cx(
+          "flex h-16 shrink-0 items-center border-b border-line px-5",
+          collapsed && "justify-center px-2",
+        )}
+      >
         {collapsed ? (
           <LogoMark href={admin ? "/admin" : "/dashboard"} />
         ) : (
-          <Logo className="h-10" href={admin ? "/admin" : "/dashboard"} />
+          <Logo size="md" href={admin ? "/admin" : "/dashboard"} />
         )}
       </div>
 
       {!collapsed && (
-        <div className="mx-4 mb-1 mt-2 flex items-center gap-2 rounded-xl bg-brand-50 px-3 py-2 text-[11px] font-bold uppercase tracking-[0.14em] text-brand-700 ring-1 ring-inset ring-brand-100">
+        <div className="mx-4 mb-1 mt-4 flex items-center gap-2 rounded-xl bg-brand-50 px-3 py-2 text-[11px] font-bold uppercase tracking-[0.14em] text-brand-700 ring-1 ring-inset ring-brand-100">
           {admin ? <ShieldCheck className="h-3.5 w-3.5" /> : <Sparkles className="h-3.5 w-3.5" />}
           {admin ? "Admin console" : "Student portal"}
         </div>
@@ -378,7 +400,7 @@ export function Shell({ children, admin = false }: { children: ReactNode; admin?
       <div className="bg-portal flex min-h-screen items-center justify-center">
         <div className="flex flex-col items-center gap-4">
           <span className="animate-pulse">
-            <Logo className="h-11" />
+            <Logo size="lg" />
           </span>
           <p className="text-sm font-semibold text-slate-500">Loading Orynez Learn…</p>
         </div>
@@ -418,7 +440,7 @@ export function Shell({ children, admin = false }: { children: ReactNode; admin?
                 <button
                   onClick={() => setMobileOpen(false)}
                   aria-label="Close menu"
-                  className="absolute right-3 top-5 z-10 rounded-xl p-2 text-slate-500 transition hover:bg-slate-100"
+                  className="absolute right-3 top-3.5 z-10 rounded-xl p-2 text-slate-500 transition hover:bg-slate-100"
                 >
                   <X className="h-5 w-5" />
                 </button>
@@ -432,7 +454,7 @@ export function Shell({ children, admin = false }: { children: ReactNode; admin?
         </AnimatePresence>
 
         <div className="min-w-0 flex-1">
-          <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-line bg-white/85 px-4 backdrop-blur-xl md:px-8">
+          <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-line bg-white/85 px-4 shadow-[0_1px_12px_-6px_rgba(15,23,42,0.12)] backdrop-blur-xl md:px-8">
             <button
               className="rounded-xl p-2 transition hover:bg-slate-100 lg:hidden"
               onClick={() => setMobileOpen(true)}

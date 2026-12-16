@@ -6,7 +6,7 @@ import {
 } from "lucide-react";
 import { api, fmtDate } from "@/lib/api";
 import { IMAGES } from "@/lib/images";
-import { Shell, PageHeader } from "@/components/layout";
+import { Shell, PageHeader, BrandLockup } from "@/components/layout";
 import {
   Button, ButtonLink, EmptyState, ErrorState, FadeIn, Skeleton,
   Stagger, StaggerItem,
@@ -43,15 +43,7 @@ export function CertificateCard({ cert }: { cert: Certificate }) {
 
           <div className="relative">
             <div className="flex justify-center">
-              <span className="inline-flex rounded-2xl bg-gradient-to-br from-brand-500 via-brand-600 to-brand-800 px-4 py-2 shadow-[0_10px_28px_-12px_rgba(59,20,120,0.65)]">
-                <Image
-                  src="/brand_assets/orynez-learn-logo.png"
-                  alt="Orynez Learn"
-                  width={220}
-                  height={70}
-                  className="h-12 w-auto sm:h-14"
-                />
-              </span>
+              <BrandLockup size="lg" />
             </div>
 
             <p className="gradient-text-light mt-5 text-[11px] font-extrabold uppercase tracking-[0.34em] sm:text-xs">
