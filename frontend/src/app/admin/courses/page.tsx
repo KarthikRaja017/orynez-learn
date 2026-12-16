@@ -7,16 +7,21 @@ import {
 } from "lucide-react";
 import { api } from "@/lib/api";
 import { courseImage } from "@/lib/images";
-import { Shell, PageHeader } from "@/components/layout";
+import { Shell } from "@/components/layout";
 import { useToast } from "@/components/toast";
 import {
   Badge, Button, ButtonLink, Card, ConfirmDialog, EmptyState, ErrorState,
   FadeIn, SearchInput, Select, SkeletonCards, Stagger, StaggerItem,
 } from "@/components/ui";
-import { EmptyCoursesArt, EmptySearchArt } from "@/components/illustrations";
+import { CoursesArt, EmptySearchArt, Float } from "@/components/illustrations";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
+const GRADS = ["bg-violet-gradient","bg-blue-gradient","bg-teal-gradient","bg-green-gradient","bg-orange-gradient","bg-pink-gradient","bg-rainbow-gradient"];
+const hashOf = (seed: unknown) => { let h=0; const s=String(seed??""); for(let i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))>>>0; return h; };
+const gradFor = (seed: unknown) => GRADS[hashOf(seed)%GRADS.length];
+const BADGE_TONES = ["violet","blue","teal","green","orange","pink"] as const;
+const badgeFor = (seed: unknown) => BADGE_TONES[hashOf(seed)%BADGE_TONES.length];
 const statusTone = (s: string) =>
   s === "Published" ? "green" as const : s === "Archived" ? "slate" as const : "amber" as const;
 
@@ -103,15 +108,28 @@ export default function AdminCourses() {
 
   return (
     <Shell admin>
-      <PageHeader
-        eyebrow="Content"
-        title="Courses"
-        subtitle="Create, publish and manage all courses."
-        actions={<ButtonLink href="/admin/courses/new"><Plus className="h-4 w-4" /> New course</ButtonLink>}
-      />
+      <FadeIn>
+        <div className="relative mb-7 overflow-hidden rounded-3xl bg-rainbow-soft p-6 ring-1 ring-inset ring-brand-100 shadow-card md:p-7">
+          <div className="bg-dotgrid pointer-events-none absolute inset-0 opacity-50" aria-hidden />
+          <div className="relative flex flex-wrap items-center justify-between gap-4">
+            <div className="min-w-0 flex-1 basis-64">
+              <p className="gradient-text text-[11px] font-extrabold uppercase tracking-[0.16em]">Content</p>
+              <h1 className="mt-1 font-display text-[28px] font-extrabold leading-tight text-slate-900 md:text-[34px]">Courses</h1>
+              <p className="mt-1.5 max-w-xl text-[15px] leading-relaxed text-slate-600">Create, publish and manage all courses.</p>
+              <div className="mt-3.5 flex flex-wrap gap-2">
+                <Badge tone="violet" dot>{courses.length} total</Badge>
+                <Badge tone="teal" dot>{courses.filter((c) => c.status === "Published").length} published</Badge>
+                <Badge tone="orange" dot>{courses.filter((c) => c.status === "Draft").length} drafts</Badge>
+              </div>
+            </div>
+            <Float className="hidden shrink-0 sm:block"><CoursesArt className="w-40 lg:w-48" /></Float>
+            <ButtonLink href="/admin/courses/new"><Plus className="h-4 w-4" /> New course</ButtonLink>
+          </div>
+        </div>
+      </FadeIn>
 
       <FadeIn>
-        <Card className="mb-6 flex flex-wrap items-center gap-3 p-4">
+        <Card className="mb-6 flex flex-wrap items-center gap-3 border-t-4 !border-t-fuchsia-400 p-4">
           <SearchInput value={q} onChange={setQ} placeholder="Search courses…" className="w-full sm:w-80" />
           <div className="w-full sm:w-52">
             <Select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Filter by status">
@@ -134,14 +152,14 @@ export default function AdminCourses() {
       ) : courses.length === 0 ? (
         filtering ? (
           <EmptyState
-            illustration={<EmptySearchArt className="w-full" />}
+            illustration={<Float slow><EmptySearchArt className="w-full" /></Float>}
             title="No courses match your filters"
             body="Try a different search term, or clear the status filter to see every course."
             action={<Button variant="secondary" onClick={() => { setQ(""); setStatus(""); }}>Clear filters</Button>}
           />
         ) : (
           <EmptyState
-            illustration={<EmptyCoursesArt className="w-full" />}
+            illustration={<Float><CoursesArt className="w-full" /></Float>}
             title="No courses yet"
             body="Create your first course to start teaching — add chapters and episodes in the builder."
             action={<ButtonLink href="/admin/courses/new"><Plus className="h-4 w-4" /> New course</ButtonLink>}
@@ -151,19 +169,20 @@ export default function AdminCourses() {
         <Stagger className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {courses.map((c: any) => (
             <StaggerItem key={c.id} className="min-w-0">
-              <Card className="card-hover flex h-full flex-col overflow-hidden">
-                <div className="relative">
+              <Card className="card-hover group flex h-full flex-col overflow-hidden">
+                <div className={`h-1.5 w-full shrink-0 ${gradFor(`${c.id}-${c.title}`)}`} aria-hidden />
+                <div className="relative overflow-hidden">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={c.thumbnail_url || courseImage(c.id)} alt=""
                     onError={(e) => { e.currentTarget.src = courseImage(c.id); }}
-                    className="h-44 w-full object-cover" />
+                    className="h-44 w-full object-cover transition duration-500 group-hover:scale-105" />
                   <div className="absolute inset-0 bg-gradient-to-t from-ink-950/45 via-transparent to-transparent" />
                   <span className="absolute left-3 top-3">
                     <Badge tone={statusTone(c.status)} dot>{c.status}</Badge>
                   </span>
                   {c.category_name && (
                     <span className="absolute bottom-3 left-3">
-                      <Badge tone="dark">{c.category_name}</Badge>
+                      <Badge tone={badgeFor(c.category_name)}>{c.category_name}</Badge>
                     </span>
                   )}
                 </div>
@@ -173,21 +192,21 @@ export default function AdminCourses() {
                     {c.category_name || "Uncategorised"} · {c.instructor_name || "Instructor TBA"}
                   </p>
                   <div className="mt-4 grid grid-cols-3 gap-2 text-center">
-                    <div className="rounded-xl bg-paper px-2 py-2.5 ring-1 ring-inset ring-line">
+                    <div className="rounded-xl bg-violet-50 px-2 py-2.5 ring-1 ring-inset ring-violet-100 transition group-hover:-translate-y-0.5">
                       <p className="flex items-center justify-center gap-1 font-display text-base font-extrabold text-slate-900">
-                        <Layers className="h-3.5 w-3.5 text-brand-500" />{c.chapter_count}
+                        <Layers className="h-3.5 w-3.5 text-violet-600" />{c.chapter_count}
                       </p>
                       <p className="text-[11px] font-bold uppercase tracking-wide text-slate-400">Chapters</p>
                     </div>
-                    <div className="rounded-xl bg-paper px-2 py-2.5 ring-1 ring-inset ring-line">
+                    <div className="rounded-xl bg-sky-50 px-2 py-2.5 ring-1 ring-inset ring-sky-100 transition group-hover:-translate-y-0.5">
                       <p className="flex items-center justify-center gap-1 font-display text-base font-extrabold text-slate-900">
-                        <PlayCircle className="h-3.5 w-3.5 text-brand-500" />{c.episode_count}
+                        <PlayCircle className="h-3.5 w-3.5 text-sky-600" />{c.episode_count}
                       </p>
                       <p className="text-[11px] font-bold uppercase tracking-wide text-slate-400">Episodes</p>
                     </div>
-                    <div className="rounded-xl bg-paper px-2 py-2.5 ring-1 ring-inset ring-line">
+                    <div className="rounded-xl bg-teal-50 px-2 py-2.5 ring-1 ring-inset ring-teal-100 transition group-hover:-translate-y-0.5">
                       <p className="flex items-center justify-center gap-1 font-display text-base font-extrabold text-slate-900">
-                        <Users className="h-3.5 w-3.5 text-brand-500" />{c.enrollment_count}
+                        <Users className="h-3.5 w-3.5 text-teal-600" />{c.enrollment_count}
                       </p>
                       <p className="text-[11px] font-bold uppercase tracking-wide text-slate-400">Enrolled</p>
                     </div>

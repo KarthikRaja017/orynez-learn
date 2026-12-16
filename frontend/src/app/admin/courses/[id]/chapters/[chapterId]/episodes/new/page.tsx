@@ -9,8 +9,16 @@ import {
   Badge, Breadcrumbs, Card, ErrorState, FadeIn, FormActions, FormSection,
   Input, Skeleton, Switch, Textarea,
 } from "@/components/ui";
+import { CoursesArt, Float } from "@/components/illustrations";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
+const GRADS = ["bg-violet-gradient","bg-blue-gradient","bg-teal-gradient","bg-green-gradient","bg-orange-gradient","bg-pink-gradient","bg-rainbow-gradient"];
+const SOFTS = ["bg-violet-50 ring-violet-100","bg-sky-50 ring-sky-100","bg-teal-50 ring-teal-100","bg-emerald-50 ring-emerald-100","bg-orange-50 ring-orange-100","bg-pink-50 ring-pink-100"];
+const HOVERS = ["hover:!bg-violet-50/70","hover:!bg-sky-50/70","hover:!bg-teal-50/70","hover:!bg-emerald-50/70","hover:!bg-orange-50/70","hover:!bg-pink-50/70"];
+const hashOf = (seed: unknown) => { let h=0; const s=String(seed??""); for(let i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))>>>0; return h; };
+const gradFor = (seed: unknown) => GRADS[hashOf(seed)%GRADS.length];
+const softFor = (seed: unknown) => SOFTS[hashOf(seed)%SOFTS.length];
+
 
 export default function AddEpisodePage() {
   const { id, chapterId } = useParams<{ id: string; chapterId: string }>();
@@ -86,6 +94,7 @@ export default function AddEpisodePage() {
         eyebrow="Course builder"
         title="Add episode"
         subtitle={chapter ? `A new video episode in "${chapter.title}".` : "A new video episode."}
+        actions={<Float className="hidden md:block"><CoursesArt className="w-32" /></Float>}
       />
       {error ? (
         <ErrorState message={error} onRetry={load} />
@@ -97,7 +106,7 @@ export default function AddEpisodePage() {
         <FadeIn>
           <form onSubmit={submit} noValidate className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
             <div className="min-w-0 space-y-6">
-              <FormSection title="Episode details" description="What students see in the episode list and player.">
+              <div className="rounded-[26px] bg-blue-gradient p-[1.5px] shadow-card"><FormSection title="Episode details" description="What students see in the episode list and player.">
                 <Input label="Episode title" required value={form.title}
                   onChange={(e) => { setForm({ ...form, title: e.target.value }); setErrors({ ...errors, title: "" }); }}
                   error={errors.title || undefined}
@@ -114,9 +123,9 @@ export default function AddEpisodePage() {
                     onChange={(e) => setForm({ ...form, duration_seconds: e.target.value })}
                     hint={durationSec > 0 ? `Shown to students as ${fmtDuration(durationSec)}.` : "Shown to students next to the episode."} />
                 </div>
-              </FormSection>
+              </FormSection></div>
 
-              <FormSection title="Video source" description="Episodes stream from Google Drive — paste the file's share link.">
+              <div className="rounded-[26px] bg-teal-gradient p-[1.5px] shadow-card"><FormSection title="Video source" description="Episodes stream from Google Drive — paste the file's share link.">
                 <Input label="Google Drive share link" value={form.drive_url}
                   onChange={(e) => setForm({ ...form, drive_url: e.target.value })}
                   placeholder="https://drive.google.com/file/d/…/view"
@@ -139,9 +148,9 @@ export default function AddEpisodePage() {
                 <Input label="Thumbnail URL (optional)" value={form.thumbnail_url}
                   onChange={(e) => { setForm({ ...form, thumbnail_url: e.target.value }); setThumbBroken(false); }}
                   placeholder="https://…" />
-              </FormSection>
+              </FormSection></div>
 
-              <FormSection title="Access" description="Decide who can watch this episode and when.">
+              <div className="rounded-[26px] bg-pink-gradient p-[1.5px] shadow-card"><FormSection title="Access" description="Decide who can watch this episode and when.">
                 <Switch
                   checked={form.is_preview}
                   onChange={(v) => setForm({ ...form, is_preview: v })}
@@ -154,7 +163,7 @@ export default function AddEpisodePage() {
                   label="Published"
                   description="Visible to students immediately. Turn off to keep it as a hidden draft."
                 />
-              </FormSection>
+              </FormSection></div>
 
               <FormActions
                 onCancel={() => router.push(`/admin/courses/${id}`)}
@@ -164,16 +173,17 @@ export default function AddEpisodePage() {
             </div>
 
             <div className="space-y-4 lg:sticky lg:top-24">
-              <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-slate-400">Episode preview</p>
-              <Card className="overflow-hidden">
-                <div className="relative">
+              <p className="gradient-text text-[11px] font-extrabold uppercase tracking-[0.16em]">Episode preview</p>
+              <Card className="card-hover group overflow-hidden">
+                <div className="h-1.5 w-full bg-rainbow-gradient" aria-hidden />
+                <div className="relative overflow-hidden">
                   {form.thumbnail_url && !thumbBroken ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={form.thumbnail_url} alt="" onError={() => setThumbBroken(true)}
-                      className="h-40 w-full object-cover" />
+                      className="h-40 w-full object-cover transition duration-500 group-hover:scale-105" />
                   ) : (
-                    <div className="flex h-40 w-full items-center justify-center bg-brand-gradient">
-                      <span className="flex h-14 w-14 items-center justify-center rounded-full bg-white/20 text-white ring-1 ring-inset ring-white/30 backdrop-blur">
+                    <div className="bg-rainbow-soft flex h-40 w-full items-center justify-center">
+                      <span className="bg-brand-gradient flex h-14 w-14 animate-float items-center justify-center rounded-full text-white shadow-glow transition group-hover:scale-110">
                         <Play className="h-6 w-6 fill-current" />
                       </span>
                     </div>
@@ -184,8 +194,8 @@ export default function AddEpisodePage() {
                 </div>
                 <div className="p-5">
                   <div className="flex flex-wrap gap-1.5">
-                    {form.is_preview && <Badge tone="blue" dot>Free preview</Badge>}
-                    <Badge tone={form.is_published ? "green" : "slate"} dot>
+                    {form.is_preview && <Badge tone="teal" dot>Free preview</Badge>}
+                    <Badge tone={form.is_published ? "green" : "orange"} dot>
                       {form.is_published ? "Published" : "Unpublished"}
                     </Badge>
                   </div>
@@ -196,10 +206,10 @@ export default function AddEpisodePage() {
                     <p className="mt-1 line-clamp-3 text-sm leading-relaxed text-slate-500">{form.description}</p>
                   )}
                   <p className="mt-3 flex items-center gap-2 text-[13px] font-medium text-slate-500">
-                    <Clock className="h-3.5 w-3.5 text-brand-500" />
+                    <Clock className="h-3.5 w-3.5 text-orange-500" />
                     {durationSec > 0 ? fmtDuration(durationSec) : "Duration not set"}
                     <span aria-hidden>·</span>
-                    <HardDrive className="h-3.5 w-3.5 text-brand-500" />
+                    <HardDrive className="h-3.5 w-3.5 text-teal-600" />
                     {driveFileId ? "Drive linked" : "No Drive link yet"}
                   </p>
                 </div>
@@ -207,14 +217,14 @@ export default function AddEpisodePage() {
 
               <Card className="p-5">
                 <p className="flex items-center gap-2 text-sm font-bold text-slate-800">
-                  <ListVideo className="h-4 w-4 text-brand-500" />
+                  <ListVideo className="h-4 w-4 text-pink-600" />
                   Chapter {chapter.chapter_number}: {chapter.title}
                 </p>
                 {chapter.episodes?.length ? (
                   <ol className="mt-3 space-y-2">
-                    {chapter.episodes.map((ep: any) => (
-                      <li key={ep.id} className="flex items-center gap-2.5 text-sm text-slate-600">
-                        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-xs font-extrabold text-brand-700 ring-1 ring-inset ring-brand-100">
+                    {chapter.episodes.map((ep: any, i: number) => (
+                      <li key={ep.id} className={`flex items-center gap-2.5 rounded-xl px-2 py-1.5 text-sm text-slate-600 transition ${HOVERS[i % HOVERS.length]}`}>
+                        <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-xs font-extrabold text-white ${GRADS[i % GRADS.length]}`}>
                           {ep.episode_number}
                         </span>
                         <span className="min-w-0 flex-1 truncate font-medium">{ep.title}</span>

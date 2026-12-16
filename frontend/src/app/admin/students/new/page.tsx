@@ -11,7 +11,7 @@ import {
   Avatar, Breadcrumbs, Button, ButtonLink, Card, FadeIn, FormActions,
   FormSection, Input, PasswordInput,
 } from "@/components/ui";
-import { SuccessArt } from "@/components/illustrations";
+import { ConfettiBurst, Float, StudentsArt, SuccessArt } from "@/components/illustrations";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -84,13 +84,16 @@ export default function NewStudentPage() {
         eyebrow="People"
         title="New student"
         subtitle="Create a student account. Leave the password blank and a temporary one is generated for you to share."
+        actions={<Float className="hidden md:block"><StudentsArt className="w-32" /></Float>}
       />
 
       {created?.temporary_password ? (
         <FadeIn>
-          <Card className="mx-auto max-w-2xl overflow-hidden">
-            <div className="bg-brand-gradient-soft px-6 pb-2 pt-8 text-center">
-              <SuccessArt className="mx-auto w-52" />
+          <Card className="relative mx-auto max-w-2xl overflow-hidden">
+            <div className="h-1.5 w-full bg-rainbow-gradient" aria-hidden />
+            <ConfettiBurst />
+            <div className="bg-rainbow-soft px-6 pb-2 pt-8 text-center">
+              <Float><SuccessArt className="mx-auto w-52" /></Float>
               <h2 className="mt-2 font-display text-2xl font-extrabold text-slate-900">Student created</h2>
               <p className="mx-auto mt-1.5 max-w-md text-sm leading-relaxed text-slate-500">
                 Share this temporary password with {form.full_name.trim() || "the student"} once, securely.
@@ -106,7 +109,7 @@ export default function NewStudentPage() {
                 </div>
               </div>
               <div className="flex flex-wrap items-center justify-center gap-2.5">
-                <code className="rounded-2xl bg-ink-900 px-5 py-3.5 font-mono text-lg font-bold tracking-wide text-white shadow-lift">
+                <code className="rounded-2xl bg-rainbow-gradient px-5 py-3.5 font-mono text-lg font-bold tracking-wide text-white shadow-lift">
                   {created.temporary_password}
                 </code>
                 <Button variant="secondary" onClick={copyPassword}>
@@ -126,7 +129,7 @@ export default function NewStudentPage() {
         <FadeIn>
           <form onSubmit={submit} noValidate className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
             <div className="min-w-0 space-y-6">
-              <FormSection title="Student details" description="Who this account belongs to.">
+              <div className="rounded-[26px] bg-teal-gradient p-[1.5px] shadow-card"><FormSection title="Student details" description="Who this account belongs to.">
                 <Input label="Full name" required value={form.full_name} onChange={set("full_name")}
                   error={errors.full_name || undefined} placeholder="e.g. Priya Sharma"
                   icon={<User className="h-4 w-4" />} autoComplete="off" />
@@ -140,14 +143,14 @@ export default function NewStudentPage() {
                 </div>
                 <Input label="Username (optional)" value={form.username} onChange={set("username")}
                   placeholder="Leave blank to auto-generate" icon={<AtSign className="h-4 w-4" />} autoComplete="off" />
-              </FormSection>
+              </FormSection></div>
 
-              <FormSection title="Sign-in password" description="Set one yourself, or leave it blank for a generated temporary password.">
+              <div className="rounded-[26px] bg-pink-gradient p-[1.5px] shadow-card"><FormSection title="Sign-in password" description="Set one yourself, or leave it blank for a generated temporary password.">
                 <PasswordInput label="Password (optional)" value={form.password} onChange={set("password")}
                   placeholder="Leave blank to generate a temporary password"
                   hint="Passwords are hashed with bcrypt and never stored in plain text."
                   autoComplete="new-password" />
-              </FormSection>
+              </FormSection></div>
 
               <FormActions
                 onCancel={() => router.push("/admin/students")}
@@ -157,10 +160,12 @@ export default function NewStudentPage() {
             </div>
 
             <div className="space-y-4 lg:sticky lg:top-24">
-              <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-slate-400">Account preview</p>
-              <Card className="p-5">
+              <p className="gradient-text text-[11px] font-extrabold uppercase tracking-[0.16em]">Account preview</p>
+              <Card className="card-hover overflow-hidden">
+                <div className="h-1.5 w-full bg-rainbow-gradient" aria-hidden />
+                <div className="p-5">
                 <div className="flex items-center gap-3.5">
-                  <Avatar name={form.full_name.trim() || "New Student"} size={52} />
+                  <Avatar name={form.full_name.trim() || "New Student"} size={52} className="transition duration-300 hover:scale-110" />
                   <div className="min-w-0">
                     <p className="truncate font-display font-bold text-slate-900">
                       {form.full_name.trim() || "Student name"}
@@ -173,15 +178,16 @@ export default function NewStudentPage() {
                 </div>
                 <div className="mt-5 space-y-2.5 border-t border-slate-100 pt-4 text-sm text-slate-600">
                   <p className="flex items-start gap-2.5">
-                    <KeyRound className="mt-0.5 h-4 w-4 shrink-0 text-brand-500" />
+                    <KeyRound className="mt-0.5 h-4 w-4 shrink-0 text-pink-600" />
                     {form.password
                       ? "Signs in with the password you set above."
                       : "A temporary password will be generated and shown once, right here."}
                   </p>
                   <p className="flex items-start gap-2.5">
-                    <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-brand-500" />
+                    <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-teal-600" />
                     After creating the account, enroll the student in a course so they can start learning.
                   </p>
+                </div>
                 </div>
               </Card>
             </div>

@@ -7,12 +7,19 @@ import {
 import { api, fmtDate } from "@/lib/api";
 import { Shell } from "@/components/layout";
 import {
-  Avatar, Badge, Breadcrumbs, ButtonLink, Card, EmptyState, ErrorState,
+  Avatar, Badge, Breadcrumbs, ButtonLink, Card, CountUp, EmptyState, ErrorState,
   FadeIn, ProgressBar, Skeleton, Stagger, StaggerItem, StatCard,
 } from "@/components/ui";
-import { EmptyChartArt, EmptyCoursesArt, OrbitDecor } from "@/components/illustrations";
+import { CoursesArt, Float, ReportsArt, StudentsArt } from "@/components/illustrations";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
+const GRADS = ["bg-violet-gradient","bg-blue-gradient","bg-teal-gradient","bg-green-gradient","bg-orange-gradient","bg-pink-gradient","bg-rainbow-gradient"];
+const HOVERS = ["hover:!bg-violet-50/70","hover:!bg-sky-50/70","hover:!bg-teal-50/70","hover:!bg-emerald-50/70","hover:!bg-orange-50/70","hover:!bg-pink-50/70"];
+const hashOf = (seed: unknown) => { let h=0; const s=String(seed??""); for(let i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))>>>0; return h; };
+const gradFor = (seed: unknown) => GRADS[hashOf(seed)%GRADS.length];
+const BADGE_TONES = ["violet","blue","teal","green","orange","pink"] as const;
+const badgeFor = (seed: unknown) => BADGE_TONES[hashOf(seed)%BADGE_TONES.length];
+
 
 export default function StudentDetail() {
   const { id } = useParams<{ id: string }>();
@@ -63,10 +70,10 @@ export default function StudentDetail() {
 
       {/* Profile header */}
       <FadeIn>
-        <div className="relative overflow-hidden rounded-3xl bg-brand-gradient text-white shadow-glow">
-          <OrbitDecor className="pointer-events-none absolute -right-8 -top-12 hidden h-56 w-80 opacity-70 md:block" />
+        <div className="relative overflow-hidden rounded-3xl bg-rainbow-gradient text-white shadow-glow">
+          <div className="bg-dotgrid pointer-events-none absolute inset-0 opacity-30" aria-hidden />
           <div className="relative flex flex-wrap items-center gap-5 p-6 md:p-8">
-            <Avatar name={s.full_name} size={84} className="!ring-4 !ring-white/30" />
+            <Avatar name={s.full_name} size={84} className="!ring-4 !ring-white/40 transition duration-300 hover:scale-105" />
             <div className="min-w-0 flex-1 basis-64">
               <div className="flex flex-wrap items-center gap-2.5">
                 <h1 className="font-display text-3xl font-extrabold leading-tight">{s.full_name}</h1>
@@ -85,6 +92,7 @@ export default function StudentDetail() {
                 </span>
               </div>
             </div>
+            <Float className="hidden shrink-0 lg:block"><StudentsArt className="w-44 rounded-3xl bg-white/90 p-2 shadow-lift" /></Float>
             <ButtonLink href="/admin/enrollments/new" variant="light">
               <UserPlus className="h-4 w-4" /> Enroll in a course
             </ButtonLink>
@@ -105,7 +113,7 @@ export default function StudentDetail() {
             accent="emerald" icon={<PlayCircle className="h-5 w-5" />} />
         </StaggerItem>
         <StaggerItem>
-          <StatCard label="Average progress" value={`${avgProgress}%`}
+          <StatCard label="Average progress" value={<><CountUp value={avgProgress} />%</>}
             sub={enrollments.length ? "across enrolled courses" : "no enrollments yet"}
             accent="amber" icon={<Award className="h-5 w-5" />} />
         </StaggerItem>
@@ -114,10 +122,10 @@ export default function StudentDetail() {
       <div className="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
         {/* Enrolled courses */}
         <FadeIn delay={0.05}>
-          <h2 className="mb-4 font-display text-xl font-extrabold text-slate-900">Enrolled courses</h2>
+          <h2 className="mb-4 flex items-center gap-2.5 font-display text-xl font-extrabold text-slate-900"><span className="rounded-xl bg-violet-gradient p-2 text-white"><BookOpen className="h-4 w-4" /></span>Enrolled courses</h2>
           {enrollments.length === 0 ? (
             <EmptyState
-              illustration={<EmptyCoursesArt className="w-full" />}
+              illustration={<Float><CoursesArt className="w-full" /></Float>}
               title="No enrollments"
               body="Assign a course from the Enrollments page so this student can start learning."
               action={<ButtonLink href="/admin/enrollments/new"><Plus className="h-4 w-4" /> New enrollment</ButtonLink>}
@@ -126,7 +134,9 @@ export default function StudentDetail() {
             <Stagger className="space-y-4">
               {enrollments.map((e: any) => (
                 <StaggerItem key={e.id}>
-                  <Card className="card-hover p-5">
+                  <Card className="card-hover overflow-hidden">
+                    <div className={`h-1.5 w-full ${gradFor(e.course_title)}`} aria-hidden />
+                    <div className="p-5">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="min-w-0">
                         <p className="font-display font-bold text-slate-900">{e.course_title}</p>
@@ -135,10 +145,10 @@ export default function StudentDetail() {
                         </p>
                       </div>
                       <div className="flex items-center gap-2.5">
-                        <Badge tone={e.status === "active" ? "green" : e.status === "completed" ? "violet" : "slate"} dot>
+                        <Badge tone={e.status === "active" ? "green" : e.status === "completed" ? "pink" : "orange"} dot>
                           {e.status}
                         </Badge>
-                        <span className="font-display text-lg font-extrabold text-brand-600">
+                        <span className="gradient-text font-display text-lg font-extrabold">
                           {Math.round(e.progress_percent)}%
                         </span>
                       </div>
@@ -147,6 +157,7 @@ export default function StudentDetail() {
                     <p className="mt-2 text-[13px] font-medium text-slate-500">
                       {e.completed_episodes}/{e.total_episodes} episodes completed
                     </p>
+                    </div>
                   </Card>
                 </StaggerItem>
               ))}
@@ -156,19 +167,19 @@ export default function StudentDetail() {
 
         {/* Activity timeline */}
         <FadeIn delay={0.1}>
-          <h2 className="mb-4 font-display text-xl font-extrabold text-slate-900">Recent activity</h2>
+          <h2 className="mb-4 flex items-center gap-2.5 font-display text-xl font-extrabold text-slate-900"><span className="rounded-xl bg-pink-gradient p-2 text-white"><Clock className="h-4 w-4" /></span>Recent activity</h2>
           {activity.length === 0 ? (
             <EmptyState
-              illustration={<EmptyChartArt className="w-full" />}
+              illustration={<Float slow><ReportsArt className="w-full" /></Float>}
               title="No activity yet"
               body="Episode completions and other learning activity will appear here."
             />
           ) : (
             <Card className="p-6">
               <ol className="relative space-y-5 border-l-2 border-brand-100 pl-6">
-                {activity.map((a: any) => (
+                {activity.map((a: any, i: number) => (
                   <li key={a.id} className="relative">
-                    <span className="absolute -left-[31px] top-1 h-2.5 w-2.5 rounded-full bg-brand-gradient ring-4 ring-brand-50" />
+                    <span className={`absolute -left-[31px] top-1 h-2.5 w-2.5 rounded-full ring-4 ring-white ${GRADS[i % GRADS.length]}`} />
                     <p className="text-sm font-bold capitalize text-slate-800">
                       {String(a.activity_type || "Activity").replace(/_/g, " ")}
                     </p>

@@ -10,9 +10,16 @@ import {
   Avatar, Badge, Breadcrumbs, Button, ButtonLink, Card, ErrorState,
   FadeIn, FormActions, FormSection, SearchInput, Skeleton,
 } from "@/components/ui";
-import { EmptyCoursesArt, EmptyStudentsArt } from "@/components/illustrations";
+import { ConfettiBurst, CoursesArt, Float, StudentsArt } from "@/components/illustrations";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
+const GRADS = ["bg-violet-gradient","bg-blue-gradient","bg-teal-gradient","bg-green-gradient","bg-orange-gradient","bg-pink-gradient","bg-rainbow-gradient"];
+const HOVERS = ["hover:!bg-violet-50/70","hover:!bg-sky-50/70","hover:!bg-teal-50/70","hover:!bg-emerald-50/70","hover:!bg-orange-50/70","hover:!bg-pink-50/70"];
+const hashOf = (seed: unknown) => { let h=0; const s=String(seed??""); for(let i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))>>>0; return h; };
+const gradFor = (seed: unknown) => GRADS[hashOf(seed)%GRADS.length];
+const BADGE_TONES = ["violet","blue","teal","green","orange","pink"] as const;
+const badgeFor = (seed: unknown) => BADGE_TONES[hashOf(seed)%BADGE_TONES.length];
+
 
 function PickerList({
   items, selectedId, onSelect, emptyText, render,
@@ -34,15 +41,15 @@ function PickerList({
           <button
             key={item.id} type="button" role="option" aria-selected={selected}
             onClick={() => onSelect(String(item.id))}
-            className={`flex w-full items-center gap-3 rounded-2xl border px-3.5 py-3 text-left transition ${
+            className={`group flex w-full items-center gap-3 rounded-2xl border px-3.5 py-3 text-left transition duration-300 hover:-translate-y-0.5 active:scale-[0.99] ${
               selected
-                ? "border-brand-300 bg-brand-50 ring-2 ring-brand-100"
+                ? "border-fuchsia-300 bg-rainbow-soft shadow-card ring-2 ring-fuchsia-100"
                 : "border-line bg-white hover:border-brand-200 hover:bg-brand-50/40"
             }`}
           >
             {render(item)}
             <span className={`ml-auto flex h-6 w-6 shrink-0 items-center justify-center rounded-full transition ${
-              selected ? "bg-brand-gradient text-white shadow-glow" : "bg-slate-100 text-transparent"
+              selected ? "scale-110 bg-rainbow-gradient text-white shadow-glow" : "bg-slate-100 text-transparent"
             }`}>
               <Check className="h-3.5 w-3.5" />
             </span>
@@ -134,6 +141,7 @@ export default function NewEnrollmentPage() {
         eyebrow="People"
         title="New enrollment"
         subtitle="Pick a student and a course — access starts as soon as you enroll them."
+        actions={<Float className="hidden md:block"><StudentsArt className="w-32" /></Float>}
       />
 
       {error ? (
@@ -145,16 +153,16 @@ export default function NewEnrollmentPage() {
       ) : students.length === 0 || courses.length === 0 ? (
         <div className="grid gap-6 md:grid-cols-2">
           {students.length === 0 && (
-            <div className="rounded-3xl border border-dashed border-slate-300 bg-white/60 px-6 py-10 text-center">
-              <div className="mx-auto w-full max-w-[240px]"><EmptyStudentsArt className="w-full" /></div>
+            <div className="rounded-3xl border border-dashed border-teal-200 bg-rainbow-soft px-6 py-10 text-center">
+              <Float className="mx-auto w-full max-w-[240px]"><StudentsArt className="w-full" /></Float>
               <p className="mt-4 font-display text-lg font-bold text-slate-900">No students to enroll yet</p>
               <p className="mx-auto mt-1 max-w-sm text-sm text-slate-500">Create a student account first, then come back to enroll them.</p>
               <div className="mt-5"><ButtonLink href="/admin/students/new"><UserPlus className="h-4 w-4" /> New student</ButtonLink></div>
             </div>
           )}
           {courses.length === 0 && (
-            <div className="rounded-3xl border border-dashed border-slate-300 bg-white/60 px-6 py-10 text-center">
-              <div className="mx-auto w-full max-w-[240px]"><EmptyCoursesArt className="w-full" /></div>
+            <div className="rounded-3xl border border-dashed border-pink-200 bg-rainbow-soft px-6 py-10 text-center">
+              <Float className="mx-auto w-full max-w-[240px]"><CoursesArt className="w-full" /></Float>
               <p className="mt-4 font-display text-lg font-bold text-slate-900">No courses to enroll in yet</p>
               <p className="mx-auto mt-1 max-w-sm text-sm text-slate-500">Create a course first, then enroll students into it.</p>
               <div className="mt-5"><ButtonLink href="/admin/courses/new"><BookOpen className="h-4 w-4" /> New course</ButtonLink></div>
@@ -169,7 +177,7 @@ export default function NewEnrollmentPage() {
             className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]"
           >
             <div className="min-w-0 space-y-6">
-              <FormSection
+              <div className="rounded-[26px] bg-teal-gradient p-[1.5px] shadow-card"><FormSection
                 title={`1. Choose a student (${students.length})`}
                 description="Search by name, email or username."
               >
@@ -188,14 +196,14 @@ export default function NewEnrollmentPage() {
                         <span className="block truncate text-[13px] text-slate-500">{s.email}</span>
                       </span>
                       {s.active_enrollments !== undefined && (
-                        <Badge tone={s.active_enrollments > 0 ? "violet" : "slate"}>{s.active_enrollments} active</Badge>
+                        <Badge tone={s.active_enrollments > 0 ? badgeFor(s.id) : "slate"}>{s.active_enrollments} active</Badge>
                       )}
                     </>
                   )}
                 />
-              </FormSection>
+              </FormSection></div>
 
-              <FormSection
+              <div className="rounded-[26px] bg-pink-gradient p-[1.5px] shadow-card"><FormSection
                 title={`2. Choose a course (${courses.length})`}
                 description="Search by title, category or instructor."
               >
@@ -211,7 +219,7 @@ export default function NewEnrollmentPage() {
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={c.thumbnail_url || courseImage(c.id)} alt=""
                         onError={(e) => { e.currentTarget.src = courseImage(c.id); }}
-                        className="h-11 w-16 shrink-0 rounded-xl object-cover ring-1 ring-line" />
+                        className="h-11 w-16 shrink-0 rounded-xl object-cover ring-1 ring-line transition duration-500 group-hover:scale-105" />
                       <span className="min-w-0">
                         <span className="block truncate text-sm font-bold text-slate-800">{c.title}</span>
                         <span className="block truncate text-[13px] text-slate-500">
@@ -226,7 +234,7 @@ export default function NewEnrollmentPage() {
                     </>
                   )}
                 />
-              </FormSection>
+              </FormSection></div>
 
               <div className="flex flex-wrap items-center justify-end gap-2.5">
                 <Button type="button" variant="secondary" loading={saving} disabled={!studentId || !courseId}
@@ -243,8 +251,11 @@ export default function NewEnrollmentPage() {
             </div>
 
             <div className="space-y-4 lg:sticky lg:top-24">
-              <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-slate-400">Enrollment summary</p>
-              <Card className="p-5">
+              <p className="gradient-text text-[11px] font-extrabold uppercase tracking-[0.16em]">Enrollment summary</p>
+              <Card className="relative overflow-hidden">
+                <div className="h-1.5 w-full bg-rainbow-gradient" aria-hidden />
+                {enrolledCount > 0 && <ConfettiBurst key={enrolledCount} />}
+                <div className="p-5">
                 {student ? (
                   <div className="flex items-center gap-3">
                     <Avatar name={student.full_name} size={44} />
@@ -258,7 +269,7 @@ export default function NewEnrollmentPage() {
                 )}
                 <div className="my-4 flex items-center gap-3 text-slate-300">
                   <span className="h-px flex-1 bg-line" />
-                  <ArrowRight className="h-4 w-4 text-brand-400" />
+                  <span className="rounded-full bg-rainbow-gradient p-1.5 text-white shadow-glow"><ArrowRight className="h-3.5 w-3.5" /></span>
                   <span className="h-px flex-1 bg-line" />
                 </div>
                 {course ? (
@@ -278,7 +289,7 @@ export default function NewEnrollmentPage() {
                   <p className="text-sm font-medium text-slate-400">No course selected yet</p>
                 )}
                 {student && course && (
-                  <p className="mt-5 rounded-xl bg-brand-50 px-3.5 py-3 text-sm font-medium leading-relaxed text-brand-800 ring-1 ring-inset ring-brand-100">
+                  <p className="mt-5 rounded-xl bg-rainbow-soft px-3.5 py-3 text-sm font-medium leading-relaxed text-slate-700 ring-1 ring-inset ring-brand-100">
                     {student.full_name} will get immediate access to {course.title}.
                   </p>
                 )}
@@ -287,6 +298,7 @@ export default function NewEnrollmentPage() {
                     {enrolledCount} enrollment{enrolledCount === 1 ? "" : "s"} created in this session.
                   </p>
                 )}
+                </div>
               </Card>
             </div>
           </form>

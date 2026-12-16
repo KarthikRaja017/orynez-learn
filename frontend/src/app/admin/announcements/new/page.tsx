@@ -9,7 +9,7 @@ import {
   Badge, Breadcrumbs, Card, ErrorState, FadeIn, FormActions, FormSection,
   Input, Select, Skeleton, Textarea,
 } from "@/components/ui";
-import { AnnouncementArt } from "@/components/illustrations";
+import { AnnouncementArt, Float } from "@/components/illustrations";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -80,6 +80,7 @@ export default function NewAnnouncementPage() {
         eyebrow="Content"
         title="New announcement"
         subtitle="Publishing notifies the relevant students right away."
+        actions={<Float className="hidden md:block"><AnnouncementArt className="w-32" /></Float>}
       />
 
       {error ? (
@@ -92,7 +93,7 @@ export default function NewAnnouncementPage() {
         <FadeIn>
           <form onSubmit={submit} noValidate className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
             <div className="min-w-0 space-y-6">
-              <FormSection title="Announcement" description="Keep it short and clear — students see this in their notifications.">
+              <div className="rounded-[26px] bg-pink-gradient p-[1.5px] shadow-card"><FormSection title="Announcement" description="Keep it short and clear — students see this in their notifications.">
                 <Input label="Title" required value={form.title}
                   onChange={(e) => { setForm({ ...form, title: e.target.value }); setErrors({ ...errors, title: "" }); }}
                   error={errors.title || undefined}
@@ -102,9 +103,9 @@ export default function NewAnnouncementPage() {
                   error={errors.message || undefined}
                   hint={`${form.message.length} characters`}
                   placeholder="Tell students what is happening, when, and what they need to do." />
-              </FormSection>
+              </FormSection></div>
 
-              <FormSection title="Audience" description="Who receives this announcement.">
+              <div className="rounded-[26px] bg-blue-gradient p-[1.5px] shadow-card"><FormSection title="Audience" description="Who receives this announcement.">
                 <div className="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Audience">
                   {[
                     {
@@ -121,15 +122,15 @@ export default function NewAnnouncementPage() {
                       <button
                         key={opt.value} type="button" role="radio" aria-checked={active}
                         onClick={() => setForm({ ...form, scope: opt.value })}
-                        className={`rounded-2xl border p-4 text-left transition ${
+                        className={`group rounded-2xl border p-4 text-left transition duration-300 hover:-translate-y-0.5 active:scale-[0.99] ${
                           active
-                            ? "border-brand-300 bg-brand-50 ring-2 ring-brand-100"
+                            ? "border-fuchsia-300 bg-rainbow-soft shadow-card ring-2 ring-fuchsia-100"
                             : "border-line bg-white hover:border-brand-200 hover:bg-brand-50/40"
                         }`}
                       >
-                        <span className={`inline-flex rounded-xl p-2 ring-1 ring-inset ${
-                          active ? "bg-brand-gradient text-white ring-transparent" : "bg-paper text-slate-500 ring-line"
-                        }`}>
+                        <span className={`inline-flex rounded-xl p-2 text-white shadow-card transition duration-300 group-hover:scale-110 ${
+                          opt.value === "platform" ? "bg-rainbow-gradient" : "bg-blue-gradient"
+                        } ${active ? "" : "opacity-70"}`}>
                           <opt.icon className="h-4.5 w-4.5" />
                         </span>
                         <span className="mt-2.5 block text-sm font-bold text-slate-800">{opt.title}</span>
@@ -146,7 +147,7 @@ export default function NewAnnouncementPage() {
                     {courses.map((c: any) => <option key={c.id} value={c.id}>{c.title}</option>)}
                   </Select>
                 )}
-              </FormSection>
+              </FormSection></div>
 
               <FormActions
                 onCancel={() => router.push("/admin/announcements")}
@@ -157,48 +158,51 @@ export default function NewAnnouncementPage() {
 
             {/* Live student preview */}
             <div className="space-y-4 lg:sticky lg:top-24">
-              <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-slate-400">
+              <p className="gradient-text text-[11px] font-extrabold uppercase tracking-[0.16em]">
                 How students see it
               </p>
-              <div className="overflow-hidden rounded-3xl bg-ink-900 p-5 text-white shadow-pop">
+              <div className="overflow-hidden rounded-3xl bg-rainbow-soft shadow-card ring-1 ring-inset ring-brand-100">
+                <div className="h-1.5 w-full bg-rainbow-gradient" aria-hidden />
+                <div className="p-5">
                 <div className="flex items-center justify-between">
-                  <p className="flex items-center gap-2 text-sm font-bold">
-                    <Bell className="h-4 w-4 text-brand-300" /> Notifications
+                  <p className="flex items-center gap-2 text-sm font-bold text-slate-900">
+                    <span className="rounded-lg bg-orange-gradient p-1.5 text-white shadow-card"><Bell className="h-3.5 w-3.5 animate-pulse-dot rounded-full" /></span> Notifications
                   </p>
-                  <Badge tone="dark">Just now</Badge>
+                  <Badge tone="orange">Just now</Badge>
                 </div>
-                <div className="glass mt-4 rounded-2xl p-4">
+                <div className="mt-4 rounded-2xl bg-white p-4 shadow-card ring-1 ring-inset ring-line transition duration-300 hover:-translate-y-0.5">
                   <div className="flex items-start gap-3">
-                    <span className="shrink-0 rounded-xl bg-brand-gradient p-2.5 text-white shadow-glow">
+                    <span className="shrink-0 rounded-xl bg-rainbow-gradient p-2.5 text-white shadow-glow">
                       <Megaphone className="h-4.5 w-4.5" />
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className="font-display font-bold leading-snug">
+                      <p className="font-display font-bold leading-snug text-slate-900">
                         {form.title.trim() || "Announcement title"}
                       </p>
-                      <p className="mt-1 whitespace-pre-line text-sm leading-relaxed text-slate-300">
+                      <p className="mt-1 whitespace-pre-line text-sm leading-relaxed text-slate-600">
                         {form.message.trim() || "Your announcement message will appear here for students."}
                       </p>
                       <div className="mt-3">
                         {form.scope === "platform" ? (
-                          <Badge tone="dark"><Globe2 className="h-3 w-3" /> Platform-wide</Badge>
+                          <Badge tone="pink"><Globe2 className="h-3 w-3" /> Platform-wide</Badge>
                         ) : (
-                          <Badge tone="dark"><BookOpen className="h-3 w-3" /> {course?.title || "Select a course"}</Badge>
+                          <Badge tone="teal"><BookOpen className="h-3 w-3" /> {course?.title || "Select a course"}</Badge>
                         )}
                       </div>
                     </div>
                   </div>
                 </div>
-                <p className="mt-4 text-[13px] leading-relaxed text-slate-400">
+                <p className="mt-4 text-[13px] leading-relaxed text-slate-500">
                   {form.scope === "platform"
                     ? "Every student on Orynez Learn will be notified."
                     : course
                       ? `Only students enrolled in ${course.title} will be notified.`
                       : "Choose a course to target its enrolled students."}
                 </p>
+                </div>
               </div>
-              <Card className="px-6 py-4">
-                <AnnouncementArt className="mx-auto w-full max-w-[220px]" />
+              <Card className="bg-rainbow-soft px-6 py-4">
+                <Float><AnnouncementArt className="mx-auto w-full max-w-[220px]" /></Float>
               </Card>
             </div>
           </form>

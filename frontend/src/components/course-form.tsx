@@ -6,8 +6,14 @@ import { api } from "@/lib/api";
 import { courseImage } from "@/lib/images";
 import { useToast } from "@/components/toast";
 import {
-  Badge, Card, FormActions, FormSection, Input, Select, Textarea,
+  Badge, Card, FadeIn, FormActions, FormSection, Input, Select, Textarea,
 } from "@/components/ui";
+import { CoursesArt, Float } from "@/components/illustrations";
+
+const GRADS = ["bg-violet-gradient","bg-blue-gradient","bg-teal-gradient","bg-green-gradient","bg-orange-gradient","bg-pink-gradient","bg-rainbow-gradient"];
+const hashOf = (seed: unknown) => { let h=0; const s=String(seed??""); for(let i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))>>>0; return h; };
+const gradFor = (seed: unknown) => GRADS[hashOf(seed)%GRADS.length];
+const CHECK_COLORS = ["text-emerald-500","text-sky-500","text-pink-500","text-orange-500"];
 
 export type CourseFormValues = {
   title: string; subtitle: string; description: string;
@@ -140,8 +146,24 @@ export function CourseForm({
 
   return (
     <form onSubmit={submit} noValidate className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="relative overflow-hidden rounded-3xl bg-rainbow-soft p-5 ring-1 ring-inset ring-brand-100 shadow-card xl:col-span-2 md:p-6">
+        <div className="bg-dotgrid pointer-events-none absolute inset-0 opacity-50" aria-hidden />
+        <div className="relative flex flex-wrap items-center justify-between gap-4">
+          <div className="min-w-0 flex-1 basis-60">
+            <p className="gradient-text text-[11px] font-extrabold uppercase tracking-[0.16em]">{mode === "create" ? "New course" : "Edit course"}</p>
+            <p className="mt-1 font-display text-xl font-extrabold text-slate-900">{form.title.trim() || "Design your next course"}</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <Badge tone={form.status === "Published" ? "green" : form.status === "Archived" ? "slate" : "amber"} dot>{form.status}</Badge>
+              <Badge tone="pink">{form.difficulty}</Badge>
+              <Badge tone="teal">{form.visibility === "public" ? "Public" : form.visibility === "hidden" ? "Hidden" : "Enrolled only"}</Badge>
+              {duration > 0 && <Badge tone="orange">{Math.floor(duration / 60)}h {duration % 60}m</Badge>}
+            </div>
+          </div>
+          <Float className="hidden shrink-0 sm:block"><CoursesArt className="w-36 lg:w-44" /></Float>
+        </div>
+      </div>
       <div className="min-w-0 space-y-6">
-        <FormSection title="Basics" description="How the course is named and introduced to students.">
+        <FadeIn><div className="rounded-[26px] bg-violet-gradient p-[1.5px] shadow-card"><FormSection title="Basics" description="How the course is named and introduced to students.">
           <Input label="Course title" required value={form.title} onChange={set("title")}
             error={errors.title || undefined} placeholder="e.g. Full-Stack Development with React & FastAPI" />
           <Input label="Subtitle" value={form.subtitle} onChange={set("subtitle")}
@@ -166,25 +188,25 @@ export function CourseForm({
               value={form.estimated_duration_minutes} onChange={set("estimated_duration_minutes")}
               hint={duration > 0 ? `≈ ${Math.floor(duration / 60)}h ${duration % 60}m of content` : "Total watch time across all episodes."} />
           </div>
-        </FormSection>
+        </FormSection></div></FadeIn>
 
-        <FormSection title="Media" description="Artwork for the course card and detail page. Leave blank to use an auto image.">
+        <FadeIn delay={0.05}><div className="rounded-[26px] bg-pink-gradient p-[1.5px] shadow-card"><FormSection title="Media" description="Artwork for the course card and detail page. Leave blank to use an auto image.">
           <Input label="Thumbnail URL" value={form.thumbnail_url} onChange={set("thumbnail_url")}
             placeholder="https://… (leave blank for auto image)" />
           <Input label="Banner URL" value={form.banner_url} onChange={set("banner_url")}
             placeholder="https://… (optional wide banner)" />
-        </FormSection>
+        </FormSection></div></FadeIn>
 
-        <FormSection title="Curriculum details" description="One point per line — each line becomes a bullet on the course page.">
+        <FadeIn delay={0.1}><div className="rounded-[26px] bg-teal-gradient p-[1.5px] shadow-card"><FormSection title="Curriculum details" description="One point per line — each line becomes a bullet on the course page.">
           <Textarea label="What students will learn" rows={4} value={form.what_you_will_learn} onChange={set("what_you_will_learn")}
             placeholder={"Build REST APIs with FastAPI\nModel data in PostgreSQL\nDeploy to production"} />
           <Textarea label="Learning objectives" rows={4} value={form.learning_objectives} onChange={set("learning_objectives")}
             placeholder={"Design a normalised schema\nSecure endpoints with JWT"} />
           <Textarea label="Prerequisites" rows={3} value={form.prerequisites} onChange={set("prerequisites")}
             placeholder={"Basic Python\nA laptop with internet access"} />
-        </FormSection>
+        </FormSection></div></FadeIn>
 
-        <FormSection title="Publishing" description="Control whether students can see and open this course.">
+        <FadeIn delay={0.15}><div className="rounded-[26px] bg-orange-gradient p-[1.5px] shadow-card"><FormSection title="Publishing" description="Control whether students can see and open this course.">
           <div className="grid gap-4 sm:grid-cols-2">
             <Select label="Status" value={form.status} onChange={set("status")}
               hint={form.status === "Published" ? "Live for students now." : form.status === "Archived" ? "Retired — hidden from new enrollments." : "Work in progress — not visible to students."}>
@@ -197,7 +219,7 @@ export function CourseForm({
               <option value="hidden">Hidden</option>
             </Select>
           </div>
-        </FormSection>
+        </FormSection></div></FadeIn>
 
         <FormActions
           onCancel={() => router.push(cancelHref)}
@@ -208,13 +230,14 @@ export function CourseForm({
 
       {/* Live preview */}
       <div className="space-y-4 xl:sticky xl:top-24">
-        <p className="flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.16em] text-slate-400">
+        <p className="gradient-text flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.16em]">
           <Eye className="h-3.5 w-3.5" /> Student preview
         </p>
-        <Card className="overflow-hidden">
-          <div className="relative">
+        <Card className="card-hover group overflow-hidden">
+          <div className={`h-1.5 w-full ${gradFor(form.title || "new-course")}`} aria-hidden />
+          <div className="relative overflow-hidden">
             <PreviewImage src={form.banner_url || form.thumbnail_url} fallback={courseImage(form.title || "new-course")}
-              alt="" className="h-44 w-full object-cover" />
+              alt="" className="h-44 w-full object-cover transition duration-500 group-hover:scale-105" />
             <span className="absolute left-3 top-3">
               <Badge tone={form.status === "Published" ? "green" : form.status === "Archived" ? "slate" : "amber"} dot>
                 {form.status}
@@ -227,25 +250,25 @@ export function CourseForm({
           </div>
           <div className="p-5 pt-6">
             <div className="flex flex-wrap gap-1.5">
-              <Badge tone="violet">{form.difficulty}</Badge>
-              <Badge tone="blue">{form.visibility === "public" ? "Public" : form.visibility === "hidden" ? "Hidden" : "Enrolled only"}</Badge>
+              <Badge tone="pink">{form.difficulty}</Badge>
+              <Badge tone="teal">{form.visibility === "public" ? "Public" : form.visibility === "hidden" ? "Hidden" : "Enrolled only"}</Badge>
             </div>
             <h3 className="mt-3 font-display text-lg font-bold leading-snug text-slate-900">
               {form.title.trim() || "Your course title"}
             </h3>
             {form.subtitle.trim() && <p className="mt-1 text-sm leading-relaxed text-slate-500">{form.subtitle}</p>}
             <div className="mt-4 space-y-1.5 text-sm text-slate-500">
-              <p className="flex items-center gap-2"><User className="h-4 w-4 text-brand-500" /> {form.instructor_name.trim() || "Instructor to be announced"}</p>
-              <p className="flex items-center gap-2"><Clock className="h-4 w-4 text-brand-500" /> {duration > 0 ? `${Math.floor(duration / 60)}h ${duration % 60}m estimated` : "Duration not set"}</p>
-              <p className="flex items-center gap-2"><Layers className="h-4 w-4 text-brand-500" /> {cats.find((c) => String(c.id) === String(form.category_id))?.name || "Uncategorised"}</p>
+              <p className="flex items-center gap-2"><User className="h-4 w-4 text-violet-600" /> {form.instructor_name.trim() || "Instructor to be announced"}</p>
+              <p className="flex items-center gap-2"><Clock className="h-4 w-4 text-orange-500" /> {duration > 0 ? `${Math.floor(duration / 60)}h ${duration % 60}m estimated` : "Duration not set"}</p>
+              <p className="flex items-center gap-2"><Layers className="h-4 w-4 text-teal-600" /> {cats.find((c) => String(c.id) === String(form.category_id))?.name || "Uncategorised"}</p>
             </div>
             {learnItems.length > 0 && (
               <div className="mt-4 border-t border-slate-100 pt-4">
                 <p className="text-sm font-bold text-slate-800">What you will learn</p>
                 <ul className="mt-2 space-y-1.5">
-                  {learnItems.map((item) => (
+                  {learnItems.map((item, i) => (
                     <li key={item} className="flex items-start gap-2 text-sm text-slate-600">
-                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" /> {item}
+                      <CheckCircle2 className={`mt-0.5 h-4 w-4 shrink-0 ${CHECK_COLORS[i % CHECK_COLORS.length]}`} /> {item}
                     </li>
                   ))}
                 </ul>
@@ -253,8 +276,8 @@ export function CourseForm({
             )}
           </div>
         </Card>
-        <Card className="flex items-start gap-3 p-4">
-          <span className="rounded-xl bg-brand-50 p-2 text-brand-600 ring-1 ring-inset ring-brand-100">
+        <Card className="flex items-start gap-3 bg-rainbow-soft p-4">
+          <span className="rounded-xl bg-rainbow-gradient p-2 text-white shadow-glow">
             <ImageIcon className="h-4 w-4" />
           </span>
           <p className="text-sm leading-relaxed text-slate-500">

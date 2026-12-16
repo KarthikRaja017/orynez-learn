@@ -11,8 +11,16 @@ import {
   Badge, Breadcrumbs, Button, Card, ErrorState, FadeIn, FormActions,
   FormSection, Input, Select, Skeleton, Textarea,
 } from "@/components/ui";
+import { Float, QuizArt } from "@/components/illustrations";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
+const GRADS = ["bg-violet-gradient","bg-blue-gradient","bg-teal-gradient","bg-green-gradient","bg-orange-gradient","bg-pink-gradient","bg-rainbow-gradient"];
+const HOVERS = ["hover:!bg-violet-50/70","hover:!bg-sky-50/70","hover:!bg-teal-50/70","hover:!bg-emerald-50/70","hover:!bg-orange-50/70","hover:!bg-pink-50/70"];
+const hashOf = (seed: unknown) => { let h=0; const s=String(seed??""); for(let i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))>>>0; return h; };
+const gradFor = (seed: unknown) => GRADS[hashOf(seed)%GRADS.length];
+const BADGE_TONES = ["violet","blue","teal","green","orange","pink"] as const;
+const badgeFor = (seed: unknown) => BADGE_TONES[hashOf(seed)%BADGE_TONES.length];
+
 
 type Option = { option_text: string; is_correct: boolean };
 type Question = { question_text: string; points: string; options: Option[] };
@@ -156,6 +164,7 @@ export default function NewAssessmentPage() {
         eyebrow="Content"
         title="New assessment"
         subtitle="Build an MCQ quiz — mark one correct option per question and set the pass mark."
+        actions={<Float className="hidden md:block"><QuizArt className="w-32" /></Float>}
       />
 
       {error ? (
@@ -168,7 +177,7 @@ export default function NewAssessmentPage() {
         <FadeIn>
           <form onSubmit={submit} noValidate className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
             <div className="min-w-0 space-y-6">
-              <FormSection title="Quiz setup" description="Which course it belongs to and how students attempt it.">
+              <div className="rounded-[26px] bg-orange-gradient p-[1.5px] shadow-card"><FormSection title="Quiz setup" description="Which course it belongs to and how students attempt it.">
                 <Select label="Course" required value={form.course_id}
                   onChange={(e) => { setForm({ ...form, course_id: e.target.value }); setErrors({ ...errors, course_id: "" }); }}
                   error={errors.course_id || undefined}>
@@ -193,12 +202,15 @@ export default function NewAssessmentPage() {
                     onChange={(e) => setForm({ ...form, max_attempts: e.target.value })}
                     hint="Blank = unlimited" />
                 </div>
-              </FormSection>
+              </FormSection></div>
 
               {questions.map((q, qi) => (
-                <Card key={qi} className={`p-6 ${questionErrors[qi] ? "!border-rose-300" : ""}`}>
+                <FadeIn key={qi} delay={Math.min(qi * 0.05, 0.3)}>
+                <Card className={`overflow-hidden ${questionErrors[qi] ? "!border-rose-300" : ""}`}>
+                  <div className={`h-1.5 w-full ${GRADS[qi % GRADS.length]}`} aria-hidden />
+                  <div className="p-6">
                   <div className="flex flex-wrap items-center gap-3">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-brand-gradient font-display text-sm font-extrabold text-white shadow-glow">
+                    <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl font-display text-sm font-extrabold text-white shadow-glow transition hover:scale-110 ${GRADS[qi % GRADS.length]}`}>
                       {qi + 1}
                     </span>
                     <h2 className="font-display text-base font-bold text-slate-900">Question {qi + 1}</h2>
@@ -239,10 +251,10 @@ export default function NewAssessmentPage() {
                     <div className="space-y-2.5">
                       {q.options.map((o, oi) => (
                         <div key={oi}
-                          className={`flex items-center gap-3 rounded-2xl border px-3.5 py-2.5 transition ${
+                          className={`flex items-center gap-3 rounded-2xl border px-3.5 py-2.5 transition duration-300 hover:-translate-y-px ${
                             o.is_correct
-                              ? "border-emerald-300 bg-emerald-50/70 ring-2 ring-emerald-100"
-                              : "border-line bg-white hover:border-brand-200"
+                              ? "border-emerald-300 bg-emerald-50/70 shadow-card ring-2 ring-emerald-100"
+                              : "border-line bg-white hover:border-fuchsia-200 hover:bg-pink-50/40"
                           }`}>
                           <label className="flex shrink-0 cursor-pointer items-center gap-2">
                             <input
@@ -251,7 +263,7 @@ export default function NewAssessmentPage() {
                               aria-label={`Mark option ${oi + 1} of question ${qi + 1} as correct`}
                               className="h-4.5 w-4.5 accent-emerald-600"
                             />
-                            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-paper text-xs font-extrabold text-slate-500 ring-1 ring-inset ring-line">
+                            <span className={`flex h-7 w-7 items-center justify-center rounded-lg text-xs font-extrabold transition ${o.is_correct ? "bg-green-gradient text-white shadow-card" : `${GRADS[(qi + oi) % GRADS.length]} text-white opacity-80`}`}>
                               {String.fromCharCode(65 + oi)}
                             </span>
                           </label>
@@ -285,7 +297,9 @@ export default function NewAssessmentPage() {
                   <Button type="button" variant="ghost" size="sm" className="mt-3" onClick={() => addOption(qi)}>
                     <Plus className="h-3.5 w-3.5" /> Add option
                   </Button>
+                  </div>
                 </Card>
+                </FadeIn>
               ))}
 
               <Button type="button" variant="secondary" className="w-full !py-3.5"
@@ -302,29 +316,29 @@ export default function NewAssessmentPage() {
 
             {/* Sticky summary */}
             <div className="space-y-4 lg:sticky lg:top-24">
-              <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-slate-400">Quiz summary</p>
+              <p className="gradient-text text-[11px] font-extrabold uppercase tracking-[0.16em]">Quiz summary</p>
               <Card className="overflow-hidden">
-                <div className="bg-brand-gradient p-5 text-white">
-                  <span className="inline-flex rounded-2xl bg-white/15 p-2.5 ring-1 ring-inset ring-white/25">
+                <div className="bg-rainbow-soft border-b border-brand-100 p-5">
+                  <span className="bg-brand-gradient inline-flex rounded-2xl p-2.5 text-white shadow-glow">
                     <ClipboardList className="h-5 w-5" />
                   </span>
-                  <p className="mt-3 font-display text-lg font-extrabold leading-snug">
+                  <p className="mt-3 font-display text-lg font-extrabold leading-snug text-slate-900">
                     {form.title.trim() || "Untitled assessment"}
                   </p>
-                  <p className="mt-0.5 truncate text-sm font-medium text-white/80">
+                  <p className="mt-0.5 truncate text-sm font-medium text-slate-600">
                     {course ? course.title : "No course selected"}
                   </p>
                 </div>
                 <div className="space-y-3 p-5 text-sm">
                   <p className="flex items-center justify-between">
                     <span className="inline-flex items-center gap-2 font-medium text-slate-500">
-                      <ListChecks className="h-4 w-4 text-brand-500" /> Questions
+                      <ListChecks className="h-4 w-4 text-violet-600" /> Questions
                     </span>
                     <b className="font-display text-slate-900">{questions.length}</b>
                   </p>
                   <p className="flex items-center justify-between">
                     <span className="inline-flex items-center gap-2 font-medium text-slate-500">
-                      <Target className="h-4 w-4 text-brand-500" /> Total points
+                      <Target className="h-4 w-4 text-pink-600" /> Total points
                     </span>
                     <b className="font-display text-slate-900">{totalPoints}</b>
                   </p>
@@ -344,15 +358,16 @@ export default function NewAssessmentPage() {
                   </p>
                   <div className="flex flex-wrap gap-1.5 border-t border-slate-100 pt-4">
                     {questions.map((q, qi) => (
-                      <Badge key={qi} tone={questionErrors[qi] ? "rose" : q.question_text.trim() ? "green" : "slate"}>
+                      <Badge key={qi} tone={questionErrors[qi] ? "rose" : q.question_text.trim() ? BADGE_TONES[qi % BADGE_TONES.length] : "slate"}>
                         Q{qi + 1} · {Number(q.points) || 0} pt
                       </Badge>
                     ))}
                   </div>
                 </div>
               </Card>
-              <Card className="p-5">
-                <p className="text-sm leading-relaxed text-slate-500">
+              <Card className="bg-rainbow-soft p-5">
+                <Float><QuizArt className="mx-auto mb-2 w-36" /></Float>
+                <p className="text-sm leading-relaxed text-slate-600">
                   Every question needs text, at least two filled options and exactly one correct answer.
                   Students must score at least <b className="text-slate-700">{form.passing_percent || "—"}%</b> to pass.
                 </p>
