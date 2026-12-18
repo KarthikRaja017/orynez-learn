@@ -245,108 +245,40 @@ export default function OrynezLearnPage() {
             <div
               style={{
                 display: 'flex',
-                gap: '10px',
+                gap: '8px',
                 justifyContent: 'center',
                 flexWrap: 'wrap',
-                marginTop: '30px',
+                marginTop: '38px',
               }}>
               {[
                 '10 chapters · 80 lessons',
                 'Quizzes & exercises',
-                'Resume where you stopped',
+                'Resume anytime',
                 'Verified certificate',
               ].map((chip) => (
                 <span
                   key={chip}
                   style={{
-                    padding: '8px 16px',
+                    padding: '7px 14px',
                     borderRadius: '100px',
                     border: '1px solid rgba(192, 132, 252, 0.35)',
                     background: 'rgba(124, 58, 237, 0.12)',
                     color: '#E9D5FF',
-                    fontSize: '13.5px',
+                    fontSize: '13px',
                     fontWeight: 700,
+                    whiteSpace: 'nowrap',
                     letterSpacing: '0.01em',
                   }}>
                   {chip}
                 </span>
               ))}
             </div>
-            <div
-              style={{
-                maxWidth: '760px',
-                margin: '44px auto 0',
-                textAlign: 'left',
-                background: 'linear-gradient(160deg, rgba(46,16,101,0.72) 0%, rgba(17,12,36,0.92) 100%)',
-                border: '1px solid rgba(192, 132, 252, 0.28)',
-                borderRadius: '24px',
-                padding: '26px 28px',
-                boxShadow: '0 30px 70px -24px rgba(76, 29, 149, 0.65)',
-                backdropFilter: 'blur(10px)',
-              }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
-                <div>
-                  <span style={{ fontSize: '11.5px', fontWeight: 800, letterSpacing: '0.14em', color: '#C084FC' }}>
-                    FEATURED COURSE · BEGINNER FRIENDLY
-                  </span>
-                  <h2 style={{ margin: '6px 0 4px', fontSize: '24px', fontWeight: 900, color: '#FFFFFF', lineHeight: 1.2 }}>
-                    Python Programming — Complete Beginner Course
-                  </h2>
-                  <p style={{ margin: 0, fontSize: '14.5px', color: '#A5B4FC' }}>
-                    From installing Python to object-oriented programming.
-                  </p>
-                </div>
-                <span
-                  style={{
-                    padding: '8px 14px',
-                    borderRadius: '100px',
-                    background: 'rgba(52, 211, 153, 0.14)',
-                    border: '1px solid rgba(52, 211, 153, 0.4)',
-                    color: '#6EE7B7',
-                    fontSize: '12.5px',
-                    fontWeight: 800,
-                    whiteSpace: 'nowrap',
-                  }}>
-                  NOW LIVE
-                </span>
-              </div>
-              <div
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-                  gap: '10px 22px',
-                  marginTop: '20px',
-                }}>
-                {[
-                  'Variables, numbers & strings',
-                  'Logic & data structures',
-                  'Loops & functions',
-                  'Object-oriented programming',
-                ].map((item) => (
-                  <span key={item} style={{ display: 'flex', alignItems: 'center', gap: '9px', fontSize: '14.5px', fontWeight: 600, color: '#E2E8F0' }}>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A78BFA" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <polyline points="20 6 9 17 4 12" />
-                    </svg>
-                    {item}
-                  </span>
-                ))}
-              </div>
-              <div style={{ marginTop: '22px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12.5px', fontWeight: 700, color: '#94A3B8', marginBottom: '8px' }}>
-                  <span>Your progress is saved lesson by lesson</span>
-                  <span>80 lessons</span>
-                </div>
-                <div style={{ height: '8px', borderRadius: '100px', background: 'rgba(148, 163, 184, 0.22)', overflow: 'hidden' }}>
-                  <div style={{ width: '38%', height: '100%', borderRadius: '100px', background: 'linear-gradient(90deg, #7C3AED, #C084FC)' }} />
-                </div>
-              </div>
-            </div>
           </div>
         </div>
       </section>
 
       {/* Upcoming Cohorts Notice */}
-      <section className="upcoming-workshop-banner-section" style={{ marginTop: '-30px' }}>
+      <section className="upcoming-workshop-banner-section">
         <div className="container">
           <div className="upcoming-workshop-card">
             <div style={{ display: 'flex', alignItems: 'center', gap: '20px', flexWrap: 'wrap' }}>
@@ -373,6 +305,21 @@ export default function OrynezLearnPage() {
                 <p style={{ fontSize: '14px', color: '#94A3B8', margin: 0 }}>
                   10 chapters, 80 lessons — from installing Python to object-oriented programming, with quizzes and a verified certificate.
                 </p>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 18px', marginTop: '10px' }}>
+                  {[
+                    'Variables, numbers & strings',
+                    'Logic & data structures',
+                    'Loops & functions',
+                    'Object-oriented programming',
+                  ].map((item) => (
+                    <span key={item} style={{ display: 'inline-flex', alignItems: 'center', gap: '7px', fontSize: '13.5px', fontWeight: 600, color: '#E2E8F0' }}>
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#A78BFA" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <polyline points="20 6 9 17 4 12" />
+                      </svg>
+                      {item}
+                    </span>
+                  ))}
+                </div>
               </div>
             </div>
             <div>
