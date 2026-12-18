@@ -1,13 +1,13 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { Award, BadgeCheck, Copy, Check, ExternalLink } from "lucide-react";
-import { api, fmtDate } from "@/lib/api";
+import { Award, BadgeCheck, Copy, Check, ExternalLink, Upload, Trash2, Star, Ban, FileBadge } from "lucide-react";
+import { api, apiUpload, fmtDate } from "@/lib/api";
 import { Shell } from "@/components/layout";
 import { useToast } from "@/components/toast";
 import {
-  Avatar, Badge, Button, Card, CountUp, EmptyState, ErrorState, FadeIn, Pagination,
-  ProgressBar, SearchInput, SkeletonRows, Stagger, StaggerItem, StatCard, TableShell,
+  Avatar, Badge, Button, Card, CountUp, EmptyState, ErrorState, FadeIn, Input, Pagination,
+  ProgressBar, SearchInput, Select, SkeletonRows, Stagger, StaggerItem, StatCard, TableShell,
   tdClass, thClass, trClass,
 } from "@/components/ui";
 import { CertificateArt, EmptyCertArt, EmptySearchArt, Float } from "@/components/illustrations";
@@ -32,6 +32,14 @@ export default function AdminCertificates() {
   const [q, setQ] = useState("");
   const [page, setPage] = useState(1);
   const [copiedId, setCopiedId] = useState("");
+  const [templates, setTemplates] = useState<any[]>([]);
+  const [students, setStudents] = useState<any[]>([]);
+  const [courses, setCourses] = useState<any[]>([]);
+  const [issueForm, setIssueForm] = useState({ student_id: "", course_id: "", template_id: "" });
+  const [issuing, setIssuing] = useState(false);
+  const [tplForm, setTplForm] = useState({ name: "", description: "", placeholders: "", is_default: false });
+  const [tplFile, setTplFile] = useState<File | null>(null);
+  const [uploading, setUploading] = useState(false);
 
   const load = useCallback(() => {
     setLoading(true);
@@ -42,6 +50,94 @@ export default function AdminCertificates() {
       .finally(() => setLoading(false));
   }, []);
   useEffect(() => { load(); }, [load]);
+
+  const loadManage = useCallback(() => {
+    api("/api/admin/certificates/templates")
+      .then((d: any) => setTemplates(Array.isArray(d) ? d : []))
+      .catch(() => setTemplates([]));
+    api("/api/admin/students?per_page=100")
+      .then((d: any) => setStudents(Array.isArray(d) ? d : []))
+      .catch(() => setStudents([]));
+    api("/api/admin/courses?per_page=100")
+      .then((d: any) => setCourses(Array.isArray(d) ? d : []))
+      .catch(() => setCourses([]));
+  }, []);
+  useEffect(() => { loadManage(); }, [loadManage]);
+
+  async function issueCertificate() {
+    if (!issueForm.student_id || !issueForm.course_id) {
+      toast.error("Select student and course", "Choose who receives the certificate and for which course.");
+      return;
+    }
+    setIssuing(true);
+    try {
+      const cert = (await api("/api/admin/certificates/issue", {
+        method: "POST",
+        body: JSON.stringify({
+          student_id: issueForm.student_id,
+          course_id: issueForm.course_id,
+          template_id: issueForm.template_id || null,
+        }),
+      })) as any;
+      toast.success("Certificate issued", `${cert.certificate_id} for ${cert.student_name} — ${cert.course_title}.`);
+      load(); loadManage();
+    } catch (e) {
+      toast.error("Could not issue", e instanceof Error ? e.message : "Please try again.");
+    } finally { setIssuing(false); }
+  }
+
+  async function uploadTemplate() {
+    if (!tplForm.name.trim() || !tplFile) {
+      toast.error("Name and file required", "Give the template a name and choose the design file (PNG, JPEG, WebP or PDF).");
+      return;
+    }
+    setUploading(true);
+    try {
+      const form = new FormData();
+      form.append("name", tplForm.name.trim());
+      form.append("description", tplForm.description.trim());
+      form.append("placeholders", tplForm.placeholders.trim());
+      form.append("is_default", String(tplForm.is_default));
+      form.append("file", tplFile);
+      await apiUpload("/api/admin/certificates/templates", form);
+      toast.success("Template uploaded", "It can now be selected when issuing certificates.");
+      setTplForm({ name: "", description: "", placeholders: "", is_default: false });
+      setTplFile(null);
+      loadManage();
+    } catch (e) {
+      toast.error("Upload failed", e instanceof Error ? e.message : "Please try again.");
+    } finally { setUploading(false); }
+  }
+
+  async function deleteTemplate(id: string) {
+    try {
+      await api(`/api/admin/certificates/templates/${id}`, { method: "DELETE" });
+      toast.success("Template deleted", "");
+      loadManage();
+    } catch (e) {
+      toast.error("Could not delete", e instanceof Error ? e.message : "Please try again.");
+    }
+  }
+
+  async function makeDefault(id: string) {
+    try {
+      await api(`/api/admin/certificates/templates/${id}/default`, { method: "POST" });
+      toast.success("Default template set", "New certificates will use this design.");
+      loadManage();
+    } catch (e) {
+      toast.error("Could not set default", e instanceof Error ? e.message : "Please try again.");
+    }
+  }
+
+  async function revoke(c: any) {
+    try {
+      await api(`/api/admin/certificates/${c.id}/revoke`, { method: "POST" });
+      toast.success("Certificate revoked", `${c.certificate_id} will now fail verification.`);
+      load();
+    } catch (e) {
+      toast.error("Could not revoke", e instanceof Error ? e.message : "Please try again.");
+    }
+  }
 
   async function copyId(certificateId: string) {
     try {
@@ -82,6 +178,102 @@ export default function AdminCertificates() {
         </div>
       </FadeIn>
 
+
+      <FadeIn>
+        <div className="mb-6 grid gap-4 lg:grid-cols-2">
+          <Card className="border-t-4 !border-t-violet-500 p-5">
+            <h2 className="flex items-center gap-2 font-display text-lg font-extrabold text-slate-900">
+              <FileBadge className="h-5 w-5 text-violet-600" /> Issue a certificate
+            </h2>
+            <p className="mt-1 text-sm text-slate-500">
+              Select the student and course. Certificates also issue automatically when a
+              student meets the course completion requirement.
+            </p>
+            <div className="mt-4 grid gap-3">
+              <Select label="Student" value={issueForm.student_id}
+                onChange={(e) => setIssueForm({ ...issueForm, student_id: e.target.value })}>
+                <option value="">Select student…</option>
+                {students.map((st: any) => (
+                  <option key={st.id} value={st.id}>{st.full_name} ({st.email})</option>
+                ))}
+              </Select>
+              <Select label="Course" value={issueForm.course_id}
+                onChange={(e) => setIssueForm({ ...issueForm, course_id: e.target.value })}>
+                <option value="">Select course…</option>
+                {courses.map((c: any) => (
+                  <option key={c.id} value={c.id}>{c.title}</option>
+                ))}
+              </Select>
+              <Select label="Template (optional)" value={issueForm.template_id}
+                onChange={(e) => setIssueForm({ ...issueForm, template_id: e.target.value })}>
+                <option value="">Default template</option>
+                {templates.map((t: any) => (
+                  <option key={t.id} value={t.id}>{t.name}{t.is_default ? " (default)" : ""}</option>
+                ))}
+              </Select>
+              <Button loading={issuing} onClick={issueCertificate}>
+                <Award className="h-4 w-4" /> Issue certificate
+              </Button>
+            </div>
+          </Card>
+
+          <Card className="border-t-4 !border-t-amber-400 p-5">
+            <h2 className="flex items-center gap-2 font-display text-lg font-extrabold text-slate-900">
+              <Upload className="h-5 w-5 text-amber-600" /> Certificate templates
+            </h2>
+            <p className="mt-1 text-sm text-slate-500">
+              Upload your certificate design (PNG, JPEG, WebP or PDF, up to 10 MB).
+              Placeholders: {"{{student_name}}"}, {"{{course_title}}"}, {"{{issued_at}}"}, {"{{certificate_id}}"}.
+            </p>
+            <div className="mt-4 grid gap-3">
+              <Input label="Template name" value={tplForm.name}
+                onChange={(e) => setTplForm({ ...tplForm, name: e.target.value })}
+                placeholder="e.g. Orynez Learn — Completion Certificate" />
+              <Input label="Description (optional)" value={tplForm.description}
+                onChange={(e) => setTplForm({ ...tplForm, description: e.target.value })}
+                placeholder="When should this template be used?" />
+              <label className="grid gap-1.5 text-sm font-semibold text-slate-700">
+                Design file
+                <input type="file" accept="image/png,image/jpeg,image/webp,application/pdf"
+                  onChange={(e) => setTplFile(e.target.files?.[0] ?? null)}
+                  className="rounded-xl border border-line bg-white px-3 py-2.5 text-sm font-medium file:mr-3 file:rounded-lg file:border-0 file:bg-brand-50 file:px-3 file:py-1.5 file:text-sm file:font-bold file:text-brand-700" />
+              </label>
+              <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
+                <input type="checkbox" checked={tplForm.is_default}
+                  onChange={(e) => setTplForm({ ...tplForm, is_default: e.target.checked })}
+                  className="h-4 w-4 accent-violet-600" />
+                Use as default template
+              </label>
+              <Button variant="secondary" loading={uploading} onClick={uploadTemplate}>
+                <Upload className="h-4 w-4" /> Upload template
+              </Button>
+            </div>
+            {templates.length > 0 && (
+              <ul className="mt-4 divide-y divide-line">
+                {templates.map((t: any) => (
+                  <li key={t.id} className="flex flex-wrap items-center gap-2 py-2.5">
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-bold text-slate-800">{t.name}</span>
+                      <span className="block text-xs font-medium text-slate-500">
+                        {t.file_name || t.content_type} · {t.issued_count ?? 0} issued
+                      </span>
+                    </span>
+                    {t.is_default
+                      ? <Badge tone="violet" dot>Default</Badge>
+                      : <Button variant="ghost" onClick={() => makeDefault(t.id)}>
+                          <Star className="h-4 w-4" /> Make default
+                        </Button>}
+                    <Button variant="ghost" onClick={() => deleteTemplate(t.id)} aria-label={`Delete template ${t.name}`}>
+                      <Trash2 className="h-4 w-4 text-rose-500" />
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
+        </div>
+      </FadeIn>
+
       {!loading && !error && rows.length > 0 && (
         <Stagger className="mb-6 grid gap-4 sm:grid-cols-3">
           <StaggerItem className="h-full"><StatCard label="Certificates issued" value={rows.length}
@@ -117,7 +309,7 @@ export default function AdminCertificates() {
         <EmptyState
           illustration={<Float><EmptyCertArt className="w-full" /></Float>}
           title="No certificates issued yet"
-          body="Certificates are issued automatically when a student meets a course's completion requirement."
+          body="Use “Issue a certificate” above to issue one now, or certificates issue automatically when a student meets a course's completion requirement."
         />
       ) : filtered.length === 0 ? (
         <EmptyState
@@ -137,6 +329,7 @@ export default function AdminCertificates() {
                   <th className={thClass()}>Course</th>
                   <th className={thClass()}>Completion</th>
                   <th className={thClass()}>Issued</th>
+                  <th className={thClass()}>Status</th>
                   <th className={`${thClass()} text-right`}>Verify</th>
                 </tr>
               </thead>
@@ -171,11 +364,25 @@ export default function AdminCertificates() {
                       </span>
                     </td>
                     <td className={`${tdClass} font-medium text-slate-500`}>{fmtDate(c.issued_at)}</td>
+                    <td className={tdClass}>
+                      {c.status === "revoked"
+                        ? <Badge tone="pink" dot>Revoked</Badge>
+                        : <Badge tone="teal" dot>Issued</Badge>}
+                      {c.template_name && (
+                        <span className="mt-1 block text-xs font-medium text-slate-500">{c.template_name}</span>
+                      )}
+                    </td>
                     <td className={`${tdClass} text-right`}>
                       <Link href={`/verify/${c.certificate_id}`} target="_blank"
                         className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-bold text-brand-600 transition hover:bg-pink-50 hover:text-pink-700 active:scale-95">
                         <Award className="h-4 w-4" /> Verify <ExternalLink className="h-3.5 w-3.5" />
                       </Link>
+                      {c.status !== "revoked" && (
+                        <button type="button" onClick={() => revoke(c)}
+                          className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-bold text-rose-500 transition hover:bg-rose-50 active:scale-95">
+                          <Ban className="h-4 w-4" /> Revoke
+                        </button>
+                      )}
                     </td>
                   </tr>
                 ))}

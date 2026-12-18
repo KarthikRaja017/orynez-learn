@@ -45,6 +45,18 @@ export async function api(path: string, opts: RequestInit = {}, retry = true): P
   return j.data ?? j;
 }
 
+export async function apiUpload(path: string, form: FormData): Promise<unknown> {
+  const token = getToken();
+  const r = await fetch(`${API}${path}`, {
+    method: "POST",
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+    body: form,
+  });
+  const j = await r.json().catch(() => ({})) as { data?: unknown; detail?: { message?: string } };
+  if (!r.ok) throw new Error(j.detail?.message || `Upload failed (${r.status})`);
+  return j.data ?? j;
+}
+
 export async function apiBlob(path: string): Promise<Blob> {
   const token = getToken();
   const r = await fetch(`${API}${path}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });

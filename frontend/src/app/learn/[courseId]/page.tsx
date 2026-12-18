@@ -61,6 +61,7 @@ type Course = {
   certificate_min_completion_percent: number;
   chapters: Chapter[];
   assessments: Assessment[];
+  viewer?: { is_admin: boolean; admin_preview: boolean };
 };
 
 /* Rotating colorful palette — every tile/chapter/row gets its own hue */
@@ -195,6 +196,17 @@ export default function LearnPage() {
       <Breadcrumbs
         items={[{ label: "My Courses", href: "/my-courses" }, { label: course.title }]}
       />
+      {course.viewer?.admin_preview && (
+        <div className="mb-5 flex flex-wrap items-center gap-3 rounded-2xl bg-amber-50 px-4 py-3 ring-1 ring-inset ring-amber-200">
+          <p className="min-w-0 flex-1 text-sm font-semibold text-amber-900">
+            Admin preview — student view of this course. To add or change Drive videos,
+            use Admin → Courses → this course → Add episode.
+          </p>
+          <ButtonLink href={`/admin/courses/${course.id}`} variant="secondary">
+            Open in Admin
+          </ButtonLink>
+        </div>
+      )}
 
       {/* ---------- Bright pastel hero ---------- */}
       <FadeIn>
