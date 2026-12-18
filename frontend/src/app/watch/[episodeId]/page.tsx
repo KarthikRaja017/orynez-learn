@@ -17,11 +17,21 @@ import {
   ConfettiBurst, Float, LoginArt, NotesArt, SuccessArt, TrophyArt, EmptyNotesArt,
 } from "@/components/illustrations";
 import { useToast } from "@/components/toast";
+import VideoPlayer, { fmtClock, type SaveResult } from "./player";
 
 type Resource = string | { url: string; title?: string };
 type Note = { id: string; content: string; timestamp_seconds?: number | null };
 type BookmarkItem = { id: string; timestamp_seconds?: number | null; note?: string | null };
-type CurriculumItem = { id: string; title: string; is_completed?: boolean };
+type CurriculumItem = {
+  id: string;
+  title: string;
+  is_completed?: boolean;
+  chapter_title?: string;
+  chapter_number?: number;
+  progress_seconds?: number;
+  resume_seconds?: number;
+  percent?: number;
+};
 type Episode = {
   id: string;
   course_id: string;
@@ -29,8 +39,17 @@ type Episode = {
   description?: string | null;
   duration_seconds: number;
   is_preview: boolean;
+  playback_mode?: "stream" | "preview" | null;
+  stream_url?: string | null;
   preview_url?: string | null;
-  progress?: { is_completed?: boolean } | null;
+  playback_token?: string | null;
+  resume_seconds?: number;
+  progress?: {
+    is_completed?: boolean;
+    progress_seconds?: number;
+    percent?: number;
+    resume_seconds?: number;
+  } | null;
   resources?: Resource[];
   notes?: Note[];
   bookmarks?: BookmarkItem[];
@@ -85,6 +104,7 @@ export default function WatchPage() {
   const [certificateId, setCertificateId] = useState("");
   const [busy, setBusy] = useState<"complete" | "note" | "bookmark" | null>(null);
   const [tab, setTab] = useState<"notes" | "resources">("notes");
+  const [playerTime, setPlayerTime] = useState(0);
 
   const load = useCallback(async () => {
     try {
@@ -99,15 +119,24 @@ export default function WatchPage() {
 
   useEffect(() => { load(); }, [load]);
 
-  // Record that the student opened this episode (existing behaviour).
-  useEffect(() => {
-    if (!ep) return;
-    api("/api/student/progress", {
-      method: "POST",
-      body: JSON.stringify({ episode_id: episodeId, position_seconds: 0, duration_seconds: ep.duration_seconds || 0 }),
-    }).catch(() => undefined);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ep?.id]);
+  // NOTE: opening a lesson must never save position 0 — that would wipe
+  // the student's resume point. The player saves the real position while
+  // playing, on pause, and on tab close; it restores it on return.
+  const onPlayerSaved = useCallback(
+    (r: SaveResult) => {
+      if (r.auto_completed) {
+        setCompleted(true);
+        setJustCompleted(true);
+        if (r.certificate) {
+          setCertificateId(r.certificate.certificate_id);
+          toast.success("Course complete!", "Your certificate has been issued — congratulations!");
+        } else {
+          toast.success("Lesson completed", "You watched 90% — marked complete automatically.");
+        }
+      }
+    },
+    [toast]
+  );
 
   async function markComplete() {
     setBusy("complete");
@@ -152,12 +181,13 @@ export default function WatchPage() {
 
   async function addBookmark() {
     setBusy("bookmark");
+    const ts = noteTs ? parseInt(noteTs) : Math.floor(playerTime);
     try {
       await api("/api/student/bookmarks", {
         method: "POST",
-        body: JSON.stringify({ episode_id: episodeId, timestamp_seconds: noteTs ? parseInt(noteTs) : 0 }),
+        body: JSON.stringify({ episode_id: episodeId, timestamp_seconds: ts }),
       });
-      toast.success("Bookmarked", noteTs ? `Saved at ${fmtTimestamp(parseInt(noteTs))}.` : "Saved to your bookmarks.");
+      toast.success("Bookmarked", `Saved at ${fmtTimestamp(ts)}.`);
       load();
     } catch (e) {
       toast.error("Could not bookmark", e instanceof Error ? e.message : "Please try again.");
@@ -218,16 +248,13 @@ export default function WatchPage() {
                 aria-hidden
                 className="bg-rainbow-gradient absolute -inset-2 rounded-[2.5rem] opacity-30 blur-2xl"
               />
-              {ep.preview_url ? (
-                <div className="relative overflow-hidden rounded-2xl bg-slate-950 shadow-pop ring-4 ring-white">
-                  <iframe
-                    src={ep.preview_url}
-                    className="aspect-video w-full"
-                    allow="autoplay; fullscreen"
-                    allowFullScreen
-                    title={ep.title}
-                  />
-                </div>
+              {ep.playback_mode ? (
+                <VideoPlayer
+                  key={ep.id}
+                  ep={ep}
+                  onSaved={onPlayerSaved}
+                  onTimeUpdate={(s) => setPlayerTime((prev) => (Math.abs(prev - s) >= 1 ? s : prev))}
+                />
               ) : (
                 <div className="relative overflow-hidden rounded-2xl border border-line bg-white shadow-card">
                   <div aria-hidden className="bg-rainbow-soft absolute inset-0" />
@@ -251,8 +278,11 @@ export default function WatchPage() {
             </div>
             <p className="mt-4 flex items-start gap-2 px-1 text-xs leading-relaxed text-slate-500">
               <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-500" />
-              Video is streamed from Google Drive. Playback position resume is supported only where the Drive
-              player permits it; your completion, notes and bookmarks are always saved on Orynez Learn.
+              {ep.playback_mode === "stream"
+                ? "Your position is saved automatically as you watch — leave anytime and this lesson will continue exactly where you stopped. Watching 90% marks it complete."
+                : ep.playback_mode === "preview"
+                  ? "This lesson plays in the Google Drive preview player, so the exact position cannot be saved inside it. Your completion, notes and bookmarks are always saved on Orynez Learn — use “Mark as completed” when you finish."
+                  : "Your completion, notes and bookmarks are always saved on Orynez Learn."}
             </p>
           </FadeIn>
 
@@ -418,8 +448,16 @@ export default function WatchPage() {
                   </Button>
                   <Button variant="secondary" loading={busy === "bookmark"} onClick={addBookmark}>
                     <Bookmark className="h-4 w-4 text-pink-600" />
-                    Bookmark{noteTs ? ` at ${fmtTimestamp(parseInt(noteTs) || 0)}` : ""}
+                    Bookmark at {fmtTimestamp(noteTs ? parseInt(noteTs) || 0 : Math.floor(playerTime))}
                   </Button>
+                  {ep.playback_mode === "stream" && (
+                    <Button
+                      variant="ghost"
+                      onClick={() => setNoteTs(String(Math.floor(playerTime)))}
+                    >
+                      <Clock className="h-4 w-4" /> Use current time ({fmtClock(playerTime)})
+                    </Button>
+                  )}
                 </div>
 
                 <div className="mt-7 border-t border-line pt-5">
@@ -557,8 +595,18 @@ export default function WatchPage() {
                   {curriculum.map((c, i) => {
                     const isCurrent = String(c.id) === String(episodeId);
                     const isDone = isCurrent ? completed : !!c.is_completed;
+                    const inProgress = !isDone && (c.resume_seconds ?? 0) >= 5;
+                    const showChapter =
+                      c.chapter_title &&
+                      (i === 0 || curriculum[i - 1].chapter_title !== c.chapter_title);
                     return (
                       <li key={c.id}>
+                        {showChapter && (
+                          <p className="px-3 pb-1 pt-3 text-[11px] font-extrabold uppercase tracking-[0.12em] text-brand-600 first:pt-1">
+                            {c.chapter_number ? `Chapter ${c.chapter_number} · ` : ""}
+                            {c.chapter_title}
+                          </p>
+                        )}
                         <Link
                           href={`/watch/${c.id}`}
                           aria-current={isCurrent ? "page" : undefined}
@@ -579,7 +627,32 @@ export default function WatchPage() {
                           >
                             {isDone && !isCurrent ? <Check className="h-4 w-4" strokeWidth={3} /> : i + 1}
                           </span>
-                          <span className="min-w-0 flex-1 truncate">{c.title}</span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block truncate">{c.title}</span>
+                            {inProgress && (
+                              <span className="mt-1.5 flex items-center gap-2">
+                                <span
+                                  className={`h-1 flex-1 overflow-hidden rounded-full ${
+                                    isCurrent ? "bg-white/30" : "bg-brand-100"
+                                  }`}
+                                >
+                                  <span
+                                    className={`block h-full rounded-full ${
+                                      isCurrent ? "bg-white" : "bg-rainbow-gradient"
+                                    }`}
+                                    style={{ width: `${Math.min(100, c.percent ?? 0)}%` }}
+                                  />
+                                </span>
+                                <span
+                                  className={`shrink-0 text-[11px] font-bold tabular-nums ${
+                                    isCurrent ? "text-white/90" : "text-brand-600"
+                                  }`}
+                                >
+                                  {fmtClock(c.resume_seconds ?? 0)}
+                                </span>
+                              </span>
+                            )}
+                          </span>
                           {isCurrent && (
                             <span className="inline-flex shrink-0 items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wide">
                               <span className="h-1.5 w-1.5 animate-pulse-dot rounded-full bg-white" />
@@ -642,10 +715,10 @@ export default function WatchPage() {
                 onClick={addBookmark}
               >
                 <Bookmark className="h-4 w-4 text-pink-600" />
-                Bookmark this lesson{noteTs ? ` at ${fmtTimestamp(parseInt(noteTs) || 0)}` : ""}
+                Bookmark at {fmtTimestamp(noteTs ? parseInt(noteTs) || 0 : Math.floor(playerTime))}
               </Button>
               <p className="mt-2.5 text-center text-xs text-slate-500">
-                Uses the timestamp from the notes form, or 0:00 if left blank.
+                Uses the timestamp from the notes form, or the current player position.
               </p>
               {completed && !justCompleted && (
                 <p className="mt-4 flex items-center gap-2 rounded-2xl bg-emerald-50 px-3.5 py-3 text-sm font-semibold text-emerald-800 ring-1 ring-inset ring-emerald-200">

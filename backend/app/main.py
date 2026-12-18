@@ -22,6 +22,7 @@ app.add_middleware(CORSMiddleware, allow_origins=[settings.FRONTEND_URL, "http:/
 app.include_router(auth.router)
 app.include_router(admin.router)
 app.include_router(student.router)
+app.include_router(student.drive_router)  # /api/drive/stream/{episode_id}
 app.include_router(public.router)
 
 @app.get("/api/health")

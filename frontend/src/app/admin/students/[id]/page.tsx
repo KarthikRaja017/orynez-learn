@@ -6,8 +6,9 @@ import {
 } from "lucide-react";
 import { api, fmtDate } from "@/lib/api";
 import { Shell } from "@/components/layout";
+import { UserAvatar } from "@/components/avatar";
 import {
-  Avatar, Badge, Breadcrumbs, ButtonLink, Card, CountUp, EmptyState, ErrorState,
+  Badge, Breadcrumbs, ButtonLink, Card, CountUp, EmptyState, ErrorState,
   FadeIn, ProgressBar, Skeleton, Stagger, StaggerItem, StatCard,
 } from "@/components/ui";
 import { CoursesArt, Float, ReportsArt, StudentsArt } from "@/components/illustrations";
@@ -73,7 +74,7 @@ export default function StudentDetail() {
         <div className="relative overflow-hidden rounded-2xl bg-rainbow-gradient text-white shadow-glow">
           <div className="bg-dotgrid pointer-events-none absolute inset-0 opacity-30" aria-hidden />
           <div className="relative flex flex-wrap items-center gap-5 p-5 md:p-6">
-            <Avatar name={s.full_name} size={84} className="!ring-4 !ring-white/40 transition duration-300" />
+            <UserAvatar name={s.full_name} src={s.profile_image_url} size={84} className="!ring-4 !ring-white/40 shadow-lift transition duration-300" />
             <div className="min-w-0 flex-1 basis-64">
               <div className="flex flex-wrap items-center gap-2.5">
                 <h1 className="font-display text-3xl font-extrabold leading-tight">{s.full_name}</h1>

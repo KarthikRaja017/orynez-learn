@@ -8,11 +8,11 @@ import {
   LayoutDashboard, BookOpen, Users, UserPlus, ClipboardList, Award, Megaphone,
   BarChart3, Settings, LogOut, Menu, X, Bookmark, Bell, Search,
   ChevronLeft, ChevronRight, ChevronDown, GraduationCap, ShieldCheck, Sparkles,
-  ArrowUpRight,
+  ArrowUpRight, UserRound,
 } from "lucide-react";
 import { api, getUser, logout, isAdmin } from "@/lib/api";
 import { ORYNEZ_LEARN_LOGO, ORYNEZ_MARK, ORYNEZ_WEBSITE_URL } from "@/lib/brand";
-import { Avatar } from "@/components/ui";
+import { CurrentUser, storeCurrentUser, USER_UPDATED_EVENT, UserAvatar } from "@/components/avatar";
 
 const cx = (...parts: Array<string | false | undefined>) => parts.filter(Boolean).join(" ");
 
@@ -224,13 +224,14 @@ function isActive(pathname: string, href: string) {
 
 /** Sidebar is navigation only — profile, view-switch and logout live in the header menu. */
 function SidebarContent({
-  admin, pathname, collapsed, unread, onNavigate,
+  admin, pathname, collapsed, unread, onNavigate, user,
 }: {
   admin: boolean;
   pathname: string;
   collapsed: boolean;
   unread: number;
   onNavigate?: () => void;
+  user?: CurrentUser | null;
 }) {
   const sections = admin ? ADMIN_SECTIONS : STUDENT_SECTIONS;
   return (
@@ -307,8 +308,33 @@ function SidebarContent({
         ))}
       </nav>
 
+      {user && (
+        <div className="border-t border-line px-3 py-3">
+          <Link
+            href="/profile"
+            onClick={onNavigate}
+            title="My profile"
+            aria-current={pathname === "/profile" ? "page" : undefined}
+            className={cx(
+              "group flex items-center gap-3 rounded-2xl px-2 py-2 transition-colors hover:bg-brand-50",
+              collapsed && "justify-center px-0",
+              pathname === "/profile" && "bg-brand-50 ring-1 ring-inset ring-brand-100",
+            )}
+          >
+            <UserAvatar name={user.full_name} src={user.profile_image_url} size={collapsed ? 36 : 38} />
+            {!collapsed && (
+              <span className="min-w-0 flex-1 leading-tight">
+                <span className="block truncate text-sm font-bold text-slate-900">{user.full_name}</span>
+                <span className="block truncate text-xs font-semibold text-slate-500">
+                  {admin ? "Administrator" : "Student"} · My profile
+                </span>
+              </span>
+            )}
+          </Link>
+        </div>
+      )}
       {!collapsed && (
-        <div className="border-t border-line px-5 py-4">
+        <div className="border-t border-line px-5 py-3.5">
           <p className="text-[11px] leading-relaxed text-slate-400">
             Learn. Grow. Achieve.
             <span className="mt-0.5 block">
@@ -326,7 +352,7 @@ function ProfileMenu({
   admin, user,
 }: {
   admin: boolean;
-  user: { full_name: string; email: string; roles: string[] };
+  user: CurrentUser;
 }) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -378,7 +404,7 @@ function ProfileMenu({
           open ? "bg-brand-50 ring-1 ring-inset ring-brand-100" : "hover:bg-brand-50",
         )}
       >
-        <Avatar name={user.full_name} size={34} />
+        <UserAvatar name={user.full_name} src={user.profile_image_url} size={34} />
         <span className="hidden text-left leading-tight md:block">
           <span className="block max-w-36 truncate text-sm font-bold text-slate-900">{user.full_name}</span>
           <span className="block text-xs font-semibold text-slate-500">{roleLabel}</span>
@@ -401,7 +427,7 @@ function ProfileMenu({
             className="absolute right-0 top-[calc(100%+8px)] z-50 w-72 origin-top-right rounded-2xl border border-line bg-white p-2 shadow-pop"
           >
             <div className="flex items-center gap-3 px-3 py-2.5">
-              <Avatar name={user.full_name} size={40} />
+              <UserAvatar name={user.full_name} src={user.profile_image_url} size={40} />
               <div className="min-w-0 flex-1 leading-tight">
                 <p className="truncate text-sm font-bold text-slate-900">{user.full_name}</p>
                 <p className="truncate text-xs text-slate-500">{user.email}</p>
@@ -411,6 +437,10 @@ function ProfileMenu({
               </div>
             </div>
             <div className="my-1.5 border-t border-line" />
+            <Link href="/profile" role="menuitem" onClick={() => setOpen(false)} className={itemClass}>
+              <UserRound className="h-5 w-5 shrink-0 text-brand-600" />
+              My profile
+            </Link>
             {isAdmin() && (
               <Link
                 href={admin ? "/dashboard" : "/admin"}
@@ -450,7 +480,7 @@ export function Shell({ children, admin = false }: { children: ReactNode; admin?
   const router = useRouter();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [user, setUser] = useState<{ full_name: string; email: string; roles: string[] } | null>(null);
+  const [user, setUser] = useState<CurrentUser | null>(null);
   const [unread, setUnread] = useState(0);
   const [q, setQ] = useState("");
 
@@ -458,7 +488,15 @@ export function Shell({ children, admin = false }: { children: ReactNode; admin?
     const u = getUser();
     if (!u) { router.replace("/login"); return; }
     if (admin && !isAdmin()) { router.replace("/dashboard"); return; }
-    setUser(u);
+    setUser(u as CurrentUser);
+    // Keep the header/sidebar avatar (and name) fresh without a re-login:
+    // sync from /me once, then listen for profile-page updates.
+    api("/api/auth/me")
+      .then((d: unknown) => {
+        const fresh = d as CurrentUser;
+        if (fresh && fresh.full_name) { setUser(fresh); storeCurrentUser(fresh); }
+      })
+      .catch(() => undefined);
     if (!admin) {
       api("/api/student/notifications")
         .then((d: unknown) => {
@@ -470,6 +508,15 @@ export function Shell({ children, admin = false }: { children: ReactNode; admin?
   }, [admin, router]);
 
   useEffect(() => { setMobileOpen(false); }, [pathname]);
+
+  useEffect(() => {
+    function onUserUpdated(e: Event) {
+      const detail = (e as CustomEvent<CurrentUser>).detail;
+      if (detail?.full_name) setUser(detail);
+    }
+    window.addEventListener(USER_UPDATED_EVENT, onUserUpdated);
+    return () => window.removeEventListener(USER_UPDATED_EVENT, onUserUpdated);
+  }, []);
 
   if (!user) {
     return (
@@ -496,7 +543,7 @@ export function Shell({ children, admin = false }: { children: ReactNode; admin?
             collapsed ? "w-[84px]" : "w-[272px]",
           )}
         >
-          <SidebarContent admin={admin} pathname={pathname} collapsed={collapsed} unread={unread} />
+          <SidebarContent admin={admin} pathname={pathname} collapsed={collapsed} unread={unread} user={user} />
         </aside>
 
         {/* Mobile drawer (navigation only) */}
@@ -521,7 +568,7 @@ export function Shell({ children, admin = false }: { children: ReactNode; admin?
                   <X className="h-5 w-5" />
                 </button>
                 <SidebarContent
-                  admin={admin} pathname={pathname} collapsed={false} unread={unread}
+                  admin={admin} pathname={pathname} collapsed={false} unread={unread} user={user}
                   onNavigate={() => setMobileOpen(false)}
                 />
               </motion.aside>

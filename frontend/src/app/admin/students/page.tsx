@@ -6,9 +6,10 @@ import {
 } from "lucide-react";
 import { api, fmtDate } from "@/lib/api";
 import { Shell } from "@/components/layout";
+import { UserAvatar } from "@/components/avatar";
 import { useToast } from "@/components/toast";
 import {
-  Avatar, Badge, Button, ButtonLink, Card, ConfirmDialog, EmptyState,
+  Badge, Button, ButtonLink, Card, ConfirmDialog, EmptyState,
   ErrorState, FadeIn, Pagination, SearchInput, Select, SkeletonRows,
   TableShell, tdClass, thClass, trClass,
 } from "@/components/ui";
@@ -227,7 +228,7 @@ export default function AdminStudents() {
                   <tr key={s.id} className={`${trClass()} ${HOVERS[i % HOVERS.length]}`}>
                     <td className={tdClass}>
                       <Link href={`/admin/students/${s.id}`} className="group flex items-center gap-3">
-                        <Avatar name={s.full_name} size={40} className="transition duration-300" />
+                        <UserAvatar name={s.full_name} src={s.profile_image_url} size={40} className="transition duration-300 group-hover:ring-brand-200" />
                         <span className="min-w-0">
                           <span className="block truncate font-bold text-slate-800">{s.full_name}</span>
                           <span className="block truncate text-xs font-medium text-slate-400">@{s.username}</span>
