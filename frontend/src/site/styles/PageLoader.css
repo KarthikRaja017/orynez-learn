@@ -1,0 +1,83 @@
+/* Original Orynez website PageLoader.css, selectors scoped under .orynez-site; vars renamed --site-*. */
+.orynez-site .page-loader-overlay.light-mode {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: #f7f7f7;
+  backdrop-filter: blur(48px);
+  -webkit-backdrop-filter: blur(48px);
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  pointer-events: auto;
+  transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+              backdrop-filter 0.8s ease,
+              -webkit-backdrop-filter 0.8s ease;
+  will-change: opacity, backdrop-filter;
+}.orynez-site .page-loader-overlay.fade-out-bg {
+  opacity: 0;
+  backdrop-filter: blur(0px);
+  -webkit-backdrop-filter: blur(0px);
+  pointer-events: none;
+}/* Light Fog Ambient Pulsing Glow */
+.orynez-site .loader-light-ambient-glow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 550px;
+  height: 550px;
+  background: radial-gradient(circle, rgba(124, 58, 237, 0.18) 0%, rgba(168, 85, 247, 0.08) 45%, rgba(247, 247, 247, 0) 70%);
+  pointer-events: none;
+  z-index: 1;
+  animation: lightAmbientFog 2.5s ease-in-out infinite alternate;
+}
+
+@keyframes lightAmbientFog {
+  0% {
+    transform: translate(-50%, -50%) scale(0.85);
+    opacity: 0.5;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.15);
+    opacity: 0.95;
+  }
+}/* Morphing Logo Image */
+.orynez-site .morphing-logo-img {
+  z-index: 10;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+  will-change: transform, left, top, width, height, opacity, filter;
+}.orynez-site .morphing-logo-img.is-spinning {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  width: 140px;
+  height: 140px;
+  margin-left: -70px;
+  margin-top: -70px;
+  filter: drop-shadow(0 15px 35px rgba(124, 58, 237, 0.4));
+  animation: logoLightSpin 2.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}.orynez-site .morphing-logo-img.is-animating-to-header {
+  animation: none !important;
+}
+
+@keyframes logoLightSpin {
+  0% {
+    transform: rotate(0deg) scale(1);
+    filter: drop-shadow(0 10px 25px rgba(124, 58, 237, 0.35));
+  }
+  50% {
+    transform: rotate(180deg) scale(1.12);
+    filter: drop-shadow(0 20px 40px rgba(168, 85, 247, 0.55));
+  }
+  100% {
+    transform: rotate(360deg) scale(1);
+    filter: drop-shadow(0 10px 25px rgba(124, 58, 237, 0.35));
+  }
+}

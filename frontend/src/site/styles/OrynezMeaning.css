@@ -1,0 +1,373 @@
+/* Original Orynez website OrynezMeaning.css, selectors scoped under .orynez-site; vars renamed --site-*. */
+/* ==================================================
+   ORYNEZ MEANING BRAND STORY SECTION
+   ================================================== */.orynez-site .orynez-meaning-section {
+  position: relative;
+  background: #050507;
+  color: #F8FAFC;
+  padding: 80px 24px;
+  overflow: hidden;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  padding-bottom: 0px;
+}.orynez-site .meaning-container {
+  position: relative;
+  z-index: 10;
+  max-width: 1240px;
+  margin: 0 auto;
+}/* Background Radial Glow Effects */
+.orynez-site .meaning-bg-glow {
+  position: absolute;
+  width: 600px;
+  height: 600px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 1;
+  filter: blur(120px);
+  opacity: 0.15;
+}.orynez-site .glow-top-left {
+  top: -100px;
+  left: -100px;
+  background: radial-gradient(circle, #7C3AED 0%, transparent 70%);
+}.orynez-site .glow-bottom-right {
+  bottom: -100px;
+  right: -100px;
+  background: radial-gradient(circle, #A855F7 0%, transparent 70%);
+}/* --- SECTION HEADER --- */
+.orynez-site .meaning-header {
+  max-width: 840px;
+  margin: 0 auto 60px auto;
+  text-align: center;
+}.orynez-site .meaning-eyebrow {
+  display: inline-block;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #C084FC;
+  background: rgba(124, 58, 237, 0.12);
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  padding: 6px 16px;
+  border-radius: 100px;
+  margin-bottom: 20px;
+}.orynez-site .meaning-title {
+  font-size: clamp(32px, 4vw, 48px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #FFFFFF;
+  margin-bottom: 20px;
+  line-height: 1.15;
+}.orynez-site .meaning-subtitle {
+  font-size: 18px;
+  line-height: 1.65;
+  color: #94A3B8;
+  max-width: 720px;
+  margin: 0 auto 32px auto;
+}/* Flow Arrow Badge */
+.orynez-site .meaning-flow-pill {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 22px;
+  border-radius: 100px;
+  background: rgba(15, 12, 28, 0.7);
+  border: 1px solid rgba(124, 58, 237, 0.3);
+  backdrop-filter: blur(12px);
+  font-size: 14px;
+  font-weight: 700;
+  color: #E2E8F0;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+}.orynez-site .flow-arrow {
+  color: #A855F7;
+  font-weight: 900;
+  font-size: 16px;
+}.orynez-site .flow-highlight {
+  background: linear-gradient(90deg, #7C3AED, #A855F7);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-weight: 800;
+}/* --- 5 MEANINGS JOURNEY WRAPPER & GRID --- */
+.orynez-site .meaning-journey-wrapper {
+  position: relative;
+  margin-bottom: 90px;
+}/* SVG Flow Line on Desktop */
+.orynez-site .journey-svg-line-container {
+  position: absolute;
+  top: 15px;
+  left: 0;
+  width: 100%;
+  height: 140px;
+  pointer-events: none;
+  z-index: 2;
+  display: block;
+}.orynez-site .journey-svg-line {
+  width: 100%;
+  height: 100%;
+}.orynez-site .meaning-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 20px;
+  position: relative;
+  z-index: 3;
+}/* Stage Cards Styling */
+.orynez-site .meaning-card {
+  position: relative;
+  background: rgba(13, 11, 24, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 20px;
+  padding: 30px 22px;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  display: flex;
+  flex-direction: column;
+}/* Card Rising Offset (Origin to Zenith slope) */
+.orynez-site .meaning-cards-grid .meaning-card:nth-child(1) {
+  transform: translateY(30px);
+}.orynez-site .meaning-cards-grid .meaning-card:nth-child(2) {
+  transform: translateY(20px);
+}.orynez-site .meaning-cards-grid .meaning-card:nth-child(3) {
+  transform: translateY(10px);
+}.orynez-site .meaning-cards-grid .meaning-card:nth-child(4) {
+  transform: translateY(0px);
+}.orynez-site .meaning-cards-grid .meaning-card:nth-child(5) {
+  transform: translateY(-15px);
+}.orynez-site .meaning-card:hover {
+  background: rgba(20, 15, 38, 0.85);
+  border-color: rgba(168, 85, 247, 0.45);
+  box-shadow: 0 14px 40px rgba(124, 58, 237, 0.25);
+}.orynez-site .meaning-cards-grid .meaning-card:nth-child(1):hover {
+  transform: translateY(24px);
+}.orynez-site .meaning-cards-grid .meaning-card:nth-child(2):hover {
+  transform: translateY(14px);
+}.orynez-site .meaning-cards-grid .meaning-card:nth-child(3):hover {
+  transform: translateY(4px);
+}.orynez-site .meaning-cards-grid .meaning-card:nth-child(4):hover {
+  transform: translateY(-6px);
+}.orynez-site .meaning-cards-grid .meaning-card:nth-child(5):hover {
+  transform: translateY(-22px);
+}.orynez-site .card-top-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}.orynez-site .stage-num {
+  font-size: 12px;
+  font-weight: 800;
+  color: #64748B;
+  letter-spacing: 0.1em;
+}.orynez-site .stage-letter-wrap {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(124, 58, 237, 0.2) 0%, rgba(168, 85, 247, 0.1) 100%);
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}.orynez-site .stage-letter {
+  font-size: 24px;
+  font-weight: 900;
+  background: linear-gradient(135deg, #FFFFFF 0%, #C084FC 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}.orynez-site .stage-name {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: #FFFFFF;
+  margin-bottom: 8px;
+}.orynez-site .stage-tagline {
+  font-size: 13px;
+  font-weight: 700;
+  color: #C084FC;
+  margin-bottom: 12px;
+  line-height: 1.4;
+  font-style: italic;
+}.orynez-site .stage-desc {
+  font-size: 13px;
+  line-height: 1.6;
+  color: #94A3B8;
+  margin: 0;
+}/* --- ZENITH HIGHLIGHTED CARD --- */
+.orynez-site .meaning-card-zenith {
+  background: linear-gradient(160deg, rgba(30, 20, 56, 0.85) 0%, rgba(15, 10, 30, 0.95) 100%);
+  border: 1.5px solid rgba(192, 132, 252, 0.6);
+  box-shadow: 0 12px 35px rgba(124, 58, 237, 0.35), 0 0 20px rgba(168, 85, 247, 0.2);
+}.orynez-site .meaning-card-zenith .stage-letter-wrap {
+  background: linear-gradient(135deg, #7C3AED 0%, #A855F7 100%);
+  border-color: #C084FC;
+}.orynez-site .meaning-card-zenith .stage-letter {
+  background: none;
+  -webkit-text-fill-color: initial;
+  color: #FFFFFF;
+}.orynez-site .meaning-card-zenith .stage-name {
+  background: linear-gradient(90deg, #FFFFFF 0%, #E9D5FF 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}.orynez-site .zenith-badge-glow {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px dashed rgba(192, 132, 252, 0.3);
+  text-align: right;
+}.orynez-site .zenith-badge-glow span {
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #FFFFFF;
+  background: linear-gradient(90deg, #7C3AED, #EC4899);
+  padding: 3px 8px;
+  border-radius: 100px;
+  box-shadow: 0 2px 10px rgba(124, 58, 237, 0.4);
+}/* --- STRONG CENTRAL STATEMENT --- */
+.orynez-site .meaning-central-statement {
+  position: relative;
+  background: linear-gradient(180deg, rgba(15, 12, 28, 0.8) 0%, rgba(8, 6, 16, 0.9) 100%);
+  border: 1px solid rgba(124, 58, 237, 0.25);
+  border-radius: 28px;
+  padding: 60px 32px;
+  text-align: center;
+  overflow: hidden;
+  margin-bottom: 80px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+}.orynez-site .central-watermark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  white-space: nowrap;
+  font-size: clamp(24px, 5vw, 60px);
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.025);
+  pointer-events: none;
+  user-select: none;
+}.orynez-site .central-content {
+  position: relative;
+  z-index: 2;
+  max-width: 760px;
+  margin: 0 auto;
+}.orynez-site .central-quote {
+  font-size: clamp(28px, 4.5vw, 46px);
+  font-weight: 800;
+  line-height: 1.25;
+  background: linear-gradient(135deg, #FFFFFF 0%, #DDD6FE 50%, #A855F7 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 14px;
+}.orynez-site .central-subtext {
+  font-size: 18px;
+  font-weight: 600;
+  color: #94A3B8;
+  margin: 0;
+}/* --- ORYNEZ BRAND PILLARS --- */
+.orynez-site .meaning-brand-pillars-wrap {
+  position: relative;
+}.orynez-site .pillars-header {
+  margin-bottom: 40px;
+}.orynez-site .pillars-title {
+  font-size: 32px;
+  font-weight: 800;
+  color: #FFFFFF;
+  margin-bottom: 12px;
+}.orynez-site .pillars-desc {
+  font-size: 16.5px;
+  color: #94A3B8;
+  max-width: 680px;
+  margin: 0 auto;
+  line-height: 1.6;
+}.orynez-site .pillars-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  margin-bottom: 50px;
+}.orynez-site .pillar-card {
+  background: rgba(13, 11, 24, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 20px;
+  padding: 32px 26px;
+  transition: all 0.3s ease;
+  position: relative;
+}.orynez-site .pillar-card:hover {
+  background: rgba(20, 16, 38, 0.85);
+  border-color: rgba(124, 58, 237, 0.4);
+  transform: translateY(-4px);
+  box-shadow: 0 12px 30px rgba(124, 58, 237, 0.2);
+}.orynez-site .pillar-icon-box {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: rgba(124, 58, 237, 0.15);
+  color: #C084FC;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 20px;
+}.orynez-site .pillar-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  color: #7C3AED;
+  background: rgba(124, 58, 237, 0.1);
+  padding: 4px 10px;
+  border-radius: 6px;
+  margin-bottom: 12px;
+}.orynez-site .pillar-card-title {
+  font-size: 18px;
+  font-weight: 800;
+  color: #FFFFFF;
+  margin-bottom: 8px;
+}.orynez-site .pillar-card-desc {
+  font-size: 14px;
+  line-height: 1.6;
+  color: #94A3B8;
+  margin: 0;
+}.orynez-site .closing-statement p {
+  font-size: 20px;
+  font-weight: 700;
+  font-style: italic;
+  color: #C084FC;
+  margin: 0;
+}/* ==================================================
+   RESPONSIVE LAYOUT BREAKPOINTS
+   ================================================== */
+
+
+@media (max-width: 1024px) {.orynez-site .meaning-cards-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }.orynez-site .meaning-cards-grid .meaning-card {
+    transform: none !important;
+  }.orynez-site .journey-svg-line-container {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {.orynez-site .orynez-meaning-section {
+    padding: 80px 16px;
+  }.orynez-site .meaning-cards-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }.orynez-site .meaning-card {
+    padding: 24px 20px;
+  }.orynez-site .pillars-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }.orynez-site .meaning-central-statement {
+    padding: 40px 20px;
+  }.orynez-site .central-watermark {
+    display: none;
+  }.orynez-site .meaning-flow-pill {
+    font-size: 12px;
+    padding: 8px 16px;
+    gap: 6px;
+  }
+}
