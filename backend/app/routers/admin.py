@@ -1,10 +1,12 @@
-import csv, io, secrets, string
+import csv, io, json as _json, os, re, secrets, string, uuid
+from pathlib import Path
 from datetime import date, datetime
-from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, File, Request
-from fastapi.responses import StreamingResponse
+from fastapi import APIRouter, Depends, Form, HTTPException, Query, UploadFile, File, Request
+from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel, EmailStr
 from typing import Optional
-from ..db import conn_ctx, get_conn, public_user, audit, paginate
+from ..db import conn_ctx, get_conn, has_column, has_table, public_user, audit, paginate
+from ..config import settings
 from ..deps import require_admin, require_super_admin, client_ip, progress_math
 from ..security import hash_password, validate_password, temp_password
 from ..drive import extract_drive_file_id, preview_url, download_url
@@ -624,43 +626,315 @@ def delete_assessment(assessment_id: str, user=Depends(require_admin)):
     return {"success": True, "data": {"message": "Assessment deleted"}}
 
 # ---------------- Certificates ----------------
-@router.get("/certificates")
-def list_certificates(page: int = 1, per_page: int = 20, user=Depends(require_admin)):
-    page, per_page, off = paginate(page, per_page)
+# Where certificates are managed (Admin -> Certificates):
+#   * Templates: upload a certificate design (image/PDF) with a name and
+#     placeholders ({{student_name}}, {{course_title}}, {{issued_at}},
+#     {{certificate_id}}). One template can be the default.
+#   * Issue: pick a student + course (+ optional template) and issue.
+#     Automatic issue on course completion still works unchanged.
+#   * Revoke: revoked certificates fail public verification.
+# All endpoints degrade gracefully on a pre-007 database (no templates
+# table / status column): lists come back empty/basic instead of 500ing.
+CERT_TEMPLATE_MAX_BYTES = 10 * 1024 * 1024
+_CERT_TEMPLATE_TYPES = {  # sniffed magic bytes -> (extension, content type)
+    "png": ("png", "image/png"),
+    "jpeg": ("jpg", "image/jpeg"),
+    "webp": ("webp", "image/webp"),
+    "pdf": ("pdf", "application/pdf"),
+}
+_CERT_FILE_RE = re.compile(r"^[0-9a-f]{32}\.(png|jpg|webp|pdf)$")
+CERT_PLACEHOLDERS = ["{{student_name}}", "{{course_title}}",
+                     "{{issued_at}}", "{{certificate_id}}",
+                     "{{completion_percent}}"]
+
+
+def _sniff_template(data: bytes):
+    if data.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "png"
+    if data.startswith(b"\xff\xd8\xff"):
+        return "jpeg"
+    if len(data) >= 12 and data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        return "webp"
+    if data.startswith(b"%PDF-"):
+        return "pdf"
+    return None
+
+
+def _cert_template_dir() -> Path:
+    return Path(os.environ.get("UPLOAD_DIR") or settings.UPLOAD_DIR) / "certificates"
+
+
+def _store_template_file(filename: str, data: bytes, content_type: str) -> str:
+    """Supabase Storage when configured, else local uploads dir (same
+    pattern as avatars; see docs/certificates.md)."""
+    if settings.SUPABASE_URL and settings.SUPABASE_SERVICE_ROLE_KEY:
+        import httpx
+        base = settings.SUPABASE_URL.rstrip("/")
+        try:
+            r = httpx.put(
+                f"{base}/storage/v1/object/{settings.STORAGE_BUCKET}/certificates/{filename}",
+                content=data,
+                headers={"Authorization": f"Bearer {settings.SUPABASE_SERVICE_ROLE_KEY}",
+                         "Content-Type": content_type, "x-upsert": "true"},
+                timeout=30)
+            r.raise_for_status()
+        except httpx.HTTPError:
+            raise HTTPException(status_code=502, detail={
+                "code": "TEMPLATE_STORAGE_FAILED",
+                "message": "Could not store the template file. Please try again."})
+        return f"{base}/storage/v1/object/public/{settings.STORAGE_BUCKET}/certificates/{filename}"
+    folder = _cert_template_dir()
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / filename).write_bytes(data)
+    return f"/api/admin/certificates/templates/files/{filename}"
+
+
+@router.get("/certificates/templates/files/{filename}")
+def serve_template_file(filename: str):
+    """Serve a locally stored template file (students download it from
+    their certificate; the filename is an unguessable UUID)."""
+    if not _CERT_FILE_RE.match(filename):
+        _not_found("Template file not found")
+    path = _cert_template_dir() / filename
+    if not path.is_file():
+        _not_found("Template file not found")
+    media = {"png": "image/png", "jpg": "image/jpeg", "webp": "image/webp",
+             "pdf": "application/pdf"}[filename.rsplit(".", 1)[-1]]
+    return FileResponse(path, media_type=media,
+                        headers={"Cache-Control": "public, max-age=31536000, immutable"})
+
+
+@router.get("/certificates/templates")
+def list_certificate_templates(user=Depends(require_admin)):
     with get_conn() as conn:
+        if not has_table(conn, "certificate_templates"):
+            return {"success": True, "data": []}
         rows = [dict(r) for r in conn.execute(
-            "SELECT * FROM certificates ORDER BY issued_at DESC LIMIT %s OFFSET %s", (per_page, off)).fetchall()]
+            "SELECT t.*, (SELECT COUNT(*) FROM certificates c WHERE c.template_id=t.id) AS issued_count "
+            "FROM certificate_templates t ORDER BY t.is_default DESC, t.created_at DESC").fetchall()]
     return {"success": True, "data": rows}
 
-def issue_certificate_for(conn, student_id, course_id):
-    """Issue if completion meets the course's configured requirement. Returns cert row or None."""
+
+@router.post("/certificates/templates")
+async def upload_certificate_template(
+        name: str = Form(...), description: str = Form(""),
+        placeholders: str = Form(""), is_default: bool = Form(False),
+        file: UploadFile = File(...), user=Depends(require_admin)):
+    """Create a certificate template: name + uploaded design file."""
+    if not name.strip():
+        raise HTTPException(status_code=400, detail={
+            "code": "NAME_REQUIRED", "message": "Give the template a name."})
+    data = await file.read(CERT_TEMPLATE_MAX_BYTES + 1)
+    if not data:
+        raise HTTPException(status_code=400, detail={
+            "code": "TEMPLATE_EMPTY", "message": "The uploaded file is empty."})
+    if len(data) > CERT_TEMPLATE_MAX_BYTES:
+        raise HTTPException(status_code=413, detail={
+            "code": "TEMPLATE_TOO_LARGE",
+            "message": "Template file is too large. Please upload under 10 MB."})
+    kind = _sniff_template(data)
+    if kind is None:
+        raise HTTPException(status_code=400, detail={
+            "code": "TEMPLATE_INVALID_TYPE",
+            "message": "Only PNG, JPEG, WebP or PDF certificate templates are supported."})
+    ext, content_type = _CERT_TEMPLATE_TYPES[kind]
+    filename = f"{uuid.uuid4().hex}.{ext}"
+    url = _store_template_file(filename, data, content_type)
+    ph = [p.strip() for p in placeholders.replace(",", "\n").splitlines() if p.strip()] \
+        or CERT_PLACEHOLDERS
+    with conn_ctx() as conn:
+        if not has_table(conn, "certificate_templates"):
+            raise HTTPException(status_code=503, detail={
+                "code": "SCHEMA_OUTDATED",
+                "message": "Certificate templates table is missing. Run backend/migrations/manual/2026-12-18-sync-schema.sql in the Supabase SQL Editor, then retry."})
+        if is_default:
+            conn.execute("UPDATE certificate_templates SET is_default=FALSE WHERE is_default=TRUE")
+        row = conn.execute(
+            "INSERT INTO certificate_templates (name, description, file_url, file_name, "
+            "content_type, placeholders, is_default, created_by) VALUES (%s,%s,%s,%s,%s,%s,%s,%s) RETURNING *",
+            (name.strip(), description.strip() or None, url, file.filename,
+             content_type, _json.dumps(ph), is_default, user["id"])).fetchone()
+        audit(conn, user["id"], "certificate_template_create", "certificate_template", row["id"])
+    return {"success": True, "data": dict(row)}
+
+
+@router.post("/certificates/templates/{template_id}/default")
+def set_default_template(template_id: str, user=Depends(require_admin)):
+    with conn_ctx() as conn:
+        if not has_table(conn, "certificate_templates"):
+            _not_found("Template not found")
+        conn.execute("UPDATE certificate_templates SET is_default=FALSE WHERE is_default=TRUE")
+        row = conn.execute(
+            "UPDATE certificate_templates SET is_default=TRUE, updated_at=now() WHERE id=%s RETURNING *",
+            (template_id,)).fetchone()
+        if not row:
+            _not_found("Template not found")
+    return {"success": True, "data": dict(row)}
+
+
+@router.delete("/certificates/templates/{template_id}")
+def delete_certificate_template(template_id: str, user=Depends(require_admin)):
+    with conn_ctx() as conn:
+        if not has_table(conn, "certificate_templates"):
+            _not_found("Template not found")
+        row = conn.execute(
+            "DELETE FROM certificate_templates WHERE id=%s RETURNING file_url",
+            (template_id,)).fetchone()
+        if not row:
+            _not_found("Template not found")
+        audit(conn, user["id"], "certificate_template_delete", "certificate_template", template_id)
+    url = row["file_url"] or ""
+    name = url.rsplit("/", 1)[-1]
+    if "/certificates/templates/files/" in url and _CERT_FILE_RE.match(name):
+        try:
+            (_cert_template_dir() / name).unlink(missing_ok=True)
+        except OSError:
+            pass
+    return {"success": True, "data": {"message": "Template deleted"}}
+
+
+@router.get("/certificates")
+def list_certificates(page: int = 1, per_page: int = 100, user=Depends(require_admin)):
+    page, per_page, off = paginate(page, per_page)
+    with get_conn() as conn:
+        if not has_table(conn, "certificates"):
+            return {"success": True, "data": []}
+        if has_table(conn, "certificate_templates") and has_column(conn, "certificates", "template_id"):
+            rows = [dict(r) for r in conn.execute(
+                "SELECT c.*, u.profile_image_url AS student_avatar_url, "
+                "t.name AS template_name, t.file_url AS template_file_url "
+                "FROM certificates c LEFT JOIN users u ON u.id=c.student_id "
+                "LEFT JOIN certificate_templates t ON t.id=c.template_id "
+                "ORDER BY c.issued_at DESC LIMIT %s OFFSET %s",
+                (per_page, off)).fetchall()]
+        else:
+            rows = [dict(r) for r in conn.execute(
+                "SELECT * FROM certificates ORDER BY issued_at DESC LIMIT %s OFFSET %s",
+                (per_page, off)).fetchall()]
+        for r in rows:
+            r.setdefault("status", "issued")
+            r.setdefault("template_name", None)
+            r.setdefault("student_avatar_url", None)
+    return {"success": True, "data": rows}
+
+
+def _default_template_id(conn):
+    if has_table(conn, "certificate_templates"):
+        row = conn.execute(
+            "SELECT id FROM certificate_templates WHERE is_default=TRUE "
+            "ORDER BY created_at DESC LIMIT 1").fetchone()
+        if row:
+            return row["id"]
+    return None
+
+
+def issue_certificate_for(conn, student_id, course_id, template_id=None,
+                          issued_by=None, manual=False):
+    """Issue a certificate. Automatic path (manual=False) requires the
+    course's completion requirement; admin manual issue overrides it and
+    records the student's actual completion percent. Returns cert or None."""
+    if not has_table(conn, "certificates"):
+        return None
     course = conn.execute("SELECT * FROM courses WHERE id=%s", (course_id,)).fetchone()
-    if not course or not course["certificate_enabled"]:
+    if not course:
+        return None
+    if not manual and not course["certificate_enabled"]:
         return None
     pct, done, total = _course_progress(conn, str(course_id), str(student_id))
-    if total == 0 or pct < course["certificate_min_completion_percent"]:
+    if not manual and (total == 0 or pct < course["certificate_min_completion_percent"]):
         return None
-    existing = conn.execute("SELECT * FROM certificates WHERE student_id=%s AND course_id=%s", (student_id, course_id)).fetchone()
-    if existing:
-        return dict(existing)
     student = conn.execute("SELECT full_name FROM users WHERE id=%s", (student_id,)).fetchone()
+    if not student:
+        return None
+    has_tpl = has_column(conn, "certificates", "template_id")
+    if template_id is None and has_tpl:
+        template_id = _default_template_id(conn)
+    existing = conn.execute(
+        "SELECT * FROM certificates WHERE student_id=%s AND course_id=%s",
+        (student_id, course_id)).fetchone()
+    if existing:
+        # Re-issuing a revoked certificate reactivates it.
+        if has_column(conn, "certificates", "status") and existing.get("status") == "revoked":
+            sets = "status='issued', revoked_at=NULL, completion_percent=%s, issued_at=now()"
+            params = [pct]
+            if has_tpl and template_id:
+                sets += ", template_id=%s"; params.append(template_id)
+            row = conn.execute(
+                f"UPDATE certificates SET {sets} WHERE id=%s RETURNING *",
+                (*params, existing["id"])).fetchone()
+            _notify(conn, student_id, "certificate", "Certificate issued",
+                    f"Your certificate for '{course['title']}' is ready.", course_id=course_id)
+            return dict(row)
+        if manual and has_tpl and template_id and str(existing.get("template_id") or "") != str(template_id):
+            row = conn.execute(
+                "UPDATE certificates SET template_id=%s WHERE id=%s RETURNING *",
+                (template_id, existing["id"])).fetchone()
+            return dict(row)
+        return dict(existing)
     cert_id = f"OL-{datetime.now().year}-{secrets.token_hex(3).upper()}"
+    cols = ["certificate_id", "student_id", "course_id", "student_name",
+            "course_title", "completion_percent"]
+    vals = [cert_id, student_id, course_id, student["full_name"], course["title"], pct]
+    if has_tpl:
+        cols.append("template_id"); vals.append(template_id)
+    if has_column(conn, "certificates", "issued_by"):
+        cols.append("issued_by"); vals.append(issued_by)
+    if has_column(conn, "certificates", "status"):
+        cols.append("status"); vals.append("issued")
     row = conn.execute(
-        "INSERT INTO certificates (certificate_id, student_id, course_id, student_name, course_title, completion_percent) "
-        "VALUES (%s,%s,%s,%s,%s,%s) RETURNING *",
-        (cert_id, student_id, course_id, student["full_name"], course["title"], pct)).fetchone()
+        f"INSERT INTO certificates ({', '.join(cols)}) "
+        f"VALUES ({', '.join(['%s'] * len(cols))}) RETURNING *", vals).fetchone()
     _notify(conn, student_id, "certificate", "Certificate issued",
             f"Your certificate for '{course['title']}' is ready.", course_id=course_id)
     return dict(row)
 
+
+class CertificateIssueIn(BaseModel):
+    student_id: str
+    course_id: str
+    template_id: Optional[str] = None
+
+
+@router.post("/certificates/issue")
+def issue_certificate_manual(body: CertificateIssueIn, user=Depends(require_admin)):
+    """Admin manual issue: select student + course (+ template)."""
+    with conn_ctx() as conn:
+        cert = issue_certificate_for(conn, body.student_id, body.course_id,
+                                     template_id=body.template_id,
+                                     issued_by=user["id"], manual=True)
+        if not cert:
+            raise HTTPException(status_code=400, detail={
+                "code": "ISSUE_FAILED",
+                "message": "Student or course not found, or certificates table is missing (run the sync SQL)."})
+        audit(conn, user["id"], "certificate_issue", "certificate", cert["id"],
+              new={"student_id": body.student_id, "course_id": body.course_id})
+    return {"success": True, "data": cert}
+
+
 @router.post("/certificates/issue/{student_id}/{course_id}")
 def issue_certificate(student_id: str, course_id: str, user=Depends(require_admin)):
     with conn_ctx() as conn:
-        cert = issue_certificate_for(conn, student_id, course_id)
+        cert = issue_certificate_for(conn, student_id, course_id, issued_by=user["id"])
         if not cert:
             raise HTTPException(status_code=400, detail={"code": "REQUIREMENTS_NOT_MET",
                                 "message": "Completion requirements for a certificate have not been met yet"})
     return {"success": True, "data": cert}
+
+
+@router.post("/certificates/{certificate_pk}/revoke")
+def revoke_certificate(certificate_pk: str, user=Depends(require_admin)):
+    with conn_ctx() as conn:
+        if not has_table(conn, "certificates") or not has_column(conn, "certificates", "status"):
+            raise HTTPException(status_code=503, detail={
+                "code": "SCHEMA_OUTDATED",
+                "message": "Run backend/migrations/manual/2026-12-18-sync-schema.sql first, then retry."})
+        row = conn.execute(
+            "UPDATE certificates SET status='revoked', revoked_at=now() WHERE id=%s RETURNING *",
+            (certificate_pk,)).fetchone()
+        if not row:
+            _not_found("Certificate not found")
+        audit(conn, user["id"], "certificate_revoke", "certificate", certificate_pk)
+    return {"success": True, "data": dict(row)}
 
 # ---------------- Announcements ----------------
 class AnnouncementIn(BaseModel):

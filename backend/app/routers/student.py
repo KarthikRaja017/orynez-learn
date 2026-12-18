@@ -5,7 +5,7 @@ from fastapi.responses import StreamingResponse
 from fastapi.security import HTTPAuthorizationCredentials
 from pydantic import BaseModel
 from typing import Optional
-from ..db import conn_ctx, get_conn
+from ..db import conn_ctx, get_conn, has_column, has_table
 from ..deps import get_current_user, require_student, require_enrollment, progress_math
 from ..drive import (
     MAX_CHUNK_BYTES, DriveStreamError, cap_range_header, content_type_for,
@@ -83,6 +83,14 @@ def _playback_fields(user, ep):
 def _not_found(msg="Not found"):
     raise HTTPException(status_code=404, detail={"code": "NOT_FOUND", "message": msg})
 
+def _viewer(user):
+    """Who is looking: admins browsing student screens are in preview mode
+    (student-only actions hidden in the UI, no Drive-upload controls)."""
+    roles = user.get("roles") or []
+    admin = bool({"SUPER_ADMIN", "ADMIN"} & set(roles))
+    return {"roles": roles, "is_admin": admin, "admin_preview": admin}
+
+
 def _enrolled_course_ids(conn, student_id):
     return {str(r["course_id"]) for r in conn.execute(
         "SELECT course_id FROM course_enrollments WHERE student_id=%s AND status IN ('active','completed')", (student_id,)).fetchall()}
@@ -119,8 +127,13 @@ def student_dashboard(user=Depends(require_student)):
             (user["id"],)).fetchall()]
         # Continue Watching: started-but-unfinished episodes, latest first.
         continue_watching = []
+        # Pre-006 databases have no progress_seconds column: fall back to
+        # last_position_seconds instead of 500ing (run the sync SQL to fix).
+        pos_expr = ("GREATEST(p.progress_seconds, p.last_position_seconds)"
+                    if has_column(conn, "episode_progress", "progress_seconds")
+                    else "p.last_position_seconds")
         for r in conn.execute(
-            "SELECT p.episode_id, p.course_id, p.progress_seconds, "
+            "SELECT p.episode_id, p.course_id, " + pos_expr + " AS progress_seconds, "
             "p.last_position_seconds, p.duration_seconds AS progress_duration, "
             "p.last_accessed_at, e.title AS episode_title, "
             "e.duration_seconds AS episode_duration, e.thumbnail_url, "
@@ -131,7 +144,7 @@ def student_dashboard(user=Depends(require_student)):
             "JOIN course_enrollments en ON en.course_id=p.course_id "
             "AND en.student_id=p.student_id AND en.status IN ('active','completed') "
             "WHERE p.student_id=%s AND p.is_completed=FALSE "
-            "AND GREATEST(p.progress_seconds, p.last_position_seconds) >= %s "
+            "AND " + pos_expr + " >= %s "
             "ORDER BY p.last_accessed_at DESC LIMIT 8",
             (user["id"], RESUME_MIN_SECONDS)).fetchall():
             d = dict(r)
@@ -214,6 +227,7 @@ def learning_page(course_id: str, user=Depends(require_student)):
             cd["completed_episodes"] = sum(1 for e in eps if e["is_completed"])
             chapters.append(cd)
         data["chapters"] = chapters
+        data["viewer"] = _viewer(user)
         data["assessments"] = [dict(r) for r in conn.execute(
             "SELECT id, title, description, passing_percent, time_limit_minutes, max_attempts FROM assessments "
             "WHERE course_id=%s AND is_published=TRUE ORDER BY created_at", (course_id,)).fetchall()]
@@ -236,11 +250,14 @@ def episode_detail(episode_id: str, user=Depends(require_student)):
         data["resume_seconds"] = data["progress"]["resume_seconds"]
         # curriculum sidebar: prev/next + all episodes in order, with the
         # student's per-episode progress for the playlist
+        pos_expr = ("GREATEST(COALESCE(p.progress_seconds,0), COALESCE(p.last_position_seconds,0))"
+                    if has_column(conn, "episode_progress", "progress_seconds")
+                    else "COALESCE(p.last_position_seconds,0)")
         all_eps = conn.execute(
             "SELECT e.id, e.title, e.episode_number, e.chapter_id, "
             "e.duration_seconds, ch.chapter_number, ch.title AS chapter_title, "
             "COALESCE(p.is_completed, FALSE) AS is_completed, "
-            "GREATEST(COALESCE(p.progress_seconds,0), COALESCE(p.last_position_seconds,0)) AS progress_seconds, "
+            + pos_expr + " AS progress_seconds, "
             "COALESCE(p.duration_seconds, 0) AS progress_duration "
             "FROM course_episodes e "
             "JOIN course_chapters ch ON ch.id=e.chapter_id "
@@ -262,6 +279,7 @@ def episode_detail(episode_id: str, user=Depends(require_student)):
                                       and position >= RESUME_MIN_SECONDS else 0)
             curriculum.append(item)
         data["curriculum"] = curriculum
+        data["viewer"] = _viewer(user)
         data["notes"] = [dict(r) for r in conn.execute(
             "SELECT * FROM episode_notes WHERE student_id=%s AND episode_id=%s ORDER BY created_at DESC", (user["id"], episode_id)).fetchall()]
         data["bookmarks"] = [dict(r) for r in conn.execute(
@@ -308,15 +326,26 @@ def _save_progress(user, body: ProgressIn):
         require_enrollment(user, str(ep["course_id"]))
         if duration <= 0:
             duration = int(ep["duration_seconds"] or 0)
-        row = conn.execute(
-            "INSERT INTO episode_progress (student_id, episode_id, course_id, "
-            "progress_seconds, last_position_seconds, duration_seconds, last_accessed_at) "
-            "VALUES (%s,%s,%s,%s,%s,%s,now()) ON CONFLICT (student_id, episode_id) DO UPDATE SET "
-            "progress_seconds=EXCLUDED.progress_seconds, "
-            "last_position_seconds=EXCLUDED.last_position_seconds, "
-            "duration_seconds=GREATEST(episode_progress.duration_seconds, EXCLUDED.duration_seconds), "
-            "last_accessed_at=now(), updated_at=now() RETURNING *",
-            (user["id"], body.episode_id, ep["course_id"], position, position, duration)).fetchone()
+        if has_column(conn, "episode_progress", "progress_seconds"):
+            row = conn.execute(
+                "INSERT INTO episode_progress (student_id, episode_id, course_id, "
+                "progress_seconds, last_position_seconds, duration_seconds, last_accessed_at) "
+                "VALUES (%s,%s,%s,%s,%s,%s,now()) ON CONFLICT (student_id, episode_id) DO UPDATE SET "
+                "progress_seconds=EXCLUDED.progress_seconds, "
+                "last_position_seconds=EXCLUDED.last_position_seconds, "
+                "duration_seconds=GREATEST(episode_progress.duration_seconds, EXCLUDED.duration_seconds), "
+                "last_accessed_at=now(), updated_at=now() RETURNING *",
+                (user["id"], body.episode_id, ep["course_id"], position, position, duration)).fetchone()
+        else:
+            # Pre-006 database: keep resume working on last_position_seconds.
+            row = conn.execute(
+                "INSERT INTO episode_progress (student_id, episode_id, course_id, "
+                "last_position_seconds, duration_seconds, last_accessed_at) "
+                "VALUES (%s,%s,%s,%s,%s,now()) ON CONFLICT (student_id, episode_id) DO UPDATE SET "
+                "last_position_seconds=EXCLUDED.last_position_seconds, "
+                "duration_seconds=GREATEST(episode_progress.duration_seconds, EXCLUDED.duration_seconds), "
+                "last_accessed_at=now(), updated_at=now() RETURNING *",
+                (user["id"], body.episode_id, ep["course_id"], position, duration)).fetchone()
         payload = _progress_payload(row, ep["duration_seconds"])
         auto_completed = False
         cert = None
@@ -520,7 +549,21 @@ def submit_attempt(assessment_id: str, body: AttemptIn, user=Depends(require_stu
 @router.get("/certificates")
 def my_certificates(user=Depends(require_student)):
     with get_conn() as conn:
-        rows = [dict(r) for r in conn.execute("SELECT * FROM certificates WHERE student_id=%s ORDER BY issued_at DESC", (user["id"],)).fetchall()]
+        if not has_table(conn, "certificates"):
+            return {"success": True, "data": []}
+        if has_table(conn, "certificate_templates") and has_column(conn, "certificates", "template_id"):
+            rows = [dict(r) for r in conn.execute(
+                "SELECT c.*, t.name AS template_name, t.file_url AS template_file_url, "
+                "t.content_type AS template_content_type FROM certificates c "
+                "LEFT JOIN certificate_templates t ON t.id=c.template_id "
+                "WHERE c.student_id=%s ORDER BY c.issued_at DESC", (user["id"],)).fetchall()]
+        else:
+            rows = [dict(r) for r in conn.execute(
+                "SELECT * FROM certificates WHERE student_id=%s ORDER BY issued_at DESC",
+                (user["id"],)).fetchall()]
+        for r in rows:
+            r.setdefault("status", "issued")
+            r.setdefault("template_file_url", None)
     return {"success": True, "data": rows}
 
 @router.post("/certificates/issue/{course_id}")
