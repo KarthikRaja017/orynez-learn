@@ -1,534 +1,496 @@
-/* Original Orynez website Navbar.css, selectors scoped under .orynez-site; vars renamed --site-*. */
+/* Website header — simplified: logo · five links · Login / Let's Talk.
+   Scoped under .orynez-site like the rest of the original website styles. */
+
 .orynez-site .navbar {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
   z-index: 1000;
-  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.3s ease, padding 0.3s ease, box-shadow 0.3s ease;
-  padding: 14px 40px;
+  padding: 14px 0;
   background-color: #f3f1fc;
-  transform: translateY(0);
-}.orynez-site .navbar.nav-hidden {
+  transition:
+    transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.3s ease,
+    padding 0.3s ease,
+    box-shadow 0.3s ease;
+}
+.orynez-site .navbar.nav-hidden {
   transform: translateY(-100%);
   box-shadow: none;
-}/* Transparent Navbar on Dark Hero Pages (e.g., Services page top) */
+}
+/* Inner pages open on a dark hero: header sits transparent over it. */
 .orynez-site .navbar.nav-transparent-dark {
   background-color: transparent;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  border-bottom: none;
-  box-shadow: none;
-}.orynez-site .navbar.nav-transparent-dark .wordmark {
-  color: #FFFFFF;
-}.orynez-site .navbar.nav-transparent-dark .nav-link {
-  color: #CBD5E1;
-}.orynez-site .navbar.nav-transparent-dark .nav-link:hover {
-  color: #FFFFFF;
-  opacity: 1;
-}.orynez-site .navbar.nav-transparent-dark .nav-link.active {
-  color: #FFFFFF;
-  border-bottom: 2px solid #C084FC;
-  opacity: 1;
-}.orynez-site .navbar.nav-transparent-dark .social-icon {
-  color: #CBD5E1;
-}.orynez-site .navbar.nav-transparent-dark .social-icon:hover {
-  color: #FFFFFF;
-  opacity: 1;
-}.orynez-site .navbar.nav-transparent-dark .hamburger span {
-  background-color: #FFFFFF;
-}.orynez-site .wordmark, .orynez-site .nav-link, .orynez-site .social-icon, .orynez-site .hamburger span {
-  transition: color 0.3s ease, background-color 0.3s ease, border-color 0.3s ease, opacity 0.3s ease;
-}.orynez-site .navbar.scrolled {
-  padding: 10px 40px;
-  background-color: rgba(243, 241, 252, 0.95);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.02);
-}.orynez-site .nav-container {
+}
+.orynez-site .navbar.scrolled {
+  padding: 9px 0;
+  background-color: rgba(250, 249, 255, 0.92);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(30, 27, 75, 0.07);
+  box-shadow: 0 6px 24px rgba(30, 27, 75, 0.05);
+}
+
+.orynez-site .nav-container {
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  align-items: center;
-  gap: 48px;
-}.orynez-site .logo-link {
+  gap: 32px;
+}
+
+/* Logo */
+.orynez-site .logo-link {
   text-decoration: none;
-}.orynez-site .logo {
-  display: flex;
+  flex-shrink: 0;
+}
+.orynez-site .logo,
+.orynez-site .sidebar-logo {
+  display: inline-flex;
   align-items: center;
-  gap: 0px;
-}.orynez-site .logomark {
-  width: 80px;
-  height: 80px;
+  gap: 9px;
+}
+.orynez-site .navbar .logomark {
+  width: 38px;
+  height: 38px;
   object-fit: contain;
   display: block;
-  margin-right: -8px;
-  margin-top: -4px;
-}.orynez-site .wordmark {
-  font-size: 28px;
+}
+.orynez-site .navbar .wordmark {
+  font-size: 21px;
   font-weight: 800;
-  color: #000000;
   letter-spacing: -0.03em;
-}/* Desktop Navigation */
+  color: #14102e;
+  transition: color 0.3s ease;
+}
+.orynez-site .navbar.nav-transparent-dark .wordmark {
+  color: #ffffff;
+}
+
+/* Primary links — one quiet row, generous air between items. */
 .orynez-site .nav-links-desktop {
   display: flex;
   align-items: center;
-  gap: 22px;
-}.orynez-site .nav-link {
-  font-size: 15px;
-  font-weight: 600;
-  color: #000000;
-  letter-spacing: 0.01em;
-  transition: all 0.2s ease;
+  gap: 34px;
+}
+.orynez-site .nav-link {
   position: relative;
-  padding-bottom: 3px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 0;
+  font-size: 14.5px;
+  font-weight: 550;
+  letter-spacing: 0.005em;
+  color: #2b2745;
   text-decoration: none;
-}.orynez-site .nav-link:hover {
-  color: #000000;
-  opacity: 0.7;
-}.orynez-site .nav-link.active {
-  font-weight: 700;
-  color: #000000;
-  border-bottom: 2px solid #000000;
-  opacity: 1;
-}.orynez-site .nav-actions {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}.orynez-site .social-links-desktop {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}.orynez-site .social-icon {
-  color: #000000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: opacity 0.2s ease;
-  opacity: 0.9;
-  text-decoration: none;
-}.orynez-site .social-icon:hover {
-  opacity: 0.5;
-}/* Hamburger Menu Toggle */
-.orynez-site .hamburger {
-  display: none;
-  flex-direction: column;
-  justify-content: space-between;
-  width: 24px;
-  height: 18px;
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 0;
-  z-index: 2001;
-}.orynez-site .hamburger span {
-  display: block;
-  width: 100%;
-  height: 2px;
-  background-color: #000000;
-  border-radius: 2px;
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-}.orynez-site .hamburger.open span:nth-child(1) {
-  transform: translateY(8px) rotate(45deg);
-}.orynez-site .hamburger.open span:nth-child(2) {
-  opacity: 0;
-}.orynez-site .hamburger.open span:nth-child(3) {
-  transform: translateY(-8px) rotate(-45deg);
-}/* Mobile Sidebar */
-.orynez-site .nav-sidebar {
-  position: fixed;
-  top: 0;
-  right: -100%;
-  width: 320px;
-  height: 100vh;
-  background-color: #0F172A;
-  z-index: 2000;
-  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-  padding: 24px 28px 40px;
-  box-shadow: -10px 0 30px rgba(0, 0, 0, 0.5);
-  display: flex;
-  flex-direction: column;
-  overflow-y: auto;
-}.orynez-site .nav-sidebar.active {
-  right: 0;
-}.orynez-site .sidebar-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 28px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-}.orynez-site .sidebar-logo {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}.orynez-site .sidebar-logomark {
-  width: 42px;
-  height: 42px;
-  object-fit: contain;
-}.orynez-site .sidebar-wordmark {
-  font-size: 22px;
-  font-weight: 800;
-  color: #FFFFFF;
-  letter-spacing: -0.02em;
-}.orynez-site .sidebar-close-btn {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  color: #FFFFFF;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: all 0.25s ease;
-  flex-shrink: 0;
-}.orynez-site .sidebar-close-btn:hover {
-  background: rgba(255, 255, 255, 0.22);
-  transform: rotate(90deg);
-  border-color: rgba(255, 255, 255, 0.3);
-}.orynez-site .sidebar-overlay {
-  position: fixed;
-  top: 0;
+  white-space: nowrap;
+  transition: color 0.2s ease;
+}
+.orynez-site .nav-link::after {
+  content: '';
+  position: absolute;
   left: 0;
-  width: 100vw;
-  height: 100vh;
-  background-color: rgba(0, 0, 0, 0.4);
-  backdrop-filter: blur(8px);
-  z-index: 1999;
-  opacity: 0;
-  visibility: hidden;
-  transition: all 0.4s ease;
-}.orynez-site .sidebar-overlay.active {
-  opacity: 1;
-  visibility: visible;
-}.orynez-site .sidebar-links {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-}.orynez-site .sidebar-link {
-  font-size: 20px;
+  right: 100%;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: #7c3aed;
+  transition: right 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.orynez-site .nav-link:hover {
+  color: #7c3aed;
+}
+.orynez-site .nav-link:hover::after,
+.orynez-site .nav-link.active::after {
+  right: 0;
+}
+.orynez-site .nav-link.active {
+  color: #14102e;
   font-weight: 700;
-  color: #FFFFFF;
-  letter-spacing: -0.02em;
-  transition: all 0.2s ease;
-}.orynez-site .sidebar-link:hover, .orynez-site .sidebar-link.active {
-  color: #CBD5E1;
-  padding-left: 8px;
-}.orynez-site .sidebar-cta {
-  margin-top: 20px;
-  width: 100%;
-  justify-content: center;
-  background-color: #5800FF !important;
-  color: #FFFFFF !important;
-}/* Responsiveness */
-
-@media (max-width: 992px) {.orynez-site .nav-container {
-    justify-content: space-between;
-    gap: 16px;
-    padding-left: 24px;
-    padding-right: 24px;
-  }.orynez-site .nav-links-desktop, .orynez-site .social-links-desktop {
-    display: none;
-  }.orynez-site .hamburger {
-    display: flex;
-    flex-shrink: 0;
-  }.orynez-site .navbar {
-    padding: 14px 0;
-  }.orynez-site .navbar.scrolled {
-    padding: 10px 0;
-  }.orynez-site .btn-nav-talk {
-    padding: 7px 16px;
-    font-size: 13px;
-    white-space: nowrap;
-    flex-shrink: 0;
-  }
+}
+.orynez-site .navbar.nav-transparent-dark .nav-link {
+  color: #cbd5e1;
+}
+.orynez-site .navbar.nav-transparent-dark .nav-link:hover,
+.orynez-site .navbar.nav-transparent-dark .nav-link.active {
+  color: #ffffff;
+}
+.orynez-site .navbar.nav-transparent-dark .nav-link::after {
+  background: #c084fc;
 }
 
-@media (max-width: 640px) {.orynez-site .btn-nav-talk {
-    display: none;
-  }.orynez-site .nav-container {
-    padding-left: 16px;
-    padding-right: 16px;
-  }.orynez-site .navbar {
-    padding: 12px 0;
-  }
-}
-
-@media (max-width: 480px) {.orynez-site .nav-sidebar {
-    width: 100%;
-  }.orynez-site .wordmark {
-    font-size: 22px;
-  }.orynez-site .logomark {
-    width: 44px;
-    height: 44px;
-    padding-right: 2px;
-  }
-}/* --- DESKTOP DROPDOWN SUBMENU --- */
+/* Services dropdown */
 .orynez-site .nav-item-dropdown {
   position: relative;
   display: flex;
   align-items: center;
-  padding-bottom: 12px;
-  margin-bottom: -12px;
-}.orynez-site .nav-link .dropdown-chevron {
-  margin-left: 5px;
+  padding: 10px 0;
+  margin: -10px 0;
+}
+.orynez-site .dropdown-chevron {
   transition: transform 0.25s ease;
-  display: inline-block;
-  vertical-align: middle;
-}.orynez-site .nav-item-dropdown:hover .dropdown-chevron {
+}
+.orynez-site .nav-item-dropdown:hover .dropdown-chevron {
   transform: rotate(180deg);
-}.orynez-site .dropdown-menu {
+}
+.orynez-site .dropdown-menu {
   position: absolute;
-  top: 100%;
-  left: -20px;
-  width: 320px;
-  background: #FFFFFF;
-  border: 1px solid #E2E8F0;
-  border-radius: 18px;
-  padding: 12px;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+  top: calc(100% + 12px);
+  left: 50%;
+  width: 300px;
+  padding: 8px;
+  background: #ffffff;
+  border: 1px solid rgba(30, 27, 75, 0.08);
+  border-radius: 16px;
+  box-shadow: 0 24px 48px rgba(30, 27, 75, 0.14);
   opacity: 0;
   visibility: hidden;
-  transform: translateY(8px);
+  transform: translate(-50%, 6px);
   transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
   pointer-events: none;
   z-index: 1100;
-}/* Invisible hover bridge connecting nav item to dropdown menu */
+}
 .orynez-site .dropdown-menu::before {
   content: '';
   position: absolute;
-  top: -24px;
+  top: -14px;
   left: 0;
   right: 0;
-  height: 24px;
-  background: transparent;
-}.orynez-site .nav-item-dropdown:hover .dropdown-menu {
+  height: 14px;
+}
+.orynez-site .nav-item-dropdown:hover .dropdown-menu,
+.orynez-site .nav-item-dropdown:focus-within .dropdown-menu {
   opacity: 1;
   visibility: visible;
-  transform: translateY(0);
+  transform: translate(-50%, 0);
   pointer-events: auto;
-}/* Transparent Dark Navbar Dropdown Overrides */
-.orynez-site .navbar.nav-transparent-dark .dropdown-menu {
-  background: #0B0914;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6);
-}.orynez-site .dropdown-header {
-  padding: 6px 12px 10px;
-  border-bottom: 1px solid #F1F5F9;
-  margin-bottom: 8px;
-}.orynez-site .navbar.nav-transparent-dark .dropdown-header {
-  border-bottom-color: rgba(255, 255, 255, 0.08);
-}.orynez-site .dropdown-main-link {
-  font-size: 11px;
-  font-weight: 800;
-  color: #7C3AED;
-  text-decoration: none;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  transition: opacity 0.2s ease;
-}.orynez-site .navbar.nav-transparent-dark .dropdown-main-link {
-  color: #C084FC;
-}.orynez-site .dropdown-main-link:hover {
-  opacity: 0.8;
-}.orynez-site .dropdown-items {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}.orynez-site .dropdown-item {
+}
+.orynez-site .dropdown-item {
   display: block;
-  padding: 10px 14px;
-  border-radius: 12px;
-  text-decoration: none;
-  transition: background 0.2s ease, transform 0.2s ease;
-}.orynez-site .dropdown-item:hover {
-  background: #F8FAFC;
-  transform: translateX(4px);
-}.orynez-site .navbar.nav-transparent-dark .dropdown-item:hover {
-  background: rgba(255, 255, 255, 0.06);
-}.orynez-site .dropdown-item-title {
-  font-size: 14px;
-  font-weight: 700;
-  color: #0F172A;
-  margin-bottom: 2px;
-}.orynez-site .navbar.nav-transparent-dark .dropdown-item-title {
-  color: #FFFFFF;
-}.orynez-site .dropdown-item.active .dropdown-item-title {
-  color: #7C3AED;
-}.orynez-site .navbar.nav-transparent-dark .dropdown-item.active .dropdown-item-title {
-  color: #C084FC;
-}.orynez-site .dropdown-item-desc {
-  font-size: 11px;
-  color: #64748B;
-  line-height: 1.35;
-}.orynez-site .navbar.nav-transparent-dark .dropdown-item-desc {
-  color: #94A3B8;
-}/* Mobile Sidebar Sublinks */
-.orynez-site .mobile-nav-group {
-  display: flex;
-  flex-direction: column;
-}.orynez-site .mobile-sublinks {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding-left: 16px;
-  margin-top: 10px;
-  margin-bottom: 6px;
-  border-left: 2px solid rgba(255, 255, 255, 0.12);
-}.orynez-site .mobile-sublink {
-  font-size: 14px;
-  font-weight: 600;
-  color: #94A3B8;
-  text-decoration: none;
-  transition: all 0.2s ease;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}.orynez-site .mobile-sublink span {
-  color: #C084FC;
-}.orynez-site .mobile-sublink.active, .orynez-site .mobile-sublink:hover {
-  color: #FFFFFF;
-  padding-left: 4px;
-}/* --- GLASSMORPHIC AMBIENT PILL WITH SHEEN & GLOW (ORYNEZ LEARN) --- */
-.orynez-site .nav-link.nav-link-highlight {
-  border-bottom: none !important;
-  display: inline-flex;
-  align-items: center;
-  padding: 0;
-  text-decoration: none;
-}.orynez-site .glass-ambient-pill {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 16px 7px 12px;
-  border-radius: 100px;
-  background: rgba(124, 58, 237, 0.08);
-  border: 1px solid rgba(124, 58, 237, 0.28);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  color: #7C3AED;
-  font-size: 13.5px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  overflow: hidden;
-  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 0 2px 10px rgba(124, 58, 237, 0.08);
-}/* Ambient Outer Glow Layer */
-.orynez-site .pill-ambient-glow {
-  position: absolute;
-  inset: -1px;
-  border-radius: 100px;
-  background: radial-gradient(circle at 50% 0%, rgba(124, 58, 237, 0.35), transparent 70%);
-  opacity: 0;
-  transition: opacity 0.35s ease;
-  pointer-events: none;
-}/* Animated Diagonal Sheen Light Reflection */
-.orynez-site .pill-sheen {
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 60%;
-  height: 100%;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(255, 255, 255, 0.4) 50%,
-    transparent 100%
-  );
-  transform: skewX(-25deg);
-  transition: left 0.75s ease;
-  pointer-events: none;
-}.orynez-site .nav-book-icon {
-  color: #7C3AED;
-  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.3s ease;
-  flex-shrink: 0;
-  position: relative;
-  z-index: 2;
-}.orynez-site .highlight-text {
-  position: relative;
-  z-index: 2;
-}/* Hover State - Scrolled / Light Navbar */
-.orynez-site .nav-link-highlight:hover .glass-ambient-pill, .orynez-site .nav-link-highlight.active .glass-ambient-pill {
-  background: linear-gradient(135deg, #7C3AED 0%, #6366F1 100%);
-  border-color: rgba(124, 58, 237, 0.8);
-  color: #FFFFFF !important;
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(124, 58, 237, 0.35), 0 0 15px rgba(99, 102, 241, 0.25);
-}.orynez-site .nav-link-highlight:hover .pill-ambient-glow, .orynez-site .nav-link-highlight.active .pill-ambient-glow {
-  opacity: 1;
-}.orynez-site .nav-link-highlight:hover .pill-sheen {
-  left: 140%;
-}.orynez-site .nav-link-highlight:hover .nav-book-icon, .orynez-site .nav-link-highlight.active .nav-book-icon {
-  color: #FFFFFF;
-  transform: scale(1.15) rotate(-4deg);
-}/* Dark / Transparent Header Overrides */
-.orynez-site .navbar.nav-transparent-dark .glass-ambient-pill {
-  background: rgba(124, 58, 237, 0.16);
-  border-color: rgba(168, 85, 247, 0.4);
-  color: #E9D5FF;
-  box-shadow: 0 4px 16px rgba(124, 58, 237, 0.18);
-}.orynez-site .navbar.nav-transparent-dark .nav-book-icon {
-  color: #C084FC;
-}.orynez-site .navbar.nav-transparent-dark .nav-link-highlight:hover .glass-ambient-pill, .orynez-site .navbar.nav-transparent-dark .nav-link-highlight.active .glass-ambient-pill {
-  background: linear-gradient(135deg, #7C3AED 0%, #818CF8 100%);
-  border-color: rgba(192, 132, 252, 0.8);
-  color: #FFFFFF !important;
-  box-shadow: 0 8px 25px rgba(124, 58, 237, 0.5), 0 0 20px rgba(129, 140, 248, 0.3);
-}.orynez-site .navbar.nav-transparent-dark .nav-link-highlight:hover .nav-book-icon, .orynez-site .navbar.nav-transparent-dark .nav-link-highlight.active .nav-book-icon {
-  color: #FFFFFF;
-}/* Mobile Sidebar Book Icon & Highlight */
-.orynez-site .sidebar-link.sidebar-link-highlight {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: #C084FC;
-  font-weight: 700;
-  padding: 10px 14px;
+  padding: 10px 12px;
   border-radius: 10px;
-  background: rgba(124, 58, 237, 0.1);
-  border: 1px solid rgba(168, 85, 247, 0.2);
-  transition: all 0.25s ease;
-}.orynez-site .sidebar-book-icon {
-  color: #C084FC;
-  transition: transform 0.25s ease;
-}.orynez-site .sidebar-link.sidebar-link-highlight.active, .orynez-site .sidebar-link.sidebar-link-highlight:hover {
-  background: #7C3AED;
-  color: #FFFFFF;
-  border-color: #7C3AED;
-}.orynez-site .sidebar-link.sidebar-link-highlight.active .sidebar-book-icon, .orynez-site .sidebar-link.sidebar-link-highlight:hover .sidebar-book-icon {
-  color: #FFFFFF;
-  transform: scale(1.1);
-}/* --- LET'S TALK CTA BUTTON IN NAVBAR --- */
+  text-decoration: none;
+  transition: background 0.18s ease;
+}
+.orynez-site .dropdown-item:hover {
+  background: #f5f3ff;
+}
+.orynez-site .dropdown-item-title {
+  display: block;
+  font-size: 14px;
+  font-weight: 650;
+  color: #14102e;
+  line-height: 1.35;
+}
+.orynez-site .dropdown-item.active .dropdown-item-title {
+  color: #7c3aed;
+}
+.orynez-site .dropdown-item-desc {
+  display: block;
+  margin-top: 1px;
+  font-size: 12px;
+  color: #6b7280;
+  line-height: 1.4;
+}
+.orynez-site .dropdown-main-link {
+  display: block;
+  margin-top: 4px;
+  padding: 10px 12px 6px;
+  border-top: 1px solid rgba(30, 27, 75, 0.07);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: #7c3aed;
+  text-decoration: none;
+}
+.orynez-site .dropdown-main-link:hover {
+  opacity: 0.75;
+}
+
+/* Right-hand actions, visually separated from the primary links. */
+.orynez-site .nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  flex-shrink: 0;
+}
+.orynez-site .nav-login-link {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #2b2745;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.2s ease;
+}
+.orynez-site .nav-login-link:hover {
+  color: #7c3aed;
+}
+.orynez-site .navbar.nav-transparent-dark .nav-login-link {
+  color: #e2e8f0;
+}
+.orynez-site .navbar.nav-transparent-dark .nav-login-link:hover {
+  color: #ffffff;
+}
 .orynez-site .btn-nav-talk {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 9px 20px;
-  background: linear-gradient(135deg, #7C3AED 0%, #A855F7 100%);
-  color: #FFFFFF;
+  gap: 7px;
+  padding: 9px 18px;
+  background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%);
+  color: #ffffff;
   border-radius: 100px;
   font-size: 14px;
   font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
-  flex-shrink: 0;
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 0 4px 16px rgba(124, 58, 237, 0.3);
-}.orynez-site .btn-nav-talk:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(124, 58, 237, 0.45);
-  background: linear-gradient(135deg, #6D28D9 0%, #9333EA 100%);
-}.orynez-site .btn-nav-talk svg {
+  box-shadow: 0 4px 16px rgba(124, 58, 237, 0.28);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.orynez-site .btn-nav-talk:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 22px rgba(124, 58, 237, 0.4);
+}
+.orynez-site .btn-nav-talk svg {
   transition: transform 0.25s ease;
-}.orynez-site .btn-nav-talk:hover svg {
+}
+.orynez-site .btn-nav-talk:hover svg {
   transform: translate(2px, -2px);
 }
-/* Login link added for the merged website+Learn project: keep the mobile
-   bar uncrowded (Login remains in the sidebar menu). */
-@media (max-width: 640px) {
-  .orynez-site .nav-login-link {
+
+/* Hamburger */
+.orynez-site .hamburger {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  width: 40px;
+  height: 40px;
+  padding: 10px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.orynez-site .hamburger span {
+  display: block;
+  width: 100%;
+  height: 2px;
+  border-radius: 2px;
+  background-color: #14102e;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease,
+    background-color 0.3s ease;
+}
+.orynez-site .navbar.nav-transparent-dark .hamburger span {
+  background-color: #ffffff;
+}
+.orynez-site .hamburger.open span:nth-child(1) {
+  transform: translateY(7px) rotate(45deg);
+}
+.orynez-site .hamburger.open span:nth-child(2) {
+  opacity: 0;
+}
+.orynez-site .hamburger.open span:nth-child(3) {
+  transform: translateY(-7px) rotate(-45deg);
+}
+
+/* Mobile drawer — grouped: menu, then account actions pinned at the foot. */
+.orynez-site .sidebar-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(8, 6, 20, 0.45);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  z-index: 1999;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.35s ease, visibility 0.35s ease;
+}
+.orynez-site .sidebar-overlay.active {
+  opacity: 1;
+  visibility: visible;
+}
+.orynez-site .nav-sidebar {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: min(340px, 88vw);
+  height: 100dvh;
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 24px 28px;
+  background: linear-gradient(180deg, #100c24 0%, #0b0914 100%);
+  box-shadow: -16px 0 40px rgba(0, 0, 0, 0.45);
+  transform: translateX(105%);
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  overflow-y: auto;
+}
+.orynez-site .nav-sidebar.active {
+  transform: translateX(0);
+}
+.orynez-site .sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+.orynez-site .sidebar-logo .logomark {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  display: block;
+}
+.orynez-site .sidebar-logo .wordmark {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: #ffffff;
+}
+.orynez-site .sidebar-close-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+.orynez-site .sidebar-close-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+.orynez-site .sidebar-links {
+  display: flex;
+  flex-direction: column;
+  padding-top: 22px;
+}
+.orynez-site .sidebar-label {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #8b84b8;
+  margin-bottom: 10px;
+}
+.orynez-site .sidebar-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 2px;
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: #ffffff;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  transition: color 0.2s ease, padding-left 0.2s ease;
+}
+.orynez-site .sidebar-link-arrow {
+  font-size: 15px;
+  color: #6d6699;
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+.orynez-site .sidebar-link:hover,
+.orynez-site .sidebar-link.active {
+  color: #c084fc;
+  padding-left: 6px;
+}
+.orynez-site .sidebar-link:hover .sidebar-link-arrow,
+.orynez-site .sidebar-link.active .sidebar-link-arrow {
+  color: #c084fc;
+  transform: translateX(3px);
+}
+.orynez-site .mobile-sublinks {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 0 8px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+.orynez-site .mobile-sublink {
+  padding: 7px 0;
+  font-size: 14.5px;
+  font-weight: 550;
+  color: #a5a0c4;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+.orynez-site .mobile-sublink:hover,
+.orynez-site .mobile-sublink.active {
+  color: #ffffff;
+}
+.orynez-site .sidebar-actions {
+  margin-top: auto;
+  padding-top: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.orynez-site .sidebar-login {
+  display: flex;
+  justify-content: center;
+  padding: 13px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 650;
+  text-decoration: none;
+  transition: background 0.2s ease;
+}
+.orynez-site .sidebar-login:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+.orynez-site .sidebar-cta {
+  display: flex;
+  justify-content: center;
+  padding: 14px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 8px 24px rgba(124, 58, 237, 0.4);
+}
+
+/* Collapse to the drawer before anything can crowd. */
+@media (max-width: 1180px) {
+  .orynez-site .nav-links-desktop {
+    gap: 26px;
+  }
+  .orynez-site .nav-container {
+    gap: 24px;
+  }
+}
+@media (max-width: 1024px) {
+  .orynez-site .nav-links-desktop {
     display: none;
+  }
+  .orynez-site .hamburger {
+    display: flex;
+  }
+}
+@media (max-width: 640px) {
+  /* Bar holds just logo + menu; Login / Let's Talk live in the drawer. */
+  .orynez-site .nav-login-link,
+  .orynez-site .btn-nav-talk {
+    display: none;
+  }
+  .orynez-site .navbar {
+    padding: 10px 0;
+  }
+  .orynez-site .navbar .logomark {
+    width: 34px;
+    height: 34px;
+  }
+  .orynez-site .navbar .wordmark {
+    font-size: 19px;
   }
 }

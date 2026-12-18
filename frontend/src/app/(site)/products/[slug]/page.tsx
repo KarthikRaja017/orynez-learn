@@ -1,184 +1,24 @@
 import React from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { ArrowLeft, ArrowRight, Check, Plus } from 'lucide-react';
+import { PRODUCTS, productBySlug, type ProductInfo } from '@/site/products-data';
 
-interface ProductInfo {
-  name: string;
-  tagline: string;
-  tag: string;
-  statusBadge: string;
-  overview: string;
-  features: { title: string; desc: string }[];
-  /** Real published pricing only; omit for pricing-on-enquiry products. */
-  pricing?: { plan: string; price: string; note: string }[];
-  pricingNote?: string;
-  primaryCta?: { label: string; href: string };
-}
+const accentVars = (p: ProductInfo) =>
+  ({ '--px-accent': p.accent, '--px-accent2': p.accent2 }) as React.CSSProperties;
 
-// Database of Orynez Products
-const productsDb: Record<string, ProductInfo> = {
-  nahiq: {
-    name: 'NahiQ',
-    tagline: 'Skip the Queue. Live More. Pickup-first restaurant ordering for India.',
-    tag: 'Restaurant Ordering Platform',
-    statusBadge: 'Launching Soon',
-    overview:
-      'NahiQ is a pickup-first restaurant discovery and advance-ordering platform: customers order ahead and pick up — no delivery logistics. One backend powers the customer mobile app, the restaurant management app, the super-admin app and the marketing website. It is free for customers; restaurants subscribe, with no per-order commission at launch.',
-    features: [
-      {
-        title: 'Advance Ordering, Zero Queue',
-        desc: 'Customers browse nearby restaurants, order in advance and pick up when ready — restaurants receive structured orders instead of phone chaos.',
-      },
-      {
-        title: 'UPI & Online Payments',
-        desc: 'Customers pay online via UPI and cards; restaurants receive weekly settlements with a transparent ledger.',
-      },
-      {
-        title: 'Restaurant Management',
-        desc: 'Menu, orders, timings and subscription management in a dedicated restaurant partner app, with super-admin oversight.',
-      },
-    ],
-    pricing: [
-      { plan: 'Starter', price: '\u20B9299/month', note: 'Annual \u20B92,990' },
-      { plan: 'Growth', price: '\u20B9599/month', note: 'Annual \u20B95,990' },
-      { plan: 'Pro', price: '\u20B9999/month', note: 'Annual \u20B99,990' },
-    ],
-    pricingNote:
-      'Founding 50 restaurants get launch founding terms — enquire to reserve a founding slot. No per-order commission at launch.',
-  },
-  'orynez-learn': {
-    name: 'Orynez Learn',
-    tagline: 'Learn. Grow. Achieve. Practical tech education by Orynez.',
-    tag: 'Learning Management System',
-    statusBadge: 'Live Platform',
-    overview:
-      'Orynez Learn is our learning management system: expert-led video courses organised into guided chapters, with quizzes, progress tracking, notes, notifications and verified certificates. The Python Programming complete beginner course (10 chapters, 80 lessons) is in the catalogue now.',
-    features: [
-      {
-        title: 'Guided Video Courses',
-        desc: 'Courses are organised into chapters and episodes with progress tracking, so learners always know where they are.',
-      },
-      {
-        title: 'Quizzes & Certificates',
-        desc: 'Assessments check understanding chapter by chapter, and completed courses earn verifiable certificates.',
-      },
-      {
-        title: 'Student & Admin Portals',
-        desc: 'Students get a dashboard, my-courses, notes and notifications; admins manage content, enrollments and reports.',
-      },
-    ],
-    primaryCta: { label: 'Explore Orynez Learn \u2192', href: '/learn' },
-  },
-  rivaa: {
-    name: 'Rivaa',
-    tagline: 'Salon & beauty business management platform.',
-    tag: 'Flagship Product',
-    statusBadge: 'In Development / Early Access',
-    overview:
-      'Rivaa is a management platform for salons and beauty businesses, in active development at Orynez. Detailed product specifications, feature documentation, and release schedules are available upon direct enquiry.',
-    features: [
-      {
-        title: 'Modern Architecture',
-        desc: 'Engineered with scalable modern frameworks designed for performance and reliability.',
-      },
-      {
-        title: 'Enterprise Workflow Ready',
-        desc: 'Built to seamlessly integrate into existing business processes and digital pipelines.',
-      },
-      {
-        title: 'Roadmap & Custom Deployments',
-        desc: 'Product roadmap and dedicated deployment options tailored to organizational needs.',
-      },
-    ],
-  },
-  'orynez-daily': {
-    name: 'Orynez Daily',
-    tagline: 'Subscription ordering for vegetables and daily essentials.',
-    tag: 'Productivity Platform',
-    statusBadge: 'In Development / Early Access',
-    overview:
-      'Orynez Daily is a subscription-based daily ordering platform for vegetables and essentials, built with tenant-isolated business operations. Comprehensive feature breakdowns and pilot access are provided upon request.',
-    features: [
-      {
-        title: 'Workflow Simplification',
-        desc: 'Designed to reduce daily administrative overhead and centralize team operations.',
-      },
-      {
-        title: 'Connected Operations',
-        desc: 'Brings daily tasks, communication checkpoints, and milestones into one coordinated environment.',
-      },
-      {
-        title: 'Custom Scoping',
-        desc: 'Flexible configuration to match distinct team workflows and requirements.',
-      },
-    ],
-  },
-  unifloq: {
-    name: 'Unifloq',
-    tagline: 'Unified business operations and workforce management.',
-    tag: 'All-in-One Platform',
-    statusBadge: 'Active Platform',
-    overview:
-      'Consolidates internal company operations into a single environment covering employee records, payroll, project timelines, and team communication.',
-    features: [
-      {
-        title: 'Employee & HR Records',
-        desc: 'Centralized directory for employee profiles, attendance, leave requests, and onboarding records.',
-      },
-      {
-        title: 'Project Coordination',
-        desc: 'Integrated boards, milestone tracking, and task allocation for technical and operations teams.',
-      },
-      {
-        title: 'Direct Communication',
-        desc: 'Organized channels and direct messaging designed for team alignment.',
-      },
-    ],
-  },
-  trivon: {
-    name: 'Trivon',
-    tagline: 'Digital management platform for modern living & accommodations.',
-    tag: 'Accommodation Management',
-    statusBadge: 'Active Platform',
-    overview:
-      'Smart PG management platform for India: QR meal tokens, billing, SOS, resident experience, staff/payroll and multi-PG operations in one system.',
-    pricing: [
-      { plan: 'Starter', price: '\u20B91,499/month', note: 'For single PGs getting started' },
-      { plan: 'Professional', price: '\u20B93,499/month', note: 'For growing and multi-PG operations' },
-      { plan: 'Enterprise', price: 'Custom', note: 'Tailored deployment and support' },
-    ],
-    features: [
-      {
-        title: 'Resident Experience',
-        desc: 'Streamlined check-in, maintenance ticketing, and resident notices in one portal.',
-      },
-      {
-        title: 'Billing & Accounting',
-        desc: 'Automated monthly invoicing, payment status monitoring, and financial logging.',
-      },
-      {
-        title: 'Facility Operations',
-        desc: 'Facility inventory, vendor coordination, and maintenance scheduling.',
-      },
-    ],
-  },
-};
+const enquireHref = (p: ProductInfo) =>
+  `/contact?type=Product Inquiry&product=${encodeURIComponent(p.name)}`;
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const product = productsDb[slug];
+  const product = productBySlug(slug);
   if (!product) return { title: 'Products' };
   return { title: product.name, description: product.tagline };
 }
 
 export function generateStaticParams() {
-  return Object.keys(productsDb).map((slug) => ({
-    slug: slug,
-  }));
+  return PRODUCTS.map((p) => ({ slug: p.slug }));
 }
 
 export default async function ProductDetailPage({
@@ -186,222 +26,287 @@ export default async function ProductDetailPage({
 }: {
   params: Promise<{ slug: string }>;
 }) {
-  const resolvedParams = await params;
-  const product = productsDb[resolvedParams.slug];
+  const { slug } = await params;
+  const product = productBySlug(slug);
+  if (!product) notFound();
 
-  if (!product) {
-    notFound();
-  }
+  const related = PRODUCTS.filter((p) => p.slug !== product.slug).slice(0, 3);
+  const [chipA, chipB] = [product.highlights[0], product.highlights[1]];
+  const ChipIconA = product.features[0].icon;
+  const ChipIconB = product.features[1].icon;
 
   return (
-    <>
-      <section className="product-hero">
+    <div className="px" style={accentVars(product)}>
+      {/* ---------- Hero ---------- */}
+      <section className="px-detail-hero">
         <div className="container">
-          <Link
-            href="/products"
-            className="caption"
-            style={{
-              color: 'rgba(255,255,255,0.6)',
-              marginBottom: '32px',
-              display: 'inline-block',
-            }}>
-            &larr; Back to Products
+          <Link href="/products" className="px-breadcrumb">
+            <ArrowLeft size={15} strokeWidth={2.6} /> All Products
           </Link>
-          <div style={{ textAlign: 'center' }}>
-            <span
-              className="eyebrow"
-              style={{
-                color: '#C084FC',
-                background: 'rgba(124, 58, 237, 0.25)',
-                padding: '4px 14px',
-                borderRadius: '100px',
-                display: 'inline-block',
-                marginBottom: '16px',
-              }}>
-              {product.statusBadge}
-            </span>
-          </div>
-          <h1 className="fade-up" style={{ color: '#FFFFFF', textAlign: 'center' }}>
-            {product.name}
-          </h1>
-          <p
-            className="page-hero-subtext fade-up"
-            style={{
-              color: 'rgba(255,255,255,0.75)',
-              margin: '0 auto',
-              textAlign: 'center',
-              maxWidth: '720px',
-              transitionDelay: '100ms',
-            }}>
-            {product.tagline}
-          </p>
+          <div className="px-detail-grid">
+            <div>
+              <div className="px-detail-badges reveal-up">
+                <span className="px-badge px-badge-status">{product.status}</span>
+                <span className="px-badge px-badge-tag">{product.tag}</span>
+              </div>
+              <h1 className="reveal-up stagger-1">{product.name}</h1>
+              <p className="px-detail-tagline reveal-up stagger-2">{product.tagline}</p>
+              <p className="px-detail-audience reveal-up stagger-2">{product.audience}</p>
+              <div className="px-detail-ctas reveal-up stagger-3">
+                {product.primaryCta ? (
+                  <Link href={product.primaryCta.href} className="px-btn px-btn-primary">
+                    {product.primaryCta.label} <ArrowRight size={16} strokeWidth={2.6} />
+                  </Link>
+                ) : (
+                  <Link href={enquireHref(product)} className="px-btn px-btn-primary">
+                    Enquire about {product.name} <ArrowRight size={16} strokeWidth={2.6} />
+                  </Link>
+                )}
+                <a href="#pricing" className="px-btn px-btn-ghost-dark">
+                  {product.pricing ? 'See Pricing' : 'Pricing & Access'}
+                </a>
+              </div>
+              <ul className="px-detail-highlights reveal-up stagger-4">
+                {product.highlights.map((h) => (
+                  <li key={h}>
+                    <Check size={17} strokeWidth={3} /> {h}
+                  </li>
+                ))}
+              </ul>
+            </div>
 
-          <div
-            className="product-hero-mockup fade-up"
-            style={{
-              transitionDelay: '200ms',
-              marginTop: '40px',
-              padding: '60px 20px',
-              background: 'rgba(255, 255, 255, 0.04)',
-              border: '1px solid rgba(255, 255, 255, 0.1)',
-              borderRadius: '20px',
-              textAlign: 'center',
-            }}>
-            <span
-              style={{
-                fontSize: '40px',
-                opacity: 0.25,
-                fontWeight: 800,
-                color: '#FFFFFF',
-                letterSpacing: '0.08em',
-              }}>
-              {product.name.toUpperCase()}
-            </span>
-            <p
-              style={{
-                color: 'rgba(255,255,255,0.6)',
-                fontSize: '14px',
-                marginTop: '12px',
-                marginBottom: 0,
-              }}>
-              {product.overview}
-            </p>
+            <div className="px-detail-visual reveal-scale stagger-2">
+              <div className="px-visual-frame">
+                {product.image ? (
+                  <img src={product.image} alt={`${product.name} — ${product.tag}`} />
+                ) : (
+                  <div className="px-media-monogram" aria-hidden="true">
+                    <span className="px-mono-name">{product.name}</span>
+                    <span className="px-mono-tag">{product.tag}</span>
+                  </div>
+                )}
+              </div>
+              <span className="px-visual-chip chip-a">
+                <ChipIconA size={17} strokeWidth={2.4} /> {chipA}
+              </span>
+              <span className="px-visual-chip chip-b">
+                <ChipIconB size={17} strokeWidth={2.4} /> {chipB}
+              </span>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* CORE CAPABILITIES */}
-      <section className="section" style={{ backgroundColor: '#F8FAFC' }}>
+      {/* ---------- Overview ---------- */}
+      <section className="px-overview">
         <div className="container">
-          <div className="text-center" style={{ marginBottom: '60px' }}>
-            <span className="eyebrow fade-up">ARCHITECTURE & CAPABILITIES</span>
-            <h2 className="fade-up" style={{ fontSize: '32px', fontWeight: 800 }}>
-              Product Highlights
-            </h2>
-            <p
-              className="fade-up"
-              style={{ color: '#64748B', maxWidth: '640px', margin: '12px auto 0' }}>
-              Built with engineering rigor to satisfy modern operational and scalability standards.
-            </p>
+          <div className="px-overview-inner reveal-up">
+            <span className="px-eyebrow on-light">Overview</span>
+            <p>{product.overview}</p>
           </div>
+        </div>
+      </section>
 
-          <div className="grid-3" style={{ gap: '24px' }}>
-            {product.features.map((feature, idx: number) => (
-              <div
-                key={idx}
-                className="card fade-up"
-                style={{
-                  transitionDelay: `${idx * 100}ms`,
-                  background: '#FFFFFF',
-                  padding: '32px 24px',
-                  borderRadius: '16px',
-                  border: '1px solid #E2E8F0',
-                  boxShadow: '0 4px 12px rgba(15, 23, 42, 0.04)',
-                }}>
-                <div
-                  style={{
-                    width: '42px',
-                    height: '42px',
-                    borderRadius: '10px',
-                    background: '#EDE9FE',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    color: '#7C3AED',
-                    fontWeight: 800,
-                    marginBottom: '18px',
-                  }}>
-                  0{idx + 1}
+      {/* ---------- Features ---------- */}
+      <section className="px-section">
+        <div className="container">
+          <div className="px-section-head reveal-up">
+            <span className="px-eyebrow on-light">Features</span>
+            <h2>{product.featuresHeading}</h2>
+          </div>
+          <div className="px-features-grid">
+            {product.features.map((feature, i) => (
+              <div key={feature.title} className={`px-feature reveal-up stagger-${(i % 3) + 1}`}>
+                <div className="px-feature-icon">
+                  <feature.icon size={25} strokeWidth={2.1} />
                 </div>
-                <h3 style={{ fontSize: '18px', fontWeight: 700, marginBottom: '10px', color: '#0F172A' }}>
-                  {feature.title}
-                </h3>
-                <p style={{ margin: 0, color: '#64748B', fontSize: '14px', lineHeight: '1.6' }}>
-                  {feature.desc}
-                </p>
+                <h3>{feature.title}</h3>
+                <p>{feature.desc}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* PRICING & DEPLOYMENT MODEL */}
-      <section className="section" style={{ backgroundColor: '#FFFFFF', textAlign: 'center' }}>
-        <div className="container" style={{ maxWidth: '780px', margin: '0 auto' }}>
-          <div style={{ marginBottom: '32px' }}>
-            <span className="eyebrow fade-up">{product.pricing ? 'PRICING' : 'CUSTOM QUOTE MODEL'}</span>
-            <h2 className="fade-up" style={{ fontSize: '32px', fontWeight: 800, marginTop: '8px' }}>
-              Pricing & Deployment
-            </h2>
-            {product.pricing ? (
-              <>
-                <div className="grid-3" style={{ gap: '20px', marginTop: '32px', textAlign: 'left' }}>
-                  {product.pricing.map((tier) => (
-                    <div key={tier.plan} style={{ padding: '28px 24px', borderRadius: '16px', background: '#F8FAFC', border: '1px solid #E2E8F0' }}>
-                      <div style={{ fontSize: '13px', fontWeight: 800, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#7C3AED' }}>{tier.plan}</div>
-                      <div style={{ fontSize: '26px', fontWeight: 800, color: '#0F172A', margin: '8px 0 4px' }}>{tier.price}</div>
-                      <div style={{ fontSize: '14px', color: '#64748B' }}>{tier.note}</div>
-                    </div>
-                  ))}
-                </div>
-                {product.pricingNote && (
-                  <p className="fade-up" style={{ color: '#64748B', fontSize: '15px', lineHeight: '1.7', marginTop: '24px' }}>
-                    {product.pricingNote}
-                  </p>
-                )}
-              </>
-            ) : (
-              <p className="fade-up" style={{ color: '#64748B', fontSize: '16px', lineHeight: '1.7', marginTop: '16px' }}>
-                Pricing for {product.name} is shared on enquiry, based on your scope, user volume and
-                deployment needs — no rigid or arbitrary tiers.
-              </p>
-            )}
+      {/* ---------- How it works ---------- */}
+      <section className="px-section white">
+        <div className="container">
+          <div className="px-section-head reveal-up">
+            <span className="px-eyebrow on-light">How It Works</span>
+            <h2>{product.stepsHeading}</h2>
           </div>
-
-          <div
-            style={{
-              padding: '36px',
-              borderRadius: '20px',
-              background: '#F8FAFC',
-              border: '1px solid #E2E8F0',
-              textAlign: 'left',
-              marginBottom: '40px',
-            }}>
-            <h4 style={{ fontSize: '18px', fontWeight: 700, color: '#0F172A', marginBottom: '12px' }}>
-              How engagement works:
-            </h4>
-            <ul style={{ margin: 0, paddingLeft: '20px', color: '#475569', fontSize: '15px', lineHeight: '1.8' }}>
-              <li><strong>Discovery & Scoping:</strong> We understand your workflow requirements, technical specs, and team size.</li>
-              <li><strong>Custom Proposal:</strong> You receive a clear, milestone-driven quote tailored to your exact deployment needs.</li>
-              <li><strong>Ongoing Maintenance:</strong> Ongoing maintenance and engineering support, scoped to your deployment.</li>
-            </ul>
-          </div>
-
-          <div style={{ display: 'flex', gap: '16px', justifyContent: 'center', flexWrap: 'wrap' }}>
-            {product.primaryCta ? (
-              <Link
-                href={product.primaryCta.href}
-                className="btn btn-primary"
-                style={{ padding: '14px 32px', fontSize: '15px' }}>
-                {product.primaryCta.label}
-              </Link>
-            ) : (
-              <Link
-                href={`/contact?type=Product Inquiry&product=${encodeURIComponent(product.name)}`}
-                className="btn btn-primary"
-                style={{ padding: '14px 32px', fontSize: '15px' }}>
-                Enquire about {product.name} &rarr;
-              </Link>
-            )}
-            <Link
-              href="/products"
-              className="btn btn-secondary"
-              style={{ padding: '14px 24px', fontSize: '15px' }}>
-              Back to Products
-            </Link>
+          <div className="px-steps">
+            {product.steps.map((step, i) => (
+              <div key={step.title} className={`px-step reveal-up stagger-${i + 1}`}>
+                <div className="px-step-num">{i + 1}</div>
+                <h3>{step.title}</h3>
+                <p>{step.desc}</p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
-    </>
+
+      {/* ---------- Pricing ---------- */}
+      <section className="px-section" id="pricing">
+        <div className="container">
+          <div className="px-section-head reveal-up">
+            <span className="px-eyebrow on-light">Pricing</span>
+            <h2>
+              {product.pricing
+                ? `Simple pricing for ${product.name}`
+                : `Pricing for ${product.name}`}
+            </h2>
+            <p>
+              {product.pricing
+                ? 'Published plans, no surprises — pick the tier that fits today and grow into the next.'
+                : 'Shared on enquiry, based on your scope, size and deployment needs — no rigid or arbitrary tiers.'}
+            </p>
+          </div>
+
+          {product.pricing ? (
+            <>
+              <div className="px-pricing-grid">
+                {product.pricing.map((tier, i) => (
+                  <div
+                    key={tier.plan}
+                    className={`px-price-card ${tier.featured ? 'featured' : ''} reveal-up stagger-${i + 1}`}>
+                    {tier.featured && <span className="px-price-flag">Most Popular</span>}
+                    <span className="px-price-plan">{tier.plan}</span>
+                    <div className="px-price-value">
+                      {tier.price}
+                      {tier.period && <span>{tier.period}</span>}
+                    </div>
+                    <p className="px-price-note">{tier.note}</p>
+                    <ul className="px-checks">
+                      {tier.points.map((point) => (
+                        <li key={point}>
+                          <span className="px-check">
+                            <Check size={12} strokeWidth={3.2} />
+                          </span>
+                          {point}
+                        </li>
+                      ))}
+                    </ul>
+                    <div className="px-price-cta">
+                      <Link
+                        href={enquireHref(product)}
+                        className={`px-btn ${tier.featured ? 'px-btn-primary' : 'px-btn-ghost-light'}`}>
+                        {tier.price === 'Custom' ? 'Talk to Us' : `Start with ${tier.plan}`}
+                        <ArrowRight size={16} strokeWidth={2.6} />
+                      </Link>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              {product.pricingNote && (
+                <p className="px-pricing-note reveal-up">{product.pricingNote}</p>
+              )}
+            </>
+          ) : (
+            <div className="px-enquiry-card reveal-up">
+              <p>
+                Tell us about your setup and we will come back with a clear, scoped quote for{' '}
+                {product.name} — including what is included, what it costs, and how onboarding
+                works.
+              </p>
+              <div className="px-enquiry-steps">
+                <div className="px-enquiry-step">
+                  <strong>1 · Discovery</strong>
+                  <span>We understand your workflow, team size and requirements.</span>
+                </div>
+                <div className="px-enquiry-step">
+                  <strong>2 · Clear proposal</strong>
+                  <span>A milestone-driven quote tailored to your deployment.</span>
+                </div>
+                <div className="px-enquiry-step">
+                  <strong>3 · Ongoing support</strong>
+                  <span>Maintenance and engineering support scoped to your needs.</span>
+                </div>
+              </div>
+              <Link href={enquireHref(product)} className="px-btn px-btn-primary">
+                {product.primaryCta ? `Enquire about ${product.name}` : 'Request Pricing'}{' '}
+                <ArrowRight size={16} strokeWidth={2.6} />
+              </Link>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* ---------- FAQ ---------- */}
+      <section className="px-section white">
+        <div className="container">
+          <div className="px-section-head reveal-up">
+            <span className="px-eyebrow on-light">FAQ</span>
+            <h2>Questions about {product.name}</h2>
+          </div>
+          <div className="px-faq">
+            {product.faqs.map((faq, i) => (
+              <details key={faq.q} className="px-faq-item reveal-up" open={i === 0}>
+                <summary>
+                  {faq.q}
+                  <span className="px-faq-plus">
+                    <Plus size={16} strokeWidth={2.8} />
+                  </span>
+                </summary>
+                <p className="px-faq-answer">{faq.a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ---------- CTA + related ---------- */}
+      <section className="px-section">
+        <div className="container">
+          <div className="px-cta reveal-scale">
+            <h2>
+              {product.primaryCta
+                ? `Start learning with ${product.name}`
+                : `Ready to see ${product.name} in action?`}
+            </h2>
+            <p>
+              {product.audience} Talk to the Orynez team and we will walk you through{' '}
+              {product.name} — features, pricing and how to get started.
+            </p>
+            <div className="px-cta-actions">
+              {product.primaryCta ? (
+                <Link href={product.primaryCta.href} className="px-btn px-btn-white">
+                  {product.primaryCta.label} <ArrowRight size={16} strokeWidth={2.6} />
+                </Link>
+              ) : (
+                <Link href={enquireHref(product)} className="px-btn px-btn-white">
+                  Enquire about {product.name} <ArrowRight size={16} strokeWidth={2.6} />
+                </Link>
+              )}
+              <Link href="/products" className="px-btn px-btn-ghost-dark">
+                Explore All Products
+              </Link>
+            </div>
+          </div>
+
+          <div className="px-section-head reveal-up" style={{ marginTop: 88 }}>
+            <span className="px-eyebrow on-light">More From Orynez</span>
+            <h2>Explore other products</h2>
+          </div>
+          <div className="px-related-grid">
+            {related.map((p, i) => (
+              <Link
+                key={p.slug}
+                href={`/products/${p.slug}`}
+                className={`px-related-card reveal-up stagger-${i + 1}`}
+                style={accentVars(p)}>
+                <span className="px-card-tag">{p.tag}</span>
+                <h3>{p.name}</h3>
+                <p>{p.headline}</p>
+                <span className="px-related-link">
+                  View Product <ArrowRight size={15} strokeWidth={2.6} />
+                </span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+    </div>
   );
 }
