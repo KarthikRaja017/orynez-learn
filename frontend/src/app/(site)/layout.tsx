@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Inter, Space_Grotesk } from "next/font/google";
 import Navbar from "@/site/components/Navbar";
 import Footer from "@/site/components/Footer";
 import GlobalBackground from "@/site/components/GlobalBackground";
@@ -16,6 +17,19 @@ import "@/site/styles/Navbar.css";
 import "@/site/styles/Footer.css";
 import "@/site/styles/OrynezMeaning.css";
 import "@/site/styles/PageLoader.css";
+
+// Website fonts — exactly as the old orynez.com (src/app/layout.tsx @ e34537b):
+// Inter for body text, Space Grotesk 400–700 for headings. Loaded here and
+// applied only to the .orynez-site wrapper so they never reach the Learn
+// application, whose Sora + Figtree fonts likewise stay out of the website
+// (see the font scoping rules in src/site/styles/site-globals.css).
+const siteBody = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
+const siteHeading = Space_Grotesk({
+  subsets: ["latin"],
+  variable: "--font-space-grotesk",
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: {
@@ -35,7 +49,7 @@ export const metadata: Metadata = {
 
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="orynez-site">
+    <div className={`orynez-site ${siteBody.variable} ${siteHeading.variable}`}>
       <PageLoader />
       <GlobalBackground />
       <ScrollObserver />

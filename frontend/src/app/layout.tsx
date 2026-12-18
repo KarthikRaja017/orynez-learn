@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Sora, Figtree, Inter, Space_Grotesk } from "next/font/google";
+import { Sora, Figtree } from "next/font/google";
 import "./globals.css";
 import { ToastProvider } from "@/components/toast";
 
@@ -16,14 +16,10 @@ const body = Figtree({
   display: "swap",
 });
 
-// Website fonts (original orynez.com design; used only inside .orynez-site)
-const siteBody = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
-const siteHeading = Space_Grotesk({
-  subsets: ["latin"],
-  variable: "--font-space-grotesk",
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-});
+// Learn application fonts only (Sora + Figtree). The website's own fonts
+// (Inter + Space Grotesk, as on the old orynez.com) are loaded in
+// src/app/(site)/layout.tsx and scoped to the .orynez-site subtree, so the
+// two font systems never leak into each other.
 
 export const metadata: Metadata = {
   title: {
@@ -37,7 +33,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${body.variable} ${siteBody.variable} ${siteHeading.variable}`}>
+    <html lang="en" className={`${display.variable} ${body.variable}`}>
       <body className="font-sans antialiased">
         <ToastProvider>{children}</ToastProvider>
       </body>
