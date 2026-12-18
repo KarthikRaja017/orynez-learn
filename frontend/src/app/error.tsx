@@ -1,7 +1,7 @@
 "use client";
 import { useEffect } from "react";
 import { AlertTriangle, Home, RefreshCcw } from "lucide-react";
-import { Logo } from "@/components/layout";
+import { Logo, OrynezWebsiteLink } from "@/components/layout";
 import { Button, ButtonLink, FadeIn } from "@/components/ui";
 import { EmptySearchArt, Float, OrbitDecor } from "@/components/illustrations";
 
@@ -72,7 +72,7 @@ export default function ErrorPage({
             </div>
           </div>
           <p className="mt-8 text-center text-xs text-slate-500">
-            Orynez Learn · Learn. Grow. Achieve. · Powered by Orynez
+            Orynez Learn · Learn. Grow. Achieve. · Powered <OrynezWebsiteLink className="text-xs" />
           </p>
         </FadeIn>
       </main>

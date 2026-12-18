@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import { login } from "@/lib/api";
 import { IMAGES } from "@/lib/images";
-import { Logo } from "@/components/layout";
+import { FullLogo, Logo, OrynezWebsiteLink } from "@/components/layout";
 import { Button, FadeIn, Input, PasswordInput } from "@/components/ui";
 import { Float, LoginArt, OrbitDecor } from "@/components/illustrations";
 
@@ -88,11 +88,12 @@ export default function LoginPage() {
           <div aria-hidden className="bg-rainbow-soft absolute inset-0 opacity-80" />
           <OrbitDecor className="pointer-events-none absolute -right-16 top-16 w-72 opacity-50" />
 
+          {/* Full supplied logo on its deep-violet panel (white wordmark) */}
           <div className="relative">
-            <Logo size="md" />
+            <FullLogo className="w-[300px] xl:w-[330px]" />
           </div>
 
-          <div className="relative mt-6 max-w-xl">
+          <div className="relative mt-4 max-w-xl">
             <FadeIn>
               <h1 className="font-display text-4xl font-extrabold leading-[1.08] tracking-tight text-slate-900 xl:text-5xl">
                 Learn. <span className="gradient-text">Grow.</span>
@@ -103,12 +104,12 @@ export default function LoginPage() {
                 Your courses, progress and certificates — all in one beautiful place.
               </p>
             </FadeIn>
-            <FadeIn delay={0.12} className="mt-4 max-w-[400px]">
-              <Float><LoginArt className="h-auto max-h-[220px] w-full xl:max-h-[300px]" /></Float>
+            <FadeIn delay={0.12} className="mt-3 max-w-[360px]">
+              <Float><LoginArt className="h-auto max-h-[180px] w-full xl:max-h-[230px]" /></Float>
             </FadeIn>
           </div>
 
-          <ul className="relative mt-6 grid gap-2.5 lg:grid-cols-3">
+          <ul className="relative mt-4 grid gap-2.5 lg:grid-cols-3">
             {ART_BULLETS.map((b) => (
               <li key={b.title} className="card-hover rounded-2xl border border-line bg-white p-3 shadow-card hover:shadow-lift">
                 <span className={`${b.tile} inline-flex rounded-xl p-2 text-white shadow-card`}>
@@ -221,7 +222,7 @@ export default function LoginPage() {
           </div>
 
           <p className="text-center text-xs text-slate-500">
-            Orynez Learn · Learn. Grow. Achieve. · Powered by Orynez
+            Orynez Learn · Learn. Grow. Achieve. · Powered <OrynezWebsiteLink className="text-xs" />
           </p>
         </section>
       </div>

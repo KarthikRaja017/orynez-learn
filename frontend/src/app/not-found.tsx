@@ -1,5 +1,5 @@
 import { ArrowRight, BookOpen, Home, ShieldCheck } from "lucide-react";
-import { Logo } from "@/components/layout";
+import { Logo, OrynezWebsiteLink } from "@/components/layout";
 import { ButtonLink } from "@/components/ui";
 import { Float, NotFoundArt, OrbitDecor } from "@/components/illustrations";
 
@@ -60,7 +60,7 @@ export default function NotFound() {
             </div>
           </div>
           <p className="mt-8 text-xs text-slate-500">
-            Orynez Learn · Learn. Grow. Achieve. · Powered by Orynez
+            Orynez Learn · Learn. Grow. Achieve. · Powered <OrynezWebsiteLink className="text-xs" />
           </p>
         </div>
       </main>

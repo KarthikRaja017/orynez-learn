@@ -3,10 +3,10 @@ import Image from "next/image";
 import {
   ArrowRight, Award, BadgeCheck, BarChart3, Bell, BookOpen, Bookmark,
   CheckCircle2, ClipboardCheck, GraduationCap, Layers, MonitorPlay,
-  NotebookPen, PlayCircle, ShieldCheck, Sparkles, Trophy,
+  NotebookPen, PlayCircle, ShieldCheck, Trophy,
 } from "lucide-react";
 import { IMAGES } from "@/lib/images";
-import { Logo } from "@/components/layout";
+import { FullLogo, Logo, OrynezWebsiteLink } from "@/components/layout";
 import { ButtonLink } from "@/components/ui";
 import {
   CertificateArt, CoursesArt, DashboardArt, Float, LoginArt, NotesArt,
@@ -155,9 +155,10 @@ export default function Home() {
         {/* ---------- Hero ---------- */}
         <section className="animate-fade-up mx-auto grid max-w-7xl items-center gap-10 px-4 pb-12 pt-10 sm:px-6 lg:grid-cols-2 lg:pb-16 lg:pt-16">
           <div>
-            <span className="border border-line bg-white shadow-card inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-extrabold uppercase tracking-[0.14em] text-brand-600">
-              <Sparkles className="h-3.5 w-3.5" /> Powered by Orynez
-            </span>
+            <OrynezWebsiteLink
+              label="Powered by Orynez"
+              className="border border-line bg-white shadow-card gap-2 rounded-full px-3.5 py-1.5 text-xs font-extrabold uppercase tracking-[0.14em] text-brand-600 no-underline hover:no-underline"
+            />
             <h1 className="mt-5 font-display text-[40px] font-extrabold leading-[1.04] tracking-tight sm:text-6xl xl:text-[64px]">
               Learn. <span className="gradient-text">Grow.</span>
               <br />
@@ -455,7 +456,7 @@ export default function Home() {
       <footer className="relative border-t border-line bg-white">
         <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div>
-            <Logo size="lg" />
+            <FullLogo className="w-[280px] max-w-full" />
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-slate-600">
               A modern learning management platform by Orynez — expert-led video
               courses, guided chapters, quizzes, progress tracking and verified
@@ -463,6 +464,9 @@ export default function Home() {
             </p>
             <p className="gradient-text mt-4 font-display text-sm font-extrabold tracking-wide">
               Learn. Grow. Achieve.
+            </p>
+            <p className="mt-2 text-sm text-slate-500">
+              Orynez Learn, <OrynezWebsiteLink label="by Orynez — orynez.com" />
             </p>
           </div>
           <nav aria-label="Platform">
@@ -492,7 +496,7 @@ export default function Home() {
         <div className="border-t border-line">
           <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-5 text-xs text-slate-500 sm:px-6">
             <p>© {new Date().getFullYear()} Orynez Learn. All rights reserved.</p>
-            <p>Powered by Orynez</p>
+            <p>Powered <OrynezWebsiteLink className="text-xs" /></p>
           </div>
         </div>
       </footer>
