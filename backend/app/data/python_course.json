@@ -1,0 +1,462 @@
+[
+ {
+  "chapter": "01-course-introduction",
+  "folder_id": "1p5NPk_iC__UBLpubbHp9f2xxlG-pxTCb",
+  "files": [
+   {
+    "name": "01-course-structure.mxf.mp4",
+    "id": "1tR1Fa_vzCT0NCt74WpT0K7nuIzyU1TJY",
+    "mime": "video/mp4"
+   }
+  ]
+ },
+ {
+  "chapter": "02-installing-python-getting-started",
+  "folder_id": "1zRTNCL9w-96IGSIcxLOcd73FHv0O4omQ",
+  "files": [
+   {
+    "name": "02-Installing-Python-On-Windows-1.m4v",
+    "id": "1bjAaaKLIvyYGuU1kYhOp0b5LwTCovUjc",
+    "mime": "video/x-m4v"
+   },
+   {
+    "name": "03-Installing-Python-On-Linux-1.m4v",
+    "id": "1oiqHxUvyg0VC5kbiER9HBmvzvxYI0Ma6",
+    "mime": "video/x-m4v"
+   },
+   {
+    "name": "04-Meeting-Idle-Take-A-Tour-Of-The-Python-Interactive-Developer-Environment-Ide-1.m4v",
+    "id": "1wj6r9ih90Op-RVzOoJnt6MVCFZoZjMzj",
+    "mime": "video/x-m4v"
+   }
+  ]
+ },
+ {
+  "chapter": "03-variables-simple-little-boxes",
+  "folder_id": "1Ug-JgG4LpzbxbH_-wKfqRLv0glxdWyJL",
+  "files": [
+   {
+    "name": "05-Section-Overview-1-1.m4v",
+    "id": "1nfLvRnECX2mvu8YfSYh_qtyyn2H3YdJn",
+    "mime": "video/x-m4v"
+   },
+   {
+    "name": "06-What-Is-A-Variable-1-1.m4v",
+    "id": "1kmlD-0pf6fIxB9OC3bPBlpcZmM4C0uGS",
+    "mime": "video/x-m4v"
+   },
+   {
+    "name": "07-Updating-Our-Script-1-1.m4v",
+    "id": "1qMjBmM_tZo6fvuBirUh9mu2HFPobHz_U",
+    "mime": "video/x-m4v"
+   },
+   {
+    "name": "08-Section-Review-1-1.m4v",
+    "id": "1-g6DWN78aKVIAYFsHOJNyBoQ83BnC8U-",
+    "mime": "video/x-m4v"
+   },
+   {
+    "name": "Exercise 1.txt",
+    "id": "18S1bBz-hoi9g58DSxxlw9ZaJyDgPHqhn",
+    "mime": "text/plain"
+   },
+   {
+    "name": "Quiz 1.txt",
+    "id": "1eygS71ROVU5PNpUfhqhh_zIr-_TCQd-H",
+    "mime": "text/plain"
+   }
+  ]
+ },
+ {
+  "chapter": "04-the-123s-numbers-in-python",
+  "folder_id": "1PDEhnbpU1w7tEOFQeI8AxGev2Z1ihjP6",
+  "files": [
+   {
+    "name": "09-Section-Overview-1-1.m4v",
+    "id": "1BHS7Hezpg4hJhrlXUejolNQqVObh6DKh",
+    "mime": "video/x-m4v"
+   },
+   {
+    "name": "10-Basic-Arithmetic-Floats-And-Modulo-1-1.m4v",
+    "id": "1ZHVrbs4LwcQG5yGjYOPTm1tfP33ByfE2",
+    "mime": "video/x-m4v"
+   },
+   {
+    "name": "11-Ordering-Operations-Using-Brackets-1-1.m4v",
+    "id": "1_oILw9023z2LaD3euIzLq2DuL7T4BTc6",
+    "mime": "video/x-m4v"
+   },
+   {
+    "name": "12-Project-1-Crafting-A-Health-Potion-Part-1-1-1.m4v",
+    "id": "1Ve1gPdPTKvSn4KDXRPgPgbeC_p5F6_lY",
+    "mime": "video/x-m4v"
+   },
+   {
+    "name": "13-Project-1-Crafting-A-Health-Potion-Part-2-1-1.m4v",
+    "id": "1tRHGD4VbZKNs51cZu0cXqbKDrQnXb1zu",
+    "mime": "video/x-m4v"
+   },
+   {
+    "name": "14-Fun-With-The-Python-Math-Module-Optional-1-1.m4v",
+    "id": "1chujPt8k0k0y4BfRdcgE5Kvvg1F4pybi",
+    "mime": "video/x-m4v"
+   },
+   {
+    "name": "15-Section-Review-1-1.m4v",
+    "id": "12L8Hou97MeKfodaiJeSYU_gkqlIclWeX",
+    "mime": "video/x-m4v"
+   }
+  ]
+ },
+ {
+  "chapter": "05-the-abcs-how-to-use-strings-to-handle-text-in-python",
+  "folder_id": "1McluviMshf5Raz6jJv_zPbjkMfGebOMg",
+  "files": [
+   {
+    "name": "16-Section-Overview-1-1.m4v",
+    "id": "1rz0WaBLL89_rhBLJELiDi-6VacwgVcbB",
+    "mime": "video/x-m4v"
+   },
+   {
+    "name": "17-Hello-World-1-1.m4v",
+    "id": "1x13t9FD48P2n2q5vJDjKQ_hiUBDuOoC1",
+    "mime": "video/x-m4v"
+   },
+   {
+    "name": "18-Project-2-Hello-You-Part-1-Project-Overview-1-1.m4v",
+    "id": "1d3HjAosE5E774zSFmmr_uN8-QEBXMXMk",
+    "mime": "video/x-m4v"
+   },
+   {
+    "name": "19-Project-2-Hello-You-Part-2-Collecting-Data-1-1.m4v",
+    "id": "1c_ZaKdy0I4SUGj4bnA0nfS_w9wFnQ1oQ",
+    "mime": "video/x-m4v"
+   },
+   {
+    "name": "20-Project-2-Hello-You-Part-3-String-Formatting-1-1.m4v",
+    "id": "1zqMZXJ76PfVu_GYquf75He2ntrLMNhpA",
+    "mime": "video/x-m4v"
+   },
+   {
+    "name": "21-Cool-String-Methods-Part-1-1-1.m4v",
+    "id": "1JnA9X8WwPrQHLWqVwfvFmJZZtd5BjhVK",
+    "mime": "video/x-m4v"
+   },
+   {
+    "name": "22-Cool-String-Methods-Part-2-1-1.m4v",
+    "id": "1NXY6KXmiuC5vgAbmuA_36RAo65rzwdu7",
+    "mime": "video/x-m4v"
+   },
+   {
+    "name": "23-Project-3-Email-Slicer-Part-1-What-Are-Slices-1-1.m4v",
+    "id": "1_iWoTn261KwlkGC_o7AXrVXy-qQoPhpa",
+    "mime": "video/x-m4v"
+   },
+   {
+    "name": "24-Project-3-Email-Slicer-Part-2-Automated-Slices-1-1.m4v",
+    "id": "1M-5MK-r8lPZUuoXPqRypzgvpBxpq2NXi",
+    "mime": "video/x-m4v"
+   },
+   {
+    "name": "25-Project-3-Email-Slicer-Part-3-Making-The-Slicer-1-1.m4v",
+    "id": "12-yTCLBZ88rNB7bMoTHUuYpU1B5sugpm",
+    "mime": "video/x-m4v"
+   },
+   {
+    "name": "26-Section-Review-1-1.m4v",
+    "id": "1kCh8vF4neygeBB1KdAR3cx1k5gI8CLar",
+    "mime": "video/x-m4v"
+   },
+   {
+    "name": "Exercise 1.txt",
+    "id": "15NJq4q9wRms8kKuMY0TyFQpW-6g-FZfC",
+    "mime": "text/plain"
+   },
+   {
+    "name": "Exercise 2.txt",
+    "id": "1J9Nb5oykgUboM-oVlNiKV68QgEweT5zZ",
+    "mime": "text/plain"
+   },
+   {
+    "name": "Exercise 3.txt",
+    "id": "1dTsj8G_AibiNSLvOvK4Hb75aqEAPjzil",
+    "mime": "text/plain"
+   },
+   {
+    "name": "Exercise 4.txt",
+    "id": "12QucQaZp16vjV-qMAJKSFsMkQqfGuc-z",
+    "mime": "text/plain"
+   },
+   {
+    "name": "Exercise 5.txt",
+    "id": "1dDMSNcVBODdK1__7sjS2B5RXMZ1T41lP",
+    "mime": "text/plain"
+   },
+   {
+    "name": "Quiz 1.txt",
+    "id": "1S_VBAd_xqSxUqyTrafJ24ZSv6pkQfWNt",
+    "mime": "text/plain"
+   }
+  ]
+ },
+ {
+  "chapter": "06-logic-and-conditional-flow",
+  "folder_id": "1d4Khsn4yToiEGfSJc0a3aWFfJhT66OL_",
+  "files": [
+   {
+    "name": "27-Section-Overview-1.Mp4-1.m4v",
+    "id": "16FwkqxmTxHPU2EjCdUwiaZd96D2Lvgwb",
+    "mime": "video/x-m4v"
+   },
+   {
+    "name": "28-Booleans-Comparison-Operators-1-1.m4v",
+    "id": "1t24qwbB9wYG-qIbPkcAZ8Hz-6tUU-L9p",
+    "mime": "video/x-m4v"
+   },
+   {
+    "name": "29-If-Statements-1-1.m4v",
+    "id": "1kT9UUjEo3BV_Rg8Bx1gKmMKst_shVIsq",
+    "mime": "video/x-m4v"
+   },
+   {
+    "name": "30-Python-Logical-Operators-Part-1-Not-And-1-1.m4v",
+    "id": "15DU5zc1RbXQ3VNGOTBVkgTRleKCdCHBr",
+    "mime": "video/x-m4v"
+   },
+   {
+    "name": "31-Python-Logical-Operators-Part-2-Or-Operator-1-1.m4v",
+    "id": "1868g6jnN-abPPJaFyZrWP7G2O2muz4cg",
+    "mime": "video/x-m4v"
+   },
+   {
+    "name": "32-Section-Review-1-1.m4v",
+    "id": "1Vh583KNcW96ti1MZZSTcwxMKEOgvbUBR",
+    "mime": "video/x-m4v"
+   },
+   {
+    "name": "Exercise 1.txt",
+    "id": "1kGl1WqspIdbFjiV1qVoc9SFZFequvCn4",
+    "mime": "text/plain"
+   },
+   {
+    "name": "Quiz 1.txt",
+    "id": "1rvXGilsBO5oIctRFNqLwJKYTq9DJDjr0",
+    "mime": "text/plain"
+   }
+  ]
+ },
+ {
+  "chapter": "07-python-datastructures",
+  "folder_id": "1b_A593RW2Zw2PjQOIRB-oDolrObmO58y",
+  "files": [
+   {
+    "name": "33-Section-Overview-1-1.m4v",
+    "id": "1koHiRcQJMN9T57pEAlMJV4Xlj9dVn1KZ",
+    "mime": "video/x-m4v"
+   },
+   {
+    "name": "34-What-Are-Lists-1-1.m4v",
+    "id": "1FwLFk5XRDaihpNl3MRr5UqeUwbNutn8X",
+    "mime": "video/x-m4v"
+   },
+   {
+    "name": "35-Project-4-Travis-The-Ridiculous-Security-System-Part-1-1-1.m4v",
+    "id": "19pmRfk0XvQH5F53XWaBNu0rR-HdIwqIe",
+    "mime": "video/x-m4v"
+   },
+   {
+    "name": "36-Project-4-Travis-The-Ridiculous-Security-System-Part-2-1-1.m4v",
+    "id": "1ITASijo6emj5gobpOnBmD1A0r5omJDZo",
+    "mime": "video/x-m4v"
+   },
+   {
+    "name": "37-Project-4-Travis-The-Ridiculous-Security-System-Part-3-1-1.m4v",
+    "id": "1U8-NblgiBjRKelMW9IYeRnTKUpRktsZk",
+    "mime": "video/x-m4v"
+   },
+   {
+    "name": "38-More-Ways-To-Add-Items-To-Lists-1-1.m4v",
+    "id": "1xyyUinD0YX8v_l1C_KI_Un42nTpMINED",
+    "mime": "video/x-m4v"
+   },
+   {
+    "name": "39-Tuples-1-1.m4v",
+    "id": "1CmAW0AKIj8fJG-gG-nzF0yR0-tq08YW6",
+    "mime": "video/x-m4v"
+   },
+   {
+    "name": "40-Dictionaries-Part-1-What-Are-Dictionaries-1-1.m4v",
+    "id": "191HrnGxwwuUpuEG3lfEKa69ZLmv_2nEX",
+    "mime": "video/x-m4v"
+   },
+   {
+    "name": "42-Dictionaries-Part-2-Build-A-Rough-And-Ready-Database-1-1.m4v",
+    "id": "17bVpBXtXefiq7I88SDJWcHLZkyQKjqy8",
+    "mime": "video/x-m4v"
+   },
+   {
+    "name": "43-Project-5-Cinema-Simulator-1-1.m4v",
+    "id": "1Ol3dsM9BeXMILYaA7BWGUiTTpqY9b80E",
+    "mime": "video/x-m4v"
+   },
+   {
+    "name": "44-Section-Review-1-1.m4v",
+    "id": "1E7xh9l0HZAmPCmfddFP9-yiJI0mx-ZWX",
+    "mime": "video/x-m4v"
+   }
+  ]
+ },
+ {
+  "chapter": "08-going-loopy-loops-in-python",
+  "folder_id": "13JlZciWAAi0y9lp_Js6YCTrkgx_bg73W",
+  "files": [
+   {
+    "name": "44-Section-Overview-1-1.m4v",
+    "id": "1mhxHBgqqZ5d94BDeImR9-ezXeFyDpxEB",
+    "mime": "video/x-m4v"
+   },
+   {
+    "name": "45-While-Loops-1-1.m4v",
+    "id": "167ATVAkR6jzt_5c07aW5Hvnbqq418zO1",
+    "mime": "video/x-m4v"
+   },
+   {
+    "name": "46-Project-6-Baby-Conversation-Simulator-1-1.m4v",
+    "id": "1WvIf98RfFDG-eWzC8MQ0JbOPrqx41qpx",
+    "mime": "video/x-m4v"
+   },
+   {
+    "name": "47-For-Loops-Part-1-1-1.m4v",
+    "id": "1qVdZ1Das2aV2wNAEAiQaFlQzhqHmiR5W",
+    "mime": "video/x-m4v"
+   },
+   {
+    "name": "48-For-Loops-Part-2-1-1.m4v",
+    "id": "1lTpVtSVukLxSijHaDRXbIwTTCYEMUiz5",
+    "mime": "video/x-m4v"
+   },
+   {
+    "name": "49-List-Comprehensions-1-1.m4v",
+    "id": "1fXPQhI0oOhsSJfDMwEJ6OKlQ1no6ydLn",
+    "mime": "video/x-m4v"
+   },
+   {
+    "name": "50-Project-7-Pig-Latin-Translator-Part-1-1-1.m4v",
+    "id": "1CmzzdYvE0w9_jPCw0ijjZxpv37wEhdSN",
+    "mime": "video/x-m4v"
+   },
+   {
+    "name": "51-Project-7-Pig-Latin-Translator-Part-2-1-1.m4v",
+    "id": "1aGJ1GTVbUJuat-IB_8FjaDtpRIN0zzG8",
+    "mime": "video/x-m4v"
+   },
+   {
+    "name": "52-Section-Review-1-1.m4v",
+    "id": "1c9xAgE_YzgJhTrH7Qx1iYp9C6UEYyVrZ",
+    "mime": "video/x-m4v"
+   }
+  ]
+ },
+ {
+  "chapter": "09-getting-funky-functions-in-python",
+  "folder_id": "1BEiqH6hn-8ns7L5UNcbMJx1FRCFDWY8T",
+  "files": [
+   {
+    "name": "53-Section-Overview-1-1.m4v",
+    "id": "1rSDiVCZL-lusRUKblqQYeNsKI1pcXXEW",
+    "mime": "video/x-m4v"
+   },
+   {
+    "name": "54-What-Are-Functions-1-1.m4v",
+    "id": "1MAFHlBX3HpPCGX0g3aYYtyedxyaOD2ZB",
+    "mime": "video/x-m4v"
+   },
+   {
+    "name": "55-Variable-Scope-Part-1-1-1.m4v",
+    "id": "1DiZ3MEOrKQF_3jggfxpPhyRftIFpRg38",
+    "mime": "video/x-m4v"
+   },
+   {
+    "name": "56-Variable-Scope-Part-2-1-1.m4v",
+    "id": "1LdyXhCtwEpvkOrVE9kOtn6i8iiZVI-Ia",
+    "mime": "video/x-m4v"
+   },
+   {
+    "name": "57-Keyword-Arguments-And-Default-Parameters-1-1.m4v",
+    "id": "1W5WEE7fFNzzfxxSanyBIk5kZhLIWvd0D",
+    "mime": "video/x-m4v"
+   },
+   {
+    "name": "58-Packing-Unpacking-Using-Args-And-Kwargs-1-1.m4v",
+    "id": "16MvbA4Dp_AagosIcvmhx5F9P9-oCLXGR",
+    "mime": "video/x-m4v"
+   },
+   {
+    "name": "59-Project-8-Tic-Tac-Toe-Game-Part-1-1-1.m4v",
+    "id": "1dToAeqCSMmWPGxmzmy5PgKtLBqiNNCJi",
+    "mime": "video/x-m4v"
+   },
+   {
+    "name": "60-Project-8-Tic-Tac-Toe-Game-Part-2-1-1.m4v",
+    "id": "1mnNTQt_izVi0t9FWmCJMbhEHAUOBmUXG",
+    "mime": "video/x-m4v"
+   },
+   {
+    "name": "61-Section-Review-1-1.m4v",
+    "id": "1kBHrsam17B6j_hxHG_q5LEPkXlj2sEEi",
+    "mime": "video/x-m4v"
+   },
+   {
+    "name": "Exercise 1.txt",
+    "id": "1GHLhH_g6uxMHgNjO85j5p2L56viDBsRk",
+    "mime": "text/plain"
+   }
+  ]
+ },
+ {
+  "chapter": "10-object-oriented-programming-oop",
+  "folder_id": "1uvx64PES9X3P2L0c4cRxR5CQZzfWG_Bb",
+  "files": [
+   {
+    "name": "62-Section-Overview-1-1.m4v",
+    "id": "1268NxgBk9KEBZMYM-JZ9_ZzOFt1A3L8x",
+    "mime": "video/x-m4v"
+   },
+   {
+    "name": "63-Objects-And-Classes-What-Are-They-1-1.m4v",
+    "id": "1I9nZbzcBT3-vJ9JsoMI05g4XS92KQU0z",
+    "mime": "video/x-m4v"
+   },
+   {
+    "name": "64-Project-9-Make-Your-Own-Coin-Part-1-1-1.m4v",
+    "id": "1sfNbTEBQT05Pw8mXLWGeGDvg8R0Q36kc",
+    "mime": "video/x-m4v"
+   },
+   {
+    "name": "65-Project-9-Make-Your-Own-Coin-Part-2-1-1.m4v",
+    "id": "1zYPsMTv_5E8U-NgmfeVmhy5FEfi0-P8r",
+    "mime": "video/x-m4v"
+   },
+   {
+    "name": "66-Project-10-Make-All-The-Coins-Part-1-1-1.m4v",
+    "id": "1mZp7Nu9tfNgg4l-x0ZKNQrDg0qRaz_LR",
+    "mime": "video/x-m4v"
+   },
+   {
+    "name": "67-Project-10-Make-All-The-Coins-Part-2-1-1.m4v",
+    "id": "1QhHWMzNz8PDk87GtiINh04jSqfZ4v0nl",
+    "mime": "video/x-m4v"
+   },
+   {
+    "name": "68-Project-11-Make-Your-Own-Bank-1-1.m4v",
+    "id": "1HkPLuDfYCGBo7qs3FqSm-q_oLYGtKPLh",
+    "mime": "video/x-m4v"
+   },
+   {
+    "name": "69-Section-Review-1-1.m4v",
+    "id": "1jOVTkVSDhNXYTePLbPTn37aKc69rh8B9",
+    "mime": "video/x-m4v"
+   }
+  ]
+ }
+]

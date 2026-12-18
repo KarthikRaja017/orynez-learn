@@ -8,17 +8,20 @@ import {
   LayoutDashboard, BookOpen, Users, UserPlus, ClipboardList, Award, Megaphone,
   BarChart3, Settings, LogOut, Menu, X, Bookmark, Bell, Search,
   ChevronLeft, ChevronRight, ChevronDown, GraduationCap, ShieldCheck, Sparkles,
+  ArrowUpRight,
 } from "lucide-react";
 import { api, getUser, logout, isAdmin } from "@/lib/api";
+import { ORYNEZ_LEARN_LOGO, ORYNEZ_MARK, ORYNEZ_WEBSITE_URL } from "@/lib/brand";
 import { Avatar } from "@/components/ui";
 
 const cx = (...parts: Array<string | false | undefined>) => parts.filter(Boolean).join(" ");
 
 /**
- * Brand lockup for light surfaces. The supplied logo artwork has a white
- * "Orynez" wordmark, so the full artwork only reads on dark — instead we
- * use the extracted purple geometric mark (untouched, reads perfectly on
- * white) beside a live-text wordmark: "Orynez" in ink navy, "Learn" in
+ * Brand lockup for light surfaces. The supplied updated logo artwork has a
+ * white "Orynez" wordmark, so the full artwork only reads on a deep violet
+ * panel (see FullLogo below) — on white we use the purple mark cropped
+ * pixel-for-pixel from that same artwork (never recoloured, reads perfectly
+ * on white) beside a live-text wordmark: "Orynez" in ink navy, "Learn" in
  * Orynez violet, Sora extrabold. No tile or background behind the logo.
  */
 const LOGO_SIZES = {
@@ -32,7 +35,7 @@ export function BrandLockup({ size = "md" }: { size?: keyof typeof LOGO_SIZES })
   return (
     <span className="inline-flex items-center gap-2.5">
       <Image
-        src="/brand_assets/orynez-mark.png"
+        src={ORYNEZ_MARK}
         alt=""
         width={211}
         height={218}
@@ -43,7 +46,7 @@ export function BrandLockup({ size = "md" }: { size?: keyof typeof LOGO_SIZES })
       <span
         className={cx(
           s.text,
-          "font-display font-extrabold leading-none tracking-tight text-slate-900",
+          "whitespace-nowrap font-display font-extrabold leading-none tracking-tight text-slate-900",
         )}
       >
         Orynez<span className="text-brand-600"> Learn</span>
@@ -80,7 +83,7 @@ function LogoMark({ href }: { href: string }) {
       className="group grid h-11 w-11 shrink-0 place-items-center rounded-xl outline-none transition hover:bg-brand-50 focus-visible:ring-4 focus-visible:ring-brand-100"
     >
       <Image
-        src="/brand_assets/orynez-mark.png"
+        src={ORYNEZ_MARK}
         alt=""
         width={211}
         height={218}
@@ -89,6 +92,75 @@ function LogoMark({ href }: { href: string }) {
         priority
       />
     </Link>
+  );
+}
+
+/**
+ * Full supplied logo artwork, untouched, on a deep Orynez-violet panel —
+ * the only surface where its white "Orynez" wordmark and violet "Learn"
+ * both read clearly. Used where the complete logo is showcased (login
+ * hero, landing footer); light chrome uses the mark + text lockup above.
+ */
+export function FullLogo({
+  className = "",
+  href = "/",
+}: {
+  className?: string;
+  href?: string;
+}) {
+  return (
+    <Link
+      href={href}
+      aria-label="Orynez Learn home"
+      className={cx(
+        "group block overflow-hidden rounded-3xl bg-gradient-to-br from-[#24065c] via-brand-900 to-brand-800 shadow-lift outline-none transition focus-visible:ring-4 focus-visible:ring-brand-200",
+        className,
+      )}
+    >
+      <span className="relative block px-5 py-4">
+        <span
+          aria-hidden
+          className="pointer-events-none absolute -left-10 -top-16 h-36 w-36 rounded-full bg-white/10 blur-2xl"
+        />
+        <Image
+          src={ORYNEZ_LEARN_LOGO}
+          alt="Orynez Learn"
+          width={710}
+          height={225}
+          sizes="(max-width: 640px) 80vw, 340px"
+          className="relative h-auto w-full object-contain transition-transform duration-300 group-hover:scale-[1.015]"
+          priority
+        />
+      </span>
+    </Link>
+  );
+}
+
+/**
+ * "by Orynez" link to the parent-company website
+ * (NEXT_PUBLIC_ORYNEZ_WEBSITE_URL, default https://orynez.com).
+ */
+export function OrynezWebsiteLink({
+  label = "by Orynez",
+  className = "",
+}: {
+  label?: string;
+  className?: string;
+}) {
+  return (
+    <a
+      href={ORYNEZ_WEBSITE_URL}
+      target="_blank"
+      rel="noreferrer"
+      aria-label="Orynez website (opens in a new tab)"
+      className={cx(
+        "inline-flex items-center gap-0.5 font-bold text-brand-700 underline-offset-4 transition hover:text-brand-600 hover:underline focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-100",
+        className,
+      )}
+    >
+      {label}
+      <ArrowUpRight aria-hidden className="h-3.5 w-3.5 shrink-0" />
+    </a>
   );
 }
 
@@ -237,7 +309,9 @@ function SidebarContent({
         <div className="border-t border-line px-5 py-4">
           <p className="text-[11px] leading-relaxed text-slate-400">
             Learn. Grow. Achieve.
-            <span className="block">Powered by Orynez</span>
+            <span className="mt-0.5 block">
+              Powered <OrynezWebsiteLink className="text-[11px]" />
+            </span>
           </p>
         </div>
       )}

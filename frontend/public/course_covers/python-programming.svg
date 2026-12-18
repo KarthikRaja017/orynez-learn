@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" role="img" aria-label="Python Programming — Complete Beginner Course">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3b1478"/>
+      <stop offset="0.55" stop-color="#5b21b6"/>
+      <stop offset="1" stop-color="#4f46e5"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#38bdf8"/>
+      <stop offset="1" stop-color="#facc15"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#f3f0ff"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="675" fill="url(#bg)"/>
+  <circle cx="1080" cy="-60" r="300" fill="#ffffff" opacity="0.07"/>
+  <circle cx="120" cy="700" r="280" fill="#38bdf8" opacity="0.12"/>
+  <circle cx="640" cy="90" r="120" fill="#facc15" opacity="0.10"/>
+  <g fill="#ffffff" opacity="0.16">
+    <circle cx="70" cy="90" r="4"/><circle cx="120" cy="90" r="4"/><circle cx="170" cy="90" r="4"/><circle cx="220" cy="90" r="4"/>
+    <circle cx="70" cy="140" r="4"/><circle cx="120" cy="140" r="4"/><circle cx="170" cy="140" r="4"/><circle cx="220" cy="140" r="4"/>
+    <circle cx="70" cy="560" r="4"/><circle cx="120" cy="560" r="4"/><circle cx="170" cy="560" r="4"/>
+    <circle cx="70" cy="610" r="4"/><circle cx="120" cy="610" r="4"/><circle cx="170" cy="610" r="4"/>
+  </g>
+
+  <!-- Python motif: two interlocking rounded forms -->
+  <g transform="translate(1015 78)">
+    <path d="M10 70 V28 a28 28 0 0 1 28-28 h44 a28 28 0 0 1 28 28 v42 a24 24 0 0 1-24 24 H58 a24 24 0 0 0-24 24 v18" fill="none" stroke="#38bdf8" stroke-width="26" stroke-linecap="round"/>
+    <path d="M130 78 v42 a28 28 0 0 1-28 28 H58 a28 28 0 0 1-28-28 V78 a24 24 0 0 1 24-24 h28 a24 24 0 0 0 24-24 V12" fill="none" stroke="#facc15" stroke-width="26" stroke-linecap="round" opacity="0.95"/>
+    <circle cx="52" cy="34" r="8" fill="#ffffff"/>
+    <circle cx="92" cy="116" r="8" fill="#3b1478"/>
+  </g>
+
+  <!-- Title block -->
+  <g font-family="Sora, Figtree, Arial, sans-serif">
+    <rect x="72" y="150" width="392" height="42" rx="21" fill="#ffffff" opacity="0.14"/>
+    <text x="96" y="178" font-size="19" font-weight="700" letter-spacing="3" fill="#e9e4ff">ORYNEZ LEARN · BEGINNER</text>
+
+    <text x="70" y="292" font-size="104" font-weight="800" letter-spacing="-2" fill="#ffffff">Python</text>
+    <text x="72" y="372" font-size="64" font-weight="800" letter-spacing="-1" fill="url(#accent)">Programming</text>
+    <text x="74" y="426" font-size="30" font-weight="600" fill="#d4c8ff">Complete Beginner Course</text>
+
+    <g font-size="20" font-weight="700" fill="#ffffff">
+      <rect x="72" y="478" width="168" height="46" rx="23" fill="#ffffff" opacity="0.14"/>
+      <text x="98" y="508">10 chapters</text>
+      <rect x="256" y="478" width="158" height="46" rx="23" fill="#ffffff" opacity="0.14"/>
+      <text x="282" y="508">69 lessons</text>
+      <rect x="430" y="478" width="238" height="46" rx="23" fill="#ffffff" opacity="0.14"/>
+      <text x="456" y="508">Exercises &amp; quizzes</text>
+    </g>
+    <text x="74" y="596" font-size="21" font-weight="600" fill="#b79dff">Variables · Loops · Functions · OOP — learn by building projects</text>
+  </g>
+
+  <!-- Code window -->
+  <g transform="translate(742 300)">
+    <rect x="0" y="0" width="386" height="286" rx="26" fill="url(#card)"/>
+    <rect x="0" y="0" width="386" height="54" rx="26" fill="#ede9fe"/>
+    <rect x="0" y="30" width="386" height="24" fill="#ede9fe"/>
+    <circle cx="34" cy="27" r="9" fill="#fb7185"/>
+    <circle cx="64" cy="27" r="9" fill="#facc15"/>
+    <circle cx="94" cy="27" r="9" fill="#34d399"/>
+    <text x="126" y="35" font-family="ui-monospace, Menlo, monospace" font-size="17" font-weight="700" fill="#5b21b6">hello_python.py</text>
+
+    <g font-family="ui-monospace, Menlo, monospace" font-size="20">
+      <text x="34" y="102"><tspan fill="#7c3aed" font-weight="700">def</tspan><tspan fill="#0f172a"> greet(name):</tspan></text>
+      <text x="62" y="140"><tspan fill="#7c3aed" font-weight="700">return</tspan><tspan fill="#0284c7"> f"Hello, {name}!"</tspan></text>
+      <text x="34" y="190"><tspan fill="#0f172a">skills = [</tspan><tspan fill="#0284c7">"loops"</tspan><tspan fill="#0f172a">, </tspan><tspan fill="#0284c7">"OOP"</tspan><tspan fill="#0f172a">]</tspan></text>
+      <text x="34" y="230"><tspan fill="#7c3aed" font-weight="700">for</tspan><tspan fill="#0f172a"> skill </tspan><tspan fill="#7c3aed" font-weight="700">in</tspan><tspan fill="#0f172a"> skills:</tspan></text>
+      <text x="62" y="268"><tspan fill="#0f172a">print(greet(</tspan><tspan fill="#0284c7">"you"</tspan><tspan fill="#0f172a">))</tspan></text>
+    </g>
+
+    <circle cx="338" cy="232" r="30" fill="#6d28d9"/>
+    <path d="M329 218 l24 14 -24 14 z" fill="#ffffff"/>
+  </g>
+</svg>

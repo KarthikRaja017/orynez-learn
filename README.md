@@ -37,12 +37,17 @@ pip install -r requirements.txt
 copy .env.example .env        # fill DATABASE_URL, JWT secrets, SEED_ADMIN_PASSWORD
 python -m app.migrate         # applies migrations 001-005
 python -m app.seed            # roles, permissions, categories, super admin
+python -m app.seed_python_course  # Python Programming course (10 chapters,
+                              # 69 lessons, 11 exercise/quiz resources;
+                              # idempotent — see docs/python-course.md)
 uvicorn app.main:app --reload --port 8000
 
 # 3. Frontend
 cd ..\frontend
 npm install
 copy .env.example .env.local  # NEXT_PUBLIC_API_URL=http://localhost:8000
+                              # NEXT_PUBLIC_ORYNEZ_WEBSITE_URL=https://orynez.com
+                              # (optional; "by Orynez" link, defaults to orynez.com)
 npm run dev                   # http://localhost:3000
 ```
 
@@ -61,6 +66,9 @@ Seeded super admin: the email in `SEED_ADMIN_EMAIL` (default
 ## Key features
 
 - **Courses / chapters / episodes** — CRUD, duplicate, publish/unpublish, reorder, preview.
+- **Seeded Python course** — "Python Programming — Complete Beginner Course"
+  (10 chapters, 69 Drive video lessons, 11 exercise/quiz resources) via
+  `python -m app.seed_python_course`; see [docs/python-course.md](docs/python-course.md).
 - **Google Drive video** — paste a share link; the file ID is extracted
   automatically and the Drive preview player is embedded. Full setup guide:
   [`docs/google-drive-setup.md`](docs/google-drive-setup.md). Private-video
@@ -88,7 +96,7 @@ http://localhost:8000/redoc.
 
 ```powershell
 cd backend
-python -m pytest tests/ -q        # 22 tests: auth/roles, enrollment access,
+python -m pytest tests/ -q        # 25 tests: auth/roles, enrollment access,
                                    # progress math + duplicates, Drive extraction,
                                    # quiz scoring, certificates, report exports
 cd ..\frontend
@@ -101,6 +109,7 @@ npm run build
 - [DEPLOYMENT.md](DEPLOYMENT.md) — production deployment (Vercel + VPS/Supabase).
 - [docs/go-live.md](docs/go-live.md) — pre-launch checklist.
 - [docs/google-drive-setup.md](docs/google-drive-setup.md) — Google Drive setup, sharing, streaming design, errors.
+- [docs/python-course.md](docs/python-course.md) — seeded Python Programming course: contents, seed commands, idempotency.
 
 ## What still needs live keys
 

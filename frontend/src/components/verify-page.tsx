@@ -7,7 +7,7 @@ import {
 } from "lucide-react";
 import { fmtDate } from "@/lib/api";
 import { IMAGES } from "@/lib/images";
-import { Logo } from "@/components/layout";
+import { Logo, OrynezWebsiteLink } from "@/components/layout";
 import { Avatar, Button, ButtonLink, FadeIn } from "@/components/ui";
 import { CertificateArt, ConfettiBurst, EmptyCertArt, Float, OrbitDecor, SuccessArt } from "@/components/illustrations";
 
@@ -259,7 +259,7 @@ export default function VerifyPage({ initialId = "" }: { initialId?: string }) {
         )}
 
         <p className="mt-8 text-center text-xs text-slate-500">
-          Orynez Learn · Learn. Grow. Achieve. · Powered by Orynez
+          Orynez Learn · Learn. Grow. Achieve. · Powered <OrynezWebsiteLink className="text-xs" />
         </p>
       </main>
     </div>
