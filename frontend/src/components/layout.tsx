@@ -46,7 +46,7 @@ export function BrandLockup({ size = "md" }: { size?: keyof typeof LOGO_SIZES })
       <span
         className={cx(
           s.text,
-          "font-display font-extrabold leading-none tracking-tight text-slate-900",
+          "whitespace-nowrap font-display font-extrabold leading-none tracking-tight text-slate-900",
         )}
       >
         Orynez<span className="text-brand-600"> Learn</span>
@@ -113,14 +113,14 @@ export function FullLogo({
       href={href}
       aria-label="Orynez Learn home"
       className={cx(
-        "group block overflow-hidden rounded-3xl bg-gradient-to-br from-brand-900 via-brand-800 to-brand-600 shadow-lift outline-none transition focus-visible:ring-4 focus-visible:ring-brand-200",
+        "group block overflow-hidden rounded-3xl bg-gradient-to-br from-[#24065c] via-brand-900 to-brand-800 shadow-lift outline-none transition focus-visible:ring-4 focus-visible:ring-brand-200",
         className,
       )}
     >
       <span className="relative block px-5 py-4">
         <span
           aria-hidden
-          className="pointer-events-none absolute -right-10 -top-14 h-36 w-36 rounded-full bg-white/10 blur-2xl"
+          className="pointer-events-none absolute -left-10 -top-16 h-36 w-36 rounded-full bg-white/10 blur-2xl"
         />
         <Image
           src={ORYNEZ_LEARN_LOGO}

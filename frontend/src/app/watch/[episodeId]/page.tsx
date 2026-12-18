@@ -180,7 +180,7 @@ export default function WatchPage() {
       <Shell>
         <div aria-busy="true" aria-label="Loading lesson">
           <Skeleton className="mb-4 h-5 w-72" />
-          <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
             <div className="space-y-6">
               <Skeleton className="aspect-video w-full !rounded-2xl" />
               <Skeleton className="h-52 w-full !rounded-2xl" />
@@ -208,7 +208,7 @@ export default function WatchPage() {
         ]}
       />
 
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
         {/* ---------- Main column ---------- */}
         <div className="min-w-0">
           <FadeIn>
@@ -537,7 +537,7 @@ export default function WatchPage() {
         </div>
 
         {/* ---------- Rail ---------- */}
-        <aside className="space-y-6 xl:sticky xl:top-24 xl:max-h-[calc(100vh-7.5rem)] xl:overflow-y-auto xl:pr-1">
+        <aside className="min-w-0 space-y-6 xl:sticky xl:top-24 xl:max-h-[calc(100vh-7.5rem)] xl:overflow-y-auto xl:pr-1">
           <FadeIn delay={0.08}>
             <Card className="card-hover relative overflow-hidden !p-0 hover:shadow-lift">
               <div aria-hidden className="bg-rainbow-gradient absolute inset-x-0 top-0 h-1.5" />
