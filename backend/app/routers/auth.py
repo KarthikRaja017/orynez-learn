@@ -1,7 +1,15 @@
-from fastapi import APIRouter, Depends, HTTPException, Request
+import os
+import re
+import uuid
+from pathlib import Path
+
+import httpx
+from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, EmailStr
 from slowapi import Limiter
 from slowapi.util import get_remote_address
+from ..config import settings
 from ..db import conn_ctx, get_conn, public_user
 from ..security import (verify_password, make_access_token, make_refresh_token,
                         hash_token, validate_password, hash_password)
@@ -85,3 +93,135 @@ def change_password(body: ChangePwIn, user=Depends(get_current_user)):
         conn.execute("UPDATE users SET password_hash=%s, updated_at=now() WHERE id=%s",
                      (hash_password(body.new_password), user["id"]))
     return {"success": True, "data": {"message": "Password changed"}}
+
+# ---------------- Avatar (profile photo) ----------------
+# Storage: Supabase Storage when SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY are
+# configured (bucket = STORAGE_BUCKET, object path avatars/<file>, public URL
+# stored in users.profile_image_url); otherwise the backend uploads dir
+# (settings.UPLOAD_DIR/avatars, override with the UPLOAD_DIR env var) and
+# the file is served by GET /api/auth/avatars/{filename} below, with the
+# relative path stored in users.profile_image_url. See docs/avatar-storage.md.
+AVATAR_MAX_BYTES = 2 * 1024 * 1024  # 2 MB — the client crops/resizes to 512px first
+_AVATAR_TYPES = {  # sniffed magic bytes -> (extension, content type)
+    "png": ("png", "image/png"),
+    "jpeg": ("jpg", "image/jpeg"),
+    "webp": ("webp", "image/webp"),
+}
+_AVATAR_NAME_RE = re.compile(r"^[0-9a-f]{32}\.(png|jpg|webp)$")
+
+
+def _sniff_image(data: bytes):
+    """Return the real image kind from magic bytes, or None. The declared
+    content type / filename are never trusted."""
+    if data.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "png"
+    if data.startswith(b"\xff\xd8\xff"):
+        return "jpeg"
+    if len(data) >= 12 and data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        return "webp"
+    return None
+
+
+def _avatar_dir() -> Path:
+    return Path(os.environ.get("UPLOAD_DIR") or settings.UPLOAD_DIR) / "avatars"
+
+
+def _supabase_configured() -> bool:
+    return bool(settings.SUPABASE_URL and settings.SUPABASE_SERVICE_ROLE_KEY)
+
+
+def _store_avatar(filename: str, data: bytes, content_type: str) -> str:
+    """Persist avatar bytes and return the URL/path for profile_image_url."""
+    if _supabase_configured():
+        base = settings.SUPABASE_URL.rstrip("/")
+        bucket = settings.STORAGE_BUCKET
+        try:
+            r = httpx.put(
+                f"{base}/storage/v1/object/{bucket}/avatars/{filename}",
+                content=data,
+                headers={
+                    "Authorization": f"Bearer {settings.SUPABASE_SERVICE_ROLE_KEY}",
+                    "Content-Type": content_type,
+                    "x-upsert": "true",
+                },
+                timeout=30,
+            )
+            r.raise_for_status()
+        except httpx.HTTPError:
+            raise HTTPException(status_code=502, detail={
+                "code": "AVATAR_STORAGE_FAILED",
+                "message": "Could not store the photo. Please try again."})
+        return f"{base}/storage/v1/object/public/{bucket}/avatars/{filename}"
+    folder = _avatar_dir()
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / filename).write_bytes(data)
+    return f"/api/auth/avatars/{filename}"
+
+
+def _delete_local_avatar(url) -> None:
+    """Best-effort removal of a previously stored local avatar file."""
+    if not url or not isinstance(url, str):
+        return
+    name = url.rsplit("/", 1)[-1]
+    if url.startswith("/api/auth/avatars/") and _AVATAR_NAME_RE.match(name):
+        try:
+            (_avatar_dir() / name).unlink(missing_ok=True)
+        except OSError:
+            pass
+
+
+@router.post("/me/avatar")
+async def upload_avatar(file: UploadFile = File(...), user=Depends(get_current_user)):
+    data = await file.read(AVATAR_MAX_BYTES + 1)
+    if not data:
+        raise HTTPException(status_code=400, detail={
+            "code": "AVATAR_EMPTY", "message": "The uploaded file is empty."})
+    if len(data) > AVATAR_MAX_BYTES:
+        raise HTTPException(status_code=413, detail={
+            "code": "AVATAR_TOO_LARGE",
+            "message": "Photo is too large. Please choose an image under 2 MB."})
+    kind = _sniff_image(data)
+    if kind is None:
+        raise HTTPException(status_code=400, detail={
+            "code": "AVATAR_INVALID_TYPE",
+            "message": "Only PNG, JPEG or WebP images can be used as a profile photo."})
+    ext, content_type = _AVATAR_TYPES[kind]
+    filename = f"{uuid.uuid4().hex}.{ext}"
+    url = _store_avatar(filename, data, content_type)
+    old_url = user.get("profile_image_url")
+    with conn_ctx() as conn:
+        conn.execute(
+            "UPDATE users SET profile_image_url=%s, updated_at=now() WHERE id=%s",
+            (url, user["id"]))
+        row = conn.execute("SELECT * FROM users WHERE id=%s", (user["id"],)).fetchone()
+    if old_url != url:
+        _delete_local_avatar(old_url)
+    return {"success": True, "data": {**public_user(row), "roles": user["roles"]}}
+
+
+@router.delete("/me/avatar")
+def remove_avatar(user=Depends(get_current_user)):
+    old_url = user.get("profile_image_url")
+    with conn_ctx() as conn:
+        conn.execute(
+            "UPDATE users SET profile_image_url=NULL, updated_at=now() WHERE id=%s",
+            (user["id"],))
+        row = conn.execute("SELECT * FROM users WHERE id=%s", (user["id"],)).fetchone()
+    _delete_local_avatar(old_url)
+    return {"success": True, "data": {**public_user(row), "roles": user["roles"]}}
+
+
+@router.get("/avatars/{filename}")
+def serve_avatar(filename: str):
+    """Serve a locally stored avatar (Supabase mode uses public URLs instead)."""
+    if not _AVATAR_NAME_RE.match(filename):
+        raise HTTPException(status_code=404, detail={
+            "code": "NOT_FOUND", "message": "Photo not found"})
+    path = _avatar_dir() / filename
+    if not path.is_file():
+        raise HTTPException(status_code=404, detail={
+            "code": "NOT_FOUND", "message": "Photo not found"})
+    media = {"png": "image/png", "jpg": "image/jpeg", "webp": "image/webp"}[
+        filename.rsplit(".", 1)[-1]]
+    return FileResponse(path, media_type=media,
+                        headers={"Cache-Control": "public, max-age=31536000, immutable"})
