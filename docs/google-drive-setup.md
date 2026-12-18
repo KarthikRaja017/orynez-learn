@@ -1,16 +1,22 @@
 # Google Drive Setup Guide — Orynez Learn
 
 This guide covers everything needed to host course videos on Google Drive
-for Orynez Learn v1, what is and is not protected, and how the future
-private-video streaming design works.
+for Orynez Learn, what is and is not protected, and how private-video
+streaming works. **For the current playback/resume behaviour and the
+owner setup checklist, see `docs/video-playback.md`** — it supersedes
+the v1 notes below where they differ.
 
-## 1. What v1 does
+## 1. What playback does
 
 - An admin pastes a standard Google Drive **share link** into an episode.
 - The backend extracts the **file ID** automatically and builds:
   - **Preview URL** (embedded player): `https://drive.google.com/file/d/{FILE_ID}/preview`
   - **Download URL**: `https://drive.google.com/uc?export=download&id={FILE_ID}`
-- The student watch page embeds the Drive preview player in an `<iframe>`.
+- With a service-account credential configured, the watch page plays the
+  video in the Orynez Learn HTML5 player, streamed through the backend
+  (`GET /api/drive/stream/{episode_id}`, Range/206) with resume support.
+  Without credentials it falls back to embedding the Drive preview
+  player in an `<iframe>` (no resume inside Google's player).
 - **No Drive credentials are stored in the frontend.** File IDs and URLs are
   data, not secrets; the service-account credential (when used) lives only in
   the backend `.env`.
@@ -20,10 +26,10 @@ private-video streaming design works.
 1. Go to https://console.cloud.google.com and sign in with the Orynez Google account.
 2. Create a new project, e.g. `orynez-learn`.
 3. In **APIs & Services → Library**, enable **Google Drive API**.
-4. (Optional, for the future streaming design) also enable **Google Drive API**
+4. Enable **Google Drive API**
    quotas review — the default quota is enough for a small LMS.
 
-## 3. Create a service account (for future private streaming)
+## 3. Create a service account (for private streaming)
 
 1. **IAM & Admin → Service Accounts → Create Service Account**.
    Name it e.g. `orynez-learn-drive`.
@@ -56,7 +62,7 @@ it in their browser. Two options:
 | Option | How | Who can watch |
 |---|---|---|
 | **A. Anyone with the link (v1 default)** | File → Share → General access → "Anyone with the link", role Viewer | Anyone who has the link (including a student who shares it). Simple, works today. |
-| **B. Restricted (future, with streaming)** | File shared only with the service account (see §7) | Only via the authenticated backend stream — **not live in v1**. |
+| **B. Restricted (with streaming)** | File shared only with the service account (see §7) | Only via the authenticated backend stream, enrolled students only. **Live** — see `docs/video-playback.md`. |
 
 **Recommended v1 setup:** use option A for launch, keep the course itself
 gated by enrollment in Orynez Learn (students only see episodes for courses
@@ -75,11 +81,14 @@ streaming endpoint is implemented.
 Anything else is rejected with `INVALID_DRIVE_URL` when saving the episode.
 Extraction is unit-tested (`backend/tests/test_api.py::test_drive_extraction`).
 
-## 7. Private-video streaming design (Range requests) — NOT live in v1
+## 7. Private-video streaming (Range requests) — live
 
-The endpoint skeleton exists at `GET /api/student/drive/stream/{episode_id}`
-(currently returns HTTP 501 with this design). It already enforces enrollment
-before revealing anything.
+Implemented at `GET /api/drive/stream/{episode_id}` (alias:
+`/api/student/drive/stream/{episode_id}`). It enforces enrollment before
+revealing anything, proxies ranges from Drive with the service account,
+and returns 503 `STREAMING_NOT_CONFIGURED` when no credential is set so
+the player falls back to the preview embed. Setup steps:
+`docs/video-playback.md`.
 
 Planned flow:
 
@@ -93,9 +102,12 @@ Browser (JWT) → GET /api/student/drive/stream/{episode_id}  [Range: bytes=0-�
 
 Implementation notes:
 
-- Requires `google-api-python-client` and the service-account JSON (§3).
-- `drive.py::parse_range_header` already parses `bytes=start-end`,
-  `bytes=start-` and suffix ranges (`bytes=-N`) and is unit-tested.
+- No extra dependency: the service-account OAuth flow (RS256 JWT ->
+  access token -> Drive `files.get?alt=media`) is implemented with the
+  standard library in `backend/app/drive.py`.
+- `drive.py::parse_range_header` parses `bytes=start-end`, `bytes=start-`
+  and suffix ranges (`bytes=-N`); range streaming, resume and
+  auto-completion are covered by `backend/tests/test_video_playback.py`.
 - The player would then use the backend URL as its `<video src>`, so the
   Drive file itself can stay **Restricted** and the raw Drive link is never
   exposed to the browser.
@@ -110,7 +122,7 @@ Implementation notes:
 | Player shows a blank/grey box | File still processing (large upload) or unsupported format | Wait for Drive processing; use MP4 (H.264) |
 | `INVALID_DRIVE_URL` when saving an episode | Link is not a standard Drive file link (e.g. a folder link or a Docs link) | Open the video in Drive → Share → Copy link; use the `/file/d/…` link |
 | "Download quota exceeded" | Too many downloads of the same file in 24 h | Avoid the `uc?export=download` URL for playback; use the preview embed only |
-| 403 from Drive API (future streaming) | Service account not shared on the file/folder | Share the folder with the service-account email (§4) |
+| 403 from Drive API (streaming) | Service account not shared on the file/folder | Share the folder with the service-account email (§4) |
 | Video plays but no speed control | Drive preview player limits controls | Expected in v1; the native player with the streaming endpoint (§7) restores full controls |
 
 ## 9. What is NOT protected in v1
@@ -118,17 +130,16 @@ Implementation notes:
 - **No DRM and no download prevention.** With "Anyone with the link"
   sharing, anyone with the URL can open or download the video.
 - **Links can be shared** by a student outside the platform.
-- **The Drive preview player** does not report playback position to
-  Orynez Learn, so "resume where you left off" is limited to the last
-  episode + saved notes/bookmarks; exact second-level resume needs the
-  streaming player (§7).
-- Completion is **explicit and manual** in v1 (a student clicks
-  "Mark as Completed"); watch-% auto-completion is a designed future option.
+- **The Drive preview player** (fallback mode) does not report playback
+  position to Orynez Learn, so exact second-level resume needs the
+  streaming player (§7) — configure the service account to get it.
+- Completion is manual ("Mark as completed") **or automatic at 90%
+  watched** in stream mode.
 
 ## 10. Checklist before publishing a course
 
 - [ ] Drive API enabled in the Google Cloud project
 - [ ] Videos uploaded as MP4, processing finished in Drive
-- [ ] Each video shared as "Anyone with the link" (Viewer) — or Restricted + service account for the future
+- [ ] Each video shared with the service-account email as Viewer (streaming), or "Anyone with the link" (preview fallback only)
 - [ ] Episode saved in Orynez Learn and the file ID extracted (shown in the admin episode list)
 - [ ] Preview the course as a test student and play each episode

@@ -26,6 +26,17 @@ type DashCourse = {
   completed_episodes: number;
   progress_percent: number;
 };
+type ContinueWatching = {
+  episode_id: string;
+  course_id: string;
+  episode_title: string;
+  course_title: string;
+  thumbnail_url?: string | null;
+  progress_seconds: number;
+  resume_seconds: number;
+  duration_seconds: number;
+  percent: number;
+};
 type Recommended = {
   id: string;
   title: string;
@@ -41,6 +52,7 @@ type Dashboard = {
   in_progress_courses: number;
   completed_episodes: number;
   courses: DashCourse[];
+  continue_watching?: ContinueWatching[];
   recommended_courses?: Recommended[];
   announcements?: Array<{ id: string; title: string; message: string }>;
   recent_activity?: Array<{ id: string; activity_type: string; description: string }>;
@@ -112,6 +124,68 @@ function CourseCard({ c }: { c: DashCourse }) {
           {pct >= 100 ? "Review course" : pct > 0 ? "Continue learning" : "Start course"}
           <ArrowRight className="h-4 w-4" />
         </span>
+      </div>
+    </Link>
+  );
+}
+
+function fmtClock(sec: number): string {
+  const s = Math.max(0, Math.floor(sec || 0));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const r = s % 60;
+  const mm = h > 0 ? String(m).padStart(2, "0") : String(m);
+  return `${h > 0 ? `${h}:` : ""}${mm}:${String(r).padStart(2, "0")}`;
+}
+
+function ContinueWatchingCard({ item }: { item: ContinueWatching }) {
+  const grad = courseGradient(item.course_id + item.course_title);
+  const pct = Math.min(100, Math.max(0, Math.round(item.percent)));
+  return (
+    <Link
+      href={`/watch/${item.episode_id}`}
+      className="card-hover group block w-[260px] shrink-0 snap-start overflow-hidden rounded-2xl border border-line bg-white shadow-card hover:shadow-lift sm:w-[300px]"
+    >
+      <div className={`${grad} relative h-32 overflow-hidden`}>
+        <Image
+          src={item.thumbnail_url || courseImage(item.course_id)}
+          alt=""
+          fill
+          sizes="300px"
+          className="object-cover transition duration-500 group-hover:scale-105"
+        />
+        <div aria-hidden className={`${grad} absolute inset-0 opacity-25 mix-blend-multiply transition duration-500 group-hover:opacity-10`} />
+        <span className="absolute inset-0 flex items-center justify-center">
+          <span className={`${grad} flex h-12 w-12 items-center justify-center rounded-full text-white shadow-lift transition duration-300 group-hover:scale-110`}>
+            <Play className="ml-0.5 h-5 w-5 fill-current" />
+          </span>
+        </span>
+        <span className="absolute bottom-2.5 right-2.5 rounded-full bg-slate-950/75 px-2.5 py-1 text-[11px] font-extrabold tabular-nums text-white backdrop-blur">
+          Resume at {fmtClock(item.resume_seconds)}
+          {item.duration_seconds > 0 ? ` / ${fmtClock(item.duration_seconds)}` : ""}
+        </span>
+        {/* watched progress along the thumbnail's bottom edge */}
+        <span aria-hidden className="absolute inset-x-0 bottom-0 h-1.5 bg-slate-950/35">
+          <span className="bg-rainbow-gradient block h-full" style={{ width: `${pct}%` }} />
+        </span>
+      </div>
+      <div className="p-4">
+        <h3 className="truncate font-display text-[15px] font-bold leading-snug text-slate-900">
+          {item.episode_title}
+        </h3>
+        <p className="mt-0.5 truncate text-[13px] text-slate-500">{item.course_title}</p>
+        <div className="mt-3 flex items-center gap-3">
+          <span
+            role="progressbar"
+            aria-valuenow={pct}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            className="h-2 flex-1 overflow-hidden rounded-full bg-brand-100"
+          >
+            <span className="bg-rainbow-gradient block h-full rounded-full" style={{ width: `${pct}%` }} />
+          </span>
+          <span className="shrink-0 text-xs font-bold tabular-nums text-slate-600">{pct}% watched</span>
+        </div>
       </div>
     </Link>
   );
@@ -277,6 +351,21 @@ export default function StudentDashboard() {
           />
         </StaggerItem>
       </Stagger>
+
+      {/* ---------- Continue watching (resume where you stopped) ---------- */}
+      {data.continue_watching && data.continue_watching.length > 0 && (
+        <FadeIn delay={0.03} className="mt-8">
+          <SectionTitle
+            title="Continue watching"
+            sub="Pick up each lesson exactly where you stopped."
+          />
+          <div className="-mx-1 flex snap-x snap-mandatory gap-4 overflow-x-auto px-1 pb-2">
+            {data.continue_watching.map((item) => (
+              <ContinueWatchingCard key={item.episode_id} item={item} />
+            ))}
+          </div>
+        </FadeIn>
+      )}
 
       <div className="mt-8 grid items-start gap-6 xl:grid-cols-3">
         {/* ---------- Main column ---------- */}

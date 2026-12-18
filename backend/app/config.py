@@ -22,6 +22,15 @@ class Settings:
     GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON = env("GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON", "")
     GOOGLE_DRIVE_SERVICE_ACCOUNT_EMAIL = env("GOOGLE_DRIVE_SERVICE_ACCOUNT_EMAIL", "")
     GOOGLE_DRIVE_FOLDER_ID = env("GOOGLE_DRIVE_FOLDER_ID", "")
+    # Video streaming (see docs/video-playback.md). Either name works; the
+    # value is the service-account JSON content itself (single line) ...
+    GOOGLE_SERVICE_ACCOUNT_JSON = env("GOOGLE_SERVICE_ACCOUNT_JSON", "")
+    # ... or a path to the downloaded JSON key file kept outside the repo.
+    GOOGLE_SERVICE_ACCOUNT_JSON_PATH = env("GOOGLE_SERVICE_ACCOUNT_JSON_PATH", "")
+    GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON_PATH = env("GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON_PATH", "")
+    # Local media source for dev/testing: episodes whose drive_file_id is
+    # "local:<filename>" are streamed from this directory.
+    MEDIA_DIR = env("MEDIA_DIR", str(BASE_DIR / "media"))
     UPLOAD_DIR = BASE_DIR / "uploads"
 
 settings = Settings()
