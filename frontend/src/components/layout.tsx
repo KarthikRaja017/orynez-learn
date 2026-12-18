@@ -137,8 +137,9 @@ export function FullLogo({
 }
 
 /**
- * "by Orynez" link to the parent-company website
- * (NEXT_PUBLIC_ORYNEZ_WEBSITE_URL, default https://orynez.com).
+ * "by Orynez" link to the parent-company website — now the internal
+ * home page ("/") since website + Learn are one project; override with
+ * NEXT_PUBLIC_ORYNEZ_WEBSITE_URL.
  */
 export function OrynezWebsiteLink({
   label = "by Orynez",
@@ -147,12 +148,13 @@ export function OrynezWebsiteLink({
   label?: string;
   className?: string;
 }) {
+  const external = /^https?:\/\//.test(ORYNEZ_WEBSITE_URL);
   return (
     <a
       href={ORYNEZ_WEBSITE_URL}
-      target="_blank"
-      rel="noreferrer"
-      aria-label="Orynez website (opens in a new tab)"
+      {...(external
+        ? { target: "_blank", rel: "noreferrer", "aria-label": "Orynez website (opens in a new tab)" }
+        : { "aria-label": "Orynez website home" })}
       className={cx(
         "inline-flex items-center gap-0.5 font-bold text-brand-700 underline-offset-4 transition hover:text-brand-600 hover:underline focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-100",
         className,

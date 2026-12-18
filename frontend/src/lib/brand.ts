@@ -12,6 +12,10 @@
 export const ORYNEZ_LEARN_LOGO = "/brand_assets/orynez-learn-logo.png";
 export const ORYNEZ_MARK = "/brand_assets/orynez-mark.png";
 
-/** Parent-company website. Override per deployment; defaults to orynez.com. */
+/**
+ * Parent-company website. The Orynez website and Orynez Learn are one
+ * project now, so this defaults to the internal home page ("/").
+ * Override per deployment with NEXT_PUBLIC_ORYNEZ_WEBSITE_URL.
+ */
 export const ORYNEZ_WEBSITE_URL =
-  process.env.NEXT_PUBLIC_ORYNEZ_WEBSITE_URL || "https://orynez.com";
+  process.env.NEXT_PUBLIC_ORYNEZ_WEBSITE_URL || "/";
