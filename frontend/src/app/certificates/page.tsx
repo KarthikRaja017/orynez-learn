@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import {
-  Award, BadgeCheck, BookOpen, Copy, ExternalLink, ShieldCheck, Sparkles,
+  Award, BadgeCheck, Ban, BookOpen, Copy, Download, ExternalLink, ShieldCheck, Sparkles,
 } from "lucide-react";
 import { api, fmtDate } from "@/lib/api";
 import { IMAGES } from "@/lib/images";
@@ -20,7 +20,18 @@ export type Certificate = {
   student_name: string;
   course_title: string;
   issued_at: string;
+  status?: string;
+  template_name?: string | null;
+  template_file_url?: string | null;
 };
+
+const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+export function templateDownloadUrl(cert: Certificate): string | null {
+  if (!cert.template_file_url) return null;
+  return cert.template_file_url.startsWith("http")
+    ? cert.template_file_url
+    : `${API_BASE}${cert.template_file_url}`;
+}
 
 /**
  * Premium printable-looking certificate.
@@ -230,7 +241,18 @@ export default function CertificatesPage() {
                   {i === 0 && <ConfettiBurst />}
                   <CertificateCard cert={c} />
                 </div>
+                {c.status === "revoked" && (
+                  <p className="mt-4 flex items-center gap-2 rounded-xl bg-rose-50 px-4 py-3 text-sm font-bold text-rose-700 ring-1 ring-inset ring-rose-200">
+                    <Ban className="h-4 w-4 shrink-0" />
+                    This certificate has been revoked and no longer verifies. Contact your administrator if this is a mistake.
+                  </p>
+                )}
                 <div className="mt-4 flex flex-wrap justify-end gap-2.5">
+                  {templateDownloadUrl(c) && c.status !== "revoked" && (
+                    <ButtonLink href={templateDownloadUrl(c) as string} variant="light">
+                      <Download className="h-4 w-4" /> Download certificate
+                    </ButtonLink>
+                  )}
                   <Button variant="ghost" onClick={() => copyId(c)}>
                     <Copy className="h-4 w-4" /> Copy ID
                   </Button>

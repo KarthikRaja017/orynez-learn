@@ -244,36 +244,41 @@ export default function OrynezLearnPage() {
             </p>
             <div
               style={{
-                display: 'inline-flex',
-                alignItems: 'center',
+                display: 'flex',
+                gap: '8px',
                 justifyContent: 'center',
-                background: 'linear-gradient(135deg, #2E1065 0%, #4C1D95 100%)',
-                border: '1px solid rgba(192, 132, 252, 0.45)',
-                borderRadius: '20px',
-                padding: '20px 36px',
-                marginTop: '28px',
-                boxShadow: '0 18px 44px -16px rgba(76, 29, 149, 0.55)',
+                flexWrap: 'wrap',
+                marginTop: '38px',
               }}>
-              <img
-                src="/brand_assets/orynez-learn-logo.png"
-                alt="Orynez Learn logo"
-                style={{ height: '64px', width: 'auto', maxWidth: '80vw', objectFit: 'contain' }}
-              />
-            </div>
-            <div style={{ display: 'flex', gap: '16px', justifyContent: 'center', flexWrap: 'wrap', marginTop: '28px' }}>
-              <Link href={LEARN_LOGIN_URL} className="btn-primary" style={{ padding: '14px 32px', fontSize: '15px' }}>
-                Login to access
-              </Link>
-              <Link href="#python-course" className="btn-secondary" style={{ padding: '14px 32px', fontSize: '15px' }}>
-                View Python course
-              </Link>
+              {[
+                '10 chapters · 80 lessons',
+                'Quizzes & exercises',
+                'Resume anytime',
+                'Verified certificate',
+              ].map((chip) => (
+                <span
+                  key={chip}
+                  style={{
+                    padding: '7px 14px',
+                    borderRadius: '100px',
+                    border: '1px solid rgba(192, 132, 252, 0.35)',
+                    background: 'rgba(124, 58, 237, 0.12)',
+                    color: '#E9D5FF',
+                    fontSize: '13px',
+                    fontWeight: 700,
+                    whiteSpace: 'nowrap',
+                    letterSpacing: '0.01em',
+                  }}>
+                  {chip}
+                </span>
+              ))}
             </div>
           </div>
         </div>
       </section>
 
       {/* Upcoming Cohorts Notice */}
-      <section className="upcoming-workshop-banner-section" style={{ marginTop: '-30px' }}>
+      <section className="upcoming-workshop-banner-section">
         <div className="container">
           <div className="upcoming-workshop-card">
             <div style={{ display: 'flex', alignItems: 'center', gap: '20px', flexWrap: 'wrap' }}>
@@ -300,6 +305,21 @@ export default function OrynezLearnPage() {
                 <p style={{ fontSize: '14px', color: '#94A3B8', margin: 0 }}>
                   10 chapters, 80 lessons — from installing Python to object-oriented programming, with quizzes and a verified certificate.
                 </p>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 18px', marginTop: '10px' }}>
+                  {[
+                    'Variables, numbers & strings',
+                    'Logic & data structures',
+                    'Loops & functions',
+                    'Object-oriented programming',
+                  ].map((item) => (
+                    <span key={item} style={{ display: 'inline-flex', alignItems: 'center', gap: '7px', fontSize: '13.5px', fontWeight: 600, color: '#E2E8F0' }}>
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#A78BFA" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <polyline points="20 6 9 17 4 12" />
+                      </svg>
+                      {item}
+                    </span>
+                  ))}
+                </div>
               </div>
             </div>
             <div>

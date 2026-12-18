@@ -56,6 +56,7 @@ type Episode = {
   prev_episode_id?: string | null;
   next_episode_id?: string | null;
   curriculum?: CurriculumItem[];
+  viewer?: { roles: string[]; is_admin: boolean; admin_preview: boolean };
 };
 
 /* Rotating colorful palette */
@@ -227,6 +228,10 @@ export default function WatchPage() {
   const resources = ep.resources ?? [];
   const curriculum = ep.curriculum ?? [];
   const currentIndex = curriculum.findIndex((c) => String(c.id) === String(episodeId));
+  // Admins browsing student screens are previewing: student-only actions
+  // (mark complete, notes, bookmarks) are hidden, and Drive video upload
+  // lives only in Admin -> Courses -> course -> Add episode.
+  const adminPreview = !!ep.viewer?.admin_preview;
 
   return (
     <Shell>
@@ -237,6 +242,19 @@ export default function WatchPage() {
           { label: ep.title },
         ]}
       />
+
+      {adminPreview && (
+        <div className="mb-5 flex flex-wrap items-center gap-3 rounded-2xl bg-amber-50 px-4 py-3 ring-1 ring-inset ring-amber-200">
+          <Eye className="h-5 w-5 shrink-0 text-amber-600" />
+          <p className="min-w-0 flex-1 text-sm font-semibold text-amber-900">
+            Admin preview — you are seeing the student view. Student actions are hidden;
+            to change the video, use Admin → Courses → this course → Add/Edit episode.
+          </p>
+          <ButtonLink href={`/admin/courses/${ep.course_id}`} variant="secondary">
+            Open in Admin
+          </ButtonLink>
+        </div>
+      )}
 
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
         {/* ---------- Main column ---------- */}
@@ -368,7 +386,11 @@ export default function WatchPage() {
               </p>
 
               <div className="mt-6 flex flex-wrap items-center gap-2.5 border-t border-line pt-5">
-                {!completed ? (
+                {adminPreview ? (
+                  <span className="inline-flex items-center gap-2 rounded-xl bg-slate-100 px-4 py-3 text-sm font-bold text-slate-500">
+                    <Eye className="h-4 w-4" /> Preview only — completion is a student action
+                  </span>
+                ) : !completed ? (
                   <Button size="lg" loading={busy === "complete"} onClick={markComplete}>
                     <CheckCircle2 className="h-5 w-5" /> Mark as completed
                   </Button>
@@ -382,9 +404,11 @@ export default function WatchPage() {
                     <Check className="h-4 w-4" strokeWidth={3} /> Completed
                   </motion.span>
                 )}
-                <Button variant="secondary" size="lg" loading={busy === "bookmark"} onClick={addBookmark}>
-                  <Bookmark className="h-5 w-5 text-pink-600" /> Bookmark
-                </Button>
+                {!adminPreview && (
+                  <Button variant="secondary" size="lg" loading={busy === "bookmark"} onClick={addBookmark}>
+                    <Bookmark className="h-5 w-5 text-pink-600" /> Bookmark
+                  </Button>
+                )}
                 <div className="ml-auto flex gap-2.5">
                   {ep.prev_episode_id && (
                     <ButtonLink href={`/watch/${ep.prev_episode_id}`} variant="secondary" size="lg" className="transition hover:-translate-y-0.5 active:scale-[0.98]">
@@ -407,14 +431,16 @@ export default function WatchPage() {
               <Tabs
                 value={tab}
                 onChange={setTab}
-                tabs={[
-                  { value: "notes", label: "My notes", count: notes.length },
-                  { value: "resources", label: "Resources", count: resources.length },
-                ]}
+                tabs={adminPreview
+                  ? [{ value: "resources", label: "Resources", count: resources.length }]
+                  : [
+                      { value: "notes", label: "My notes", count: notes.length },
+                      { value: "resources", label: "Resources", count: resources.length },
+                    ]}
               />
             </div>
 
-            {tab === "notes" ? (
+            {tab === "notes" && !adminPreview ? (
               <Card className="card-hover p-5 hover:shadow-lift md:p-6">
                 <h2 className="flex items-center gap-2.5 font-display text-lg font-bold text-slate-900">
                   <span className="bg-pink-gradient rounded-2xl p-2 text-white shadow-card"><StickyNote className="h-5 w-5" /></span>

@@ -46,9 +46,14 @@ export default function VerifyPage({ initialId = "" }: { initialId?: string }) {
         );
         const j = await r.json();
         if (!r.ok) throw new Error("Certificate not found");
+        if (j.data && j.data.valid === false) {
+          throw new Error("This certificate has been revoked and is no longer valid.");
+        }
         setResult(j.data as VerifyResult);
-      } catch {
-        setError("No certificate matches that ID. Check the ID and try again.");
+      } catch (err) {
+        setError(err instanceof Error && err.message.includes("revoked")
+          ? err.message
+          : "No certificate matches that ID. Check the ID and try again.");
       } finally {
         setBusy(false);
         setChecked(true);

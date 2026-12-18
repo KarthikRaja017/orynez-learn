@@ -50,8 +50,9 @@ orynez-learn/
 │                 Lucide icons, Recharts. Light student portal + admin.
 ├── backend/      Python FastAPI, Pydantic, raw SQL via psycopg (NO ORM),
 │                 bcrypt, JWT access + refresh, slowapi rate limiting.
-├── migrations/   PostgreSQL 001–005 (UUID primary keys, FKs, indexes, uniques,
-│                 RLS hardening in 005).
+├── migrations/   PostgreSQL 001–007 (UUID primary keys, FKs, indexes, uniques,
+│                 RLS hardening in 005, video resume in 006, certificate
+│                 templates in 007).
 └── docs/         go-live.md, google-drive-setup.md (separate, complete).
 ```
 
@@ -70,7 +71,7 @@ cd backend
 python -m venv .venv; .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 copy .env.example .env        # fill DATABASE_URL, JWT secrets, SEED_ADMIN_PASSWORD
-python -m app.migrate         # applies migrations 001-005
+python -m app.migrate         # applies migrations 001-007
 python -m app.seed            # roles, permissions, categories, super admin
 python -m app.seed_python_course  # Python Programming course (10 chapters,
                               # 69 lessons, 11 exercise/quiz resources;
@@ -95,6 +96,26 @@ Seeded super admin: the email in `SEED_ADMIN_EMAIL` (default
 `admin@orynezlearn.com`) with the password from `SEED_ADMIN_PASSWORD`.
 **Set a strong password in `.env` before seeding; it is never committed.**
 
+## Database out of date? ("column ... does not exist" errors)
+
+If the backend logs a 500 like
+`psycopg.errors.UndefinedColumn: column p.progress_seconds does not exist`,
+your database is behind the code (a migration was not run). Fix it in one
+paste — **do not delete or recreate the database, your data stays**:
+
+1. Open the Supabase dashboard → **SQL Editor**.
+2. Paste the whole file
+   [`backend/migrations/manual/2026-12-18-sync-schema.sql`](backend/migrations/manual/2026-12-18-sync-schema.sql)
+   and click **Run**. It combines migrations 001–007: creates missing
+   tables, adds missing columns (including `progress_seconds` and the
+   certificate template fields), adds indexes and enables RLS.
+3. Restart the backend.
+
+The file is idempotent — safe to run repeatedly; it never drops tables,
+columns or data. The app also degrades gracefully before you run it
+(episode/dashboard/progress endpoints fall back instead of 500ing), but
+run it so resume positions and certificate templates work fully.
+
 ## Roles
 
 | Role | Access |
@@ -118,8 +139,12 @@ Seeded super admin: the email in `SEED_ADMIN_EMAIL` (default
   completion only (opening a video never completes it), chapter/course math
   (e.g. 25/50 episodes = 50%).
 - **Assessments** — MCQ quizzes, passing %, time limits, max attempts, scored attempts.
-- **Certificates** — issued when the course completion requirement is met;
-  public verification at `/verify/{certificate_id}` exposes no account info.
+- **Certificates** — Admin → Certificates: upload certificate templates
+  (image/PDF), issue to a selected student + course, revoke; also issued
+  automatically when the course completion requirement is met. Students
+  download from their Certificates page; public verification at
+  `/verify/{certificate_id}` exposes no account info and fails for revoked
+  certificates. See [docs/certificates.md](docs/certificates.md).
 - **Notifications & announcements** — platform-wide and course-specific, with
   an in-app notification centre.
 - **Reports** — student and course reports with date/course filters, exported
@@ -136,7 +161,7 @@ http://localhost:8000/redoc.
 
 ```powershell
 cd backend
-python -m pytest tests/ -q        # 25 tests: auth/roles, enrollment access,
+python -m pytest tests/ -q        # 51 tests: auth/roles, enrollment access,
                                    # progress math + duplicates, Drive extraction,
                                    # quiz scoring, certificates, report exports
 cd ..\frontend
@@ -150,6 +175,7 @@ npm run build
 - [docs/go-live.md](docs/go-live.md) — pre-launch checklist.
 - [docs/google-drive-setup.md](docs/google-drive-setup.md) — Google Drive setup, sharing, streaming design, errors.
 - [docs/python-course.md](docs/python-course.md) — seeded Python Programming course: contents, seed commands, idempotency.
+- [docs/certificates.md](docs/certificates.md) — where to upload certificate templates, issue and revoke certificates.
 
 ## What still needs live keys
 

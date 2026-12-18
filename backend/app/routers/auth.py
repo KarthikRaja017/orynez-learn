@@ -10,7 +10,7 @@ from pydantic import BaseModel, EmailStr
 from slowapi import Limiter
 from slowapi.util import get_remote_address
 from ..config import settings
-from ..db import conn_ctx, get_conn, public_user
+from ..db import conn_ctx, get_conn, has_column, public_user
 from ..security import (verify_password, make_access_token, make_refresh_token,
                         hash_token, validate_password, hash_password)
 from ..deps import get_current_user, client_ip
@@ -170,8 +170,19 @@ def _delete_local_avatar(url) -> None:
             pass
 
 
+def _require_avatar_column():
+    """profile_image_url exists since migration 001; if a very old database
+    lacks it, fail with a clear 503 instead of a raw 500."""
+    with get_conn() as conn:
+        if not has_column(conn, "users", "profile_image_url"):
+            raise HTTPException(status_code=503, detail={
+                "code": "SCHEMA_OUTDATED",
+                "message": "Run backend/migrations/manual/2026-12-18-sync-schema.sql in the Supabase SQL Editor, then retry."})
+
+
 @router.post("/me/avatar")
 async def upload_avatar(file: UploadFile = File(...), user=Depends(get_current_user)):
+    _require_avatar_column()
     data = await file.read(AVATAR_MAX_BYTES + 1)
     if not data:
         raise HTTPException(status_code=400, detail={
@@ -201,6 +212,7 @@ async def upload_avatar(file: UploadFile = File(...), user=Depends(get_current_u
 
 @router.delete("/me/avatar")
 def remove_avatar(user=Depends(get_current_user)):
+    _require_avatar_column()
     old_url = user.get("profile_image_url")
     with conn_ctx() as conn:
         conn.execute(
