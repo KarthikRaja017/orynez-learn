@@ -83,7 +83,11 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-h1, h2, h3, h4, .font-display {
+/* Learn application headings (Sora). Excludes the website subtree
+   (.orynez-site), which uses the old orynez.com fonts — Inter +
+   Space Grotesk — scoped in src/site/styles/site-globals.css. */
+h1:not(.orynez-site *), h2:not(.orynez-site *), h3:not(.orynez-site *),
+h4:not(.orynez-site *), .font-display:not(.orynez-site *) {
   font-family: var(--font-display);
   letter-spacing: -0.015em;
 }

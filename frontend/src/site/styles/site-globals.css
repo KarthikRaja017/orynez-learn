@@ -66,6 +66,23 @@
 }.orynez-site h1, .orynez-site h2, .orynez-site h3, .orynez-site h4, .orynez-site h5, .orynez-site h6, .orynez-site .hero-title, .orynez-site .services-main-title, .orynez-site .services-section-title, .orynez-site .mobile-app-title, .orynez-site .page-hero h1, .orynez-site .wordmark, .orynez-site .eyebrow, .orynez-site .services-eyebrow, .orynez-site .btn, .orynez-site .btn-primary, .orynez-site .btn-secondary, .orynez-site .btn-nav-talk {
   font-family: var(--site-font-heading);
   letter-spacing: -0.035em;
+}
+/* Font isolation: the website uses ONLY the old orynez.com fonts
+   (Inter body + Space Grotesk headings, loaded in (site)/layout.tsx).
+   The Learn application's Sora/Figtree must never render here, so the
+   app's Tailwind font utilities and form elements are remapped to the
+   website fonts inside .orynez-site. */
+.orynez-site .font-sans {
+  font-family: var(--site-font-body);
+}
+.orynez-site .font-display {
+  font-family: var(--site-font-heading);
+}
+.orynez-site label, .orynez-site option, .orynez-site optgroup {
+  font-family: var(--site-font-body);
+}
+.orynez-site input::placeholder, .orynez-site textarea::placeholder {
+  font-family: inherit;
 }.orynez-site .page-hero {
   position: relative;
   padding: 170px 24px 80px;
