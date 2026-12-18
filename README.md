@@ -1,18 +1,53 @@
-# Orynez Learn — Learning Management System
+# Orynez — Website + Orynez Learn (one project)
 
 **Tagline:** Learn. Grow. Achieve. · **Powered by Orynez**
 
-A complete, production-oriented LMS. Students learn through Google Drive-hosted
-video episodes organised into chapters and courses; admins manage content,
-students, enrollments, assessments, certificates, announcements and reports.
+One Next.js project serves both the **Orynez company website** (original
+orynez.com design, preserved) and the **Orynez Learn LMS**. Students learn
+through Google Drive-hosted video episodes organised into chapters and
+courses; admins manage content, students, enrollments, assessments,
+certificates, announcements and reports.
+
+## Route map
+
+**Website** (original design; `frontend/src/app/(site)/`, components in
+`frontend/src/site/components/`, scoped CSS in `frontend/src/site/styles/`,
+images in `frontend/public/site/`):
+
+| Route | Page |
+|---|---|
+| `/` | Website home |
+| `/products`, `/products/[slug]` | Products (NahiQ, Orynez Learn, Trivon, Rivaa, Orynez Daily, Unifloq) |
+| `/services`, `/services/website-development`, `/services/web-applications`, `/services/digital-marketing` | Services (`/services/orynez-learn` redirects to `/learn`) |
+| `/industries`, `/industries/[slug]` | Industries |
+| `/learn` | Orynez Learn marketing page (Python course, Login to access) |
+| `/learn/workshops/astra-ai-swift` | Past workshop (11 Oct 2026) |
+| `/about`, `/careers`, `/contact` | Company |
+| `/privacy`, `/terms`, `/security` | Legal / security |
+
+**Learn app** (unchanged core UI; outside the `(site)` route group):
+
+| Route | Page |
+|---|---|
+| `/login` | Student / admin login (all website Login CTAs point here) |
+| `/dashboard`, `/my-courses`, `/learn/[courseId]`, `/watch/[episodeId]` | Student learning |
+| `/quiz/[assessmentId]`, `/certificates`, `/notes`, `/notifications` | Student tools |
+| `/verify`, `/verify/[certId]` | Public certificate verification |
+| `/admin/**` | Admin portal (auth-guarded; there is no website admin page) |
+
+Website CSS is scoped under `.orynez-site` with `--site-*` variables and is
+imported only by the `(site)` layout, so it cannot leak into Learn pages.
+Fonts: Inter + Space Grotesk (website), Sora + Figtree (Learn), all loaded
+in the root layout as CSS variables.
 
 ## Monorepo
 
 ```
 orynez-learn/
-├── frontend/     Next.js 16 App Router, React 19, TypeScript, Tailwind CSS 4,
-│                 Sora (display) + Figtree (body), Framer Motion,
-│                 Lucide icons, Recharts. Dark student portal, light admin.
+├── frontend/     Next.js 16 App Router, React 19, TypeScript.
+│                 Website: original vanilla CSS (scoped), Inter + Space Grotesk.
+│                 Learn: Tailwind CSS 4, Sora + Figtree, Framer Motion,
+│                 Lucide icons, Recharts. Light student portal + admin.
 ├── backend/      Python FastAPI, Pydantic, raw SQL via psycopg (NO ORM),
 │                 bcrypt, JWT access + refresh, slowapi rate limiting.
 ├── migrations/   PostgreSQL 001–005 (UUID primary keys, FKs, indexes, uniques,
@@ -46,9 +81,14 @@ uvicorn app.main:app --reload --port 8000
 cd ..\frontend
 npm install
 copy .env.example .env.local  # NEXT_PUBLIC_API_URL=http://localhost:8000
-                              # NEXT_PUBLIC_ORYNEZ_WEBSITE_URL=https://orynez.com
-                              # (optional; "by Orynez" link, defaults to orynez.com)
-npm run dev                   # http://localhost:3000
+                              # Optional overrides (see .env.example):
+                              # NEXT_PUBLIC_LEARN_APP_URL (website Login CTAs,
+                              #   default internal /login)
+                              # NEXT_PUBLIC_ORYNEZ_WEBSITE_URL ("by Orynez"
+                              #   links, default internal /)
+                              # NEXT_PUBLIC_SITE_URL (sitemap/robots base)
+npm run dev                   # http://localhost:3000  (website home;
+                              # Learn login at http://localhost:3000/login)
 ```
 
 Seeded super admin: the email in `SEED_ADMIN_EMAIL` (default
