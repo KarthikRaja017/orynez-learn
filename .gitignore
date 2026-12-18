@@ -55,3 +55,15 @@ desktop.ini
 
 # UI verification screenshots (local deliverable, not source)
 screenshots-ui/
+
+# Spreadsheets / payment sheets must never be committed or served
+# (the original website repo had payment .xlsx files in public/)
+*.xlsx
+*.xls
+*.csv
+frontend/public/*.xlsx
+frontend/public/*.xls
+frontend/public/*.csv
+frontend/public/site/*.xlsx
+frontend/public/site/*.xls
+frontend/public/site/*.csv

@@ -1,0 +1,479 @@
+/* Original Orynez website globals.css, selectors scoped under .orynez-site; vars renamed --site-*. */
+.orynez-site {
+  /* Ultra-Modern Tech Startup Font System - Space Grotesk & Inter */
+  --site-font-heading: var(--font-space-grotesk), var(--font-inter), -apple-system, BlinkMacSystemFont, sans-serif;
+  --site-font-body: var(--font-inter), -apple-system, BlinkMacSystemFont, sans-serif;
+  --site-font-apple: var(--font-space-grotesk), var(--font-inter), sans-serif;
+  
+  /* Brand Colors - Orynez Purple & Navy */
+  --site-color-white: #FFFFFF;
+  --site-color-primary: #7C3AED;
+  --site-color-primary-hover: #6D28D9;
+  --site-color-primary-dark: #5B21B6;
+  --site-color-dark: #1E1B4B;
+  --site-color-surface: #F5F3FF;
+  --site-color-accent: #DDD6FE;
+
+  /* Legacy mapping for stability */
+  --site-primary: var(--site-color-primary);
+  --site-primary-hover: var(--site-color-primary-hover);
+  --site-primary-dark: var(--site-color-primary-dark);
+  --site-primary-surface: var(--site-color-surface);
+  --site-primary-border: var(--site-color-accent);
+  --site-dark-bg: var(--site-color-dark);
+  --site-dark-text: var(--site-color-dark);
+  --site-text-main: var(--site-color-dark);
+  --site-text-body: #374151;
+  --site-text-muted: #6B7280;
+  --site-border-color: #E5E7EB;
+  --site-border-light: #E5E7EB;
+  --site-bg-white: #FFFFFF;
+  --site-bg-offwhite: #FAFAFA;
+
+  /* Layout */
+  --site-max-width: 1280px;
+  --site-section-padding: 120px 24px;
+  --site-section-padding-mobile: 72px 24px;
+}.orynez-site, .orynez-site * {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+  
+  /* IE and Edge */
+  
+  /* Firefox */
+}/* Completely hide scrollbars globally for WebKit engines (Chrome, Safari, Edge) */
+.orynez-site {
+  background-color: #0A0D14;
+}.orynez-site, .orynez-site {
+  overflow-x: clip;
+  
+  scroll-behavior: smooth;
+  
+  /* IE and Edge */
+  
+  /* Firefox */
+}.orynez-site, .orynez-site input, .orynez-site textarea, .orynez-site select, .orynez-site button {
+  background-color: #f7f7f7;
+  color: var(--site-text-body);
+  font-family: var(--site-font-body);
+  font-size: 17px;
+  line-height: 1.7;
+  letter-spacing: -0.015em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}.orynez-site h1, .orynez-site h2, .orynez-site h3, .orynez-site h4, .orynez-site h5, .orynez-site h6, .orynez-site .hero-title, .orynez-site .services-main-title, .orynez-site .services-section-title, .orynez-site .mobile-app-title, .orynez-site .page-hero h1, .orynez-site .wordmark, .orynez-site .eyebrow, .orynez-site .services-eyebrow, .orynez-site .btn, .orynez-site .btn-primary, .orynez-site .btn-secondary, .orynez-site .btn-nav-talk {
+  font-family: var(--site-font-heading);
+  letter-spacing: -0.035em;
+}.orynez-site .page-hero {
+  position: relative;
+  padding: 170px 24px 80px;
+  background: linear-gradient(135deg, #050507 0%, #08060D 50%, #111118 100%);
+  color: #FFFFFF;
+  overflow: hidden;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}.orynez-site .section {
+  padding: var(--site-section-padding);
+  background-color: #f7f7f7;
+  position: relative;
+  z-index: 2;
+}.orynez-site .hero-next {
+  position: relative;
+}.orynez-site .section-dark {
+  background-color: #1E1B4B;
+  color: var(--site-bg-white);
+}.orynez-site .section-offwhite {
+  background-color: #f7f7f7;
+}/* Buttons */
+.orynez-site .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: none;
+  font-family: inherit;
+}.orynez-site .btn-primary {
+  background-color: var(--site-primary);
+  color: #FFFFFF;
+  box-shadow: 0 4px 20px rgba(124, 58, 237, 0.2), 0 0 15px rgba(124, 58, 237, 0.1);
+}.orynez-site .btn-primary:hover {
+  background-color: var(--site-primary-hover);
+  box-shadow: 0 6px 25px rgba(124, 58, 237, 0.3), 0 0 25px rgba(124, 58, 237, 0.2);
+  transform: translateY(-2px);
+}.orynez-site .btn-ghost {
+  background-color: transparent;
+  color: #020617;
+  /* Darker text */
+  padding: 12px 0;
+  font-size: 15px;
+  font-weight: 700;
+  text-shadow: 0 0 1px rgba(0, 0, 0, 0.1);
+}.orynez-site .btn-ghost:hover {
+  color: var(--site-primary);
+  text-shadow: 0 0 8px rgba(124, 58, 237, 0.4);
+  transform: translateX(4px);
+}.orynez-site .btn-secondary {
+  background-color: transparent;
+  color: var(--site-primary);
+  border: 1px solid var(--site-primary-border);
+}.orynez-site .btn-secondary:hover {
+  background-color: var(--site-primary-surface);
+}/* ==========================================================================
+   SUPERIOR SCROLL ANIMATION & REVEAL SYSTEM
+   ========================================================================== */
+/* Top Scroll Progress Indicator */
+.orynez-site .scroll-progress-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  z-index: 10000;
+  pointer-events: none;
+  background: rgba(124, 58, 237, 0.06);
+}/* ==========================================================================
+   40PX NEWS TICKER MARQUEE BANNER
+   ========================================================================== */
+.orynez-site .news-ticker-banner {
+  width: 100%;
+  height: 40px;
+  background: linear-gradient(90deg, #050507 0%, #150F28 50%, #050507 100%);
+  border-top: 1px solid rgba(168, 85, 247, 0.25);
+  border-bottom: 1px solid rgba(168, 85, 247, 0.25);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  z-index: 90;
+  margin-top: 100px;
+}.orynez-site .news-badge {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  padding: 0 18px;
+  background: linear-gradient(135deg, #7C3AED 0%, #A855F7 100%);
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  z-index: 10;
+  box-shadow: 6px 0 16px rgba(0, 0, 0, 0.6);
+}.orynez-site .news-marquee-wrapper {
+  display: flex;
+  width: max-content;
+  animation: newsMarquee 35s linear infinite;
+  white-space: nowrap;
+  padding-left: 140px;
+}.orynez-site .news-marquee-wrapper:hover {
+  animation-play-state: paused;
+}.orynez-site .news-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #E2E8F0;
+  padding: 0 24px;
+}.orynez-site .news-item-tag {
+  color: #C084FC;
+  font-weight: 800;
+  background: rgba(168, 85, 247, 0.18);
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}.orynez-site .news-dot-separator {
+  color: #7C3AED;
+  font-size: 14px;
+  margin: 0 8px;
+}
+
+@keyframes newsMarquee {
+  0% {
+    transform: translateX(0);
+  }
+
+  100% {
+    transform: translateX(-50%);
+  }
+}.orynez-site .scroll-progress-bar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #7C3AED 0%, #A855F7 40%, #EC4899 80%, #3B82F6 100%);
+  box-shadow: 0 0 14px rgba(168, 85, 247, 0.8), 0 0 6px rgba(236, 72, 153, 0.6);
+  border-radius: 0 4px 4px 0;
+  transition: width 0.08s ease-out;
+  will-change: width;
+}/* Scroll Reveal Animations */
+.orynez-site .reveal-up {
+  opacity: 0;
+  transform: translateY(42px) scale(0.98);
+  filter: blur(6px);
+  transition: opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.85s cubic-bezier(0.16, 1, 0.3, 1),
+    filter 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform, filter;
+}.orynez-site .reveal-up.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  filter: blur(0);
+}.orynez-site .reveal-left {
+  opacity: 0;
+  transform: translateX(-55px) scale(0.97);
+  filter: blur(5px);
+  transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+    filter 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform, filter;
+}.orynez-site .reveal-left.is-visible {
+  opacity: 1;
+  transform: translateX(0) scale(1);
+  filter: blur(0);
+}.orynez-site .reveal-right {
+  opacity: 0;
+  transform: translateX(55px) scale(0.97);
+  filter: blur(5px);
+  transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+    filter 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform, filter;
+}.orynez-site .reveal-right.is-visible {
+  opacity: 1;
+  transform: translateX(0) scale(1);
+  filter: blur(0);
+}.orynez-site .reveal-scale {
+  opacity: 0;
+  transform: scale(0.88);
+  filter: blur(8px);
+  transition: opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.85s cubic-bezier(0.16, 1, 0.3, 1),
+    filter 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform, filter;
+}.orynez-site .reveal-scale.is-visible {
+  opacity: 1;
+  transform: scale(1);
+  filter: blur(0);
+}.orynez-site .reveal-curtain {
+  opacity: 0;
+  clip-path: inset(0 100% 0 0);
+  transition: opacity 1s cubic-bezier(0.16, 1, 0.3, 1),
+    clip-path 1s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, clip-path;
+}.orynez-site .reveal-curtain.is-visible {
+  opacity: 1;
+  clip-path: inset(0 0 0 0);
+}/* Staggered Child Utilities */
+.orynez-site .stagger-1 {
+  transition-delay: 80ms !important;
+}.orynez-site .stagger-2 {
+  transition-delay: 160ms !important;
+}.orynez-site .stagger-3 {
+  transition-delay: 240ms !important;
+}.orynez-site .stagger-4 {
+  transition-delay: 320ms !important;
+}.orynez-site .stagger-5 {
+  transition-delay: 400ms !important;
+}.orynez-site .stagger-6 {
+  transition-delay: 480ms !important;
+}.orynez-site .stagger-7 {
+  transition-delay: 560ms !important;
+}.orynez-site .stagger-8 {
+  transition-delay: 640ms !important;
+}.orynez-site .stagger-9 {
+  transition-delay: 720ms !important;
+}/* Legacy fade-up backwards compatibility */
+.orynez-site .fade-up {
+  opacity: 0;
+  transform: translateY(30px);
+  filter: blur(4px);
+  transition: opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1), transform 0.75s cubic-bezier(0.16, 1, 0.3, 1), filter 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+}.orynez-site .fade-up.visible, .orynez-site .fade-up.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+  filter: blur(0);
+}/* Scroll-to-Top Floating Gauge Button */
+.orynez-site .scroll-to-top-btn {
+  position: fixed;
+  bottom: 32px;
+  right: 32px;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: rgba(15, 23, 42, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 999;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25), 0 0 20px rgba(124, 58, 237, 0.35);
+  transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), background 0.3s ease, box-shadow 0.3s ease;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(20px) scale(0.85);
+}.orynez-site .scroll-to-top-btn.is-active {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+}.orynez-site .scroll-to-top-btn:hover {
+  transform: translateY(-5px) scale(1.1);
+  background: #7C3AED;
+  border-color: rgba(255, 255, 255, 0.35);
+  box-shadow: 0 16px 36px rgba(124, 58, 237, 0.55), 0 0 30px rgba(168, 85, 247, 0.7);
+}.orynez-site .scroll-to-top-btn svg.arrow-svg {
+  width: 18px;
+  height: 18px;
+  transition: transform 0.3s ease;
+  z-index: 2;
+  position: relative;
+}.orynez-site .scroll-to-top-btn:hover svg.arrow-svg {
+  transform: translateY(-2px);
+}.orynez-site .scroll-gauge-svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+  pointer-events: none;
+}.orynez-site .scroll-gauge-circle-bg {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.12);
+  stroke-width: 3;
+}.orynez-site .scroll-gauge-circle-fill {
+  fill: none;
+  stroke: url(#scrollGaugeGrad);
+  stroke-width: 3.5;
+  stroke-dasharray: 138;
+  stroke-dashoffset: 138;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.1s linear;
+}.orynez-site .hero-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at 50% 0%, rgba(124, 58, 237, 0.2) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 1;
+}/* Base Container System for Desktop, Laptop, Tablet & Mobile */
+.orynez-site .container {
+  width: 100%;
+  max-width: 1280px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 32px;
+  padding-right: 32px;
+}/* --- Responsiveness & Media Queries --- */
+
+
+@media (max-width: 1200px) {.orynez-site .container {
+    max-width: 1100px;
+    padding-left: 28px;
+    padding-right: 28px;
+  }
+}
+
+@media (max-width: 992px) {.orynez-site .container {
+    max-width: 900px;
+    padding-left: 24px;
+    padding-right: 24px;
+  }.orynez-site .grid-2, .orynez-site .grid-3, .orynez-site .grid-4 {
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+  }.orynez-site section {
+    padding: 80px 0;
+  }
+}
+
+@media (max-width: 768px) {.orynez-site .container {
+    padding-left: 20px;
+    padding-right: 20px;
+  }.orynez-site h1 {
+    font-size: clamp(32px, 8.5vw, 44px);
+  }.orynez-site h2 {
+    font-size: clamp(26px, 7vw, 34px);
+  }.orynez-site .grid-2, .orynez-site .grid-3, .orynez-site .grid-4 {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }.orynez-site .hero {
+    min-height: auto;
+    padding-top: 100px;
+    padding-bottom: 50px;
+    text-align: center;
+  }.orynez-site .hero-actions {
+    justify-content: center;
+    flex-direction: column;
+    gap: 16px;
+  }.orynez-site .hero-next {
+    margin-top: 0;
+  }.orynez-site .btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 480px) {.orynez-site .container {
+    padding-left: 16px;
+    padding-right: 16px;
+  }.orynez-site section {
+    padding: 50px 0;
+  }.orynez-site .eyebrow-pill {
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 768px) {.orynez-site .section {
+    padding: var(--site-section-padding-mobile);
+  }
+}/* Global Decorative Curved Corner Line-Art */
+.orynez-site .global-curved-lines-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}.orynez-site .curved-lines-svg {
+  position: absolute;
+  pointer-events: none;
+  user-select: none;
+}.orynez-site .curved-lines-svg.left-top {
+  top: 280px;
+  left: -20px;
+}.orynez-site .curved-lines-svg.right-mid {
+  top: 1350px;
+  right: -20px;
+}.orynez-site .curved-lines-svg.left-lower {
+  top: 2450px;
+  left: -20px;
+}.orynez-site .curved-lines-svg.right-bottom {
+  top: 3650px;
+  right: -20px;
+}.orynez-site .curved-lines-svg.left-deep {
+  top: 4750px;
+  left: -20px;
+}
+
+@media (max-width: 768px) {.orynez-site .global-curved-lines-container {
+    opacity: 0.4;
+  }
+}

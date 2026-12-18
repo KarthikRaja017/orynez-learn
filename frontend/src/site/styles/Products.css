@@ -1,0 +1,150 @@
+/* Original Orynez website Products.css, selectors scoped under .orynez-site; vars renamed --site-*. */
+.orynez-site .products-list {
+  display: flex;
+  flex-direction: column;
+  gap: 80px;
+}.orynez-site .product-list-card {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+  align-items: center;
+  padding: 80px 0;
+  border-bottom: 1px solid var(--site-border-light);
+}.orynez-site .product-list-card:last-child {
+  border-bottom: none;
+}.orynez-site .product-list-card.reverse {
+  direction: rtl;
+}.orynez-site .product-list-card.reverse > * {
+  direction: ltr;
+}.orynez-site .product-list-content h2 {
+  font-size: 32px;
+  margin: 12px 0;
+}.orynez-site .product-headline {
+  font-size: 20px;
+  font-weight: 600;
+  color: #DC2626;
+  margin-bottom: 24px;
+}.orynez-site .product-desc {
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--site-text-body);
+  margin-bottom: 32px;
+}.orynez-site .product-features {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}.orynez-site .product-features li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 15px;
+}.orynez-site .feature-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: #DC2626;
+}.orynez-site .product-list-image {
+  width: 100%;
+  height: 450px;
+  border-radius: 16px;
+  background-color: #FEF2F2;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}.orynez-site .product-hero {
+  position: relative;
+  padding: 170px 24px 80px;
+  background: linear-gradient(135deg, #050507 0%, #08060D 50%, #111118 100%);
+  color: #FFFFFF;
+  text-align: center;
+  overflow: hidden;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}.orynez-site .product-hero h1 {
+  color: #FFFFFF !important;
+  position: relative;
+  z-index: 10;
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.5);
+}.orynez-site .product-hero-mockup {
+  margin-top: 64px;
+  height: 500px;
+  max-width: 1180px;
+  margin-left: auto;
+  margin-right: auto;
+  background-color: rgba(255, 255, 255, 0.05);
+  border-radius: 16px 16px 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: none;
+}.orynez-site .pricing-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 28px;
+  margin-top: 60px;
+}.orynez-site .pricing-card {
+  padding: 40px;
+  border-radius: 16px;
+  background-color: var(--site-bg-white);
+  border: 1px solid var(--site-border-light);
+  text-align: center;
+  transition: all 0.3s ease;
+}.orynez-site .pricing-card:hover {
+  border-color: #FECACA;
+}.orynez-site .pricing-card.popular {
+  border-color: #DC2626;
+  border-width: 1px;
+  position: relative;
+  background-color: #FEF2F2;
+}.orynez-site .popular-badge {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: #DC2626;
+  color: #FFFFFF;
+  padding: 4px 16px;
+  border-radius: 100px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}.orynez-site .price {
+  font-size: 48px;
+  font-weight: 800;
+  color: #1C1917;
+  margin: 24px 0;
+  letter-spacing: -0.02em;
+}.orynez-site .price span {
+  font-size: 15px;
+  color: var(--site-text-muted);
+  font-weight: 500;
+}
+
+@media (max-width: 1024px) {.orynez-site .product-list-card {
+    grid-template-columns: 1fr;
+    gap: 40px;
+    padding: 50px 0;
+  }.orynez-site .product-list-card.reverse {
+    direction: ltr;
+  }.orynez-site .product-list-image {
+    height: 360px;
+  }.orynez-site .pricing-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {.orynez-site .product-hero {
+    padding: 120px 0 60px;
+  }.orynez-site .product-hero-mockup {
+    height: 280px;
+    margin-top: 36px;
+  }.orynez-site .product-list-image {
+    height: 240px;
+  }.orynez-site .pricing-grid {
+    grid-template-columns: 1fr;
+  }.orynez-site .pricing-card {
+    padding: 28px 20px;
+  }
+}
