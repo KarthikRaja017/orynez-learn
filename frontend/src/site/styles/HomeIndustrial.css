@@ -1161,9 +1161,10 @@
 }
 .orynez-site .v8-btn-ghost:hover { transform: translateY(-2px); background: #fff; }
 
-/* Right visual — separate elements, layer by layer (no placed image):
-   one orbit ring behind, SVG logo mark, glossy balls, gem. Each has
-   its own animation and parallax depth. */
+/* Right visual — separate elements, layer by layer (no placed image,
+   no orbit circles): volumetric rays, particles, 3D logo mark with
+   light sweep, glass shards, glossy balls, gem. Each has its own
+   animation and parallax depth. */
 .orynez-site .v8-visual { position: relative; z-index: 1; will-change: transform; }
 .orynez-site .v8-stage {
   position: relative; width: 100%; aspect-ratio: 1 / 1.02;
@@ -1210,23 +1211,91 @@
   0%, 100% { transform: scaleX(1); opacity: .85; }
   50% { transform: scaleX(.86); opacity: .6; }
 }
-/* ONE cinematic orbit ring — luminous glass ellipse tilted in 3D.
-   Back arc (bottom half) sits behind the logo, dimmer + blurred for
-   depth-of-field; front arc (top half) passes OVER the top of the
-   logo with glow + cast shadow. Travelling light with trail (SMIL). */
-.orynez-site .v8-orbit {
-  position: absolute; left: 50%; top: 47%;
-  width: 128%; aspect-ratio: 1000 / 520; pointer-events: none;
-  translate: -50% -50%; rotate: -12deg; will-change: transform;
+/* Volumetric light rays behind the mark — soft violet beams
+   fanning from behind the logo, masked to fade at the edges,
+   rotating very slowly. Cinematic atmosphere, no circles. */
+.orynez-site .v8-rays {
+  position: absolute; z-index: 1; left: 50%; top: 47%;
+  width: 150%; aspect-ratio: 1; translate: -50% -50%;
+  pointer-events: none; will-change: transform;
 }
-.orynez-site .v8-orbit-svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.orynez-site .v8-orbit-back {
-  z-index: 2; opacity: .62; clip-path: inset(49.4% 0 0 0);
-  filter: blur(.7px) saturate(.92);
+.orynez-site .v8-rays i {
+  display: block; width: 100%; height: 100%; border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg at 50% 50%,
+    rgba(147,51,234,.34) 0deg 8deg, transparent 8deg 24deg,
+    rgba(196,181,253,.24) 24deg 31deg, transparent 31deg 52deg);
+  -webkit-mask: radial-gradient(circle at 50% 50%, #000 0%, rgba(0,0,0,.55) 42%, transparent 70%);
+  mask: radial-gradient(circle at 50% 50%, #000 0%, rgba(0,0,0,.55) 42%, transparent 70%);
+  filter: blur(5px);
+  animation: v8-rays-turn 70s linear infinite;
 }
-.orynez-site .v8-orbit-front {
-  z-index: 4; clip-path: inset(0 0 49.4% 0);
-  filter: drop-shadow(0 14px 16px rgba(76,29,149,.38));
+@keyframes v8-rays-turn { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+/* Drifting light particles — two depth layers, twinkle + rise. */
+.orynez-site .v8-particles { position: absolute; inset: -4% -6%; pointer-events: none; will-change: transform; }
+.orynez-site .v8-particles-back { z-index: 2; opacity: .75; }
+.orynez-site .v8-particles-front { z-index: 5; }
+.orynez-site .v8-particle {
+  position: absolute; border-radius: 50%;
+  background: radial-gradient(circle, #ffffff 0%, #ddd6fe 45%, rgba(167,139,250,0) 78%);
+  box-shadow: 0 0 14px 3px rgba(147,51,234,.75);
+  animation: v8-particle-drift 8s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+@keyframes v8-particle-drift {
+  0%, 100% { transform: translate3d(0, 10px, 0) scale(.8); opacity: .25; }
+  35% { opacity: 1; }
+  55% { transform: translate3d(7px, -16px, 0) scale(1.15); opacity: .9; }
+  80% { opacity: .45; }
+}
+/* Periodic light sweep across the logo — brightened copy masked
+   to the mark's own pixels, band travelling diagonally. */
+.orynez-site .v8-mark-spin { position: relative; }
+.orynez-site .v8-mark-sweep {
+  position: absolute; inset: 0; pointer-events: none;
+  filter: brightness(1.85) saturate(.55);
+  -webkit-mask-image: linear-gradient(115deg, transparent 38%, #000 50%, transparent 62%);
+  mask-image: linear-gradient(115deg, transparent 38%, #000 50%, transparent 62%);
+  -webkit-mask-size: 280% 100%; mask-size: 280% 100%;
+  -webkit-mask-position: 130% 0; mask-position: 130% 0;
+  opacity: .85;
+  animation: v8-mark-sweep 7.5s ease-in-out infinite;
+}
+@keyframes v8-mark-sweep {
+  0%, 55% { -webkit-mask-position: 130% 0; mask-position: 130% 0; }
+  82%, 100% { -webkit-mask-position: -30% 0; mask-position: -30% 0; }
+}
+/* Glass shards / prisms — faceted refraction gradients, slow
+   rotate + float, each at its own parallax depth. */
+.orynez-site .v8-shard { position: absolute; will-change: transform; pointer-events: none; }
+.orynez-site .v8-shard i {
+  display: block; width: 100%; height: 100%;
+  background:
+    linear-gradient(128deg, rgba(255,255,255,.95) 0%, rgba(237,233,254,.55) 30%, rgba(167,139,250,.18) 52%, rgba(124,58,237,.42) 82%, rgba(76,29,149,.55) 100%),
+    conic-gradient(from 200deg at 62% 30%, #ede9fe, #a78bfa 34%, #6d28d9 58%, #ddd6fe 82%, #8b5cf6);
+  filter: drop-shadow(0 20px 26px rgba(109,40,217,.42));
+}
+.orynez-site .v8-shard-a { z-index: 5; width: 62px; height: 102px; left: -1%; top: 44%; }
+.orynez-site .v8-shard-a i {
+  clip-path: polygon(58% 0, 100% 30%, 72% 100%, 8% 78%, 0 26%);
+  animation: v8-shard-float-a 9s ease-in-out infinite;
+}
+.orynez-site .v8-shard-b { z-index: 5; width: 46px; height: 76px; right: 13%; bottom: 2%; opacity: .96; }
+.orynez-site .v8-shard-b i {
+  clip-path: polygon(38% 0, 96% 22%, 100% 72%, 44% 100%, 0 58%);
+  animation: v8-shard-float-b 11s ease-in-out infinite; animation-delay: 1.6s;
+}
+.orynez-site .v8-shard-c { z-index: 5; width: 36px; height: 58px; left: 17%; bottom: 4%; }
+.orynez-site .v8-shard-c i {
+  clip-path: polygon(50% 0, 100% 38%, 66% 100%, 12% 82%, 0 30%);
+  animation: v8-shard-float-a 7.6s ease-in-out infinite; animation-delay: .9s;
+}
+@keyframes v8-shard-float-a {
+  0%, 100% { transform: translateY(0) rotate(-7deg) rotateY(-14deg); }
+  50% { transform: translateY(-17px) rotate(5deg) rotateY(16deg); }
+}
+@keyframes v8-shard-float-b {
+  0%, 100% { transform: translateY(0) rotate(8deg) rotateY(12deg); }
+  50% { transform: translateY(-13px) rotate(-6deg) rotateY(-16deg); }
 }
 /* Glossy balls — separate realistic spheres: specular highlight,
    rim reflection, inner shading, soft cast shadow. Own float depth. */
@@ -1348,21 +1417,26 @@
   .orynez-site .v8-ball-a { width: 40px; height: 40px; }
   .orynez-site .v8-ball-b { width: 27px; height: 27px; }
   .orynez-site .v8-gem { width: 36px; height: 47px; }
+  .orynez-site .v8-shard-a { width: 42px; height: 70px; }
+  .orynez-site .v8-shard-b { width: 32px; height: 54px; }
+  .orynez-site .v8-shard-c { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .orynez-site .v8-float-a, .orynez-site .v8-float-b, .orynez-site .v8-float-c,
   .orynez-site .v8-cue-dot, .orynez-site .v8-mark-sway, .orynez-site .v8-mark-spin,
   .orynez-site .v8-mark-shadow, .orynez-site .v8-ball i, .orynez-site .v8-gem i,
-  .orynez-site .v8-wave-layer { animation: none; }
-  .orynez-site .v8-orbit-light { display: none; }
+  .orynez-site .v8-rays i, .orynez-site .v8-particle, .orynez-site .v8-shard i,
+  .orynez-site .v8-mark-sweep, .orynez-site .v8-wave-layer { animation: none; }
+  .orynez-site .v8-mark-sweep { display: none; }
   .orynez-site .v8-stage, .orynez-site .v8-btn { transition: none; }
 }
 
 /* ============================================================
-   (02) Why Orynez — Orbit Builder. Left Origin/Reach/Zenith
-   steps auto-cycle in sync with the right orbit: 3D logo mark
-   centre, ONE ring carrying counter-rotating product chips,
-   glossy balls, step-coloured glow. Separate elements only.
+   (02) Why Orynez — constellation. Left Origin/Reach/Zenith
+   steps auto-cycle in sync with the right visual: 3D logo mark
+   centre with light sweep, product chips drifting around it on
+   connecting light lines (no ring), rays, particles, glossy
+   balls, step-coloured glow. Separate elements only.
    ============================================================ */
 .orynez-site .wo-grid {
   display: grid; grid-template-columns: 1fr 1fr; gap: clamp(36px, 5vw, 72px);
@@ -1428,8 +1502,36 @@
   transform: translate3d(calc(var(--wx) * 9px), calc(var(--wy) * 9px), 0);
   transition: transform .35s ease-out;
 }
-/* ONE orbit ring, product nodes travelling on it */
-.orynez-site .wo-orbit .wo-orbit-ring { opacity: .82; }
+/* Product constellation — chips drift slowly around the mark on
+   subtle connecting light lines; NO visible ring is drawn. */
+.orynez-site .wo-links {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  overflow: visible; pointer-events: none;
+  filter: drop-shadow(0 0 5px rgba(167,139,250,.8));
+}
+.orynez-site .wo-links line {
+  stroke-width: .7; opacity: .95;
+  stroke-dasharray: 2.4 2.2;
+  animation: wo-link-flow 2.6s linear infinite;
+}
+@keyframes wo-link-flow { from { stroke-dashoffset: 9.2; } to { stroke-dashoffset: 0; } }
+.orynez-site .wo-rays {
+  position: absolute; left: 50%; top: 50%; z-index: 0;
+  width: 128%; aspect-ratio: 1; translate: -50% -50%;
+  pointer-events: none;
+}
+.orynez-site .wo-rays i {
+  display: block; width: 100%; height: 100%; border-radius: 50%;
+  background: repeating-conic-gradient(from 12deg at 50% 50%,
+    color-mix(in srgb, var(--wo-glow) 15%, transparent) 0deg 8deg, transparent 8deg 27deg,
+    color-mix(in srgb, var(--wo-glow) 9%, transparent) 27deg 33deg, transparent 33deg 56deg);
+  -webkit-mask: radial-gradient(circle at 50% 50%, #000 0%, rgba(0,0,0,.5) 44%, transparent 70%);
+  mask: radial-gradient(circle at 50% 50%, #000 0%, rgba(0,0,0,.5) 44%, transparent 70%);
+  filter: blur(8px);
+  animation: v8-rays-turn 80s linear infinite reverse;
+  transition: background .6s ease;
+}
+.orynez-site .wo-particles { position: absolute; inset: 2%; z-index: 4; pointer-events: none; }
 .orynez-site .wo-orbit {
   position: absolute; left: 50%; top: 50%; z-index: 2;
   width: calc(var(--wo-r) * 2); aspect-ratio: 1;
@@ -1439,34 +1541,6 @@
   from { transform: translate(-50%, -50%) rotate(0deg); }
   to { transform: translate(-50%, -50%) rotate(360deg); }
 }
-/* ONE cinematic luminous ring — conic gradient masked to a thin
-   glass band, glow travelling with the chips. Front arc copy passes
-   OVER the top of the centre logo (clipped top half, seam stays
-   horizontal while the gradient spins in sync with the orbit). */
-.orynez-site .wo-orbit-ring {
-  position: absolute; inset: 0; border-radius: 50%;
-  background: conic-gradient(from -90deg,
-    color-mix(in srgb, var(--wo-glow) 30%, transparent) 0deg,
-    color-mix(in srgb, var(--wo-glow) 75%, #c4b5fd) 70deg,
-    #ffffff 118deg,
-    color-mix(in srgb, var(--wo-glow) 85%, #a78bfa) 165deg,
-    color-mix(in srgb, var(--wo-glow) 28%, transparent) 235deg,
-    color-mix(in srgb, var(--wo-glow) 55%, #c4b5fd) 315deg,
-    color-mix(in srgb, var(--wo-glow) 30%, transparent) 360deg);
-  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 2.5px));
-  mask: radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 2.5px));
-  filter: drop-shadow(0 0 12px color-mix(in srgb, var(--wo-glow) 55%, transparent));
-  transition: filter .6s ease;
-}
-.orynez-site .wo-orbit-front {
-  position: absolute; left: 50%; top: 50%; z-index: 4;
-  width: calc(var(--wo-r) * 2); aspect-ratio: 1;
-  translate: -50% -50%; pointer-events: none;
-  clip-path: inset(0 0 49.4% 0);
-  filter: drop-shadow(0 12px 14px rgba(76,29,149,.35));
-}
-.orynez-site .wo-ring-spin { animation: wo-ring-spin 30s linear infinite; will-change: transform; }
-@keyframes wo-ring-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 .orynez-site .wo-node {
   position: absolute; left: 50%; top: 50%; width: 0; height: 0;
   transform: rotate(var(--wo-angle)) translateX(var(--wo-r)) rotate(calc(var(--wo-angle) * -1));
@@ -1553,7 +1627,8 @@
   .orynez-site .wo-ball-b { width: 22px; height: 22px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .orynez-site .wo-orbit, .orynez-site .wo-chip, .orynez-site .wo-glow, .orynez-site .wo-ring-spin,
+  .orynez-site .wo-orbit, .orynez-site .wo-chip, .orynez-site .wo-glow,
+  .orynez-site .wo-links line, .orynez-site .wo-rays i,
   .orynez-site .wo-chip-active, .orynez-site .wo-ball i, .orynez-site .wo-mark-shadow,
   .orynez-site .wo-step-bar i.wo-step-bar-run { animation: none; }
   .orynez-site .wo-step, .orynez-site .wo-parallax, .orynez-site .wo-ball,
