@@ -216,7 +216,7 @@ export default function ServicesPage() {
     <div className="ix-wrap">
       <IxMotion />
 
-      <IxHero
+      <IxHero num="02" ghost="Services"
         eyebrow="What We Do · Services"
         title={
           <>

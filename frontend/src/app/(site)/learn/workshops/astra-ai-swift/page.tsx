@@ -172,7 +172,7 @@ export default function AstraWorkshopPage() {
     <div className="ix-wrap">
       <IxMotion />
 
-      <IxHero
+      <IxHero num="04" ghost="Astra"
         eyebrow="Orynez Learn · Past Workshop — 11 October 2026"
         title={
           <>

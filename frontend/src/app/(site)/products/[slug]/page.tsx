@@ -8,9 +8,9 @@ import {
   IxFaq,
   IxFrame,
   IxHead,
+  IxHero,
   IxMarquee,
   IxMotion,
-  IxPanorama,
 } from '@/site/components/industrial';
 
 const accentVars = (p: ProductInfo) =>
@@ -53,157 +53,128 @@ export default async function ProductDetailPage({
     <div className="ix-wrap" style={accentVars(product)}>
       <IxMotion />
 
-      {/* ---------- Hero ---------- */}
-      <section className="ix-hero">
-        <div className="ix-grid-bg" aria-hidden="true" />
-        <div
-          className="ix-orb"
-          aria-hidden="true"
-          data-plx="0.06"
-          style={{
-            width: 340,
-            height: 340,
-            right: '-90px',
-            top: '60px',
-            background: `radial-gradient(circle, ${product.accent}38, transparent 70%)`,
-          }}
-        />
-        <div
-          className="ix-orb"
-          aria-hidden="true"
-          data-plx="0.1"
-          style={{
-            width: 260,
-            height: 260,
-            left: '-70px',
-            bottom: '40px',
-            background: `radial-gradient(circle, ${product.accent2}30, transparent 70%)`,
-          }}
-        />
-        <IxPanorama />
-        <div className="ix-container">
-          <Link href="/products" className="ix-link ix-reveal" style={{ marginBottom: 30 }}>
+      {/* ---------- Hero: shared pattern ---------- */}
+      <IxHero
+        num={String(PRODUCTS.findIndex((p) => p.slug === product.slug) + 1).padStart(2, '0')}
+        ghost={product.name}
+        accent={product.accent}
+        eyebrow={`${product.status} · ${product.tag}`}
+        top={
+          <Link href="/products" className="ix-link" style={{ marginBottom: 26 }}>
             <ArrowLeft size={15} strokeWidth={2.6} /> All Products
           </Link>
-          <div className="ix-hero-grid">
-            <div>
-              <div className="ix-reveal" style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-                <span className="ix-eyebrow">{product.status}</span>
-                <span className="ix-tag" style={{ alignSelf: 'center', padding: '8px 14px' }}>
-                  {product.tag}
-                </span>
-              </div>
-              <h1 className="ix-h1 ix-reveal ix-d1">
-                {product.name}
-                <br />
+        }
+        title={
+          <>
+            {product.name}
+            <br />
+            <span
+              style={{
+                background: `linear-gradient(92deg, ${product.accent}, ${product.accent2})`,
+                WebkitBackgroundClip: 'text',
+                backgroundClip: 'text',
+                color: 'transparent',
+                fontStyle: 'italic',
+                paddingRight: '.09em',
+              }}>
+              {product.headline}
+            </span>
+          </>
+        }
+        sub={product.tagline}
+        visual={
+          image ? (
+            <IxFrame
+              src={image}
+              alt={`${product.name} — ${product.tag}`}
+              label={`${product.name} · ${product.tag}`}
+              chips={[
+                { title: chipA, style: { left: -18, top: 64 } },
+                { title: chipB, style: { right: -14, bottom: 56, animationDelay: '1.4s' } },
+              ]}
+            />
+          ) : (
+            <div style={{ position: 'relative' }}>
+              <div
+                className="ix-frame"
+                data-tilt
+                style={{
+                  minHeight: 520,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 14,
+                  textAlign: 'center',
+                  padding: '48px 36px',
+                  background: `linear-gradient(140deg, ${product.accent}14, #ffffff 55%, ${product.accent2}1f)`,
+                }}>
                 <span
+                  aria-hidden="true"
                   style={{
+                    fontFamily: 'var(--font-space-grotesk), sans-serif',
+                    fontSize: 'clamp(52px, 7vw, 84px)',
+                    fontWeight: 700,
+                    letterSpacing: '-.03em',
+                    lineHeight: 1.02,
                     background: `linear-gradient(92deg, ${product.accent}, ${product.accent2})`,
                     WebkitBackgroundClip: 'text',
                     backgroundClip: 'text',
                     color: 'transparent',
                   }}>
-                  {product.headline}
+                  {product.name}
                 </span>
-              </h1>
-              <p className="ix-sub ix-reveal ix-d2">{product.tagline}</p>
-              <p
-                className="ix-reveal ix-d2"
-                style={{ marginTop: 14, fontSize: 15, fontWeight: 700, color: '#35314f' }}>
-                {product.audience}
-              </p>
-              <div className="ix-cta-row ix-reveal ix-d3" style={{ marginTop: 32 }}>
-                {product.primaryCta ? (
-                  <Link href={product.primaryCta.href} className="ix-btn ix-btn-primary">
-                    {product.primaryCta.label} <ArrowRight size={16} strokeWidth={2.6} />
-                  </Link>
-                ) : (
-                  <Link href={enquireHref(product)} className="ix-btn ix-btn-primary">
-                    Enquire about {product.name} <ArrowRight size={16} strokeWidth={2.6} />
-                  </Link>
-                )}
-                <a href="#pricing" className="ix-btn ix-btn-ghost">
-                  {product.pricing ? 'See Pricing' : 'Pricing & Access'}
-                </a>
+                <span
+                  style={{
+                    fontSize: 12.5,
+                    fontWeight: 800,
+                    letterSpacing: '.16em',
+                    textTransform: 'uppercase',
+                    color: '#57536e',
+                  }}>
+                  {product.tag}
+                </span>
+                <span className="ix-tag">{product.status}</span>
               </div>
-              <div className="ix-chips ix-reveal ix-d4">
-                {product.highlights.map((h) => (
-                  <span key={h} className="ix-chip">
-                    <Check size={15} strokeWidth={3} style={{ color: product.accent }} />
-                    {h}
-                  </span>
-                ))}
+              <div className="ix-float-chip" style={{ left: -18, top: 64 }}>
+                <span>{chipA}</span>
+              </div>
+              <div
+                className="ix-float-chip"
+                style={{ right: -14, bottom: 56, animationDelay: '1.4s' }}>
+                <span>{chipB}</span>
               </div>
             </div>
-
-            <div className="ix-hero-visual ix-reveal ix-d2">
-              {image ? (
-                <IxFrame
-                  src={image}
-                  alt={`${product.name} — ${product.tag}`}
-                  label={`${product.name} · ${product.tag}`}
-                  chips={[
-                    { title: chipA, style: { left: -18, top: 44 } },
-                    { title: chipB, style: { right: -14, bottom: 40, animationDelay: '1.4s' } },
-                  ]}
-                />
-              ) : (
-                <div style={{ position: 'relative' }} data-plx="0.02">
-                  <div
-                    className="ix-frame"
-                    data-tilt
-                    style={{
-                      minHeight: 380,
-                      display: 'flex',
-                      flexDirection: 'column',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      gap: 14,
-                      textAlign: 'center',
-                      padding: '48px 36px',
-                      background: `linear-gradient(140deg, ${product.accent}14, #ffffff 55%, ${product.accent2}1f)`,
-                    }}>
-                    <span
-                      aria-hidden="true"
-                      style={{
-                        fontFamily: 'var(--font-space-grotesk), sans-serif',
-                        fontSize: 'clamp(52px, 7vw, 84px)',
-                        fontWeight: 700,
-                        letterSpacing: '-.03em',
-                        lineHeight: 1.02,
-                        background: `linear-gradient(92deg, ${product.accent}, ${product.accent2})`,
-                        WebkitBackgroundClip: 'text',
-                        backgroundClip: 'text',
-                        color: 'transparent',
-                      }}>
-                      {product.name}
-                    </span>
-                    <span
-                      style={{
-                        fontSize: 12.5,
-                        fontWeight: 800,
-                        letterSpacing: '.16em',
-                        textTransform: 'uppercase',
-                        color: '#57536e',
-                      }}>
-                      {product.tag}
-                    </span>
-                    <span className="ix-tag">{product.status}</span>
-                  </div>
-                  <div className="ix-float-chip" style={{ left: -18, top: 44 }}>
-                    <span>{chipA}</span>
-                  </div>
-                  <div
-                    className="ix-float-chip"
-                    style={{ right: -14, bottom: 40, animationDelay: '1.4s' }}>
-                    <span>{chipB}</span>
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
+          )
+        }>
+        <p
+          className="ix-reveal ix-d2"
+          style={{ marginTop: 16, fontSize: 15, fontWeight: 700, color: '#35314f' }}>
+          {product.audience}
+        </p>
+        <div className="ix-cta-row ix-reveal ix-d3">
+          {product.primaryCta ? (
+            <Link href={product.primaryCta.href} className="ix-btn ix-btn-primary">
+              {product.primaryCta.label} <ArrowRight size={16} strokeWidth={2.6} />
+            </Link>
+          ) : (
+            <Link href={enquireHref(product)} className="ix-btn ix-btn-primary">
+              Enquire about {product.name} <ArrowRight size={16} strokeWidth={2.6} />
+            </Link>
+          )}
+          <a href="#pricing" className="ix-btn ix-btn-ghost">
+            {product.pricing ? 'See Pricing' : 'Pricing & Access'}
+          </a>
         </div>
-      </section>
+        <div className="ix-chips ix-reveal ix-d4">
+          {product.highlights.map((h) => (
+            <span key={h} className="ix-chip">
+              <Check size={15} strokeWidth={3} style={{ color: product.accent }} />
+              {h}
+            </span>
+          ))}
+        </div>
+      </IxHero>
 
       <IxMarquee
         items={[

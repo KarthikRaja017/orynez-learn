@@ -241,8 +241,7 @@ export default function OrynezLearnPage() {
     <div className="ix-wrap">
       <IxMotion />
 
-      <IxHero
-        panorama={false}
+      <IxHero num="04" ghost="Learn"
         eyebrow="Practical Tech Education · Orynez Learn"
         title={
           <>

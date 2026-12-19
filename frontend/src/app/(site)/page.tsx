@@ -9,9 +9,10 @@
    no invented stats or testimonials.
    ============================================================ */
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import '@/site/styles/HomeIndustrial.css';
+import { IxMotion } from '@/site/components/industrial';
 
 /* ---------- Original SVG icon system (consistent 2px stroke) ---------- */
 type IconProps = { color: string; size?: number };
@@ -176,36 +177,9 @@ function SectionHead({ num, label, children, sub }: {
   );
 }
 
-const HERO_AUDIENCES = ['restaurants', 'PG owners', 'salons', 'growing teams', 'learners'];
-
 export default function Home() {
   const stripRef = useRef<HTMLDivElement>(null);
-  const heroRef = useRef<HTMLElement>(null);
   const drag = useRef({ down: false, startX: 0, startScroll: 0, moved: 0 });
-  const [audience, setAudience] = useState(0);
-
-  /* Rotating audience word in the hero headline */
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const id = window.setInterval(
-      () => setAudience((a) => (a + 1) % HERO_AUDIENCES.length), 2400,
-    );
-    return () => window.clearInterval(id);
-  }, []);
-
-  /* Hero mouse parallax — CSS vars consumed by layered transforms */
-  const onHeroMouse = (e: React.MouseEvent) => {
-    const el = heroRef.current;
-    if (!el || !window.matchMedia('(pointer: fine)').matches) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const r = el.getBoundingClientRect();
-    el.style.setProperty('--hx', (((e.clientX - r.left) / r.width) - 0.5).toFixed(3));
-    el.style.setProperty('--hy', (((e.clientY - r.top) / r.height) - 0.5).toFixed(3));
-  };
-  const onHeroLeave = () => {
-    heroRef.current?.style.setProperty('--hx', '0');
-    heroRef.current?.style.setProperty('--hy', '0');
-  };
 
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -257,117 +231,114 @@ export default function Home() {
 
   return (
     <div className="ih-wrap v3-wrap">
-      {/* ================= HERO v4 — full-viewport, 3D scene ================= */}
-      <section className="v3-hero v4-hero" ref={heroRef}
-        onMouseMove={onHeroMouse} onMouseLeave={onHeroLeave}>
-        <div className="ih-pano v3-pano v4-pano" aria-hidden="true">
-          <div className="ih-pano-track"><PanoramaScene /><PanoramaScene /></div>
-        </div>
-        <div className="ih-hero-grid-bg" aria-hidden="true" />
-        <div className="ih-orb ih-orb-a" aria-hidden="true" />
-        <div className="ih-orb ih-orb-b" aria-hidden="true" />
-        <div className="ih-orb ih-orb-c" aria-hidden="true" />
-        <span className="ih-particle" style={{ left: '6%', top: '22%' }} aria-hidden="true" />
-        <span className="ih-particle" style={{ left: '46%', top: '14%', animationDelay: '1.4s' }} aria-hidden="true" />
-        <span className="ih-particle" style={{ left: '88%', top: '30%', animationDelay: '2.6s' }} aria-hidden="true" />
-        <span className="ih-particle" style={{ left: '58%', top: '72%', animationDelay: '.8s' }} aria-hidden="true" />
+      {/* ================= HERO v9 — owner reference =================
+          Split hero: copy left, 3D glossy Orynez logo mark with orbit
+          ring right (the logo IS the visual), floating glass cards,
+          violet wave bottom, strong multi-layer parallax. */}
+      <IxMotion />
+      <section className="v8-hero" data-hero>
+        <div className="v8-hero-bg" aria-hidden="true" data-hplx="90" data-hscale="1" />
+        <svg className="v8-waves" viewBox="0 0 1440 220" preserveAspectRatio="none"
+          aria-hidden="true" data-hplx="45">
+          <path d="M0,150 C240,70 420,190 720,150 C1020,110 1200,40 1440,110 L1440,220 L0,220 Z"
+            fill="rgba(167,139,250,.28)" />
+          <path d="M0,185 C260,120 520,215 820,180 C1080,150 1260,105 1440,160 L1440,220 L0,220 Z"
+            fill="rgba(124,58,237,.38)" />
+          <path d="M0,208 C320,165 640,228 960,205 C1180,190 1320,165 1440,195 L1440,220 L0,220 Z"
+            fill="rgba(109,40,217,.55)" />
+        </svg>
 
-        <div className="ih-container v4-hero-inner">
-          <div className="v4-grid">
-            {/* ---- Copy ---- */}
-            <div className="v4-copy">
-              <span className="ih-eyebrow v4-rise" style={{ animationDelay: '.05s' }}>
-                Orynez · Chennai, India — Tech products &amp; education
-              </span>
-              <h1 className="v4-mantra" aria-label="Build. Grow. Learn.">
-                <span className="v4-line"><span style={{ animationDelay: '.12s' }}>Build<span className="v3-dot">.</span></span></span>
-                <span className="v4-line"><span className="v3-outline" style={{ animationDelay: '.24s' }}>Grow.</span></span>
-                <span className="v4-line"><span className="v3-grad" style={{ animationDelay: '.36s' }}>Learn.</span></span>
-              </h1>
-              <p className="v4-promise v4-rise" style={{ animationDelay: '.5s' }}>
-                Focused software products made for{' '}
-                <span className="v4-rotator" aria-live="off">
-                  <span key={audience} className="v4-rotator-word">{HERO_AUDIENCES[audience]}</span>
+        <div className="ih-container v8-grid">
+          <div className="v8-copy" data-hplx="-155" data-hfade="1" data-hmouse="5">
+            <span className="v8-eyebrow v6-rise" style={{ animationDelay: '.05s' }}>
+              <span className="v8-spark" aria-hidden="true">✦</span>
+              Origin • Reach • Your Network • Empower • Zenith
+            </span>
+            <h1 className="v8-h1 v6-rise" style={{ animationDelay: '.16s' }}>
+              We Turn Ideas<br />
+              Into <span className="v8-grad">Digital</span> Reality<span className="v8-dot">.</span>
+            </h1>
+            <p className="v8-sub v6-rise" style={{ animationDelay: '.3s' }}>
+              Complete IT Solutions for a Smarter, Stronger{' '}<br className="v8-br" />
+              and More Connected Tomorrow.
+            </p>
+            <div className="v8-cta-row v6-rise" style={{ animationDelay: '.44s' }}>
+              <Link href="/products" className="v8-btn v8-btn-primary">
+                Explore Our Work
+                <span className="v8-btn-arrow" aria-hidden="true"><IconArrow /></span>
+              </Link>
+              <Link href="/contact" className="v8-btn v8-btn-ghost">
+                Let&apos;s Talk <span className="v8-spark" aria-hidden="true">✦</span>
+              </Link>
+            </div>
+          </div>
+
+          <div className="v8-visual v6-rise" style={{ animationDelay: '.35s' }}
+            data-hplx="-70" data-hmouse="11">
+            <div className="v8-logo3d" data-tilt>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/site/orynez-hero-logo3d.webp"
+                alt="3D glossy violet Orynez logo with orbiting glass ring"
+                width={1280}
+                height={960}
+                loading="eager"
+                fetchPriority="high"
+              />
+            </div>
+
+
+            <div className="v8-glass v8-glass-a" data-hplx="-125" data-hmouse="24" aria-hidden="true">
+              <div className="v8-glass-inner v8-float-a">
+                <span className="v8-glass-icon">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7c3aed"
+                    strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="m8 7-5 5 5 5M16 7l5 5-5 5" />
+                  </svg>
                 </span>
-                {' '}across India — and the learning to master the technology behind them.
-              </p>
-              <div className="v4-cta v4-rise" style={{ animationDelay: '.62s' }}>
-                <Link href="/products" className="ih-btn ih-btn-primary">Explore Products <IconArrow /></Link>
-                <Link href="/learn" className="ih-btn ih-btn-ghost">Start Learning</Link>
-              </div>
-              <div className="v4-proof v4-rise" style={{ animationDelay: '.74s' }}>
-                <span><IconCheck /> 6 focused products</span>
-                <span><IconCheck /> Plans from ₹299/month</span>
-                <span><IconCheck /> Built &amp; supported in Chennai</span>
+                <span>Build<br />Innovative<br />Solutions</span>
+                <i className="v8-glass-dot" />
               </div>
             </div>
-
-            {/* ---- 3D product scene ---- */}
-            <div className="v4-scene" aria-hidden="true" data-plx="22">
-              <div className="v4-orbit" />
-              <div className="v4-scene-blob" />
-              <div className="v4-frame v4-frame-learn">
-                <div className="v4-frame-inner v4-float-b">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/site/workshop.webp" alt="" loading="eager" />
-                  <span className="v4-frame-label v4-label-right" style={{ '--ih-accent': '#7c3aed' } as React.CSSProperties}>
-                    <IconLearn color="#7c3aed" size={17} /> Orynez Learn<small>Python · 69 lessons</small>
-                  </span>
-                </div>
+            <div className="v8-glass v8-glass-b" data-hplx="-150" data-hmouse="30" aria-hidden="true">
+              <div className="v8-glass-inner v8-float-b">
+                <span className="v8-glass-icon">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="#7c3aed" aria-hidden="true">
+                    <path d="M12 2.5c3 2 4.8 5.6 4.8 9.6l2.7 2.7-3.6.5c-.7 1.6-1.7 3-3 4.1l-.9 2.1-1-2.1c-1.3-1.1-2.3-2.5-3-4.1l-3.6-.5 2.7-2.7C7.2 8.1 9 4.5 12 2.5Zm0 5.2a2.3 2.3 0 1 0 0 4.6 2.3 2.3 0 0 0 0-4.6Z" />
+                  </svg>
+                </span>
+                <span>Launch<br />Your Ideas</span>
+                <i className="v8-glass-dot" />
               </div>
-              <div className="v4-frame v4-frame-main">
-                <div className="v4-frame-inner v4-float-a">
-                  <span className="v4-chrome"><i /><i /><i /><em>nahiq · restaurant ordering</em></span>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/site/apps.webp" alt="" loading="eager" />
-                  <span className="v4-frame-label v4-label-main" style={{ '--ih-accent': '#ea580c' } as React.CSSProperties}>
-                    <IconQueue color="#ea580c" size={17} /> NahiQ<small>Cravings On. Queues Gone. · ₹299/mo onwards</small>
-                  </span>
-                </div>
+            </div>
+            <div className="v8-glass v8-glass-c" data-hplx="-105" data-hmouse="18" aria-hidden="true">
+              <div className="v8-glass-inner v8-float-c">
+                <span className="v8-glass-icon">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="#7c3aed" aria-hidden="true">
+                    <rect x="4" y="13" width="3.6" height="7" rx="1" />
+                    <rect x="10.2" y="9" width="3.6" height="11" rx="1" />
+                    <rect x="16.4" y="5" width="3.6" height="15" rx="1" />
+                  </svg>
+                </span>
+                <span>Grow<br />Together</span>
+                <i className="v8-glass-dot" />
+                <span className="v8-glass-arrow" aria-hidden="true">→</span>
               </div>
-              <div className="v4-frame v4-frame-trivon">
-                <div className="v4-frame-inner v4-float-c">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/site/industries.webp" alt="" loading="eager" />
-                  <span className="v4-frame-label" style={{ '--ih-accent': '#d97706' } as React.CSSProperties}>
-                    <IconBuilding color="#d97706" size={17} /> Trivon<small>Smart PG management</small>
-                  </span>
-                </div>
-              </div>
-              <div className="v4-chip v4-chip-a">
-                <IconCheck /> No per-order commission at launch
-              </div>
-              <div className="v4-chip v4-chip-b">
-                <IconLearn color="#7c3aed" size={17} /> Certificates, verified online
-              </div>
-              <div className="ih-cube v4-cube"><span /><span /><span /></div>
             </div>
           </div>
-
-          <button type="button" className="v4-scroll-cue v4-rise" style={{ animationDelay: '.9s' }}
-            aria-label="Scroll to explore"
-            onClick={() => window.scrollBy({
-              top: window.innerHeight * 0.92,
-              behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
-            })}>
-            <span className="v4-mouse"><span className="v4-mouse-dot" /></span>
-            Scroll to explore
-          </button>
         </div>
 
-        {/* Marquee at the hero's bottom edge */}
-        <div className="v3-marquee v4-marquee" aria-hidden="true">
-          <div className="v3-marquee-track">
-            {[0, 1].map((copy) => (
-              <span key={copy} className="v3-marquee-seq">
-                {PRODUCTS.map((p) => (
-                  <span key={p.name} className="v3-marquee-item">
-                    {p.name}<span className="v3-marquee-star" style={{ color: p.accent }}>✦</span>
-                  </span>
-                ))}
-              </span>
-            ))}
-          </div>
+        <div className="v8-cue" data-hplx="-60" data-hfade="1">
+          <button
+            type="button"
+            aria-label="Scroll to explore"
+            onClick={() => window.scrollBy({ top: window.innerHeight * 0.92, behavior: 'smooth' })}>
+            <span className="v8-cue-mouse" aria-hidden="true">
+              <span className="v8-cue-dot" />
+            </span>
+            <span>Scroll to explore</span>
+            <span className="v8-cue-line" aria-hidden="true" />
+          </button>
         </div>
       </section>
 

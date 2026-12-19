@@ -177,7 +177,8 @@ function ContactFormContent() {
       <IxMotion />
 
       <IxHero
-        center
+        center num="07" ghost="Hello"
+        image={{ src: '/site/we.webp', alt: 'The Orynez team', label: 'Chennai, India · contact@orynez.com' }}
         eyebrow="Get in Touch · Let's Talk"
         title={
           <>

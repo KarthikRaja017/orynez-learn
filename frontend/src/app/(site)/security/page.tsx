@@ -150,7 +150,8 @@ export default function SecurityPage() {
     <div className="ix-wrap">
       <IxMotion />
       <IxHero
-        center
+        center num="08" ghost="Security"
+        image={{ src: '/site/webapp.webp', alt: 'Orynez security practices', label: 'Security-first engineering' }}
         eyebrow="Security at Orynez"
         title={<>Security &amp; <span className="ix-grad">Compliance</span></>}
         sub="How Orynez protects client data, application codebases, and cloud deployments — with access control, encryption in transit, and security-first engineering practices.">

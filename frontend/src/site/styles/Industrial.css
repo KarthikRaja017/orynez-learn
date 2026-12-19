@@ -210,3 +210,116 @@
   .orynez-site .ix-float-chip,.orynez-site .ix-marquee-track { animation:none; }
   .orynez-site .ix-card,.orynez-site .ix-btn,.orynez-site .ix-plan { transition:none; }
 }
+
+/* ============================================================
+   HERO PATTERN v2 — one shared hero for EVERY website page.
+   Full / near-full viewport, oversized editorial type with
+   italic gradient accent, arch visual, ghost word, panorama,
+   strong layered parallax (JS: data-hplx in IxMotion).
+   ============================================================ */
+.orynez-site .ix-hero2 { min-height:92svh; display:flex; flex-direction:column; justify-content:center;
+  padding:150px 0 118px; background:#fdfcff; isolation:isolate; }
+.orynez-site .ix-hero2-home { min-height:100svh; }
+.orynez-site .ix-hero2-has-marquee { padding-bottom:0; }
+.orynez-site .ix-hero2-bg { position:absolute; left:0; right:0; top:-16%; height:132%; z-index:0; pointer-events:none; will-change:transform;
+  background:radial-gradient(820px 480px at 88% -6%,rgba(168,85,247,.18),transparent 60%),
+             radial-gradient(620px 430px at -8% 34%,rgba(249,115,22,.12),transparent 60%),
+             radial-gradient(580px 420px at 52% 112%,rgba(20,184,166,.12),transparent 60%),
+             linear-gradient(180deg,#ffffff 0%,#f7f3ff 58%,#fdfcff 100%); }
+.orynez-site .ix-hero2-bg .ix-grid-bg { opacity:.55; }
+.orynez-site .ix-hero2-ghost { position:absolute; top:96px; right:-1%; z-index:0; pointer-events:none; will-change:transform;
+  font-family:var(--font-space-grotesk),sans-serif; font-weight:700; letter-spacing:-.04em; line-height:.9;
+  font-size:clamp(110px,17vw,260px); color:transparent; -webkit-text-stroke:1.5px rgba(124,58,237,.14);
+  text-transform:uppercase; white-space:nowrap; user-select:none; }
+.orynez-site .ix-hero2-pano { position:absolute; left:0; right:0; bottom:-14px; height:320px; z-index:1; pointer-events:none; will-change:transform; }
+.orynez-site .ix-hero2-pano .ix-panorama { bottom:0; opacity:.75; }
+.orynez-site .ix-hero2-inner { width:100%; z-index:3; }
+.orynez-site .ix-hero2 .ix-hero-grid { gap:64px; }
+.orynez-site .ix-hero2-copy { will-change:transform,opacity; position:relative; z-index:3; }
+.orynez-site .ix-hero2-eyebrow { background:transparent; border:none; padding:0; border-radius:0;
+  font-size:13px; letter-spacing:.22em; color:var(--ix-accent,#6d28d9); }
+.orynez-site .ix-hero2-eyebrow::before { width:44px; height:2px; border-radius:2px;
+  background:linear-gradient(90deg,var(--ix-accent,#7c3aed),#f97316); }
+.orynez-site .ix-hero-center .ix-hero2-eyebrow { justify-content:center; }
+.orynez-site .ix-hero-center .ix-hero2-eyebrow::after { content:""; width:44px; height:2px; border-radius:2px;
+  background:linear-gradient(90deg,#f97316,var(--ix-accent,#7c3aed)); }
+.orynez-site .ix-hero2-title { font-size:clamp(50px,6.4vw,92px); line-height:1.0; letter-spacing:-.032em; margin:26px 0 24px; }
+.orynez-site .ix-hero2-home .ix-hero2-title { font-size:clamp(72px,9vw,132px); line-height:.96; }
+.orynez-site .ix-hero2 .ix-grad { font-style:italic; padding-right:.09em; }
+.orynez-site .ix-hero2-sub { font-size:18.5px; line-height:1.72; max-width:600px; }
+.orynez-site .ix-hero-center .ix-hero2-sub { margin-left:auto; margin-right:auto; }
+.orynez-site .ix-hero2 .ix-cta-row { margin-top:36px; }
+.orynez-site .ix-hero2 .ix-btn { padding:17px 32px; font-size:16px; border-radius:16px; }
+.orynez-site .ix-hero2 .ix-chips { margin-top:30px; }
+
+/* Arch visual (image in tall arch frame, inner image parallax) */
+.orynez-site .ix-hero2-arch { position:relative; border-radius:260px 260px 30px 30px; overflow:hidden;
+  border:1px solid #ece7fa; box-shadow:0 44px 84px -38px rgba(76,29,149,.5); background:#fff; will-change:transform; }
+.orynez-site .ix-hero2-arch-img { height:clamp(420px,58svh,580px); }
+.orynez-site .ix-hero2-arch-img img { width:100%; height:100%; object-fit:cover; display:block; transform:scale(1.24); will-change:transform; }
+.orynez-site .ix-hero2-arch-label { position:absolute; left:50%; bottom:22px; transform:translateX(-50%); white-space:nowrap;
+  background:rgba(255,255,255,.92); backdrop-filter:blur(6px); border:1px solid #ece7fa; border-radius:999px;
+  padding:9px 18px; font-size:13px; font-weight:800; color:#35314f; box-shadow:0 16px 32px -18px rgba(76,29,149,.5); }
+.orynez-site .ix-hero2-wide-visual { margin:52px auto 0; max-width:880px; will-change:transform; }
+.orynez-site .ix-hero2-wide-visual .ix-hero2-arch { border-radius:180px 180px 30px 30px; }
+.orynez-site .ix-hero2-wide-visual .ix-hero2-arch-img { height:clamp(280px,42svh,420px); }
+/* IxFrame inside hero becomes the arch */
+.orynez-site .ix-hero2 .ix-frame { border-radius:260px 260px 30px 30px; box-shadow:0 44px 84px -38px rgba(76,29,149,.5); }
+.orynez-site .ix-hero2 .ix-frame-bar { display:none; }
+.orynez-site .ix-hero2 .ix-frame .ix-plx-img { height:clamp(420px,58svh,580px); }
+.orynez-site .ix-hero2 .ix-frame .ix-plx-img img { width:100%; height:100%; object-fit:cover; }
+.orynez-site .ix-hero2 .ix-hero-visual { will-change:transform; }
+
+/* Scroll cue */
+.orynez-site .ix-hero2-cue { position:absolute; left:50%; margin-left:-70px; width:140px; bottom:26px; z-index:4;
+  text-align:center; will-change:transform,opacity; }
+.orynez-site .ix-hero2-has-marquee .ix-hero2-cue { bottom:96px; }
+.orynez-site .ix-hero2-cue button { background:none; border:none; cursor:pointer; font-family:inherit;
+  display:flex; flex-direction:column; align-items:center; gap:8px; margin:0 auto;
+  font-size:11px; font-weight:800; letter-spacing:.18em; text-transform:uppercase; color:#7a7694; }
+.orynez-site .ix-hero2-cue button:hover { color:#6d28d9; }
+.orynez-site .ix-hero2-mouse { width:24px; height:38px; border:2px solid #c4b5fd; border-radius:14px;
+  display:flex; justify-content:center; padding-top:7px; background:rgba(255,255,255,.7); }
+.orynez-site .ix-hero2-mouse-dot { width:5px; height:9px; border-radius:4px; background:#7c3aed; animation:ix-hero2-scroll 1.8s ease-in-out infinite; }
+@keyframes ix-hero2-scroll { 0%{transform:translateY(0);opacity:1} 70%{transform:translateY(12px);opacity:0} 100%{transform:translateY(0);opacity:0} }
+.orynez-site .ix-hero2 .ix-marquee { margin-top:auto; position:relative; z-index:5; }
+
+/* Entrance: staggered rise + headline clip reveal */
+.orynez-site .hero2-rise { animation:hero2-rise .85s cubic-bezier(.22,.8,.3,1) both; }
+.orynez-site .hero2-clip { animation:hero2-clip 1s cubic-bezier(.22,.8,.3,1) .12s both; }
+@keyframes hero2-rise { from{opacity:0;transform:translateY(34px)} to{opacity:1;transform:none} }
+@keyframes hero2-clip { from{opacity:0;clip-path:inset(0 0 108% 0);transform:translateY(46px)} to{opacity:1;clip-path:inset(0 0 -12% 0);transform:none} }
+
+@media (max-width:1024px) {
+  .orynez-site .ix-hero2 { min-height:auto; padding:138px 0 104px; }
+  .orynez-site .ix-hero2-home { min-height:100svh; }
+  .orynez-site .ix-hero2 .ix-hero-grid { gap:52px; }
+  .orynez-site .ix-hero2-arch-img,.orynez-site .ix-hero2 .ix-frame .ix-plx-img { height:clamp(340px,52svh,480px); }
+}
+@media (max-width:680px) {
+  .orynez-site .ix-hero2 { padding:124px 0 96px; }
+  .orynez-site .ix-hero2-has-marquee { padding-bottom:0; }
+  .orynez-site .ix-hero2-title { font-size:clamp(42px,12.5vw,58px); }
+  .orynez-site .ix-hero2-home .ix-hero2-title { font-size:clamp(58px,17vw,84px); }
+  .orynez-site .ix-hero2-sub { font-size:16.5px; }
+  .orynez-site .ix-hero2-ghost { top:78px; font-size:clamp(84px,30vw,140px); }
+  .orynez-site .ix-hero2-arch { border-radius:170px 170px 26px 26px; }
+  .orynez-site .ix-hero2 .ix-frame { border-radius:170px 170px 26px 26px; }
+  .orynez-site .ix-hero2-arch-img,.orynez-site .ix-hero2 .ix-frame .ix-plx-img { height:340px; }
+  .orynez-site .ix-hero2-wide-visual .ix-hero2-arch-img { height:260px; }
+  .orynez-site .ix-hero2 .ix-btn { padding:15px 24px; font-size:15px; }
+  .orynez-site .ix-hero2-pano { height:220px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .orynez-site .hero2-rise,.orynez-site .hero2-clip,.orynez-site .ix-hero2-mouse-dot { animation:none; }
+}
+/* Entrance fill must not override JS parallax transforms on visual layers */
+.orynez-site .ix-hero-visual.hero2-rise,.orynez-site .ix-hero2-wide-visual.hero2-rise { animation-fill-mode:backwards; }
+/* Hero v2 polish from screenshot pass */
+.orynez-site .ix-hero2-pano { height:250px; bottom:-56px; }
+.orynez-site .ix-hero2-pano .ix-panorama { opacity:.48; }
+.orynez-site .ix-hero2-eyebrow { font-size:12px; letter-spacing:.18em; line-height:1.7; }
+.orynez-site .ix-hero2-cue button { background:rgba(255,255,255,.82); backdrop-filter:blur(6px);
+  border:1px solid #ece7fa; border-radius:999px; padding:10px 16px 12px; box-shadow:0 16px 32px -20px rgba(76,29,149,.5); }
+.orynez-site .ix-hero2 .ix-frame:not(:has(.ix-plx-img)) { border-radius:30px; }
+@media (max-width:680px) { .orynez-site .ix-hero2-pano { height:180px; bottom:-40px; } }

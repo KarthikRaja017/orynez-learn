@@ -29,9 +29,70 @@ export function IxMotion() {
     }
     if (reduced) return () => io?.disconnect();
 
-    /* Scroll parallax: [data-plx] speed factor, [data-plx-img] inner image */
-    const plx = Array.from(document.querySelectorAll<HTMLElement>('[data-plx]'));
-    const plxImg = Array.from(document.querySelectorAll<HTMLElement>('[data-plx-img]'));
+    /* Scroll parallax: [data-plx] speed factor, [data-plx-img] inner image.
+       Homepage body runs its own engine (.v3-wrap) — skip those elements. */
+    const plx = Array.from(document.querySelectorAll<HTMLElement>('[data-plx]'))
+      .filter((el) => !el.closest('.v3-wrap'));
+    const plxImg = Array.from(document.querySelectorAll<HTMLElement>('[data-plx-img]'))
+      .filter((el) => !el.closest('.v3-wrap'));
+
+    /* ---- HERO parallax engine (shared pattern, clearly perceptible) ----
+       Layers carry data-hplx = px travelled over the hero's scroll-out.
+       Background/panorama/ghost drift DOWN (slow, stay behind), copy and
+       visual move UP faster and copy fades — strong depth separation.
+       data-hmouse = px of mouse-parallax depth (fine pointers only). */
+    const heroes = Array.from(document.querySelectorAll<HTMLElement>('[data-hero]'));
+    const heroState = heroes.map((hero) => ({
+      hero,
+      layers: Array.from(hero.querySelectorAll<HTMLElement>('[data-hplx]')),
+      mx: 0, my: 0, tx: 0, ty: 0,
+    }));
+    const finePointer = window.matchMedia('(pointer: fine)').matches;
+    const heroCleanups: Array<() => void> = [];
+    if (finePointer) {
+      heroState.forEach((st) => {
+        const move = (ev: MouseEvent) => {
+          const r = st.hero.getBoundingClientRect();
+          st.tx = (ev.clientX - r.left) / r.width - 0.5;
+          st.ty = (ev.clientY - r.top) / r.height - 0.5;
+        };
+        const leave = () => { st.tx = 0; st.ty = 0; };
+        st.hero.addEventListener('mousemove', move);
+        st.hero.addEventListener('mouseleave', leave);
+        heroCleanups.push(() => {
+          st.hero.removeEventListener('mousemove', move);
+          st.hero.removeEventListener('mouseleave', leave);
+        });
+      });
+    }
+    let heroRaf = 0;
+    const heroLoop = () => {
+      heroRaf = 0;
+      let settling = false;
+      heroState.forEach((st) => {
+        st.mx += (st.tx - st.mx) * 0.08;
+        st.my += (st.ty - st.my) * 0.08;
+        if (Math.abs(st.tx - st.mx) > 0.001 || Math.abs(st.ty - st.my) > 0.001) settling = true;
+        const r = st.hero.getBoundingClientRect();
+        if (r.bottom < -60 || r.top > window.innerHeight + 60) return;
+        const progress = Math.max(0, Math.min(1, -r.top / Math.max(1, r.height)));
+        st.layers.forEach((el) => {
+          const factor = parseFloat(el.dataset.hplx || '0');
+          const depth = parseFloat(el.dataset.hmouse || '0');
+          const x = st.mx * depth * 2;
+          const y = progress * factor + st.my * depth * 2;
+          const scale = el.dataset.hscale ? 1 + progress * 0.14 : 1;
+          el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
+          if (el.dataset.hfade) el.style.opacity = String(Math.max(0, 1 - progress * 1.15));
+        });
+      });
+      if (settling) heroRaf = requestAnimationFrame(heroLoop);
+    };
+    const heroKick = () => { if (!heroRaf) heroRaf = requestAnimationFrame(heroLoop); };
+    heroKick();
+    window.addEventListener('scroll', heroKick, { passive: true });
+    window.addEventListener('resize', heroKick);
+    if (finePointer) window.addEventListener('mousemove', heroKick, { passive: true });
     let ticking = false;
     const update = () => {
       ticking = false;
@@ -49,7 +110,7 @@ export function IxMotion() {
         const r = wrap.getBoundingClientRect();
         if (r.bottom < 0 || r.top > vh) return;
         const progress = (r.top + r.height / 2 - vh / 2) / vh;
-        (img as HTMLElement).style.transform = `scale(1.18) translateY(${(progress * -26).toFixed(1)}px)`;
+        (img as HTMLElement).style.transform = `scale(1.24) translateY(${(progress * -52).toFixed(1)}px)`;
       });
     };
     const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
@@ -77,6 +138,11 @@ export function IxMotion() {
       io?.disconnect();
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
+      window.removeEventListener('scroll', heroKick);
+      window.removeEventListener('resize', heroKick);
+      window.removeEventListener('mousemove', heroKick);
+      cancelAnimationFrame(heroRaf);
+      heroCleanups.forEach((fn) => fn());
       cleanups.forEach((fn) => fn());
     };
   }, []);
@@ -98,7 +164,7 @@ export function IxPanorama({ opacity = 0.8 }: { opacity?: number }) {
     </g>
   );
   return (
-    <svg className="ix-panorama" style={{ opacity }} viewBox="0 0 1600 320" aria-hidden="true" data-plx="0.03">
+    <svg className="ix-panorama" style={{ opacity }} viewBox="0 0 1600 320" aria-hidden="true">
       <circle cx="1330" cy="70" r="42" fill="#fde68a" opacity=".8" />
       <ellipse cx="240" cy="66" rx="90" ry="22" fill="#ede9fe" />
       <ellipse cx="760" cy="46" rx="110" ry="24" fill="#e0f2fe" opacity=".8" />
@@ -121,44 +187,107 @@ export function IxPanorama({ opacity = 0.8 }: { opacity?: number }) {
   );
 }
 
-/* ---------- Hero ---------- */
+/* ---------- Hero: ONE shared pattern for every website page ----------
+   Editorial oversized type with italic gradient accent word, numbered
+   eyebrow, arch-framed visual with inner image parallax, panorama +
+   ghost-word background layers, strong scroll parallax at clearly
+   different speeds per layer, mouse parallax, scroll cue. */
 export function IxHero({
   eyebrow, title, sub, children, visual, center = false, panorama = true,
+  num, ghost, accent, variant = 'inner', image, marquee, top,
 }: {
   eyebrow: string;
   title: React.ReactNode;
-  sub?: string;
+  sub?: React.ReactNode;
   children?: React.ReactNode;
   visual?: React.ReactNode;
   center?: boolean;
   panorama?: boolean;
+  num?: string;
+  ghost?: string;
+  accent?: string;
+  variant?: 'home' | 'inner';
+  image?: { src: string; alt: string; label?: string };
+  marquee?: { label: string; href?: string; accent?: string }[];
+  top?: React.ReactNode;
 }) {
+  const scrollCue = (
+    <div className="ix-hero2-cue" data-hplx="-60" data-hfade="1">
+      <button
+        type="button"
+        aria-label="Scroll to explore"
+        onClick={() => window.scrollBy({
+          top: window.innerHeight * 0.92,
+          behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+        })}>
+        <span className="ix-hero2-mouse"><span className="ix-hero2-mouse-dot" /></span>
+        Scroll to explore
+      </button>
+    </div>
+  );
+  const copy = (
+    <div className="ix-hero2-copy" data-hplx="-130" data-hfade="1" data-hmouse="6">
+      {top}
+      <span className="ix-eyebrow ix-hero2-eyebrow hero2-rise" style={{ animationDelay: '.05s' }}>
+        {num ? `(${num}) — ${eyebrow}` : eyebrow}
+      </span>
+      <h1 className="ix-h1 ix-hero2-title hero2-clip">{title}</h1>
+      {sub && <p className="ix-sub ix-hero2-sub hero2-rise" style={{ animationDelay: '.38s' }}>{sub}</p>}
+      {children}
+    </div>
+  );
+  const visualNode = visual ?? (image ? (
+    <div className="ix-hero2-arch" data-tilt>
+      <div className="ix-plx-img ix-hero2-arch-img" data-plx-img>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={image.src} alt={image.alt} loading="eager" />
+      </div>
+      {image.label && <span className="ix-hero2-arch-label">{image.label}</span>}
+    </div>
+  ) : null);
   return (
-    <section className="ix-hero">
-      <div className="ix-grid-bg" aria-hidden="true" />
-      <div className="ix-orb" aria-hidden="true" data-plx="0.06" style={{ width: 340, height: 340, right: '-90px', top: '60px', background: 'radial-gradient(circle,rgba(168,85,247,.22),transparent 70%)' }} />
-      <div className="ix-orb" aria-hidden="true" data-plx="0.1" style={{ width: 260, height: 260, left: '-70px', bottom: '40px', background: 'radial-gradient(circle,rgba(249,115,22,.18),transparent 70%)' }} />
-      {panorama && <IxPanorama />}
-      <div className="ix-container">
-        {center || !visual ? (
+    <section
+      className={`ix-hero ix-hero2${variant === 'home' ? ' ix-hero2-home' : ''}${marquee ? ' ix-hero2-has-marquee' : ''}`}
+      data-hero
+      style={accent ? ({ '--ix-accent': accent } as React.CSSProperties) : undefined}>
+      <div className="ix-hero2-bg" aria-hidden="true" data-hplx="140" data-hscale="1">
+        <div className="ix-grid-bg" />
+      </div>
+      <div className="ix-orb" aria-hidden="true" data-hplx="90" data-hmouse="18"
+        style={{ width: 380, height: 380, right: '-90px', top: '40px', background: `radial-gradient(circle, ${accent ? `${accent}40` : 'rgba(168,85,247,.24)'}, transparent 70%)` }} />
+      <div className="ix-orb" aria-hidden="true" data-hplx="170" data-hmouse="26"
+        style={{ width: 300, height: 300, left: '-80px', bottom: '30px', background: 'radial-gradient(circle, rgba(249,115,22,.20), transparent 70%)' }} />
+      {ghost && (
+        <span className="ix-hero2-ghost" aria-hidden="true" data-hplx="200" data-hmouse="12">{ghost}</span>
+      )}
+      {panorama && (
+        <div className="ix-hero2-pano" aria-hidden="true" data-hplx="105">
+          <IxPanorama />
+        </div>
+      )}
+      <div className="ix-container ix-hero2-inner">
+        {center || !visualNode ? (
           <div className="ix-hero-center">
-            <span className="ix-eyebrow ix-reveal">{eyebrow}</span>
-            <h1 className="ix-h1 ix-reveal ix-d1">{title}</h1>
-            {sub && <p className="ix-sub ix-reveal ix-d2">{sub}</p>}
-            {children}
+            {copy}
+            {visualNode && (
+              <div className="ix-hero2-wide-visual hero2-rise" style={{ animationDelay: '.5s' }}
+                data-hplx="-55" data-hmouse="10">
+                {visualNode}
+              </div>
+            )}
           </div>
         ) : (
           <div className="ix-hero-grid">
-            <div>
-              <span className="ix-eyebrow ix-reveal">{eyebrow}</span>
-              <h1 className="ix-h1 ix-reveal ix-d1">{title}</h1>
-              {sub && <p className="ix-sub ix-reveal ix-d2">{sub}</p>}
-              {children}
+            {copy}
+            <div className="ix-hero-visual hero2-rise" style={{ animationDelay: '.45s' }}
+              data-hplx="-55" data-hmouse="16">
+              {visualNode}
             </div>
-            <div className="ix-hero-visual ix-reveal ix-d2">{visual}</div>
           </div>
         )}
       </div>
+      {scrollCue}
+      {marquee && <IxMarquee items={marquee} />}
     </section>
   );
 }
@@ -242,7 +371,7 @@ export function IxFrame({ src, alt, label, chips }: {
   chips?: { title: string; sub?: string; style: React.CSSProperties }[];
 }) {
   return (
-    <div style={{ position: 'relative' }} data-plx="0.02">
+    <div className="ix-hero2-frame-wrap" style={{ position: 'relative' }}>
       <div className="ix-frame" data-tilt>
         <div className="ix-frame-bar" aria-hidden="true">
           <i style={{ background: '#f87171' }} /><i style={{ background: '#fbbf24' }} /><i style={{ background: '#34d399' }} />

@@ -171,7 +171,7 @@ export default function DigitalMarketingPage() {
     <div className="ix-wrap">
       <IxMotion />
 
-      <IxHero
+      <IxHero num="02" ghost="Growth"
         eyebrow="Core Service · Digital Marketing"
         title={
           <>
