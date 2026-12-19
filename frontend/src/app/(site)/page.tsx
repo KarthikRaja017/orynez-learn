@@ -246,15 +246,19 @@ export default function Home() {
         <div className="v8-waves" aria-hidden="true" data-hplx="95">
           <svg className="v8-wave-layer v8-wave-back" viewBox="0 0 2880 220" preserveAspectRatio="none">
             <path d="M0,128 C240,58 480,198 720,128 C960,58 1200,198 1440,128 C1680,58 1920,198 2160,128 C2400,58 2640,198 2880,128 L2880,220 L0,220 Z"
-              fill="rgba(167,139,250,.26)" />
+              fill="rgba(167,139,250,.38)" />
           </svg>
           <svg className="v8-wave-layer v8-wave-mid" viewBox="0 0 2880 220" preserveAspectRatio="none">
             <path d="M0,162 C260,102 500,214 720,162 C940,110 1180,214 1440,162 C1700,110 1940,214 2160,162 C2380,110 2620,214 2880,162 L2880,220 L0,220 Z"
-              fill="rgba(124,58,237,.36)" />
+              fill="rgba(124,58,237,.44)" />
+          </svg>
+          <svg className="v8-wave-layer v8-wave-shine" viewBox="0 0 2880 220" preserveAspectRatio="none">
+            <path d="M0,150 C240,84 480,206 720,150 C960,94 1200,206 1440,150 C1680,94 1920,206 2160,150 C2400,94 2640,206 2880,150 L2880,166 C2640,222 2400,110 2160,166 C1920,222 1680,110 1440,166 C1200,222 960,110 720,166 C480,222 240,100 0,166 Z"
+              fill="rgba(255,255,255,.38)" />
           </svg>
           <svg className="v8-wave-layer v8-wave-front" viewBox="0 0 2880 220" preserveAspectRatio="none">
             <path d="M0,192 C300,152 540,224 720,192 C900,160 1140,224 1440,192 C1740,160 1980,224 2160,192 C2340,160 2580,224 2880,192 L2880,220 L0,220 Z"
-              fill="rgba(109,40,217,.52)" />
+              fill="rgba(109,40,217,.58)" />
           </svg>
         </div>
 
