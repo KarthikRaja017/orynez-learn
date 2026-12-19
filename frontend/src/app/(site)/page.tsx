@@ -13,7 +13,6 @@ import React, { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import '@/site/styles/HomeIndustrial.css';
 import { IxMotion } from '@/site/components/industrial';
-import { ORYNEZ_HERO_LOGO_3D } from '@/site/hero-logo-data';
 
 /* ---------- Original SVG icon system (consistent 2px stroke) ---------- */
 type IconProps = { color: string; size?: number };
@@ -178,6 +177,65 @@ function SectionHead({ num, label, children, sub }: {
   );
 }
 
+/* ---------- Orynez mark: separate SVG element ----------
+   Traced from the real logo mark (logo-icon.png) so the hero visual
+   is composed layer by layer — mark, balls, ring, gem — with no
+   single placed image. Extruded copies + gradient + gloss give the
+   glossy 3D feel; it rotates slowly like a loader. */
+const ORYNEZ_MARK_PATH =
+  'M51.2 12.9 Q68.4 4.8 79.1 9.0 Q89.8 13.3 99.8 18.3 Q109.8 23.3 114.6 29.0 Q119.5 34.6 125.6 47.8' +
+  ' Q131.8 60.9 133.0 65.0 Q134.1 69.2 133.8 74.2 Q133.5 79.3 126.7 94.9 Q119.8 110.6 118.2 112.6 Q' +
+  '116.6 114.7 111.1 119.0 Q105.6 123.3 91.8 129.9 Q78.0 136.4 74.5 137.3 Q71.0 138.2 68.3 138.2 Q6' +
+  '5.6 138.2 63.4 137.4 Q61.3 136.6 43.7 128.2 Q26.1 119.8 22.2 114.4 Q18.3 108.9 10.2 90.6 Q2.1 72' +
+  '.3 10.1 53.2 Q18.1 34.0 19.5 32.1 Q21.0 30.3 27.6 25.6 Q34.1 21.0 51.2 12.9 Z M56.4 22.4 Q69.1 1' +
+  '6.3 70.7 16.6 Q72.3 16.8 74.8 18.4 Q77.4 20.0 81.5 23.9 Q85.6 27.8 89.6 33.3 Q93.6 38.8 95.3 42.' +
+  '7 Q97.1 46.5 98.3 54.8 Q99.6 63.0 99.2 68.9 Q98.8 74.8 99.2 80.7 Q99.7 86.5 100.8 86.8 Q101.9 87' +
+  '.0 104.1 85.8 Q106.3 84.5 110.3 80.4 Q114.3 76.3 113.1 74.0 Q112.0 71.7 108.9 59.1 Q105.7 46.5 1' +
+  '01.5 37.2 Q97.3 27.9 101.9 29.6 Q106.5 31.2 109.0 33.2 Q111.5 35.2 111.8 40.2 Q112.1 45.2 118.4 ' +
+  '58.7 Q124.8 72.3 124.2 74.5 Q123.6 76.7 120.9 80.2 Q118.3 83.7 109.8 90.2 Q101.4 96.7 92.9 99.3 ' +
+  'Q84.5 102.0 78.9 102.2 Q73.3 102.4 69.3 101.9 Q65.2 101.3 60.0 103.0 Q54.8 104.7 54.5 105.6 Q54.' +
+  '1 106.5 54.6 107.5 Q55.2 108.4 58.9 112.2 Q62.6 116.0 63.8 116.5 Q65.0 117.0 83.2 111.7 Q101.3 1' +
+  '06.4 107.0 103.9 Q112.6 101.3 111.2 105.5 Q109.9 109.8 108.1 112.2 Q106.4 114.6 100.8 115.0 Q95.' +
+  '2 115.5 84.3 121.2 Q73.3 126.9 71.0 127.5 Q68.7 128.2 66.8 127.5 Q64.9 126.8 60.2 123.1 Q55.4 11' +
+  '9.5 51.8 115.1 Q48.2 110.7 45.4 105.9 Q42.6 101.1 40.5 93.8 Q38.4 86.5 38.7 78.2 Q39.0 70.0 38.4' +
+  ' 63.9 Q37.8 57.8 36.9 57.7 Q36.1 57.5 34.3 58.6 Q32.5 59.7 28.8 62.5 Q25.1 65.2 24.8 66.1 Q24.4 ' +
+  '67.0 28.4 81.5 Q32.4 96.1 34.2 100.9 Q36.1 105.7 38.9 110.5 Q41.6 115.3 41.5 116.1 Q41.4 116.9 3' +
+  '8.1 115.6 Q34.9 114.3 30.3 111.1 Q25.8 107.8 25.3 102.6 Q24.9 97.3 19.0 84.5 Q13.1 71.7 17.3 65.' +
+  '4 Q21.5 59.1 30.1 53.0 Q38.8 46.9 45.2 44.7 Q51.5 42.6 59.5 42.3 Q67.5 41.9 70.2 42.4 Q73.0 42.9' +
+  ' 78.6 41.0 Q84.2 39.1 84.4 38.2 Q84.5 37.3 82.1 34.6 Q79.8 32.0 76.6 29.8 Q73.3 27.7 61.3 30.8 Q' +
+  '49.3 33.9 37.1 38.9 Q24.8 43.8 25.4 41.4 Q26.1 39.0 29.3 34.2 Q32.4 29.4 38.0 28.9 Q43.6 28.4 56' +
+  '.4 22.4 Z';
+const OrynezMark = () => (
+  <svg viewBox="0 0 136 143" role="img" aria-label="Orynez logo" className="v8-mark-svg">
+    <defs>
+      <linearGradient id="v8MarkGrad" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stopColor="#c084fc" />
+        <stop offset=".38" stopColor="#9333ea" />
+        <stop offset=".72" stopColor="#6d28d9" />
+        <stop offset="1" stopColor="#4f46e5" />
+      </linearGradient>
+      <linearGradient id="v8MarkGloss" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="#ffffff" stopOpacity=".38" />
+        <stop offset=".55" stopColor="#ffffff" stopOpacity="0" />
+      </linearGradient>
+      <clipPath id="v8MarkClip">
+        <path d={ORYNEZ_MARK_PATH} clipRule="evenodd" />
+      </clipPath>
+    </defs>
+    {[4, 3, 2, 1].map((i) => (
+      <path key={i} d={ORYNEZ_MARK_PATH} fillRule="evenodd"
+        fill={i > 2 ? '#3b1478' : '#4c1d95'}
+        transform={`translate(${i * 0.45} ${i * 1.15})`} />
+    ))}
+    <path d={ORYNEZ_MARK_PATH} fillRule="evenodd" fill="url(#v8MarkGrad)"
+      stroke="rgba(255,255,255,.45)" strokeWidth=".7" />
+    <g clipPath="url(#v8MarkClip)">
+      <ellipse cx="52" cy="26" rx="58" ry="34" fill="url(#v8MarkGloss)"
+        transform="rotate(-18 52 26)" />
+    </g>
+  </svg>
+);
+
 export default function Home() {
   const stripRef = useRef<HTMLDivElement>(null);
   const drag = useRef({ down: false, startX: 0, startScroll: 0, moved: 0 });
@@ -289,38 +347,31 @@ export default function Home() {
 
           <div className="v8-visual v6-rise" style={{ animationDelay: '.35s' }}
             data-hplx="-165" data-hmouse="26">
-            <div className="v8-logo-stage" data-tilt>
-              {/* Orbit ring BEHIND the logo (full ellipse) */}
-              <div className="v8-orbit v8-orbit-back" aria-hidden="true">
+            {/* Separate elements, layer by layer — no placed image:
+                ONE orbit ring (behind), logo mark, glossy balls and
+                a gem, each with its own motion + parallax depth. */}
+            <div className="v8-stage" data-tilt>
+              <div className="v8-orbit" aria-hidden="true" data-hplx="-70" data-hmouse="12">
                 <div className="v8-orbit-ring">
                   <i className="v8-orbit-dot v8-orbit-dot-a" />
                   <i className="v8-orbit-dot v8-orbit-dot-b" />
                   <i className="v8-orbit-dot v8-orbit-dot-c" />
                 </div>
               </div>
-              <div className="v8-logo3d">
-                <div className="v8-logo-spin">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={ORYNEZ_HERO_LOGO_3D}
-                    alt="3D glossy violet Orynez logo with orbiting glass ring"
-                    width={1280}
-                    height={960}
-                    loading="eager"
-                    fetchPriority="high"
-                  />
+              <div className="v8-mark-shadow" aria-hidden="true" />
+              <div className="v8-mark" data-hplx="-45" data-hmouse="20">
+                <div className="v8-mark-sway">
+                  <div className="v8-mark-spin">
+                    <OrynezMark />
+                  </div>
                 </div>
               </div>
-              {/* Same ring IN FRONT, clipped to its lower arc (Saturn layering) */}
-              <div className="v8-orbit v8-orbit-front" aria-hidden="true">
-                <div className="v8-orbit-ring">
-                  <i className="v8-orbit-dot v8-orbit-dot-a" />
-                  <i className="v8-orbit-dot v8-orbit-dot-b" />
-                  <i className="v8-orbit-dot v8-orbit-dot-c" />
-                </div>
-              </div>
+              <div className="v8-ball v8-ball-a" aria-hidden="true" data-hplx="-120" data-hmouse="46"><i /></div>
+              <div className="v8-ball v8-ball-b" aria-hidden="true" data-hplx="-30" data-hmouse="24"><i /></div>
+              <div className="v8-ball v8-ball-c" aria-hidden="true" data-hplx="-150" data-hmouse="58"><i /></div>
+              <div className="v8-ball v8-ball-d" aria-hidden="true" data-hplx="25" data-hmouse="10"><i /></div>
+              <div className="v8-gem" aria-hidden="true" data-hplx="-95" data-hmouse="38"><i /></div>
             </div>
-
 
             <div className="v8-glass v8-glass-a" data-hplx="-255" data-hmouse="52" aria-hidden="true">
               <div className="v8-glass-inner v8-float-a">
