@@ -6,15 +6,15 @@ import { usePathname } from 'next/navigation';
 import { LEARN_LOGIN_URL } from '@/site/config';
 
 /**
- * Website header — deliberately quiet: logo, five primary links, then
+ * Website header — deliberately quiet: logo, four primary links, then
  * Login + Let's Talk grouped on the right. Home is the logo; Orynez Learn
  * is a plain link like the rest (no pill/glow competing for attention).
+ * Industries lives in the footer only (owner decision 2026-12-19).
  */
 const NAV_LINKS = [
-  { name: 'Services', path: '/services' },
   { name: 'Products', path: '/products' },
+  { name: 'Services', path: '/services' },
   { name: 'Orynez Learn', path: '/learn' },
-  { name: 'Industries', path: '/industries' },
   { name: 'About', path: '/about' },
 ];
 
