@@ -38,21 +38,29 @@ const SERVICE_SUB_LINKS = [
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
-  const [visible, setVisible] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const pathname = usePathname();
 
+  // Transparent while over the page hero; solid white once the hero
+  // has scrolled past (under) the header. Fallback threshold if a
+  // page has no hero.
   useEffect(() => {
-    let lastScrollY = window.scrollY;
-    const handleScroll = () => {
-      const currentScrollY = window.scrollY;
-      setScrolled(currentScrollY > 24);
-      setVisible(!(currentScrollY > lastScrollY && currentScrollY > 160));
-      lastScrollY = currentScrollY;
+    const update = () => {
+      const hero = document.querySelector<HTMLElement>('[data-hero]');
+      if (hero) {
+        setScrolled(hero.getBoundingClientRect().bottom <= 72);
+      } else {
+        setScrolled(window.scrollY > 80);
+      }
     };
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    return () => {
+      window.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+    };
+  }, [pathname]);
 
   // Close the drawer on route change and lock body scroll while it is open.
   useEffect(() => setMobileMenuOpen(false), [pathname]);
@@ -63,15 +71,11 @@ export default function Navbar() {
     };
   }, [mobileMenuOpen]);
 
-  // All website heroes are light in the industrial design — header always light.
-  const isTransparentDark = false;
 
   const isLinkActive = (path: string) =>
     path === '/about' ? pathname === path : pathname === path || pathname?.startsWith(`${path}/`);
 
-  const headerClass = `navbar ${
-    scrolled ? 'scrolled' : isTransparentDark ? 'nav-transparent-dark' : ''
-  } ${!visible && !mobileMenuOpen ? 'nav-hidden' : ''}`;
+  const headerClass = `navbar ${scrolled || mobileMenuOpen ? 'scrolled' : 'nav-transparent'}`;
 
   const logo = (className: string) => (
     <span className={className}>
