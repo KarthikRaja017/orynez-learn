@@ -270,44 +270,136 @@ export default function Home() {
         }
         marquee={PRODUCTS.map((p) => ({ label: p.name, href: p.href, accent: p.accent }))}
         visual={
-          <div className="v4-scene" aria-hidden="true">
-            <div className="v4-orbit" />
-            <div className="v4-scene-blob" />
-            <div className="v4-frame v4-frame-learn">
-              <div className="v4-frame-inner v4-float-b">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/site/workshop.webp" alt="" loading="eager" />
-                <span className="v4-frame-label v4-label-right" style={{ '--ih-accent': '#7c3aed' } as React.CSSProperties}>
-                  <IconLearn color="#7c3aed" size={17} /> Orynez Learn<small>Python · 69 lessons</small>
-                </span>
+          <div className="v5-visual" aria-hidden="true">
+            <div className="v5-arch">
+              <div className="v5-arch-inner">
+                <svg className="v5-scene" viewBox="0 0 560 640" preserveAspectRatio="xMidYMid slice" data-plx-img="">
+                  <defs>
+                    <linearGradient id="v5-bg" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0" stopColor="#f3edff" />
+                      <stop offset=".55" stopColor="#fdfbff" />
+                      <stop offset="1" stopColor="#fff4e8" />
+                    </linearGradient>
+                    <linearGradient id="v5-violet" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0" stopColor="#8b5cf6" /><stop offset="1" stopColor="#6d28d9" />
+                    </linearGradient>
+                    <linearGradient id="v5-orange" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0" stopColor="#fb923c" /><stop offset="1" stopColor="#ea580c" />
+                    </linearGradient>
+                    <linearGradient id="v5-teal" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0" stopColor="#2dd4bf" /><stop offset="1" stopColor="#0d9488" />
+                    </linearGradient>
+                    <linearGradient id="v5-chart" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0" stopColor="#8b5cf6" stopOpacity=".34" />
+                      <stop offset="1" stopColor="#8b5cf6" stopOpacity="0" />
+                    </linearGradient>
+                    <pattern id="v5-dots" width="26" height="26" patternUnits="userSpaceOnUse">
+                      <circle cx="2" cy="2" r="2" fill="#7c3aed" opacity=".13" />
+                    </pattern>
+                    <filter id="v5-shadow" x="-30%" y="-30%" width="160%" height="170%">
+                      <feDropShadow dx="0" dy="22" stdDeviation="22" floodColor="#4c1d95" floodOpacity=".20" />
+                    </filter>
+                  </defs>
+
+                  <rect width="560" height="640" fill="url(#v5-bg)" />
+                  <rect width="560" height="640" fill="url(#v5-dots)" />
+                  <circle cx="478" cy="96" r="148" fill="#8b5cf6" opacity=".11" />
+                  <circle cx="478" cy="96" r="104" fill="none" stroke="#8b5cf6" strokeOpacity=".22" strokeWidth="1.5" strokeDasharray="3 8" />
+                  <circle cx="58" cy="556" r="118" fill="#fb923c" opacity=".12" />
+                  <circle cx="96" cy="104" r="34" fill="#2dd4bf" opacity=".16" />
+                  <g stroke="#7c3aed" strokeWidth="3" strokeLinecap="round" opacity=".5">
+                    <path d="M492 268v20M482 278h20" />
+                    <path d="M64 300v16M56 308h16" stroke="#ea580c" />
+                  </g>
+                  <circle cx="512" cy="392" r="6" fill="#f97316" />
+                  <circle cx="44" cy="428" r="5" fill="#14b8a6" />
+
+                  <g transform="translate(30 34) scale(.893)"><ellipse cx="280" cy="548" rx="196" ry="20" fill="#4c1d95" opacity=".12" />
+
+                  {/* One clean dashboard — the Orynez ecosystem at work */}
+                  <g filter="url(#v5-shadow)">
+                    <rect x="66" y="116" width="428" height="412" rx="30" fill="#ffffff" />
+                  </g>
+                  <circle cx="98" cy="150" r="6" fill="#f87171" />
+                  <circle cx="120" cy="150" r="6" fill="#fbbf24" />
+                  <circle cx="142" cy="150" r="6" fill="#34d399" />
+                  <rect x="168" y="137" width="178" height="26" rx="13" fill="#f3efff" />
+                  <text x="186" y="154" fontSize="12.5" fontWeight="700" fill="#7a7694">orynez · your business</text>
+                  <circle cx="456" cy="150" r="14" fill="url(#v5-violet)" />
+                  <circle cx="456" cy="146" r="4.5" fill="#fff" />
+                  <path d="M448 159c1.6-4.4 4.6-6.6 8-6.6s6.4 2.2 8 6.6" fill="#fff" />
+                  <line x1="66" y1="182" x2="494" y2="182" stroke="#f0eafc" strokeWidth="1.5" />
+
+                  {/* Sidebar */}
+                  <rect x="86" y="202" width="38" height="38" rx="12" fill="url(#v5-violet)" />
+                  <path d="M97 221l6 6 12-13" fill="none" stroke="#fff" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
+                  {[
+                    { y: 262, c: '#fff1e6', d: '#ea580c' },
+                    { y: 310, c: '#f1eaff', d: '#7c3aed' },
+                    { y: 358, c: '#e6f7f4', d: '#0d9488' },
+                    { y: 406, c: '#fdeef6', d: '#db2777' },
+                  ].map(({ y, c, d }) => (
+                    <g key={y}>
+                      <rect x="86" y={y} width="38" height="38" rx="12" fill={c} />
+                      <circle cx="105" cy={y + 19} r="6" fill={d} />
+                    </g>
+                  ))}
+                  <rect x="92" y="472" width="26" height="8" rx="4" fill="#e7e0fa" />
+                  <rect x="92" y="488" width="18" height="8" rx="4" fill="#f0eafc" />
+                  <line x1="142" y1="202" x2="142" y2="508" stroke="#f0eafc" strokeWidth="1.5" />
+
+                  {/* Main panel */}
+                  <text x="162" y="222" fontSize="19" fontWeight="800" fill="#262240">Good morning</text>
+                  <rect x="162" y="232" width="132" height="9" rx="4.5" fill="#e7e0fa" />
+                  <rect x="404" y="204" width="68" height="28" rx="14" fill="url(#v5-orange)" />
+                  <text x="420" y="222" fontSize="12" fontWeight="800" fill="#fff">+ New</text>
+
+                  {[
+                    { x: 162, fill: '#fff6ee', bar: 'url(#v5-orange)', label: 'Orders' },
+                    { x: 272, fill: '#f5f0ff', bar: 'url(#v5-violet)', label: 'Revenue' },
+                    { x: 382, fill: '#ecfdf9', bar: 'url(#v5-teal)', label: 'Customers' },
+                  ].map(({ x, fill, bar, label }) => (
+                    <g key={label}>
+                      <rect x={x} y="256" width="98" height="78" rx="16" fill={fill} />
+                      <rect x={x + 14} y="270" width="26" height="8" rx="4" fill={bar} />
+                      <text x={x + 14} y="302" fontSize="12.5" fontWeight="700" fill="#5b5678">{label}</text>
+                      <rect x={x + 14} y="312" width="52" height="9" rx="4.5" fill="#ddd3f5" />
+                    </g>
+                  ))}
+
+                  {/* Chart */}
+                  <rect x="162" y="348" width="318" height="104" rx="16" fill="#faf8ff" stroke="#eee7fd" />
+                  <text x="178" y="372" fontSize="12.5" fontWeight="700" fill="#5b5678">Growth</text>
+                  <path d="M178 432 C220 424 238 398 272 402 C306 406 322 378 356 380 C392 382 414 362 464 356 L464 438 L178 438 Z" fill="url(#v5-chart)" />
+                  <path d="M178 432 C220 424 238 398 272 402 C306 406 322 378 356 380 C392 382 414 362 464 356"
+                    fill="none" stroke="#7c3aed" strokeWidth="3.5" strokeLinecap="round" />
+                  <circle cx="272" cy="402" r="5" fill="#fff" stroke="#7c3aed" strokeWidth="3" />
+                  <circle cx="356" cy="380" r="5" fill="#fff" stroke="#f97316" strokeWidth="3" />
+                  <circle cx="464" cy="356" r="5" fill="#fff" stroke="#14b8a6" strokeWidth="3" />
+
+                  {/* Bottom widgets: pickup order + learning */}
+                  <rect x="162" y="464" width="186" height="46" rx="14" fill="#fff6ee" />
+                  <circle cx="184" cy="487" r="10" fill="url(#v5-orange)" />
+                  <path d="M179 487l4 4 7-8" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+                  <text x="202" y="484" fontSize="12.5" fontWeight="800" fill="#262240">NahiQ pickup</text>
+                  <text x="202" y="500" fontSize="11" fontWeight="600" fill="#8a86a3">Order ready</text>
+
+                  <rect x="360" y="464" width="120" height="46" rx="14" fill="#f5f0ff" />
+                  <circle cx="382" cy="487" r="11" fill="url(#v5-violet)" />
+                  <path d="M378 481l10 6-10 6z" fill="#fff" />
+                  <text x="400" y="484" fontSize="12.5" fontWeight="800" fill="#262240">Python</text>
+                  <rect x="400" y="492" width="62" height="6" rx="3" fill="#e7e0fa" />
+                  <rect x="400" y="492" width="40" height="6" rx="3" fill="url(#v5-violet)" />
+                  </g>
+                </svg>
               </div>
             </div>
-            <div className="v4-frame v4-frame-main">
-              <div className="v4-frame-inner v4-float-a">
-                <span className="v4-chrome"><i /><i /><i /><em>nahiq · restaurant ordering</em></span>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/site/apps.webp" alt="" loading="eager" />
-                <span className="v4-frame-label v4-label-main" style={{ '--ih-accent': '#ea580c' } as React.CSSProperties}>
-                  <IconQueue color="#ea580c" size={17} /> NahiQ<small>Cravings On. Queues Gone. · ₹299/mo onwards</small>
-                </span>
-              </div>
+            <div className="v5-chip v5-chip-a" data-hplx="-92" data-hmouse="26">
+              <span className="v5-chip-inner"><IconCheck /> Plans from ₹299/month</span>
             </div>
-            <div className="v4-frame v4-frame-trivon">
-              <div className="v4-frame-inner v4-float-c">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/site/industries.webp" alt="" loading="eager" />
-                <span className="v4-frame-label" style={{ '--ih-accent': '#d97706' } as React.CSSProperties}>
-                  <IconBuilding color="#d97706" size={17} /> Trivon<small>Smart PG management</small>
-                </span>
-              </div>
+            <div className="v5-chip v5-chip-b" data-hplx="-78" data-hmouse="20">
+              <span className="v5-chip-inner"><IconLearn color="#7c3aed" size={17} /> Python course · 69 lessons</span>
             </div>
-            <div className="v4-chip v4-chip-a">
-              <IconCheck /> No per-order commission at launch
-            </div>
-            <div className="v4-chip v4-chip-b">
-              <IconLearn color="#7c3aed" size={17} /> Certificates, verified online
-            </div>
-            <div className="ih-cube v4-cube"><span /><span /><span /></div>
           </div>
         }>
         <div className="ix-cta-row ix-reveal ix-d3">
