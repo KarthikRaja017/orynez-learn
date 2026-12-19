@@ -1073,19 +1073,20 @@
 .orynez-site .v8-hero {
   position: relative; overflow: hidden; isolation: isolate;
   min-height: 100svh; display: flex; flex-direction: column;
-  background: linear-gradient(160deg, #fdfbff 0%, #f6f1ff 52%, #efe7ff 100%);
+  background: linear-gradient(168deg, #fdfbff 0%, #f5f0ff 46%, #e9ddff 100%);
   padding: 118px 0 0;
 }
 .orynez-site .v8-hero-bg {
   position: absolute; inset: -14% 0; z-index: 0; pointer-events: none;
   background:
-    radial-gradient(640px 460px at 82% 30%, rgba(167,139,250,.30), transparent 68%),
-    radial-gradient(520px 380px at 8% 18%, rgba(196,181,253,.28), transparent 70%),
-    radial-gradient(420px 300px at 55% 88%, rgba(249,115,22,.07), transparent 70%);
+    radial-gradient(900px 620px at 78% 34%, rgba(167,139,250,.34), transparent 68%),
+    radial-gradient(760px 520px at 12% 22%, rgba(196,181,253,.30), transparent 72%),
+    radial-gradient(1100px 460px at 50% 108%, rgba(124,58,237,.30), transparent 70%),
+    linear-gradient(105deg, transparent 30%, rgba(196,181,253,.16) 62%, rgba(167,139,250,.22) 100%);
 }
 .orynez-site .v8-waves {
   position: absolute; left: 0; right: 0; bottom: -6px; z-index: 0;
-  width: 100%; height: clamp(90px, 16vh, 170px); pointer-events: none;
+  width: 100%; height: clamp(150px, 25vh, 260px); pointer-events: none;
   overflow: hidden; will-change: transform;
 }
 /* Flowing wave layers — start at the left edge, drift left → right
@@ -1099,15 +1100,20 @@
   from { transform: translate3d(-50%, 0, 0); }
   to { transform: translate3d(0, 0, 0); }
 }
+.orynez-site .v8-waves::before {
+  content: ""; position: absolute; inset: 18% 0 0; pointer-events: none;
+  background: linear-gradient(180deg, transparent, rgba(167,139,250,.20) 55%, rgba(124,58,237,.34));
+}
 .orynez-site .v8-wave-back { animation: v8-wave-flow 26s linear infinite; }
 .orynez-site .v8-wave-mid { animation: v8-wave-flow 17s linear infinite; }
+.orynez-site .v8-wave-shine { animation: v8-wave-flow 20s linear infinite; }
 .orynez-site .v8-wave-front { animation: v8-wave-flow 11s linear infinite; }
 .orynez-site .v8-grid {
   position: relative; z-index: 1; flex: 1; width: 100%;
   display: grid; grid-template-columns: 1.1fr .9fr;
   align-items: center; gap: clamp(20px, 3vw, 48px);
 }
-.orynez-site .v8-copy { will-change: transform, opacity; padding-bottom: 40px; }
+.orynez-site .v8-copy { position: relative; z-index: 2; will-change: transform, opacity; padding-bottom: 40px; }
 .orynez-site .v8-eyebrow {
   display: inline-flex; align-items: center; gap: 9px;
   font-size: 13.5px; font-weight: 600; color: #4c4470; letter-spacing: .01em;
@@ -1156,24 +1162,46 @@
 .orynez-site .v8-btn-ghost:hover { transform: translateY(-2px); background: #fff; }
 
 /* Right visual */
-.orynez-site .v8-visual { position: relative; will-change: transform; }
+.orynez-site .v8-visual { position: relative; z-index: 1; will-change: transform; }
 .orynez-site .v8-logo-stage {
-  position: relative; width: 114%; margin-left: -7%;
+  position: relative; width: 128%; margin-left: -20%;
   perspective: 1100px; transform-style: preserve-3d;
   transition: transform .4s cubic-bezier(.22,.8,.3,1);
 }
+/* Soft violet atmosphere behind the logo, spilling down into the
+   page waves so the visual sits IN the hero, not on top of it. */
+.orynez-site .v8-logo-stage::before {
+  content: ""; position: absolute; z-index: 0; pointer-events: none;
+  inset: -12% -6% -34% -10%;
+  background:
+    radial-gradient(52% 46% at 54% 40%, rgba(167,139,250,.42), transparent 72%),
+    radial-gradient(70% 42% at 50% 96%, rgba(124,58,237,.34), transparent 74%);
+}
 .orynez-site .v8-logo3d {
   position: relative; z-index: 2;
+  /* Crop the baked-in bottom wave out of the displayed area; the
+     page waves below take over from there. */
+  aspect-ratio: 4 / 2.86; overflow: hidden;
+  /* Feather every edge hard: radial falloff around the mark plus
+     linear fades, intersected — no rectangle edge can survive. */
   -webkit-mask-image:
-    linear-gradient(to right, transparent 0, #000 8%, #000 94%, transparent 100%),
-    linear-gradient(to bottom, transparent 0, #000 8%, #000 90%, transparent 100%);
+    radial-gradient(76% 74% at 52% 40%, #000 50%, rgba(0,0,0,.55) 66%, transparent 84%),
+    linear-gradient(to right, transparent 0, #000 16%, #000 84%, transparent 100%),
+    linear-gradient(to bottom, transparent 0, #000 14%, #000 62%, transparent 94%);
   -webkit-mask-composite: source-in;
   mask-image:
-    linear-gradient(to right, transparent 0, #000 8%, #000 94%, transparent 100%),
-    linear-gradient(to bottom, transparent 0, #000 8%, #000 90%, transparent 100%);
+    radial-gradient(76% 74% at 52% 40%, #000 50%, rgba(0,0,0,.55) 66%, transparent 84%),
+    linear-gradient(to right, transparent 0, #000 16%, #000 84%, transparent 100%),
+    linear-gradient(to bottom, transparent 0, #000 14%, #000 62%, transparent 94%);
   mask-composite: intersect;
 }
-.orynez-site .v8-logo3d img { display: block; width: 100%; height: auto; }
+.orynez-site .v8-logo3d img {
+  display: block; width: 100%; height: auto;
+  /* Multiply melts the render's pale background into the hero
+     gradient; scale/offset pushes the baked wave below the crop. */
+  mix-blend-mode: multiply;
+  transform: scale(1.24) translateY(-6.5%);
+}
 /* Slow loader-like rotation: elegant rotateY sway + float + breathing.
    (A full 360° spin of the flat render goes edge-on/mirrored and looks
    cheap; ±27° sway keeps the glossy 3D mark readable at all times.) */
@@ -1191,8 +1219,8 @@
 /* Orbit rings around the logo — tilted circle, dots travelling
    continuously. Back ring full, front ring clipped to lower arc. */
 .orynez-site .v8-orbit {
-  position: absolute; left: 50%; top: 45%;
-  width: 104%; aspect-ratio: 1; pointer-events: none;
+  position: absolute; left: 52%; top: 42%;
+  width: 84%; aspect-ratio: 1; pointer-events: none;
   transform: translate(-50%, -50%) rotate(-13deg);
 }
 .orynez-site .v8-orbit-back { z-index: 1; }
