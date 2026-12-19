@@ -128,7 +128,7 @@ export default function AboutPage() {
     <div className="ix-wrap">
       <IxMotion />
 
-      <IxHero
+      <IxHero num="05" ghost="Orynez"
         eyebrow="About Orynez · Chennai, India"
         title={
           <>

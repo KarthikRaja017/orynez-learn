@@ -185,7 +185,7 @@ export default function IndustriesPage() {
     <div className="ix-wrap">
       <IxMotion />
 
-      <IxHero
+      <IxHero num="03" ghost="Sectors"
         eyebrow="Domains & Sectors · Industries"
         title={
           <>

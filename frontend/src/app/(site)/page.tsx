@@ -12,6 +12,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import '@/site/styles/HomeIndustrial.css';
+import { IxHero, IxMotion } from '@/site/components/industrial';
 
 /* ---------- Original SVG icon system (consistent 2px stroke) ---------- */
 type IconProps = { color: string; size?: number };
@@ -180,7 +181,6 @@ const HERO_AUDIENCES = ['restaurants', 'PG owners', 'salons', 'growing teams', '
 
 export default function Home() {
   const stripRef = useRef<HTMLDivElement>(null);
-  const heroRef = useRef<HTMLElement>(null);
   const drag = useRef({ down: false, startX: 0, startScroll: 0, moved: 0 });
   const [audience, setAudience] = useState(0);
 
@@ -192,20 +192,6 @@ export default function Home() {
     );
     return () => window.clearInterval(id);
   }, []);
-
-  /* Hero mouse parallax — CSS vars consumed by layered transforms */
-  const onHeroMouse = (e: React.MouseEvent) => {
-    const el = heroRef.current;
-    if (!el || !window.matchMedia('(pointer: fine)').matches) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const r = el.getBoundingClientRect();
-    el.style.setProperty('--hx', (((e.clientX - r.left) / r.width) - 0.5).toFixed(3));
-    el.style.setProperty('--hy', (((e.clientY - r.top) / r.height) - 0.5).toFixed(3));
-  };
-  const onHeroLeave = () => {
-    heroRef.current?.style.setProperty('--hx', '0');
-    heroRef.current?.style.setProperty('--hy', '0');
-  };
 
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -257,119 +243,83 @@ export default function Home() {
 
   return (
     <div className="ih-wrap v3-wrap">
-      {/* ================= HERO v4 — full-viewport, 3D scene ================= */}
-      <section className="v3-hero v4-hero" ref={heroRef}
-        onMouseMove={onHeroMouse} onMouseLeave={onHeroLeave}>
-        <div className="ih-pano v3-pano v4-pano" aria-hidden="true">
-          <div className="ih-pano-track"><PanoramaScene /><PanoramaScene /></div>
-        </div>
-        <div className="ih-hero-grid-bg" aria-hidden="true" />
-        <div className="ih-orb ih-orb-a" aria-hidden="true" />
-        <div className="ih-orb ih-orb-b" aria-hidden="true" />
-        <div className="ih-orb ih-orb-c" aria-hidden="true" />
-        <span className="ih-particle" style={{ left: '6%', top: '22%' }} aria-hidden="true" />
-        <span className="ih-particle" style={{ left: '46%', top: '14%', animationDelay: '1.4s' }} aria-hidden="true" />
-        <span className="ih-particle" style={{ left: '88%', top: '30%', animationDelay: '2.6s' }} aria-hidden="true" />
-        <span className="ih-particle" style={{ left: '58%', top: '72%', animationDelay: '.8s' }} aria-hidden="true" />
-
-        <div className="ih-container v4-hero-inner">
-          <div className="v4-grid">
-            {/* ---- Copy ---- */}
-            <div className="v4-copy">
-              <span className="ih-eyebrow v4-rise" style={{ animationDelay: '.05s' }}>
-                Orynez · Chennai, India — Tech products &amp; education
-              </span>
-              <h1 className="v4-mantra" aria-label="Build. Grow. Learn.">
-                <span className="v4-line"><span style={{ animationDelay: '.12s' }}>Build<span className="v3-dot">.</span></span></span>
-                <span className="v4-line"><span className="v3-outline" style={{ animationDelay: '.24s' }}>Grow.</span></span>
-                <span className="v4-line"><span className="v3-grad" style={{ animationDelay: '.36s' }}>Learn.</span></span>
-              </h1>
-              <p className="v4-promise v4-rise" style={{ animationDelay: '.5s' }}>
-                Focused software products made for{' '}
-                <span className="v4-rotator" aria-live="off">
-                  <span key={audience} className="v4-rotator-word">{HERO_AUDIENCES[audience]}</span>
+      {/* ================= HERO — shared pattern, home variant ================= */}
+      <IxMotion />
+      <IxHero
+        variant="home"
+        num="00"
+        ghost="Orynez"
+        eyebrow="Orynez · Chennai, India — Tech products & education"
+        title={
+          <>
+            Build.
+            <br />
+            <span className="ix-outline">Grow.</span>
+            <br />
+            <span className="ix-grad">Learn.</span>
+          </>
+        }
+        sub={
+          <>
+            Focused software products made for{' '}
+            <span className="v4-rotator" aria-live="off">
+              <span key={audience} className="v4-rotator-word">{HERO_AUDIENCES[audience]}</span>
+            </span>
+            {' '}across India — and the learning to master the technology behind them.
+          </>
+        }
+        marquee={PRODUCTS.map((p) => ({ label: p.name, href: p.href, accent: p.accent }))}
+        visual={
+          <div className="v4-scene" aria-hidden="true">
+            <div className="v4-orbit" />
+            <div className="v4-scene-blob" />
+            <div className="v4-frame v4-frame-learn">
+              <div className="v4-frame-inner v4-float-b">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/site/workshop.webp" alt="" loading="eager" />
+                <span className="v4-frame-label v4-label-right" style={{ '--ih-accent': '#7c3aed' } as React.CSSProperties}>
+                  <IconLearn color="#7c3aed" size={17} /> Orynez Learn<small>Python · 69 lessons</small>
                 </span>
-                {' '}across India — and the learning to master the technology behind them.
-              </p>
-              <div className="v4-cta v4-rise" style={{ animationDelay: '.62s' }}>
-                <Link href="/products" className="ih-btn ih-btn-primary">Explore Products <IconArrow /></Link>
-                <Link href="/learn" className="ih-btn ih-btn-ghost">Start Learning</Link>
-              </div>
-              <div className="v4-proof v4-rise" style={{ animationDelay: '.74s' }}>
-                <span><IconCheck /> 6 focused products</span>
-                <span><IconCheck /> Plans from ₹299/month</span>
-                <span><IconCheck /> Built &amp; supported in Chennai</span>
               </div>
             </div>
-
-            {/* ---- 3D product scene ---- */}
-            <div className="v4-scene" aria-hidden="true" data-plx="22">
-              <div className="v4-orbit" />
-              <div className="v4-scene-blob" />
-              <div className="v4-frame v4-frame-learn">
-                <div className="v4-frame-inner v4-float-b">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/site/workshop.webp" alt="" loading="eager" />
-                  <span className="v4-frame-label v4-label-right" style={{ '--ih-accent': '#7c3aed' } as React.CSSProperties}>
-                    <IconLearn color="#7c3aed" size={17} /> Orynez Learn<small>Python · 69 lessons</small>
-                  </span>
-                </div>
+            <div className="v4-frame v4-frame-main">
+              <div className="v4-frame-inner v4-float-a">
+                <span className="v4-chrome"><i /><i /><i /><em>nahiq · restaurant ordering</em></span>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/site/apps.webp" alt="" loading="eager" />
+                <span className="v4-frame-label v4-label-main" style={{ '--ih-accent': '#ea580c' } as React.CSSProperties}>
+                  <IconQueue color="#ea580c" size={17} /> NahiQ<small>Cravings On. Queues Gone. · ₹299/mo onwards</small>
+                </span>
               </div>
-              <div className="v4-frame v4-frame-main">
-                <div className="v4-frame-inner v4-float-a">
-                  <span className="v4-chrome"><i /><i /><i /><em>nahiq · restaurant ordering</em></span>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/site/apps.webp" alt="" loading="eager" />
-                  <span className="v4-frame-label v4-label-main" style={{ '--ih-accent': '#ea580c' } as React.CSSProperties}>
-                    <IconQueue color="#ea580c" size={17} /> NahiQ<small>Cravings On. Queues Gone. · ₹299/mo onwards</small>
-                  </span>
-                </div>
-              </div>
-              <div className="v4-frame v4-frame-trivon">
-                <div className="v4-frame-inner v4-float-c">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/site/industries.webp" alt="" loading="eager" />
-                  <span className="v4-frame-label" style={{ '--ih-accent': '#d97706' } as React.CSSProperties}>
-                    <IconBuilding color="#d97706" size={17} /> Trivon<small>Smart PG management</small>
-                  </span>
-                </div>
-              </div>
-              <div className="v4-chip v4-chip-a">
-                <IconCheck /> No per-order commission at launch
-              </div>
-              <div className="v4-chip v4-chip-b">
-                <IconLearn color="#7c3aed" size={17} /> Certificates, verified online
-              </div>
-              <div className="ih-cube v4-cube"><span /><span /><span /></div>
             </div>
+            <div className="v4-frame v4-frame-trivon">
+              <div className="v4-frame-inner v4-float-c">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/site/industries.webp" alt="" loading="eager" />
+                <span className="v4-frame-label" style={{ '--ih-accent': '#d97706' } as React.CSSProperties}>
+                  <IconBuilding color="#d97706" size={17} /> Trivon<small>Smart PG management</small>
+                </span>
+              </div>
+            </div>
+            <div className="v4-chip v4-chip-a">
+              <IconCheck /> No per-order commission at launch
+            </div>
+            <div className="v4-chip v4-chip-b">
+              <IconLearn color="#7c3aed" size={17} /> Certificates, verified online
+            </div>
+            <div className="ih-cube v4-cube"><span /><span /><span /></div>
           </div>
-
-          <button type="button" className="v4-scroll-cue v4-rise" style={{ animationDelay: '.9s' }}
-            aria-label="Scroll to explore"
-            onClick={() => window.scrollBy({
-              top: window.innerHeight * 0.92,
-              behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
-            })}>
-            <span className="v4-mouse"><span className="v4-mouse-dot" /></span>
-            Scroll to explore
-          </button>
+        }>
+        <div className="ix-cta-row ix-reveal ix-d3">
+          <Link href="/products" className="ix-btn ix-btn-primary">Explore Products <IconArrow /></Link>
+          <Link href="/learn" className="ix-btn ix-btn-ghost">Start Learning</Link>
         </div>
-
-        {/* Marquee at the hero's bottom edge */}
-        <div className="v3-marquee v4-marquee" aria-hidden="true">
-          <div className="v3-marquee-track">
-            {[0, 1].map((copy) => (
-              <span key={copy} className="v3-marquee-seq">
-                {PRODUCTS.map((p) => (
-                  <span key={p.name} className="v3-marquee-item">
-                    {p.name}<span className="v3-marquee-star" style={{ color: p.accent }}>✦</span>
-                  </span>
-                ))}
-              </span>
-            ))}
-          </div>
+        <div className="v4-proof ix-reveal ix-d4">
+          <span><IconCheck /> 6 focused products</span>
+          <span><IconCheck /> Plans from ₹299/month</span>
+          <span><IconCheck /> Built &amp; supported in Chennai</span>
         </div>
-      </section>
+      </IxHero>
 
       {/* ================= (01) WHAT WE BUILD ================= */}
       <section className="v3-section">

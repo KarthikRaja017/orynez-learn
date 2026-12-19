@@ -315,7 +315,8 @@ export default async function IndustryDetailPage({
       <IxMotion />
 
       <IxHero
-        center
+        center num="03" ghost="Sectors" accent={accent}
+        image={{ src: '/site/industries.webp', alt: 'Orynez solutions across industries', label: industry.badge }}
         eyebrow={`Industries · ${industry.badge}`}
         title={
           <>

@@ -22,7 +22,8 @@ export default function ProductsPage() {
       <IxMotion />
 
       <IxHero
-        center
+        center num="01" ghost="Products"
+        image={{ src: '/site/apps.webp', alt: 'Orynez product suite', label: '6 products · one ecosystem' }}
         eyebrow="Our Products"
         title={
           <>

@@ -167,7 +167,7 @@ export default function WebsiteDevelopmentPage() {
     <div className="ix-wrap">
       <IxMotion />
 
-      <IxHero
+      <IxHero num="02" ghost="Websites"
         eyebrow="Core Service · Website Development"
         title={
           <>

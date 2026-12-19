@@ -181,7 +181,7 @@ export default function WebApplicationsPage() {
     <div className="ix-wrap">
       <IxMotion />
 
-      <IxHero
+      <IxHero num="02" ghost="Software"
         eyebrow="Core Service · Web & Software Applications"
         title={
           <>

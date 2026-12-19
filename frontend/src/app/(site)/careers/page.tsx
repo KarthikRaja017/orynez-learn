@@ -105,7 +105,7 @@ export default function CareersPage() {
     <div className="ix-wrap">
       <IxMotion />
 
-      <IxHero
+      <IxHero num="06" ghost="Careers"
         eyebrow="Careers at Orynez"
         title={
           <>

@@ -71,7 +71,8 @@ export default function PrivacyPage() {
     <div className="ix-wrap">
       <IxMotion />
       <IxHero
-        center
+        center num="08" ghost="Privacy"
+        image={{ src: '/site/web.webp', alt: 'Orynez privacy and trust', label: 'Zero data monetization' }}
         eyebrow="Data Privacy & Trust Framework"
         title={<>Privacy <span className="ix-grad">Policy</span></>}
         sub="We protect enterprise codebases, client identities, and personal data with radical transparency, zero data monetization, and strict compliance controls.">

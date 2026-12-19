@@ -65,7 +65,8 @@ export default function TermsPage() {
     <div className="ix-wrap">
       <IxMotion />
       <IxHero
-        center
+        center num="08" ghost="Terms"
+        image={{ src: '/site/service.webp', alt: 'Orynez terms of service', label: 'Master Services Agreement' }}
         eyebrow="Master Services Agreement"
         title={<>Terms &amp; <span className="ix-grad">Conditions</span></>}
         sub="The formal legal contract governing technical deliverables, intellectual property rights, milestone schedules, and service level commitments across Orynez.">
