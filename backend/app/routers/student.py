@@ -1,17 +1,20 @@
 import os
+import uuid
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from fastapi.responses import StreamingResponse
 from fastapi.security import HTTPAuthorizationCredentials
-from pydantic import BaseModel
+from psycopg import errors as pg_errors
+from pydantic import BaseModel, Field
 from typing import Optional
 from ..db import conn_ctx, get_conn, has_column, has_table
 from ..deps import get_current_user, require_student, require_enrollment, progress_math
 from ..drive import (
     MAX_CHUNK_BYTES, DriveStreamError, cap_range_header, content_type_for,
-    download_url, is_local_source, iter_file_range, iter_response_body,
-    make_playback_token, open_drive_media, parse_range_header, playback_mode,
-    preview_url, resolve_local_path, verify_playback_token,
+    is_local_source, iter_file_range, iter_response_body,
+    make_playback_token, make_stream_token, open_drive_media,
+    parse_range_header, playback_mode, resolve_local_path,
+    verify_playback_token, verify_stream_token,
 )
 from .admin import _course_progress, _notify, issue_certificate_for
 
@@ -63,22 +66,105 @@ def _load_user(user_id):
     return u
 
 
+_DRIVE_LINK_MARKERS = ("drive.google.com", "docs.google.com")
+
+
+def _scrub_drive_links(obj):
+    """Recursively null/drop any Drive link in a student-facing payload.
+
+    Students must never receive a Drive URL (preview, download or share
+    link) anywhere — episode rows carry drive_url, resources JSON may
+    embed links, thumbnails/descriptions could too. Dict values that
+    contain a Drive link become None; list items that are Drive links
+    are dropped. Everything else is returned unchanged."""
+    if isinstance(obj, dict):
+        return {k: (None if isinstance(v, str)
+                    and any(m in v for m in _DRIVE_LINK_MARKERS)
+                    else _scrub_drive_links(v))
+                for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [_scrub_drive_links(v) for v in obj
+                if not (isinstance(v, str)
+                        and any(m in v for m in _DRIVE_LINK_MARKERS))]
+    return obj
+
+
+def _student_episode(ep):
+    """Episode row safe for students: no Drive file id / URL fields."""
+    d = dict(ep)
+    d.pop("drive_url", None)
+    d.pop("drive_file_id", None)
+    return _scrub_drive_links(d)
+
+
 def _playback_fields(user, ep):
-    """Player wiring for an episode row: stream URL (with playback token)
-    when the backend can proxy bytes, Drive preview embed otherwise."""
+    """Player wiring for an episode row.
+
+    ``stream`` is the contract the player uses: when the backend can
+    proxy bytes (service account configured, or the MEDIA_DIR file
+    exists) url is the relative signed-token stream path; otherwise
+    available=false and url/expires_at are null. No Drive preview or
+    download URL is ever included. ``stream_url`` / ``playback_mode`` /
+    ``playback_token`` are kept for older clients (playback_token is the
+    progress-beacon token, not a stream credential)."""
     fid = ep.get("drive_file_id")
     mode = playback_mode(fid)
-    token = make_playback_token(user["id"], ep["id"]) if mode else None
+    if mode == "stream":
+        token, expires_at = make_stream_token(user["id"], ep["id"])
+        stream = {"available": True,
+                  "url": f"/api/drive/stream/{ep['id']}?token={token}",
+                  "expires_at": expires_at}
+    else:
+        stream = {"available": False, "url": None, "expires_at": None}
     return {
+        "stream": stream,
         "playback_mode": mode,
-        "stream_url": (f"/api/drive/stream/{ep['id']}?token={token}"
-                       if mode == "stream" else None),
-        "playback_token": token,
-        "preview_url": (preview_url(fid)
-                        if fid and not is_local_source(fid) else None),
-        "download_url": (download_url(fid)
-                         if fid and not is_local_source(fid) else None),
+        "stream_url": stream["url"],
+        # Beacon token is issued regardless of streaming availability:
+        # progress saves must work even when the video cannot stream yet.
+        "playback_token": make_playback_token(user["id"], ep["id"]),
     }
+
+# ---------------- Video bookmarks (migration 008) ----------------
+# Named in-player bookmarks, persisted per user in video_bookmarks.
+# Defensive like the rest of the schema handling: before migration 008 /
+# the sync SQL has run, reads return [] and writes return 503 with
+# instructions — never a 500.
+
+_BOOKMARKS_MISSING = {
+    "code": "BOOKMARKS_NOT_READY",
+    "message": "Bookmarks are not set up on the server yet. The site owner "
+               "needs to run backend/migrations/manual/"
+               "2026-12-18-sync-schema.sql in Supabase (or migration "
+               "008_video_bookmarks.sql), then restart the backend.",
+}
+
+
+def _bookmark_payload(row):
+    d = dict(row)
+    return {"id": str(d["id"]), "episode_id": str(d["episode_id"]),
+            "position_seconds": float(d["position_seconds"] or 0),
+            "label": d.get("label") or "",
+            "created_at": d.get("created_at"),
+            **({"episode_title": d["episode_title"],
+                "course_id": str(d["course_id"]),
+                "course_title": d["course_title"]}
+               if "episode_title" in d else {})}
+
+
+def _episode_bookmarks(conn, user_id, episode_id):
+    if not has_table(conn, "video_bookmarks"):
+        return []
+    try:
+        rows = conn.execute(
+            "SELECT id, episode_id, position_seconds, label, created_at "
+            "FROM video_bookmarks WHERE user_id=%s AND episode_id=%s "
+            "ORDER BY position_seconds, created_at",
+            (user_id, episode_id)).fetchall()
+    except pg_errors.UndefinedTable:
+        return []
+    return [_bookmark_payload(r) for r in rows]
+
 
 def _not_found(msg="Not found"):
     raise HTTPException(status_code=404, detail={"code": "NOT_FOUND", "message": msg})
@@ -164,7 +250,7 @@ def student_dashboard(user=Depends(require_student)):
             "FROM courses c WHERE c.status='Published' AND c.visibility='public' ORDER BY c.created_at DESC LIMIT 6").fetchall():
             if str(c["id"]) not in enrolled_ids:
                 recommended.append(dict(c))
-    return {"success": True, "data": {
+    return {"success": True, "data": _scrub_drive_links({
         "user": {"full_name": user["full_name"], "email": user["email"]},
         "total_courses": len(courses), "completed_courses": completed_courses,
         "in_progress_courses": len(courses) - completed_courses,
@@ -174,7 +260,7 @@ def student_dashboard(user=Depends(require_student)):
         "courses": courses, "continue_watching": continue_watching,
         "recent_activity": activity,
         "unread_notifications": notifs, "announcements": announcements,
-        "recommended_courses": recommended}}
+        "recommended_courses": recommended})}
 
 @router.get("/courses")
 def my_courses(q: Optional[str] = None, user=Depends(require_student)):
@@ -193,7 +279,7 @@ def my_courses(q: Optional[str] = None, user=Depends(require_student)):
             pct, done, total = _course_progress(conn, str(e["course_id"]), str(user["id"]))
             d["progress_percent"] = pct; d["completed_episodes"] = done; d["total_episodes"] = total
             out.append(d)
-    return {"success": True, "data": out}
+    return {"success": True, "data": _scrub_drive_links(out)}
 
 @router.get("/courses/{course_id}")
 def learning_page(course_id: str, user=Depends(require_student)):
@@ -212,8 +298,8 @@ def learning_page(course_id: str, user=Depends(require_student)):
             cd = dict(ch)
             eps = []
             for ep in conn.execute("SELECT * FROM course_episodes WHERE chapter_id=%s AND is_published=TRUE ORDER BY episode_number", (ch["id"],)).fetchall():
-                ed = dict(ep)
-                ed.update(_playback_fields(user, ed))
+                ed = _student_episode(ep)
+                ed.update(_playback_fields(user, dict(ep)))
                 prog = conn.execute("SELECT * FROM episode_progress WHERE student_id=%s AND episode_id=%s",
                                     (user["id"], ep["id"])).fetchone()
                 payload = _progress_payload(prog, ed.get("duration_seconds"))
@@ -231,7 +317,7 @@ def learning_page(course_id: str, user=Depends(require_student)):
         data["assessments"] = [dict(r) for r in conn.execute(
             "SELECT id, title, description, passing_percent, time_limit_minutes, max_attempts FROM assessments "
             "WHERE course_id=%s AND is_published=TRUE ORDER BY created_at", (course_id,)).fetchall()]
-    return {"success": True, "data": data}
+    return {"success": True, "data": _scrub_drive_links(data)}
 
 @router.get("/episodes/{episode_id}")
 def episode_detail(episode_id: str, user=Depends(require_student)):
@@ -242,8 +328,8 @@ def episode_detail(episode_id: str, user=Depends(require_student)):
         course_id = str(ep["course_id"])
         if not ep["is_preview"]:
             require_enrollment(user, course_id)
-        data = dict(ep)
-        data.update(_playback_fields(user, data))
+        data = _student_episode(ep)
+        data.update(_playback_fields(user, dict(ep)))
         prog = conn.execute("SELECT * FROM episode_progress WHERE student_id=%s AND episode_id=%s",
                             (user["id"], episode_id)).fetchone()
         data["progress"] = _progress_payload(prog, ep.get("duration_seconds"))
@@ -269,6 +355,15 @@ def episode_detail(episode_id: str, user=Depends(require_student)):
         idx = ids.index(episode_id) if episode_id in ids else -1
         data["prev_episode_id"] = ids[idx - 1] if idx > 0 else None
         data["next_episode_id"] = ids[idx + 1] if 0 <= idx < len(ids) - 1 else None
+        # Next episode in course order, crossing chapter boundaries.
+        if 0 <= idx < len(all_eps) - 1:
+            nxt = all_eps[idx + 1]
+            data["next_episode"] = {
+                "id": str(nxt["id"]), "title": nxt["title"],
+                "chapter_title": nxt["chapter_title"],
+                "episode_number": nxt["episode_number"]}
+        else:
+            data["next_episode"] = None
         curriculum = []
         for r in all_eps:
             item = dict(r)
@@ -282,9 +377,8 @@ def episode_detail(episode_id: str, user=Depends(require_student)):
         data["viewer"] = _viewer(user)
         data["notes"] = [dict(r) for r in conn.execute(
             "SELECT * FROM episode_notes WHERE student_id=%s AND episode_id=%s ORDER BY created_at DESC", (user["id"], episode_id)).fetchall()]
-        data["bookmarks"] = [dict(r) for r in conn.execute(
-            "SELECT * FROM episode_bookmarks WHERE student_id=%s AND episode_id=%s ORDER BY timestamp_seconds", (user["id"], episode_id)).fetchall()]
-    return {"success": True, "data": data}
+        data["bookmarks"] = _episode_bookmarks(conn, user["id"], episode_id)
+    return {"success": True, "data": _scrub_drive_links(data)}
 
 class ProgressIn(BaseModel):
     episode_id: str
@@ -453,35 +547,118 @@ def delete_note(note_id: str, user=Depends(require_student)):
     return {"success": True, "data": {"message": "Note deleted"}}
 
 class BookmarkIn(BaseModel):
-    episode_id: str; timestamp_seconds: Optional[int] = 0; note: Optional[str] = None
+    episode_id: str
+    position_seconds: float = Field(default=0, ge=0)
+    label: str = Field(default="", max_length=120)
+    # Legacy field names from the pre-008 bookmark API, still accepted.
+    timestamp_seconds: Optional[float] = Field(default=None, ge=0)
+    note: Optional[str] = Field(default=None, max_length=120)
+
+
+class BookmarkPatchIn(BaseModel):
+    label: str = Field(max_length=120)
+
 
 @router.get("/bookmarks")
-def list_bookmarks(user=Depends(require_student)):
+def list_bookmarks(episode_id: Optional[str] = None,
+                   user=Depends(require_student)):
+    """With ?episode_id= : this user's bookmarks on that episode.
+    Without: all of this user's bookmarks, with episode/course titles."""
     with get_conn() as conn:
-        rows = [dict(r) for r in conn.execute(
-            "SELECT b.*, e.title AS episode_title, c.title AS course_title FROM episode_bookmarks b "
-            "JOIN course_episodes e ON e.id=b.episode_id JOIN courses c ON c.id=b.course_id "
-            "WHERE b.student_id=%s ORDER BY b.created_at DESC", (user["id"],)).fetchall()]
-    return {"success": True, "data": rows}
+        if episode_id:
+            try:
+                uuid.UUID(str(episode_id))
+            except ValueError:
+                _not_found("Episode not found")
+            ep = conn.execute("SELECT course_id, is_preview FROM course_episodes WHERE id=%s",
+                              (episode_id,)).fetchone()
+            if not ep:
+                _not_found("Episode not found")
+            if not ep["is_preview"]:
+                require_enrollment(user, str(ep["course_id"]))
+            return {"success": True,
+                    "data": _episode_bookmarks(conn, user["id"], episode_id)}
+        if not has_table(conn, "video_bookmarks"):
+            return {"success": True, "data": []}
+        try:
+            rows = conn.execute(
+                "SELECT b.id, b.episode_id, b.position_seconds, b.label, "
+                "b.created_at, e.title AS episode_title, e.course_id, "
+                "c.title AS course_title FROM video_bookmarks b "
+                "JOIN course_episodes e ON e.id=b.episode_id "
+                "JOIN courses c ON c.id=e.course_id "
+                "WHERE b.user_id=%s ORDER BY b.created_at DESC",
+                (user["id"],)).fetchall()
+        except pg_errors.UndefinedTable:
+            return {"success": True, "data": []}
+    return {"success": True, "data": [_bookmark_payload(r) for r in rows]}
 
-@router.post("/bookmarks")
+
+@router.post("/bookmarks", status_code=201)
 def add_bookmark(body: BookmarkIn, user=Depends(require_student)):
+    position = body.timestamp_seconds if body.timestamp_seconds is not None \
+        else body.position_seconds
+    label = (body.label or body.note or "").strip()
+    try:
+        uuid.UUID(str(body.episode_id))
+    except ValueError:
+        _not_found("Episode not found")
     with conn_ctx() as conn:
-        ep = conn.execute("SELECT course_id FROM course_episodes WHERE id=%s", (body.episode_id,)).fetchone()
+        ep = conn.execute("SELECT course_id, is_preview FROM course_episodes WHERE id=%s",
+                          (body.episode_id,)).fetchone()
         if not ep:
             _not_found("Episode not found")
-        require_enrollment(user, str(ep["course_id"]))
-        row = conn.execute(
-            "INSERT INTO episode_bookmarks (student_id, episode_id, course_id, timestamp_seconds, note) VALUES (%s,%s,%s,%s,%s) "
-            "ON CONFLICT (student_id, episode_id, timestamp_seconds) DO NOTHING RETURNING *",
-            (user["id"], body.episode_id, ep["course_id"], body.timestamp_seconds, body.note)).fetchone()
-    return {"success": True, "data": dict(row) if row else {"message": "Bookmark already exists"}}
+        if not ep["is_preview"]:
+            require_enrollment(user, str(ep["course_id"]))
+        if not has_table(conn, "video_bookmarks"):
+            raise HTTPException(status_code=503, detail=_BOOKMARKS_MISSING)
+        try:
+            row = conn.execute(
+                "INSERT INTO video_bookmarks (user_id, episode_id, position_seconds, label) "
+                "VALUES (%s,%s,%s,%s) RETURNING id, episode_id, position_seconds, label, created_at",
+                (user["id"], body.episode_id, position, label)).fetchone()
+        except pg_errors.UndefinedTable:
+            raise HTTPException(status_code=503, detail=_BOOKMARKS_MISSING)
+    return {"success": True, "data": _bookmark_payload(row)}
 
-@router.delete("/bookmarks/{bookmark_id}")
+
+@router.patch("/bookmarks/{bookmark_id}")
+def rename_bookmark(bookmark_id: str, body: BookmarkPatchIn,
+                    user=Depends(require_student)):
+    with conn_ctx() as conn:
+        if not has_table(conn, "video_bookmarks"):
+            raise HTTPException(status_code=503, detail=_BOOKMARKS_MISSING)
+        try:
+            row = conn.execute(
+                "UPDATE video_bookmarks SET label=%s, updated_at=now() "
+                "WHERE id=%s AND user_id=%s "
+                "RETURNING id, episode_id, position_seconds, label, created_at",
+                (body.label.strip(), bookmark_id, user["id"])).fetchone()
+        except pg_errors.UndefinedTable:
+            raise HTTPException(status_code=503, detail=_BOOKMARKS_MISSING)
+        except pg_errors.InvalidTextRepresentation:
+            row = None
+        if not row:
+            _not_found("Bookmark not found")
+    return {"success": True, "data": _bookmark_payload(row)}
+
+
+@router.delete("/bookmarks/{bookmark_id}", status_code=204)
 def delete_bookmark(bookmark_id: str, user=Depends(require_student)):
     with conn_ctx() as conn:
-        conn.execute("DELETE FROM episode_bookmarks WHERE id=%s AND student_id=%s", (bookmark_id, user["id"]))
-    return {"success": True, "data": {"message": "Bookmark deleted"}}
+        if not has_table(conn, "video_bookmarks"):
+            raise HTTPException(status_code=503, detail=_BOOKMARKS_MISSING)
+        try:
+            row = conn.execute(
+                "DELETE FROM video_bookmarks WHERE id=%s AND user_id=%s RETURNING id",
+                (bookmark_id, user["id"])).fetchone()
+        except pg_errors.UndefinedTable:
+            raise HTTPException(status_code=503, detail=_BOOKMARKS_MISSING)
+        except pg_errors.InvalidTextRepresentation:
+            row = None
+        if not row:
+            _not_found("Bookmark not found")
+    return Response(status_code=204)
 
 # ---------------- Assessments (student) ----------------
 @router.get("/assessments/{assessment_id}")
@@ -605,19 +782,24 @@ def student_search(q: str, user=Depends(require_student)):
 
 # ---------------- Video streaming (range proxy) ----------------
 def _stream_user(request: Request, episode_id: str, token: Optional[str]):
-    """Authenticate a stream request: Bearer header when present, else the
-    episode-scoped playback token from the query string (a <video> element
-    cannot send headers). Returns the user row or raises 401."""
+    """Authenticate a stream request: Bearer JWT when present, else the
+    short-lived signed stream token from the query string (a <video>
+    element cannot send headers). No credentials at all -> 401; a token
+    that is expired, tampered with, or minted for another episode/user
+    -> 403. Enrollment is re-checked by the caller either way."""
     auth = request.headers.get("authorization", "")
     if auth.lower().startswith("bearer "):
         creds = HTTPAuthorizationCredentials(
             scheme="Bearer", credentials=auth.split(" ", 1)[1].strip())
         return get_current_user(creds)
-    user_id = verify_playback_token(token or "", episode_id)
-    if user_id:
-        user = _load_user(user_id)
+    if token:
+        user_id = verify_stream_token(token, episode_id)
+        user = _load_user(user_id) if user_id else None
         if user:
             return user
+        raise HTTPException(status_code=403, detail={
+            "code": "STREAM_TOKEN_INVALID",
+            "message": "This video link has expired. Reopen the lesson to continue watching."})
     raise HTTPException(status_code=401, detail={
         "code": "UNAUTHORIZED", "message": "Sign in to watch this lesson"})
 
@@ -628,9 +810,14 @@ def _stream_episode(request: Request, episode_id: str, token: Optional[str]):
     Source is a local file under MEDIA_DIR for ``local:`` episodes, else
     Google Drive via the service account. Enrolled students and admins
     only (preview episodes: any signed-in user). When no streaming
-    credential is configured for a Drive file this returns 503 so the
-    player can fall back to the Drive preview embed."""
+    credential is configured for a Drive file this returns 503 — there
+    is no Drive preview/embed fallback. Responses are inline and
+    no-store, and never carry the Drive file id or URL."""
     user = _stream_user(request, episode_id, token)
+    try:
+        uuid.UUID(str(episode_id))
+    except ValueError:
+        _not_found("Episode not found")
     with get_conn() as conn:
         ep = conn.execute(
             "SELECT id, course_id, drive_file_id, is_preview, title "
@@ -644,6 +831,12 @@ def _stream_episode(request: Request, episode_id: str, token: Optional[str]):
         raise HTTPException(status_code=404, detail={
             "code": "NO_VIDEO", "message": "No video is linked to this episode yet"})
     range_header = request.headers.get("range")
+    # Discourage download/caching: play inline in the player only, never
+    # offer a filename or let a shared cache keep the bytes.
+    base_headers = {"Accept-Ranges": "bytes",
+                    "Content-Disposition": "inline",
+                    "Cache-Control": "private, no-store",
+                    "X-Content-Type-Options": "nosniff"}
 
     if is_local_source(fid):
         path = resolve_local_path(fid)
@@ -652,9 +845,8 @@ def _stream_episode(request: Request, episode_id: str, token: Optional[str]):
                 "code": "LOCAL_MEDIA_NOT_FOUND",
                 "message": "The local video file for this episode was not found on the server"})
         total = os.path.getsize(path)
-        headers = {"Accept-Ranges": "bytes",
-                   "Content-Type": content_type_for(path.name),
-                   "Cache-Control": "private, no-store"}
+        headers = {**base_headers,
+                   "Content-Type": content_type_for(path.name)}
         if range_header:
             parsed = parse_range_header(range_header, total)
             if parsed is None:
@@ -678,7 +870,9 @@ def _stream_episode(request: Request, episode_id: str, token: Optional[str]):
     except DriveStreamError as exc:
         raise HTTPException(status_code=exc.status, detail={
             "code": exc.code, "message": exc.message})
-    headers = {"Accept-Ranges": "bytes", "Cache-Control": "private, no-store",
+    # Only content-type/length/range are forwarded from upstream — never
+    # Drive's disposition, filename or any identifying header.
+    headers = {**base_headers,
                "Content-Type": upstream.get("content-type", "video/mp4")}
     for name in ("content-length", "content-range"):
         if upstream.get(name):

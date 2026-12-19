@@ -53,8 +53,8 @@ def test_seed_is_idempotent_and_visible(client, auth, student, sauth):
     assert sum(len(c["episodes"]) for c in data["chapters"]) == 69
     assert sum(len(e["resources"]) for c in data["chapters"] for e in c["episodes"]) == 11
 
-    # Enrol the demo student; they see the course and a correctly formed
-    # Drive preview URL on the watch endpoint.
+    # Enrol the demo student; they see the course and a stream object
+    # (never a Drive link) on the watch endpoint.
     r = client.post("/api/admin/enrollments",
                     json={"student_id": student["id"], "course_id": course_id},
                     headers=auth)
@@ -67,6 +67,8 @@ def test_seed_is_idempotent_and_visible(client, auth, student, sauth):
     assert first_ep["title"] == "Course Structure"
     r = client.get(f"/api/student/episodes/{first_ep['id']}", headers=sauth)
     assert r.status_code == 200, r.text
+    assert "drive.google" not in r.text
     ep = r.json()["data"]
-    assert ep["preview_url"] == \
-        f"https://drive.google.com/file/d/{ep['drive_file_id']}/preview"
+    assert "preview_url" not in ep and "drive_file_id" not in ep
+    assert ep["stream"]["available"] in (True, False)
+    assert ep["next_episode"]["title"]

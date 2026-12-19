@@ -109,7 +109,8 @@ def test_notes_bookmarks(client, sauth, course):
     assert r.status_code == 200, r.text
     nid = r.json()["data"]["id"]
     r = client.post("/api/student/bookmarks", json={"episode_id": ep1, "timestamp_seconds": 90}, headers=sauth)
-    assert r.status_code == 200
+    assert r.status_code == 201, r.text  # legacy field names still accepted
+    assert r.json()["data"]["position_seconds"] == 90
     r = client.get("/api/student/notes", headers=sauth)
     assert any(n["id"] == nid for n in r.json()["data"])
     r = client.delete(f"/api/student/notes/{nid}", headers=sauth)

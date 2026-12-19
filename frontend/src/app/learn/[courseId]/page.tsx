@@ -199,7 +199,7 @@ export default function LearnPage() {
       {course.viewer?.admin_preview && (
         <div className="mb-5 flex flex-wrap items-center gap-3 rounded-2xl bg-amber-50 px-4 py-3 ring-1 ring-inset ring-amber-200">
           <p className="min-w-0 flex-1 text-sm font-semibold text-amber-900">
-            Admin preview — student view of this course. To add or change Drive videos,
+            Admin preview — student view of this course. To add or change lesson videos,
             use Admin → Courses → this course → Add episode.
           </p>
           <ButtonLink href={`/admin/courses/${course.id}`} variant="secondary">
@@ -217,8 +217,8 @@ export default function LearnPage() {
           <div aria-hidden className="absolute -right-16 -top-16 h-56 w-56 rounded-full bg-pink-300/30 blur-3xl" />
           <div aria-hidden className="absolute -bottom-20 left-1/3 h-56 w-56 rounded-full bg-sky-300/30 blur-3xl" />
 
-          <div className="relative flex flex-col gap-6 p-5 sm:p-6 lg:flex-row lg:items-center lg:justify-between">
-            <div className="min-w-0 max-w-3xl">
+          <div className="relative flex flex-col gap-6 p-5 sm:p-6 lg:flex-row lg:items-stretch lg:justify-between lg:p-7">
+            <div className="flex min-w-0 max-w-3xl flex-1 flex-col">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="bg-rainbow-gradient inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-extrabold uppercase tracking-wide text-white shadow-glow">
                   <Sparkles className="h-3.5 w-3.5" />
@@ -257,7 +257,7 @@ export default function LearnPage() {
               </div>
 
               {continueEpisode && (
-                <div className="mt-6 flex flex-wrap items-center gap-3">
+                <div className="mt-auto flex flex-wrap items-center gap-3 pt-6">
                   <ButtonLink href={`/watch/${continueEpisode.id}`} size="lg" className="transition hover:-translate-y-0.5 active:scale-[0.98]">
                     <Play className="h-5 w-5 fill-current" />
                     {allDone ? "Watch again" : progress > 0 ? "Continue learning" : "Start course"}
@@ -271,7 +271,7 @@ export default function LearnPage() {
               )}
             </div>
 
-            <div className="w-full shrink-0 space-y-4 lg:w-[320px]">
+            <div className="flex w-full shrink-0 flex-col gap-4 lg:w-[320px]">
               <motion.div
                 initial={{ opacity: 0, scale: 0.96, rotate: 1 }}
                 animate={{ opacity: 1, scale: 1, rotate: 0 }}
@@ -291,7 +291,7 @@ export default function LearnPage() {
                 </span>
               </motion.div>
 
-              <div className="glass-strong flex items-center gap-5 rounded-2xl p-5">
+              <div className="glass-strong flex flex-1 items-center gap-5 rounded-2xl p-5">
                 <ProgressRing value={progress} size={96} label="complete" />
                 <div className="min-w-0">
                   <p className="font-display text-lg font-bold text-slate-900">
@@ -422,7 +422,7 @@ export default function LearnPage() {
                               {ch.completed_episodes}/{ch.episodes.length} completed
                               {ch.description ? ` · ${ch.description}` : ""}
                             </span>
-                            <ProgressBar value={chapterPct} height="h-1.5" className="mt-2.5 max-w-56" />
+                            <ProgressBar value={chapterPct} height="h-1.5" className="mt-2.5 w-full max-w-56" />
                           </span>
                           <Badge tone={chapterDone ? "green" : CHIP_TONES[ci % CHIP_TONES.length]}>
                             {ch.completed_episodes}/{ch.episodes.length}
@@ -470,8 +470,13 @@ export default function LearnPage() {
                                         >
                                           {ep.episode_number}. {ep.title}
                                         </span>
-                                        <span className={`mt-0.5 flex items-center gap-2 text-xs font-semibold ${ep.is_completed ? "text-emerald-600" : "text-slate-500"}`}>
+                                        <span className={`mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-semibold ${ep.is_completed ? "text-emerald-600" : "text-slate-500"}`}>
                                           {ep.is_completed ? "Completed" : "Not watched yet"}
+                                          {ep.duration_seconds > 0 && (
+                                            <span className="inline-flex items-center gap-1 tabular-nums text-slate-400 sm:hidden">
+                                              <Clock className="h-3 w-3" /> {fmtDuration(ep.duration_seconds)}
+                                            </span>
+                                          )}
                                         </span>
                                       </span>
                                       {ep.is_preview && (
@@ -557,7 +562,7 @@ export default function LearnPage() {
                 sub={course.assessments.length ? "Test what you have learned" : undefined}
               />
               <Float slow className="mt-2">
-                <QuizArt className="mx-auto w-full max-w-[210px]" />
+                <QuizArt className="mx-auto w-full max-w-[180px]" />
               </Float>
               {course.assessments.length === 0 ? (
                 <p className="mt-1 text-center text-sm leading-relaxed text-slate-500">

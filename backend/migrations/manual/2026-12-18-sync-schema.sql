@@ -1,5 +1,5 @@
 -- =====================================================================
--- ORYNEZ LEARN — ONE-FILE SCHEMA SYNC (migrations 001-007 combined)
+-- ORYNEZ LEARN — ONE-FILE SCHEMA SYNC (migrations 001-008 combined)
 -- Generated 2026-12-18. Fixes errors like:
 --   psycopg.errors.UndefinedColumn: column p.progress_seconds does not exist
 --
@@ -742,6 +742,35 @@ EXCEPTION WHEN OTHERS THEN
   RAISE NOTICE 'Skipped unique index uq_certificates_student_course: %', SQLERRM;
 END $$;
 
+-- ---------- Migration 008: named video bookmarks ----------
+CREATE TABLE IF NOT EXISTS video_bookmarks (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  episode_id UUID NOT NULL REFERENCES course_episodes(id) ON DELETE CASCADE,
+  position_seconds DOUBLE PRECISION NOT NULL DEFAULT 0 CHECK (position_seconds >= 0),
+  label VARCHAR(120) NOT NULL DEFAULT '',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+ALTER TABLE video_bookmarks ADD COLUMN IF NOT EXISTS user_id UUID REFERENCES users(id) ON DELETE CASCADE;
+ALTER TABLE video_bookmarks ADD COLUMN IF NOT EXISTS episode_id UUID REFERENCES course_episodes(id) ON DELETE CASCADE;
+ALTER TABLE video_bookmarks ADD COLUMN IF NOT EXISTS position_seconds DOUBLE PRECISION NOT NULL DEFAULT 0;
+ALTER TABLE video_bookmarks ADD COLUMN IF NOT EXISTS label VARCHAR(120) NOT NULL DEFAULT '';
+ALTER TABLE video_bookmarks ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ NOT NULL DEFAULT now();
+ALTER TABLE video_bookmarks ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT now();
+CREATE INDEX IF NOT EXISTS idx_video_bookmarks_user_episode
+  ON video_bookmarks(user_id, episode_id, position_seconds);
+CREATE INDEX IF NOT EXISTS idx_video_bookmarks_user_created
+  ON video_bookmarks(user_id, created_at DESC);
+-- Carry over legacy episode_bookmarks (same ids, so re-runs are no-ops).
+INSERT INTO video_bookmarks (id, user_id, episode_id, position_seconds, label, created_at)
+SELECT id, student_id, episode_id,
+       GREATEST(COALESCE(timestamp_seconds, 0), 0),
+       LEFT(COALESCE(note, ''), 120),
+       COALESCE(created_at, now())
+FROM episode_bookmarks
+ON CONFLICT (id) DO NOTHING;
+
 -- ---------- Row-Level Security (migration 005) ----------
 -- Locks the Supabase public API; the FastAPI backend connects as the
 -- table owner and is unaffected.
@@ -767,7 +796,8 @@ INSERT INTO schema_migrations (filename) VALUES
   ('004_assessments_certificates.sql'),
   ('005_enable_rls.sql'),
   ('006_video_progress_resume.sql'),
-  ('007_certificate_templates.sql')
+  ('007_certificate_templates.sql'),
+  ('008_video_bookmarks.sql')
 ON CONFLICT (filename) DO NOTHING;
 
 -- Done. Restart the backend; the missing-column 500s are fixed.

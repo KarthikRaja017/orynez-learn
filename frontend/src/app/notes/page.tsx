@@ -30,9 +30,21 @@ type BookmarkItem = {
   episode_id: string;
   episode_title: string;
   course_title: string;
+  position_seconds?: number | null;
+  label?: string | null;
+  // legacy fields tolerated while older payloads roll out
   timestamp_seconds?: number | null;
   note?: string | null;
 };
+
+function fmtClock(sec: number): string {
+  const t = Math.max(0, Math.floor(sec || 0));
+  const h = Math.floor(t / 3600);
+  const m = Math.floor((t % 3600) / 60);
+  const r = t % 60;
+  const mm = h > 0 ? String(m).padStart(2, "0") : String(m);
+  return `${h > 0 ? `${h}:` : ""}${mm}:${String(r).padStart(2, "0")}`;
+}
 
 type PendingDelete =
   | { kind: "note"; item: Note }
@@ -100,7 +112,7 @@ export default function NotesPage() {
       !needle ||
       b.episode_title?.toLowerCase().includes(needle) ||
       b.course_title?.toLowerCase().includes(needle) ||
-      (b.note || "").toLowerCase().includes(needle),
+      (b.label || b.note || "").toLowerCase().includes(needle),
   );
 
   return (
@@ -304,12 +316,14 @@ export default function NotesPage() {
                             {b.episode_title}
                           </h3>
                           <p className="mt-0.5 truncate text-[13px] text-slate-500">{b.course_title}</p>
-                          {b.note && (
-                            <p className="mt-2 text-sm leading-relaxed text-slate-600">{b.note}</p>
+                          {(b.label || b.note) && (
+                            <p className="mt-2 text-sm font-semibold leading-relaxed text-slate-700">
+                              {b.label || b.note}
+                            </p>
                           )}
                           <div className="mt-3">
                             <Badge tone="teal">
-                              <Clock className="h-3 w-3" /> at {fmtDuration(b.timestamp_seconds || 0)}
+                              <Clock className="h-3 w-3" /> at {fmtClock(b.position_seconds ?? b.timestamp_seconds ?? 0)}
                             </Badge>
                           </div>
                         </div>
