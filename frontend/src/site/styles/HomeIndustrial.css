@@ -1086,7 +1086,22 @@
 .orynez-site .v8-waves {
   position: absolute; left: 0; right: 0; bottom: -6px; z-index: 0;
   width: 100%; height: clamp(90px, 16vh, 170px); pointer-events: none;
+  overflow: hidden; will-change: transform;
 }
+/* Flowing wave layers — start at the left edge, drift left → right
+   like real water. 200%-wide seamless crests, linear infinite. */
+.orynez-site .v8-wave-layer {
+  position: absolute; left: 0; bottom: 0;
+  width: 200%; height: 100%; display: block;
+  will-change: transform;
+}
+@keyframes v8-wave-flow {
+  from { transform: translate3d(-50%, 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+.orynez-site .v8-wave-back { animation: v8-wave-flow 26s linear infinite; }
+.orynez-site .v8-wave-mid { animation: v8-wave-flow 17s linear infinite; }
+.orynez-site .v8-wave-front { animation: v8-wave-flow 11s linear infinite; }
 .orynez-site .v8-grid {
   position: relative; z-index: 1; flex: 1; width: 100%;
   display: grid; grid-template-columns: 1.1fr .9fr;
@@ -1142,8 +1157,13 @@
 
 /* Right visual */
 .orynez-site .v8-visual { position: relative; will-change: transform; }
-.orynez-site .v8-logo3d {
+.orynez-site .v8-logo-stage {
+  position: relative; width: 114%; margin-left: -7%;
+  perspective: 1100px; transform-style: preserve-3d;
   transition: transform .4s cubic-bezier(.22,.8,.3,1);
+}
+.orynez-site .v8-logo3d {
+  position: relative; z-index: 2;
   -webkit-mask-image:
     linear-gradient(to right, transparent 0, #000 8%, #000 94%, transparent 100%),
     linear-gradient(to bottom, transparent 0, #000 8%, #000 90%, transparent 100%);
@@ -1153,8 +1173,50 @@
     linear-gradient(to bottom, transparent 0, #000 8%, #000 90%, transparent 100%);
   mask-composite: intersect;
 }
-.orynez-site .v8-logo3d { width: 114%; margin-left: -7%; }
 .orynez-site .v8-logo3d img { display: block; width: 100%; height: auto; }
+/* Slow loader-like rotation: elegant rotateY sway + float + breathing.
+   (A full 360° spin of the flat render goes edge-on/mirrored and looks
+   cheap; ±27° sway keeps the glossy 3D mark readable at all times.) */
+.orynez-site .v8-logo-spin {
+  transform-style: preserve-3d; will-change: transform;
+  animation: v8-logo-rotate 10s ease-in-out infinite;
+}
+@keyframes v8-logo-rotate {
+  0% { transform: rotateY(-27deg) rotateX(3deg) translateY(0) scale(1); }
+  25% { transform: rotateY(0deg) rotateX(0deg) translateY(-12px) scale(1.025); }
+  50% { transform: rotateY(27deg) rotateX(-3deg) translateY(0) scale(1); }
+  75% { transform: rotateY(0deg) rotateX(0deg) translateY(-12px) scale(1.025); }
+  100% { transform: rotateY(-27deg) rotateX(3deg) translateY(0) scale(1); }
+}
+/* Orbit rings around the logo — tilted circle, dots travelling
+   continuously. Back ring full, front ring clipped to lower arc. */
+.orynez-site .v8-orbit {
+  position: absolute; left: 50%; top: 45%;
+  width: 104%; aspect-ratio: 1; pointer-events: none;
+  transform: translate(-50%, -50%) rotate(-13deg);
+}
+.orynez-site .v8-orbit-back { z-index: 1; }
+.orynez-site .v8-orbit-front { z-index: 3; clip-path: inset(52% -10% -10% -10%); }
+.orynez-site .v8-orbit-ring {
+  position: absolute; inset: 0; border-radius: 50%;
+  border: 3px solid rgba(124,58,237,.55);
+  box-shadow: 0 0 0 1px rgba(255,255,255,.35) inset, 0 18px 34px -22px rgba(109,40,217,.55);
+  transform: rotateX(66deg);
+  transform-style: preserve-3d; will-change: transform;
+  animation: v8-orbit-spin 14s linear infinite;
+}
+@keyframes v8-orbit-spin {
+  from { transform: rotateX(66deg) rotateZ(0deg); }
+  to { transform: rotateX(66deg) rotateZ(360deg); }
+}
+.orynez-site .v8-orbit-dot {
+  position: absolute; border-radius: 50%;
+  background: radial-gradient(circle at 32% 30%, #e9d5ff, #9333ea 58%, #6d28d9);
+  box-shadow: 0 6px 16px -4px rgba(109,40,217,.75);
+}
+.orynez-site .v8-orbit-dot-a { width: 26px; height: 26px; left: 50%; top: -13px; margin-left: -13px; }
+.orynez-site .v8-orbit-dot-b { width: 16px; height: 16px; left: 50%; bottom: -6px; margin-left: -6px; opacity: .85; }
+.orynez-site .v8-orbit-dot-c { width: 9px; height: 9px; top: 50%; right: -4px; margin-top: -4px; opacity: .7; }
 .orynez-site .v8-glass { position: absolute; z-index: 6; will-change: transform; }
 .orynez-site .v8-glass-inner {
   position: relative; display: flex; flex-direction: column; gap: 8px;
@@ -1229,6 +1291,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .orynez-site .v8-float-a, .orynez-site .v8-float-b, .orynez-site .v8-float-c,
-  .orynez-site .v8-cue-dot { animation: none; }
-  .orynez-site .v8-logo3d, .orynez-site .v8-btn { transition: none; }
+  .orynez-site .v8-cue-dot, .orynez-site .v8-logo-spin,
+  .orynez-site .v8-orbit-ring, .orynez-site .v8-wave-layer { animation: none; }
+  .orynez-site .v8-logo-stage, .orynez-site .v8-btn { transition: none; }
 }

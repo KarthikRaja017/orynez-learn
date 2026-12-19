@@ -239,15 +239,24 @@ export default function Home() {
       <IxMotion />
       <section className="v8-hero" data-hero>
         <div className="v8-hero-bg" aria-hidden="true" data-hplx="190" data-hscale="1" />
-        <svg className="v8-waves" viewBox="0 0 1440 220" preserveAspectRatio="none"
-          aria-hidden="true" data-hplx="95">
-          <path d="M0,150 C240,70 420,190 720,150 C1020,110 1200,40 1440,110 L1440,220 L0,220 Z"
-            fill="rgba(167,139,250,.28)" />
-          <path d="M0,185 C260,120 520,215 820,180 C1080,150 1260,105 1440,160 L1440,220 L0,220 Z"
-            fill="rgba(124,58,237,.38)" />
-          <path d="M0,208 C320,165 640,228 960,205 C1180,190 1320,165 1440,195 L1440,220 L0,220 Z"
-            fill="rgba(109,40,217,.55)" />
-        </svg>
+        {/* Living waves: three seamless layers flowing left → right
+            from the left edge, different speeds/opacities. Each SVG is
+            200% wide with a 1440-unit repeating crest, translated
+            -50% → 0 in a linear loop, so the flow never jumps. */}
+        <div className="v8-waves" aria-hidden="true" data-hplx="95">
+          <svg className="v8-wave-layer v8-wave-back" viewBox="0 0 2880 220" preserveAspectRatio="none">
+            <path d="M0,128 C240,58 480,198 720,128 C960,58 1200,198 1440,128 C1680,58 1920,198 2160,128 C2400,58 2640,198 2880,128 L2880,220 L0,220 Z"
+              fill="rgba(167,139,250,.26)" />
+          </svg>
+          <svg className="v8-wave-layer v8-wave-mid" viewBox="0 0 2880 220" preserveAspectRatio="none">
+            <path d="M0,162 C260,102 500,214 720,162 C940,110 1180,214 1440,162 C1700,110 1940,214 2160,162 C2380,110 2620,214 2880,162 L2880,220 L0,220 Z"
+              fill="rgba(124,58,237,.36)" />
+          </svg>
+          <svg className="v8-wave-layer v8-wave-front" viewBox="0 0 2880 220" preserveAspectRatio="none">
+            <path d="M0,192 C300,152 540,224 720,192 C900,160 1140,224 1440,192 C1740,160 1980,224 2160,192 C2340,160 2580,224 2880,192 L2880,220 L0,220 Z"
+              fill="rgba(109,40,217,.52)" />
+          </svg>
+        </div>
 
         <div className="ih-container v8-grid">
           <div className="v8-copy" data-hplx="-300" data-hfade="1" data-hmouse="14">
@@ -276,16 +285,36 @@ export default function Home() {
 
           <div className="v8-visual v6-rise" style={{ animationDelay: '.35s' }}
             data-hplx="-165" data-hmouse="26">
-            <div className="v8-logo3d" data-tilt>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={ORYNEZ_HERO_LOGO_3D}
-                alt="3D glossy violet Orynez logo with orbiting glass ring"
-                width={1280}
-                height={960}
-                loading="eager"
-                fetchPriority="high"
-              />
+            <div className="v8-logo-stage" data-tilt>
+              {/* Orbit ring BEHIND the logo (full ellipse) */}
+              <div className="v8-orbit v8-orbit-back" aria-hidden="true">
+                <div className="v8-orbit-ring">
+                  <i className="v8-orbit-dot v8-orbit-dot-a" />
+                  <i className="v8-orbit-dot v8-orbit-dot-b" />
+                  <i className="v8-orbit-dot v8-orbit-dot-c" />
+                </div>
+              </div>
+              <div className="v8-logo3d">
+                <div className="v8-logo-spin">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={ORYNEZ_HERO_LOGO_3D}
+                    alt="3D glossy violet Orynez logo with orbiting glass ring"
+                    width={1280}
+                    height={960}
+                    loading="eager"
+                    fetchPriority="high"
+                  />
+                </div>
+              </div>
+              {/* Same ring IN FRONT, clipped to its lower arc (Saturn layering) */}
+              <div className="v8-orbit v8-orbit-front" aria-hidden="true">
+                <div className="v8-orbit-ring">
+                  <i className="v8-orbit-dot v8-orbit-dot-a" />
+                  <i className="v8-orbit-dot v8-orbit-dot-b" />
+                  <i className="v8-orbit-dot v8-orbit-dot-c" />
+                </div>
+              </div>
             </div>
 
 
