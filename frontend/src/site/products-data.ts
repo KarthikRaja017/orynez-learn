@@ -87,7 +87,7 @@ export const PRODUCTS: ProductInfo[] = [
     name: 'NahiQ',
     tag: 'Restaurant Ordering Platform',
     status: 'Launching Soon',
-    headline: 'Skip the Queue. Live More.',
+    headline: 'Cravings On. Queues Gone.',
     tagline:
       'Pickup-first restaurant discovery and advance ordering for India — order ahead, walk in, pick up.',
     overview:

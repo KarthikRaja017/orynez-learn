@@ -1,772 +1,596 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
-import Link from 'next/link';
-import OrynezMeaning from '@/site/components/OrynezMeaning';
+/* ============================================================
+   Orynez homepage — design preview v3 (owner approval).
+   Editorial studio style language: oversized typography,
+   numbered sections, sticky stacking showcase, parallax
+   throughout. Original Orynez implementation and copy.
+   Light premium base, violet primary, real pricing only,
+   no invented stats or testimonials.
+   ============================================================ */
 
-// Top Progress Bar Component
-function ScrollProgressBar({ progress }: { progress: number }) {
+import React, { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
+import '@/site/styles/HomeIndustrial.css';
+
+/* ---------- Original SVG icon system (consistent 2px stroke) ---------- */
+type IconProps = { color: string; size?: number };
+const stroke = (color: string) => ({
+  fill: 'none', stroke: color, strokeWidth: 2,
+  strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const,
+});
+const IconQueue = ({ color, size = 26 }: IconProps) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" {...stroke(color)} aria-hidden="true">
+    <path d="M4 21v-2a4 4 0 0 1 4-4h2" /><circle cx="9" cy="7" r="3.2" />
+    <path d="M15.5 11.5 18 9l2.5 2.5" /><path d="M18 9v7" /><path d="M13.5 21h7" />
+  </svg>
+);
+const IconLearn = ({ color, size = 26 }: IconProps) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" {...stroke(color)} aria-hidden="true">
+    <path d="M12 4 2.5 8.5 12 13l9.5-4.5L12 4Z" /><path d="M6 11v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5" /><path d="M21.5 8.5V15" />
+  </svg>
+);
+const IconBuilding = ({ color, size = 26 }: IconProps) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" {...stroke(color)} aria-hidden="true">
+    <path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16" /><path d="M16 9h3a1 1 0 0 1 1 1v11" />
+    <path d="M2.5 21h19" /><path d="M8 7h2M8 11h2M8 15h2" />
+  </svg>
+);
+const IconSalon = ({ color, size = 26 }: IconProps) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" {...stroke(color)} aria-hidden="true">
+    <circle cx="6" cy="6" r="2.6" /><circle cx="6" cy="18" r="2.6" />
+    <path d="M8.2 7.8 20 19.5" /><path d="M8.2 16.2 20 4.5" />
+  </svg>
+);
+const IconBasket = ({ color, size = 26 }: IconProps) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" {...stroke(color)} aria-hidden="true">
+    <path d="M4 9h16l-1.6 10.2a2 2 0 0 1-2 1.8H7.6a2 2 0 0 1-2-1.8L4 9Z" />
+    <path d="M8.5 9 12 3.5 15.5 9" /><path d="M9.5 13.5v3M14.5 13.5v3" />
+  </svg>
+);
+const IconTeam = ({ color, size = 26 }: IconProps) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" {...stroke(color)} aria-hidden="true">
+    <circle cx="9" cy="8" r="3.2" /><path d="M3.5 20c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5" />
+    <path d="M16 5.4a3.2 3.2 0 0 1 0 5.9M17.8 15.3c1.7.7 2.9 2.3 3.2 4.7" />
+  </svg>
+);
+const IconCheck = ({ color = '#16a34a', size = 19 }: Partial<IconProps>) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" {...stroke(color)} aria-hidden="true">
+    <circle cx="12" cy="12" r="9.2" fill={`${color}14`} /><path d="m8.2 12.4 2.6 2.6 5-5.4" />
+  </svg>
+);
+const IconArrow = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" {...stroke('currentColor')} aria-hidden="true">
+    <path d="M4 12h15M13.5 6l6 6-6 6" />
+  </svg>
+);
+const IconArrowUpRight = () => (
+  <svg width="22" height="22" viewBox="0 0 24 24" {...stroke('currentColor')} aria-hidden="true">
+    <path d="M6 18 18 6M9 6h9v9" />
+  </svg>
+);
+
+/* ---------- Data (real products & pricing only) ---------- */
+const PRODUCTS = [
+  { name: 'NahiQ', img: '/site/apps.webp', tag: 'Restaurants', href: '/products/nahiq',
+    accent: '#ea580c', soft: '#fff1e6', Icon: IconQueue, price: '₹299', priceNote: '/month onwards',
+    desc: 'Pickup-first restaurant discovery and advance ordering for India. Cravings On. Queues Gone. — no delivery logistics, no per-order commission at launch.' },
+  { name: 'Orynez Learn', img: '/site/workshop.webp', tag: 'Education', href: '/learn',
+    accent: '#7c3aed', soft: '#f1eaff', Icon: IconLearn, price: 'Enquiry', priceNote: 'pricing on enquiry',
+    desc: 'Practical tech education with guided video chapters, quizzes, progress tracking, bookmarks and verified certificates. Learn by building.' },
+  { name: 'Trivon', img: '/site/industries.webp', tag: 'PG Management', href: '/products/trivon',
+    accent: '#d97706', soft: '#fef3e2', Icon: IconBuilding, price: '₹1,499', priceNote: '/month onwards',
+    desc: 'Smart PG management for India — QR meal tokens, billing and dues, resident experience, staff, inventory and multi-PG operations in one system.' },
+  { name: 'Rivaa', img: '/site/service.webp', tag: 'Salons & Beauty', href: '/products/rivaa',
+    accent: '#db2777', soft: '#fdeef6', Icon: IconSalon, price: 'Enquiry', priceNote: 'pricing on enquiry',
+    desc: 'A dedicated management platform being built for salons and beauty businesses — appointments, billing, staff and customer care in one place.' },
+  { name: 'Orynez Daily', img: '/site/webapp.webp', tag: 'Daily Essentials', href: '/products/orynez-daily',
+    accent: '#0d9488', soft: '#e6f7f4', Icon: IconBasket, price: 'Enquiry', priceNote: 'pricing on enquiry',
+    desc: 'Recurring subscription orders for vegetables and daily essentials, built for households and partner stores with tenant isolation.' },
+  { name: 'Unifloq', img: '/site/web.webp', tag: 'Workforce', href: '/products/unifloq',
+    accent: '#2563eb', soft: '#e9f0fe', Icon: IconTeam, price: 'Enquiry', priceNote: 'pricing on enquiry',
+    desc: 'Employees, payroll, attendance, projects and team communication in one unified workforce platform for growing teams.' },
+];
+
+const PRINCIPLES = [
+  { n: '01', accent: '#7c3aed', title: 'Products, not projects',
+    desc: 'We build and stand behind our own product family. Every platform is designed as a complete workflow — onboarding, roles, permissions, subscriptions, payments and reports — not a pile of screens.' },
+  { n: '02', accent: '#ea580c', title: 'Built for real operations',
+    desc: 'Tenant isolation, audit trails and role-based access live in the foundation, so business data stays separated and accountable from day one.' },
+  { n: '03', accent: '#0d9488', title: 'Honest, simple pricing',
+    desc: 'Clear monthly subscriptions in rupees, priced for Indian small business. NahiQ starts at ₹299/month with no per-order commission at launch — no surprise cuts, ever.' },
+];
+
+const JOURNEY = [
+  { n: '01', accent: '#7c3aed', title: 'Understand', desc: 'We map your workflow first — roles, billing, and the daily problems actually worth solving.' },
+  { n: '02', accent: '#a855f7', title: 'Design', desc: 'Premium, light, easy interfaces your team can use without training manuals.' },
+  { n: '03', accent: '#db2777', title: 'Build', desc: 'Complete software with real data flows — not wireframes, not demos.' },
+  { n: '04', accent: '#f97316', title: 'Verify', desc: 'Tested end to end — permissions, payments, edge cases — before it reaches your business.' },
+  { n: '05', accent: '#0d9488', title: 'Launch & support', desc: 'Onboarding, training and ongoing support from the Chennai team that built it.' },
+];
+
+const CHAPTERS = [
+  { name: 'Introduction & Installing Python', count: 'Chapters 1–2' },
+  { name: 'Variables, Numbers & Strings', count: 'Chapters 3–5' },
+  { name: 'Logic, Data Structures & Loops', count: 'Chapters 6–8' },
+  { name: 'Functions & Object-Oriented Programming', count: 'Chapters 9–10' },
+];
+
+const SERVICES = [
+  { label: 'Website development', href: '/services/website-development' },
+  { label: 'Web & software applications', href: '/services/web-applications' },
+  { label: 'Digital marketing', href: '/services/digital-marketing' },
+  { label: 'Orynez Learn', href: '/learn' },
+];
+
+/* ---------- Panoramic city illustration (original SVG, from v2) ---------- */
+function PanoramaScene() {
+  const b = (x: number, w: number, h: number, c: string, roof: string) => (
+    <g key={`${x}-${h}`}>
+      <rect x={x} y={300 - h} width={w} height={h} rx="6" fill={c} />
+      <polygon points={`${x},${300 - h} ${x + 14},${286 - h} ${x + w + 14},${286 - h} ${x + w},${300 - h}`} fill={roof} />
+      <polygon points={`${x + w},${300 - h} ${x + w + 14},${286 - h} ${x + w + 14},${286} ${x + w},300`} fill={roof} opacity=".55" />
+      {Array.from({ length: Math.floor(h / 34) }).map((_, r) =>
+        Array.from({ length: Math.max(1, Math.floor(w / 26)) }).map((__, col) => (
+          <rect key={`${r}-${col}`} x={x + 10 + col * 26} y={312 - h + r * 34} width="13" height="17" rx="3"
+            fill={(r + col) % 3 === 0 ? '#fbbf24' : '#ffffff'} opacity={(r + col) % 3 === 0 ? .9 : .75} />
+        )))}
+    </g>
+  );
   return (
-    <div className="scroll-progress-container" aria-hidden="true">
-      <div className="scroll-progress-bar" style={{ width: `${progress}%` }} />
+    <svg className="ih-pano-svg" viewBox="0 0 1600 320" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <circle cx="1390" cy="62" r="40" fill="#fde68a" opacity=".8" />
+      <circle cx="1390" cy="62" r="62" fill="#fde68a" opacity=".25" />
+      <g fill="#ffffff" opacity=".85">
+        <ellipse cx="240" cy="58" rx="86" ry="20" /><ellipse cx="300" cy="46" rx="56" ry="17" />
+        <ellipse cx="820" cy="42" rx="96" ry="19" /><ellipse cx="1180" cy="78" rx="70" ry="16" />
+      </g>
+      {b(30, 92, 150, '#ddd0fb', '#b79df2')}{b(150, 76, 205, '#c9b3f7', '#a37fee')}
+      {b(255, 104, 128, '#fde3cf', '#f6b98a')}{b(390, 82, 232, '#b79df2', '#8b5cf6')}
+      {b(500, 110, 160, '#cdeee8', '#7fd1c0')}{b(640, 78, 198, '#fbd3e8', '#f08fc0')}
+      {b(748, 118, 140, '#d6e4fd', '#93b4f5')}{b(896, 84, 244, '#a37fee', '#7c3aed')}
+      {b(1010, 106, 168, '#fde3cf', '#f6b98a')}{b(1146, 80, 214, '#c9b3f7', '#a37fee')}
+      {b(1256, 112, 146, '#cdeee8', '#7fd1c0')}{b(1398, 86, 226, '#b79df2', '#8b5cf6')}
+      {b(1512, 76, 158, '#fbd3e8', '#f08fc0')}
+      <rect x="0" y="298" width="1600" height="22" fill="#e9e1fb" />
+      <g fill="#ffffff">{Array.from({ length: 26 }).map((_, i) => (
+        <rect key={i} x={18 + i * 62} y="307" width="30" height="4" rx="2" opacity=".8" />))}</g>
+    </svg>
+  );
+}
+
+/* ---------- Numbered editorial section header ---------- */
+function SectionHead({ num, label, children, sub }: {
+  num: string; label: string; children: React.ReactNode; sub?: string;
+}) {
+  return (
+    <div className="v3-head ih-reveal">
+      <div className="v3-head-meta">
+        <span className="v3-head-num">({num})</span>
+        <span className="v3-head-line" aria-hidden="true" />
+        <span className="v3-head-label">{label}</span>
+      </div>
+      <h2 className="v3-h2">{children}</h2>
+      {sub ? <p className="v3-sub">{sub}</p> : null}
     </div>
   );
 }
 
-// Floating Back to Top Button with Circular Gauge
-function ScrollToTopButton({ progress }: { progress: number }) {
-  const isActive = progress > 8;
-  const circleRadius = 22;
-  const circumference = 2 * Math.PI * circleRadius; // ~138.2
-  const strokeDashoffset = circumference - (progress / 100) * circumference;
-
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  return (
-    <button
-      className={`scroll-to-top-btn ${isActive ? 'is-active' : ''}`}
-      onClick={scrollToTop}
-      aria-label="Scroll back to top"
-      title="Back to top">
-      <svg className="scroll-gauge-svg" viewBox="0 0 52 52">
-        <defs>
-          <linearGradient
-            id="scrollGaugeGrad"
-            x1="0%"
-            y1="0%"
-            x2="100%"
-            y2="100%">
-            <stop offset="0%" stopColor="#7C3AED" />
-            <stop offset="50%" stopColor="#A855F7" />
-            <stop offset="100%" stopColor="#EC4899" />
-          </linearGradient>
-        </defs>
-        <circle
-          className="scroll-gauge-circle-bg"
-          cx="26"
-          cy="26"
-          r={circleRadius}
-        />
-        <circle
-          className="scroll-gauge-circle-fill"
-          cx="26"
-          cy="26"
-          r={circleRadius}
-          style={{
-            strokeDasharray: circumference,
-            strokeDashoffset: strokeDashoffset,
-          }}
-        />
-      </svg>
-      <svg
-        className="arrow-svg"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.5"
-        strokeLinecap="round"
-        strokeLinejoin="round">
-        <line x1="12" y1="19" x2="12" y2="5" />
-        <polyline points="5 12 12 5 19 12" />
-      </svg>
-    </button>
-  );
-}
-
-const rotatingWords = ['passion', 'purpose', 'perfection', 'power', 'precision'];
+const HERO_AUDIENCES = ['restaurants', 'PG owners', 'salons', 'growing teams', 'learners'];
 
 export default function Home() {
-  const [scrollProgress, setScrollProgress] = useState(0);
+  const stripRef = useRef<HTMLDivElement>(null);
+  const heroRef = useRef<HTMLElement>(null);
+  const drag = useRef({ down: false, startX: 0, startScroll: 0, moved: 0 });
+  const [audience, setAudience] = useState(0);
 
-  // Typewriter effect state
-  const [wordIndex, setWordIndex] = useState(0);
-  const [displayedText, setDisplayedText] = useState('');
-  const [isDeleting, setIsDeleting] = useState(false);
-  const [isPaused, setIsPaused] = useState(false);
-
-  // Scroll Progress Listener
+  /* Rotating audience word in the hero headline */
   useEffect(() => {
-    let ticking = false;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const id = window.setInterval(
+      () => setAudience((a) => (a + 1) % HERO_AUDIENCES.length), 2400,
+    );
+    return () => window.clearInterval(id);
+  }, []);
 
-    const handleScroll = () => {
-      const currentY = window.scrollY;
-      const docHeight =
-        document.documentElement.scrollHeight - window.innerHeight;
-      const progress = docHeight > 0 ? (currentY / docHeight) * 100 : 0;
+  /* Hero mouse parallax — CSS vars consumed by layered transforms */
+  const onHeroMouse = (e: React.MouseEvent) => {
+    const el = heroRef.current;
+    if (!el || !window.matchMedia('(pointer: fine)').matches) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const r = el.getBoundingClientRect();
+    el.style.setProperty('--hx', (((e.clientX - r.left) / r.width) - 0.5).toFixed(3));
+    el.style.setProperty('--hy', (((e.clientY - r.top) / r.height) - 0.5).toFixed(3));
+  };
+  const onHeroLeave = () => {
+    heroRef.current?.style.setProperty('--hx', '0');
+    heroRef.current?.style.setProperty('--hy', '0');
+  };
 
-      if (!ticking) {
-        window.requestAnimationFrame(() => {
-          setScrollProgress(Math.min(Math.max(progress, 0), 100));
-          ticking = false;
+  useEffect(() => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const plx = Array.from(document.querySelectorAll<HTMLElement>('[data-plx]'));
+    const imgs = Array.from(document.querySelectorAll<HTMLElement>('[data-plx-img]'));
+    const stack = Array.from(document.querySelectorAll<HTMLElement>('.v3-stack-card'));
+    let raf = 0;
+    const update = () => {
+      const vh = window.innerHeight;
+      if (!reduced) {
+        plx.forEach((el) => {
+          const r = el.getBoundingClientRect();
+          const p = (r.top + r.height / 2 - vh / 2) / vh;
+          const speed = parseFloat(el.dataset.plx || '40');
+          el.style.transform = `translate3d(0, ${(-p * speed).toFixed(1)}px, 0)`;
         });
-        ticking = true;
+        imgs.forEach((el) => {
+          const r = (el.parentElement as HTMLElement).getBoundingClientRect();
+          const p = Math.max(-1, Math.min(1, (r.top + r.height / 2 - vh / 2) / vh));
+          el.style.transform = `scale(1.18) translateY(${(-p * 6).toFixed(2)}%)`;
+        });
+        stack.forEach((card, i) => {
+          const next = stack[i + 1];
+          if (!next) { card.style.transform = ''; return; }
+          const nr = next.getBoundingClientRect();
+          const progress = Math.max(0, Math.min(1, (vh - nr.top) / vh));
+          card.style.transform = `scale(${(1 - progress * 0.055).toFixed(4)}) translateY(${(-progress * 14).toFixed(1)}px)`;
+        });
       }
     };
-
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll();
-
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  // Intersection Observer for Bi-Directional Scroll Animations (Animates IN on scroll down, reverses OUT on scroll back up)
-  useEffect(() => {
-    const observerCallback: IntersectionObserverCallback = (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible');
-          entry.target.classList.add('visible');
-        } else {
-          entry.target.classList.remove('is-visible');
-          entry.target.classList.remove('visible');
-        }
-      });
+    const onScroll = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(update); };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    update();
+    const observer = new IntersectionObserver(
+      (entries) => entries.forEach((e) => {
+        if (e.isIntersecting) { e.target.classList.add('ih-visible'); observer.unobserve(e.target); }
+      }),
+      { threshold: 0.1, rootMargin: '0px 0px -40px 0px' },
+    );
+    document.querySelectorAll('.ih-reveal').forEach((el) => observer.observe(el));
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      cancelAnimationFrame(raf);
     };
-
-    const observer = new IntersectionObserver(observerCallback, {
-      threshold: 0.12,
-      rootMargin: '0px 0px -40px 0px',
-    });
-
-    const selector =
-      '.reveal-up, .reveal-left, .reveal-right, .reveal-scale, .reveal-curtain, .fade-up';
-    const elements = document.querySelectorAll(selector);
-    elements.forEach((el) => observer.observe(el));
-
-    return () => observer.disconnect();
   }, []);
-
-  // Typewriter logic
-  useEffect(() => {
-    const currentWord = rotatingWords[wordIndex];
-
-    if (isPaused) {
-      const pauseTimer = setTimeout(() => {
-        setIsPaused(false);
-        setIsDeleting(true);
-      }, 1600);
-      return () => clearTimeout(pauseTimer);
-    }
-
-    if (!isDeleting) {
-      if (displayedText.length < currentWord.length) {
-        const typeTimer = setTimeout(() => {
-          setDisplayedText(currentWord.slice(0, displayedText.length + 1));
-        }, 80);
-        return () => clearTimeout(typeTimer);
-      } else {
-        const pauseStart = setTimeout(() => setIsPaused(true), 0);
-        return () => clearTimeout(pauseStart);
-      }
-    } else {
-      if (displayedText.length > 0) {
-        const deleteTimer = setTimeout(() => {
-          setDisplayedText(currentWord.slice(0, displayedText.length - 1));
-        }, 45);
-        return () => clearTimeout(deleteTimer);
-      } else {
-        const nextWord = setTimeout(() => {
-          setIsDeleting(false);
-          setWordIndex((prev) => (prev + 1) % rotatingWords.length);
-        }, 0);
-        return () => clearTimeout(nextWord);
-      }
-    }
-  }, [displayedText, isDeleting, isPaused, wordIndex]);
-
-  // Product highlights auto-slider (honest product cards, no testimonials)
-  const [activeTestimonial, setActiveTestimonial] = useState(1);
-  const [isTestimonialHovered, setIsTestimonialHovered] = useState(false);
-
-  const testimonials = [
-    {
-      name: 'NahiQ',
-      role: 'Pickup-first restaurant ordering',
-      quote:
-        'Skip the queue. NahiQ lets customers order ahead and pick up — no delivery logistics — with restaurant subscriptions from ₹299/month and no per-order commission at launch.',
-      avatar: '/site/apps.webp',
-      href: '/products/nahiq',
-    },
-    {
-      name: 'Orynez Learn',
-      role: 'Practical tech education',
-      quote:
-        'Video courses with guided chapters, quizzes, progress tracking and verified certificates. Start with Python Programming — a complete beginner course of 10 chapters and 80 lessons.',
-      avatar: '/site/learn.webp',
-      href: '/learn',
-    },
-    {
-      name: 'Trivon',
-      role: 'Smart PG management',
-      quote:
-        'PG management for India — QR meal tokens, billing, resident experience, staff and multi-PG operations in one platform, from ₹1,499/month.',
-      avatar: '/site/proj-02.webp',
-      href: '/products/trivon',
-    },
-    {
-      name: 'Rivaa',
-      role: 'Salon & beauty ERP — in development',
-      quote:
-        'A dedicated management platform for salons and beauty businesses, currently in active development. Product details and early access are available on enquiry.',
-      avatar: '/site/webapp.webp',
-      href: '/products/rivaa',
-    },
-  ];
-
-  useEffect(() => {
-    if (isTestimonialHovered) return;
-    const interval = setInterval(() => {
-      setActiveTestimonial((prev) => (prev + 1) % testimonials.length);
-    }, 3800);
-    return () => clearInterval(interval);
-  }, [isTestimonialHovered, testimonials.length]);
-
 
   return (
-    <>
-      {/* Top Reading Progress Bar */}
-      <ScrollProgressBar progress={scrollProgress} />
-
-      {/* Floating Back to Top Button */}
-      <ScrollToTopButton progress={scrollProgress} />
-
-      {/* HERO SECTION - CLEAN & STATIC WITHOUT DISTRACTING EFFECTS */}
-      <section className="hero">
-        <div className="container hero-grid">
-          <div className="hero-left">
-            <div className="hero-img-box">
-              <img
-                src="/site/hero.webp"
-                alt="Orynez technology and digital solutions illustration"
-                className="hero-img"
-              />
-            </div>
-          </div>
-
-          <div className="hero-right">
-            <span className="hero-category">BUILD • GROW • EVOLVE</span>
-
-            <h1 className="hero-title">
-              We turn technology into{' '}
-              <span className="highlight-purple">business impact.</span>
-            </h1>
-
-            <p className="hero-description">
-              Orynez brings technology, creativity, and digital growth together
-              to build websites, applications, products, and experiences that
-              help businesses move forward.
-            </p>
-
-            <div className="hero-action-row">
-              <Link href="/contact?type=Custom Software" className="btn-primary">
-                Start a Project
-              </Link>
-              <Link href="/services" className="btn-secondary">
-                Explore What We Do
-              </Link>
-            </div>
-          </div>
+    <div className="ih-wrap v3-wrap">
+      {/* ================= HERO v4 — full-viewport, 3D scene ================= */}
+      <section className="v3-hero v4-hero" ref={heroRef}
+        onMouseMove={onHeroMouse} onMouseLeave={onHeroLeave}>
+        <div className="ih-pano v3-pano v4-pano" aria-hidden="true">
+          <div className="ih-pano-track"><PanoramaScene /><PanoramaScene /></div>
         </div>
-      </section>
+        <div className="ih-hero-grid-bg" aria-hidden="true" />
+        <div className="ih-orb ih-orb-a" aria-hidden="true" />
+        <div className="ih-orb ih-orb-b" aria-hidden="true" />
+        <div className="ih-orb ih-orb-c" aria-hidden="true" />
+        <span className="ih-particle" style={{ left: '6%', top: '22%' }} aria-hidden="true" />
+        <span className="ih-particle" style={{ left: '46%', top: '14%', animationDelay: '1.4s' }} aria-hidden="true" />
+        <span className="ih-particle" style={{ left: '88%', top: '30%', animationDelay: '2.6s' }} aria-hidden="true" />
+        <span className="ih-particle" style={{ left: '58%', top: '72%', animationDelay: '.8s' }} aria-hidden="true" />
 
-      {/* ORYNEZ LEARN BANNER */}
-      <section className="upcoming-workshop-banner-section">
-        <div className="container">
-          <div className="upcoming-workshop-card">
-            <div style={{ display: 'flex', alignItems: 'center', gap: '20px', flexWrap: 'wrap' }}>
-              <div style={{
-                background: 'rgba(124, 58, 237, 0.22)',
-                border: '1px solid rgba(192, 132, 252, 0.45)',
-                borderRadius: '16px',
-                padding: '12px 18px',
-                color: '#C084FC',
-                fontWeight: '900',
-                fontSize: '14px',
-                textAlign: 'center',
-                lineHeight: '1.2'
-              }}>
-                PRACTICAL<br /><span style={{ fontSize: '11px', color: '#FFFFFF', opacity: 0.8 }}>LEARNING</span>
-              </div>
-              <div>
-                <span style={{ fontSize: '12px', fontWeight: '800', color: '#C084FC', letterSpacing: '0.12em' }}>
-                  ORYNEZ LEARN • TECH & SKILLS
+        <div className="ih-container v4-hero-inner">
+          <div className="v4-grid">
+            {/* ---- Copy ---- */}
+            <div className="v4-copy">
+              <span className="ih-eyebrow v4-rise" style={{ animationDelay: '.05s' }}>
+                Orynez · Chennai, India — Tech products &amp; education
+              </span>
+              <h1 className="v4-mantra" aria-label="Build. Grow. Learn.">
+                <span className="v4-line"><span style={{ animationDelay: '.12s' }}>Build<span className="v3-dot">.</span></span></span>
+                <span className="v4-line"><span className="v3-outline" style={{ animationDelay: '.24s' }}>Grow.</span></span>
+                <span className="v4-line"><span className="v3-grad" style={{ animationDelay: '.36s' }}>Learn.</span></span>
+              </h1>
+              <p className="v4-promise v4-rise" style={{ animationDelay: '.5s' }}>
+                Focused software products made for{' '}
+                <span className="v4-rotator" aria-live="off">
+                  <span key={audience} className="v4-rotator-word">{HERO_AUDIENCES[audience]}</span>
                 </span>
-                <h3 style={{ fontSize: '22px', fontWeight: '900', color: '#FFFFFF', margin: '4px 0 2px' }}>
-                  Master Modern Tech & Full-Stack Engineering
-                </h3>
-                <p style={{ fontSize: '14px', color: '#94A3B8', margin: 0 }}>
-                  Learn by building real-world software, modern web platforms, and production systems.
-                </p>
+                {' '}across India — and the learning to master the technology behind them.
+              </p>
+              <div className="v4-cta v4-rise" style={{ animationDelay: '.62s' }}>
+                <Link href="/products" className="ih-btn ih-btn-primary">Explore Products <IconArrow /></Link>
+                <Link href="/learn" className="ih-btn ih-btn-ghost">Start Learning</Link>
+              </div>
+              <div className="v4-proof v4-rise" style={{ animationDelay: '.74s' }}>
+                <span><IconCheck /> 6 focused products</span>
+                <span><IconCheck /> Plans from ₹299/month</span>
+                <span><IconCheck /> Built &amp; supported in Chennai</span>
               </div>
             </div>
-            <div>
-              <Link href="/learn" className="btn-primary" style={{ padding: '14px 28px', fontSize: '15px' }}>
-                Explore Orynez Learn →
-              </Link>
+
+            {/* ---- 3D product scene ---- */}
+            <div className="v4-scene" aria-hidden="true" data-plx="22">
+              <div className="v4-orbit" />
+              <div className="v4-scene-blob" />
+              <div className="v4-frame v4-frame-learn">
+                <div className="v4-frame-inner v4-float-b">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/site/workshop.webp" alt="" loading="eager" />
+                  <span className="v4-frame-label v4-label-right" style={{ '--ih-accent': '#7c3aed' } as React.CSSProperties}>
+                    <IconLearn color="#7c3aed" size={17} /> Orynez Learn<small>Python · 69 lessons</small>
+                  </span>
+                </div>
+              </div>
+              <div className="v4-frame v4-frame-main">
+                <div className="v4-frame-inner v4-float-a">
+                  <span className="v4-chrome"><i /><i /><i /><em>nahiq · restaurant ordering</em></span>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/site/apps.webp" alt="" loading="eager" />
+                  <span className="v4-frame-label v4-label-main" style={{ '--ih-accent': '#ea580c' } as React.CSSProperties}>
+                    <IconQueue color="#ea580c" size={17} /> NahiQ<small>Cravings On. Queues Gone. · ₹299/mo onwards</small>
+                  </span>
+                </div>
+              </div>
+              <div className="v4-frame v4-frame-trivon">
+                <div className="v4-frame-inner v4-float-c">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/site/industries.webp" alt="" loading="eager" />
+                  <span className="v4-frame-label" style={{ '--ih-accent': '#d97706' } as React.CSSProperties}>
+                    <IconBuilding color="#d97706" size={17} /> Trivon<small>Smart PG management</small>
+                  </span>
+                </div>
+              </div>
+              <div className="v4-chip v4-chip-a">
+                <IconCheck /> No per-order commission at launch
+              </div>
+              <div className="v4-chip v4-chip-b">
+                <IconLearn color="#7c3aed" size={17} /> Certificates, verified online
+              </div>
+              <div className="ih-cube v4-cube"><span /><span /><span /></div>
             </div>
+          </div>
+
+          <button type="button" className="v4-scroll-cue v4-rise" style={{ animationDelay: '.9s' }}
+            aria-label="Scroll to explore"
+            onClick={() => window.scrollBy({
+              top: window.innerHeight * 0.92,
+              behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+            })}>
+            <span className="v4-mouse"><span className="v4-mouse-dot" /></span>
+            Scroll to explore
+          </button>
+        </div>
+
+        {/* Marquee at the hero's bottom edge */}
+        <div className="v3-marquee v4-marquee" aria-hidden="true">
+          <div className="v3-marquee-track">
+            {[0, 1].map((copy) => (
+              <span key={copy} className="v3-marquee-seq">
+                {PRODUCTS.map((p) => (
+                  <span key={p.name} className="v3-marquee-item">
+                    {p.name}<span className="v3-marquee-star" style={{ color: p.accent }}>✦</span>
+                  </span>
+                ))}
+              </span>
+            ))}
           </div>
         </div>
       </section>
 
-
-      {/* SERVICES SECTION - RICH SCROLL FADE-IN */}
-      <section id="services" className="section services-section">
-        <div className="container">
-          <div className="services-header-row reveal-up">
-            <div className="services-header-left">
-              <span className="services-eyebrow">WHAT WE DO</span>
-              <h2 className="services-main-title">
-                Everything you need to
-                <br />
-                <span className="highlight-purple">build, grow & learn.</span>
-              </h2>
-            </div>
-            <div className="services-header-right">
-              <p>
-                Orynez brings technology, digital growth, and practical learning
-                together to help businesses and people move forward in the
-                digital world.
-              </p>
-              <p>
-                From building digital experiences and business applications to
-                growing brands and teaching the technologies behind them, Orynez
-                creates solutions for the digital future.
-              </p>
-            </div>
-          </div>
-
-          <div className="services-4col-grid">
-            {/* Card 1: Website Development */}
-            <div className="service-col-item reveal-up stagger-1">
-              <div>
-                <div className="service-icon-wrap">
-                  <svg
-                    width="56"
-                    height="56"
-                    viewBox="0 0 64 64"
-                    fill="none"
-                    stroke="#7C3AED"
-                    strokeWidth="2.2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round">
-                    <rect x="8" y="12" width="48" height="40" rx="6" />
-                    <line x1="8" y1="24" x2="56" y2="24" />
-                    <circle cx="16" cy="18" r="2" fill="#7C3AED" />
-                    <circle cx="23" cy="18" r="2" fill="#7C3AED" />
-                    <circle cx="30" cy="18" r="2" fill="#7C3AED" />
-                    <path d="M16 32h16M16 40h24" />
-                  </svg>
-                </div>
-                <h3 className="service-col-title">
-                  Website
-                  <br />
-                  development
-                </h3>
-              </div>
-              <Link href="/services/website-development" className="service-col-link">
-                <span className="read-more-text">Read More</span>
-                <span className="arrow-icon">&rarr;</span>
+      {/* ================= (01) WHAT WE BUILD ================= */}
+      <section className="v3-section">
+        <div className="ih-container">
+          <SectionHead num="01" label="What we build"
+            sub="One family of products, each solving one industry deeply — with subscriptions priced for Indian small and growing businesses.">
+            Software for the businesses<br />that <span className="v3-grad">run India.</span>
+          </SectionHead>
+          <div className="v3-rows">
+            {PRODUCTS.map(({ name, tag, href, accent, soft, Icon, price, priceNote }, i) => (
+              <Link key={name} href={href} className="v3-row ih-reveal"
+                style={{ '--ih-accent': accent, '--ih-soft': soft } as React.CSSProperties}>
+                <span className="v3-row-num">{String(i + 1).padStart(2, '0')}</span>
+                <span className="v3-row-icon"><Icon color={accent} size={24} /></span>
+                <span className="v3-row-name">{name}</span>
+                <span className="v3-row-tag">{tag}</span>
+                <span className="v3-row-price"><strong>{price}</strong><small>{priceNote}</small></span>
+                <span className="v3-row-arrow"><IconArrowUpRight /></span>
               </Link>
-            </div>
-
-            {/* Card 2: Web & Software Applications */}
-            <div className="service-col-item reveal-up stagger-2">
-              <div>
-                <div className="service-icon-wrap">
-                  <svg
-                    width="56"
-                    height="56"
-                    viewBox="0 0 64 64"
-                    fill="none"
-                    stroke="#7C3AED"
-                    strokeWidth="2.2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round">
-                    <rect x="10" y="10" width="44" height="44" rx="8" />
-                    <polyline points="22 26 15 32 22 38" />
-                    <polyline points="42 26 49 32 42 38" />
-                    <line x1="35" y1="24" x2="29" y2="40" />
-                  </svg>
-                </div>
-                <h3 className="service-col-title">
-                  Web & Software
-                  <br />
-                  applications
-                </h3>
-              </div>
-              <Link href="/services/web-applications" className="service-col-link">
-                <span className="read-more-text">Read More</span>
-                <span className="arrow-icon">&rarr;</span>
-              </Link>
-            </div>
-
-            {/* Card 3: Digital Marketing */}
-            <div className="service-col-item reveal-up stagger-3">
-              <div>
-                <div className="service-icon-wrap">
-                  <svg
-                    width="56"
-                    height="56"
-                    viewBox="0 0 64 64"
-                    fill="none"
-                    stroke="#7C3AED"
-                    strokeWidth="2.2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round">
-                    <path d="M12 48 L26 34 L36 42 L52 20" />
-                    <polyline points="40 20 52 20 52 32" />
-                    <circle cx="52" cy="20" r="3" fill="#7C3AED" />
-                    <line x1="10" y1="52" x2="54" y2="52" />
-                  </svg>
-                </div>
-                <h3 className="service-col-title">
-                  Digital
-                  <br />
-                  marketing
-                </h3>
-              </div>
-              <Link href="/services/digital-marketing" className="service-col-link">
-                <span className="read-more-text">Read More</span>
-                <span className="arrow-icon">&rarr;</span>
-              </Link>
-            </div>
-
-            {/* Card 4: Orynez Learn */}
-            <div className="service-col-item reveal-up stagger-4">
-              <div>
-                <div className="service-icon-wrap">
-                  <svg
-                    width="56"
-                    height="56"
-                    viewBox="0 0 64 64"
-                    fill="none"
-                    stroke="#7C3AED"
-                    strokeWidth="2.2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round">
-                    <polygon points="32 10 56 22 32 34 8 22 32 10" />
-                    <path d="M16 26v16c0 4 7 8 16 8s16-4 16-8V26" />
-                    <line x1="50" y1="25" x2="50" y2="44" />
-                  </svg>
-                </div>
-                <h3 className="service-col-title">
-                  Orynez
-                  <br />
-                  Learn
-                </h3>
-              </div>
-              <Link href="/learn" className="service-col-link">
-                <span className="read-more-text">Read More</span>
-                <span className="arrow-icon">&rarr;</span>
-              </Link>
-            </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* INDUSTRIES SECTION - STAGGERED FADE & SCALE POP */}
-      <section className="industries-section-bg">
-        <div className="industries-overlay"></div>
-        <div className="container industries-container">
-          <div className="industries-content-left">
-            <div className="industries-header reveal-left">
-              <span className="industries-eyebrow">INDUSTRIES WE SERVE</span>
-              <h2 className="industries-title">
-                Digital solutions
-                <br />
-                for <span className="highlight-purple">every industry.</span>
-              </h2>
-              <p className="industries-subtext">
-                We build digital solutions around the unique needs of your
-                business.
-              </p>
-            </div>
+      {/* ================= (02) WHY ORYNEZ ================= */}
+      <section className="v3-section v3-why">
+        <div className="ih-container">
+          <SectionHead num="02" label="Why Orynez">
+            Built like a product company,<br /><span className="v3-grad">priced for small business.</span>
+          </SectionHead>
+          <div className="v3-principles">
+            {PRINCIPLES.map(({ n, accent, title, desc }, i) => (
+              <article key={n} className={`v3-principle ih-reveal ih-d${i + 1}`}
+                style={{ '--ih-accent': accent } as React.CSSProperties}>
+                <div className="v3-principle-num" data-plx="30">{n}</div>
+                <h3>{title}</h3>
+                <p>{desc}</p>
+              </article>
+            ))}
+          </div>
+          <p className="v3-why-note ih-reveal">
+            A Chennai-based team you can actually reach — onboarding, training and support
+            from the people who built the product.
+          </p>
+        </div>
+      </section>
 
-            <div className="industries-cloud">
-              {[
-                'Healthcare & Pharmacy',
-                'Retail & E-commerce',
-                'Restaurants',
-                'Education',
-                'Manufacturing & Logistics',
-                'Textile & Apparel',
-                'Professional Services',
-                'Sports & Entertainment',
-                'Finance & Banking',
-              ].map((ind, idx) => (
-                <div
-                  key={ind}
-                  className={`industry-pill reveal-scale stagger-${(idx % 6) + 1}`}>
-                  <span className="pill-dot"></span>
-                  {ind}
+      {/* ================= (03) SELECTED PRODUCTS — sticky stack ================= */}
+      <section className="v3-section">
+        <div className="ih-container">
+          <SectionHead num="03" label="Selected products"
+            sub="Keep scrolling — each product takes the stage.">
+            The work, <span className="v3-grad">up close.</span>
+          </SectionHead>
+          <div className="v3-stack">
+            {PRODUCTS.slice(0, 4).map(({ name, tag, href, accent, soft, Icon, img, desc, price, priceNote }, i) => (
+              <article key={name} className="v3-stack-card"
+                style={{ '--ih-accent': accent, '--ih-soft': soft, top: `calc(92px + ${i * 16}px)`, zIndex: i + 1 } as React.CSSProperties}>
+                <div className="v3-stack-media">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={img} alt={`${name} — ${tag}`} loading="lazy" data-plx-img="" />
+                  <span className="v3-stack-index">{String(i + 1).padStart(2, '0')} / 04</span>
                 </div>
+                <div className="v3-stack-body">
+                  <span className="ih-tag">{tag}</span>
+                  <h3><span className="v3-row-icon"><Icon color={accent} size={26} /></span>{name}</h3>
+                  <p>{desc}</p>
+                  <div className="ih-price"><strong>{price}</strong><span>{priceNote}</span></div>
+                  <Link href={href} className="ih-product-link">View product <IconArrow /></Link>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          {/* Horizontal ecosystem strip */}
+          <div className="v3-strip-head ih-reveal">
+            <h3>Drag through the full ecosystem</h3>
+            <span>← Drag or scroll →</span>
+          </div>
+        </div>
+        <div className="ih-strip v3-strip" ref={stripRef}
+          onPointerDown={(e) => { const el = stripRef.current; if (!el) return;
+            drag.current = { down: true, startX: e.clientX, startScroll: el.scrollLeft, moved: 0 };
+            el.setPointerCapture(e.pointerId); el.classList.add('ih-dragging'); }}
+          onPointerMove={(e) => { const el = stripRef.current; if (!el || !drag.current.down) return;
+            const dx = e.clientX - drag.current.startX; drag.current.moved = Math.max(drag.current.moved, Math.abs(dx));
+            el.scrollLeft = drag.current.startScroll - dx; }}
+          onPointerUp={() => { drag.current.down = false; stripRef.current?.classList.remove('ih-dragging'); }}
+          onPointerCancel={() => { drag.current.down = false; stripRef.current?.classList.remove('ih-dragging'); }}
+          onClickCapture={(e) => { if (drag.current.moved > 6) { e.preventDefault(); e.stopPropagation(); } }}>
+          {PRODUCTS.map(({ name, tag, href, accent, soft, Icon, img, price, priceNote }, i) => (
+            <article key={name} className="ih-strip-card v3-strip-card"
+              style={{ '--ih-accent': accent, '--ih-soft': soft, '--ih-i': i } as React.CSSProperties}>
+              <div className="ih-strip-img">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={img} alt={`${name} — ${tag}`} loading="lazy" draggable={false} />
+                <span className="ih-tag ih-strip-tag">{tag}</span>
+              </div>
+              <div className="ih-strip-body">
+                <div className="ih-strip-title"><span className="ih-eco-icon"><Icon color={accent} size={21} /></span><h3>{name}</h3></div>
+                <div className="ih-price"><strong>{price}</strong><span>{priceNote}</span></div>
+                <Link href={href} className="ih-product-link">View product <IconArrow /></Link>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      {/* ================= (04) HOW WE WORK — journey ================= */}
+      <section className="v3-section v3-journey-section">
+        <div className="ih-container">
+          <SectionHead num="04" label="How we work">
+            From first conversation<br />to <span className="v3-grad">launched product.</span>
+          </SectionHead>
+          <div className="v3-journey">
+            {JOURNEY.map(({ n, accent, title, desc }, i) => (
+              <div key={n} className={`v3-journey-step ih-reveal ih-d${(i % 4) + 1}`}
+                style={{ '--ih-accent': accent } as React.CSSProperties}>
+                <div className="v3-journey-num" data-plx="36">{n}</div>
+                <div className="v3-journey-body">
+                  <h3>{title}</h3>
+                  <p>{desc}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="v3-services ih-reveal">
+            <span className="v3-services-label">Also from the studio</span>
+            <div className="v3-services-links">
+              {SERVICES.map((s) => (
+                <Link key={s.label} href={s.href}>{s.label} <IconArrow /></Link>
               ))}
             </div>
           </div>
         </div>
       </section>
 
-      {/* EXPERIENCE SECTION - ATTRACTIVE SLIDE FADE & ARTWORK REVEAL */}
-      <section className="section experience-section">
-        <div className="container" style={{ textAlign: 'center' }}>
-          <span
-            className="services-eyebrow reveal-up"
-            style={{ textAlign: 'center' }}>
-            THE ORYNEZ WAY
-          </span>
-
-          <h2 className="experience-title reveal-up stagger-1">
-            From ideas to digital solutions,
-            <br />
-            built with{'  '}
-            <span className="typewriter-word-wrap">
-              <span className="typewriter-text">{displayedText}</span>
-              <span className="typewriter-cursor" aria-hidden="true" />
-            </span>
-          </h2>
-
-          <div className="experience-visual-wrapper">
-            <div className="center-art-box reveal-scale">
-              <img
-                src="/site/apps.webp"
-                alt="Orynez digital solutions"
-                className="center-art-img"
-              />
-            </div>
-
-            <div className="card-overlapping card-left-hours reveal-left stagger-2">
-              <h3 className="card-hours-title">What we build</h3>
-
-              <p className="card-hours-subtext">
-                Digital solutions designed around real business needs.
-              </p>
-
-              <ul className="card-hours-list">
-                <li>
-                  <span className="hours-dot"></span>
-                  Websites & Web Apps
-                </li>
-                <li>
-                  <span className="hours-dot"></span>
-                  Custom Software & ERP
-                </li>
-                <li>
-                  <span className="hours-dot"></span>
-                  Digital Experiences
-                </li>
+      {/* ================= (05) WE ALSO TEACH ================= */}
+      <section className="v3-section ih-learn">
+        <div className="ih-container">
+          <SectionHead num="05" label="We also teach"
+            sub="Guided video courses with chapters, quizzes and verified certificates — taught the practical way, inside a player built for focus.">
+            Learn technology by<br /><span className="v3-grad">building real software.</span>
+          </SectionHead>
+          <div className="ih-learn-grid">
+            <div className="ih-reveal">
+              <ul className="ih-learn-points">
+                <li><IconCheck /><span><strong>Structured chapters</strong> — every course is a guided path, not a pile of videos.</span></li>
+                <li><IconCheck /><span><strong>Progress that sticks</strong> — resume playback, named bookmarks and Continue Watching.</span></li>
+                <li><IconCheck /><span><strong>Verified certificates</strong> — issued on completion and publicly verifiable.</span></li>
               </ul>
+              <div className="ih-cta-row">
+                <Link href="/learn" className="ih-btn ih-btn-primary">Explore Orynez Learn <IconArrow /></Link>
+                <Link href="/login" className="ih-btn ih-btn-ghost">Student Login</Link>
+              </div>
             </div>
+            <div className="ih-course ih-reveal ih-d2">
+              <div className="ih-course-banner">
+                <span>Featured Course · Programming</span>
+                <h3>Python Programming — Complete Beginner Course</h3>
+                <p>From your first line of code to object-oriented programming.</p>
+              </div>
+              <div className="ih-course-body">
+                <div className="ih-course-meta">
+                  <span>10 chapters</span><span>69 video lessons</span>
+                  <span>Exercises &amp; quizzes</span><span>Certificate</span>
+                </div>
+                <ul className="ih-chapters">
+                  {CHAPTERS.map((c, i) => (
+                    <li key={c.name}>
+                      <span className="ih-ch-num">{i + 1}</span>{c.name}
+                      <span className="ih-ch-count">{c.count}</span>
+                    </li>
+                  ))}
+                </ul>
+                <Link href="/login" className="ih-btn ih-btn-primary" style={{ width: '100%', justifyContent: 'center' }}>
+                  Login to Start Learning <IconArrow />
+                </Link>
+              </div>
+            </div>
+          </div>
 
-            <div className="card-overlapping card-right-relax reveal-right stagger-3">
-              <h3 className="card-relax-title">Let’s build it.</h3>
+          <div className="ih-reveal" style={{ marginTop: 56 }}>
+            <Link href="/login" className="ih-video-frame" aria-label="Login to watch Orynez Learn course videos">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/site/workshop.webp" alt="Student learning with Orynez Learn" loading="lazy" data-plx-img="" />
+              <span className="ih-video-shade" aria-hidden="true" />
+              <span className="ih-video-play" aria-hidden="true">
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5-11-6.5Z" /></svg>
+              </span>
+              <span className="ih-video-caption">
+                <strong>Python Programming — Complete Beginner Course</strong>
+                <small>Login to watch · 10 chapters · 69 video lessons</small>
+              </span>
+              <span className="ih-video-chip ih-vchip-a" aria-hidden="true">Resume playback</span>
+              <span className="ih-video-chip ih-vchip-b" aria-hidden="true">Bookmarks</span>
+              <span className="ih-video-chip ih-vchip-c" aria-hidden="true">Up next in 5s</span>
+            </Link>
+          </div>
+        </div>
+      </section>
 
-              <p className="card-relax-subtext">
-                Have an idea, a business problem, or something you want to take
-                digital?
+      {/* ================= CTA ================= */}
+      <section className="ih-cta v3-cta">
+        <div className="ih-container">
+          <div className="ih-cta-card ih-reveal">
+            <div>
+              <span className="v3-cta-meta">(06) — Start here</span>
+              <h2>Ready to build, grow or learn with Orynez?</h2>
+              <p>
+                Tell us about your business or your learning goal — we will recommend
+                the right product or service, with honest pricing and no pressure.
               </p>
-
-              <Link href="/contact?type=Custom Software" className="btn-our-team">
-                START A PROJECT
-              </Link>
+            </div>
+            <div className="ih-cta-row">
+              <Link href="/contact" className="ih-btn ih-btn-white">Let&apos;s Talk <IconArrow /></Link>
+              <Link href="/products" className="ih-btn ih-btn-outline">See Products</Link>
             </div>
           </div>
         </div>
       </section>
-
-      {/* BRAND STORY - WHAT ORYNEZ STANDS FOR */}
-      <OrynezMeaning showPillars={false} />
-
-      {/* OUR PRODUCTS SECTION - SMOOTH FADE UP REVEAL */}
-      <section
-        className="section testimonials-slider-section reveal-up"
-        onMouseEnter={() => setIsTestimonialHovered(true)}
-        onMouseLeave={() => setIsTestimonialHovered(false)}>
-        <div className="container">
-          <div className="testimonials-slider-header reveal-up">
-            <span
-              className="services-eyebrow"
-              style={{ textAlign: 'center', marginBottom: '16px' }}>
-              OUR PRODUCTS
-            </span>
-            <h2 className="testimonials-slider-title">
-              Products we build
-              <br />
-              and stand behind
-            </h2>
-          </div>
-
-          <div className="testimonials-slider-grid reveal-up stagger-1">
-            {[
-              (activeTestimonial - 1 + testimonials.length) %
-                testimonials.length,
-              activeTestimonial,
-              (activeTestimonial + 1) % testimonials.length,
-            ].map((itemIdx, slotIdx) => {
-              const item = testimonials[itemIdx];
-              const isActive = slotIdx === 1;
-              return (
-                <div key={item.name} className="testimonial-slide-col">
-                  <div
-                    className={`testimonial-box ${
-                      isActive ? 'active' : 'inactive'
-                    }`}>
-                    <div className="testimonial-quote-icon">
-                      <svg
-                        width="32"
-                        height="24"
-                        viewBox="0 0 32 24"
-                        fill={isActive ? '#F472B6' : '#EC4899'}>
-                        <path d="M0 15.2C0 6.8 5.2 1.2 12.8 0L14.4 2.8C10 4.2 7.6 6.8 7 9.4H12.8V24H0V15.2ZM16.8 15.2C16.8 6.8 22 1.2 29.6 0L31.2 2.8C26.8 4.2 24.4 6.8 23.8 9.4H29.6V24H16.8V15.2Z" />
-                      </svg>
-                    </div>
-                    <p className="testimonial-quote-text">{item.quote}</p>
-                    <div className="testimonial-speech-tail" />
-                  </div>
-
-                  <div className="testimonial-client-meta">
-                    <div className="testimonial-avatar-wrap">
-                      <img
-                        src={item.avatar}
-                        alt={item.name}
-                        className="testimonial-avatar-img"
-                      />
-                    </div>
-                    <div className="testimonial-client-name">{item.name}</div>
-                    <div className="testimonial-client-role">{item.role}</div>
-                    <Link href={item.href} style={{ fontSize: '13px', fontWeight: 700, color: '#7C3AED' }}>
-                      View product &rarr;
-                    </Link>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          <div className="testimonial-dots-row reveal-up stagger-2">
-            {testimonials.map((_, idx) => (
-              <button
-                key={idx}
-                className={`testimonial-dot-btn ${
-                  idx === activeTestimonial ? 'active' : ''
-                }`}
-                onClick={() => setActiveTestimonial(idx)}
-                aria-label={`Go to product ${idx + 1}: ${testimonials[idx].name}`}
-              />
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* MOBILE APP SECTION - SPLIT SLIDE FADE REVEAL */}
-      <section className="section mobile-app-section">
-        <div className="container">
-          <div className="mobile-app-grid">
-            <div className="mobile-app-left reveal-left">
-              <div className="mobile-app-img-box">
-                <img
-                  src="/site/we.webp"
-                  alt="Orynez web application development"
-                  className="mobile-app-img"
-                />
-              </div>
-
-              <div className="mobile-app-black-card reveal-up stagger-2">
-                <h3 className="black-card-text">
-                  We build
-                  <br />
-                  digital
-                  <br />
-                  solutions
-                </h3>
-              </div>
-            </div>
-
-            <div className="mobile-app-right reveal-right stagger-1">
-              <span className="services-eyebrow">WHAT WE BUILD</span>
-
-              <h2 className="mobile-app-title">
-                Powerful web
-                <br />
-                applications built for <br />
-                <span className="highlight-purple">real business needs.</span>
-              </h2>
-
-              <p className="mobile-app-desc">
-                From business platforms and ERP systems to SaaS products and
-                custom applications, we build secure, scalable solutions
-                designed around how your business works.
-              </p>
-
-              <div className="feature-steps-list">
-                <div className="feature-step-row reveal-up stagger-2">
-                  <div className="step-left">
-                    <span className="step-num">01.</span>
-                    <span className="step-title">Business Applications</span>
-                  </div>
-                </div>
-
-                <div className="feature-step-row reveal-up stagger-3">
-                  <div className="step-left">
-                    <span className="step-num">02.</span>
-                    <span className="step-title">Custom Software & SaaS</span>
-                  </div>
-                </div>
-              </div>
-
-              <Link
-                href="/services/web-applications"
-                className="btn-our-portfolio reveal-up stagger-5">
-                EXPLORE APPLICATIONS
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* STATS SECTION - COUNTER & STAGGERED FADE-IN */}
-      <section className="section stats-section">
-        <svg
-          className="stats-bg-curves"
-          width="240"
-          height="220"
-          viewBox="0 0 240 220"
-          fill="none"
-          stroke="#CBD5E1"
-          strokeWidth="1.2">
-          <path d="M-40 -40 C70 20 90 150 -40 260" />
-          <path d="M-80 0 C140 40 160 190 -80 280" />
-          <path d="M-120 40 C200 60 220 230 -120 320" />
-        </svg>
-
-        <div className="container">
-
-          <div className="values-row">
-            {[
-              {
-                t: 'Build',
-                d: 'We turn ideas into websites, applications, and software built around real business needs.',
-              },
-              {
-                t: 'Grow',
-                d: 'We help businesses build their digital presence, reach their audience, and grow online.',
-              },
-              {
-                t: 'Learn',
-                d: 'We make technology practical through projects, training, and hands-on learning.',
-              },
-            ].map((v, idx) => (
-              <div
-                key={v.t}
-                className={`value-prop reveal-up stagger-${idx + 1}`}>
-                <h4>{v.t}</h4>
-                <p>{v.d}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-    </>
+    </div>
   );
 }

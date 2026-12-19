@@ -1,478 +1,429 @@
-'use client';
-
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import Link from 'next/link';
-import HeroBackground from '@/site/components/HeroBackground';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Blocks,
+  Building2,
+  Check,
+  Cloud,
+  Workflow,
+} from 'lucide-react';
+import {
+  IxCTA,
+  IxFaq,
+  IxFrame,
+  IxHead,
+  IxHero,
+  IxMarquee,
+  IxMotion,
+} from '@/site/components/industrial';
 
-interface CapabilityCard {
-  title: string;
-  badge: string;
-  description: string;
-  features: string[];
-  icon: React.ReactNode;
-}
+const CONTACT_HREF = '/contact?type=Custom Software';
 
-interface ProcessStep {
-  number: string;
-  title: string;
-  description: string;
-}
+const accentVars = (accent: string) =>
+  ({ '--ix-accent': accent, '--ix-soft': `${accent}14` }) as React.CSSProperties;
 
-interface FAQItem {
-  question: string;
-  answer: string;
-}
+const CAPABILITIES = [
+  {
+    icon: Workflow,
+    tag: 'Tailored Workflows',
+    accent: '#7c3aed',
+    title: 'Custom Business Software',
+    desc: 'Software applications built around your internal business logic, operational workflows, and team requirements.',
+    points: [
+      'Custom Workflow Automation',
+      'Role-Based Access Control',
+      'Real-Time Data Dashboards',
+      'Third-Party API Integrations',
+    ],
+  },
+  {
+    icon: Building2,
+    tag: 'Unified Operations',
+    accent: '#2563eb',
+    title: 'ERP & Management Systems',
+    desc: 'Centralized systems connecting areas like finance, inventory, HR, sales, and reporting in one platform.',
+    points: [
+      'Centralized Master Database',
+      'Inventory & Supply Management',
+      'Reporting & Analytics',
+      'Architecture Built to Scale',
+    ],
+  },
+  {
+    icon: Cloud,
+    tag: 'Cloud Products',
+    accent: '#0f766e',
+    title: 'SaaS Platform Development',
+    desc: 'Multi-tenant Software-as-a-Service platforms with subscriptions and a clear user onboarding flow.',
+    points: [
+      'Multi-Tenant Data Isolation',
+      'Subscription & Billing Flows',
+      'User Provisioning',
+      'Cloud Deployment Setup',
+    ],
+  },
+  {
+    icon: Blocks,
+    tag: 'Backend Power',
+    accent: '#ea580c',
+    title: 'API & Backend Architecture',
+    desc: 'REST APIs developed using Python (FastAPI/Flask) and Node.js for data processing and service connectivity.',
+    points: [
+      'Secure Token-Based Auth',
+      'PostgreSQL / Supabase Integration',
+      'Clear API Documentation',
+      'Modular Service Design',
+    ],
+  },
+];
+
+const PROCESS = [
+  {
+    title: 'Workflow & System Architecture',
+    desc: 'We map out your business logic, database schemas, user permissions, and technical stack before writing code.',
+  },
+  {
+    title: 'Prototyping & UX Flow',
+    desc: 'Interactive prototypes to test complex user workflows, ensure clarity, and remove friction points early.',
+  },
+  {
+    title: 'Full-Stack Engineering',
+    desc: 'Modular development using React/Next.js for the frontend and Python or Node.js with PostgreSQL for backend services.',
+  },
+  {
+    title: 'Security & Testing',
+    desc: 'Unit tests, endpoint validation, and security checks as part of the build, before release.',
+  },
+  {
+    title: 'Deployment & Continuous Evolution',
+    desc: 'Deployment to cloud environments with ongoing monitoring, feature updates, and scaling as agreed.',
+  },
+];
+
+const TECH_GROUPS = [
+  {
+    category: 'Frontend',
+    accent: '#7c3aed',
+    items: [
+      { name: 'Next.js', src: '/site/nextjs.webp' },
+      { name: 'React', src: '/site/react.webp' },
+      { name: 'TypeScript', src: '/site/typescript.webp' },
+    ],
+  },
+  {
+    category: 'Backend',
+    accent: '#0f766e',
+    items: [
+      { name: 'Python', src: '/site/python.webp' },
+      { name: 'FastAPI', src: '/site/fastapi.webp' },
+      { name: 'Flask', src: '/site/flask.webp' },
+      { name: 'Node.js', src: '/site/nodejs.webp' },
+    ],
+  },
+  {
+    category: 'Database',
+    accent: '#ea580c',
+    items: [
+      { name: 'PostgreSQL', src: '/site/postgre.webp' },
+      { name: 'Supabase', src: '/site/supbase.webp' },
+      { name: 'MongoDB', src: '/site/mongo-db.webp' },
+    ],
+  },
+];
+
+const FAQS = [
+  {
+    q: 'What technologies do you use for web applications?',
+    a: 'We use Next.js, React, and TypeScript for responsive frontends, Python (FastAPI, Flask) or Node.js for backend services, and PostgreSQL, Supabase, or MongoDB for data management — chosen to fit the project.',
+  },
+  {
+    q: 'Can you migrate legacy software to modern cloud infrastructure?',
+    a: 'Yes. We help businesses modernize legacy desktop or monolith systems by rebuilding them as secure, cloud-based web applications.',
+  },
+  {
+    q: 'How do you handle security and data protection?',
+    a: 'We build in established security practices such as role-based access control, secure token authentication, and careful handling of stored data, scoped to your project requirements.',
+  },
+  {
+    q: 'Do you offer ongoing maintenance for web applications?',
+    a: 'Yes. Support can include monitoring, security patches, database backups, and feature enhancements, agreed as part of your engagement.',
+  },
+];
+
+const RELATED = [
+  {
+    title: 'Website Development',
+    tag: 'Performance & SEO',
+    accent: '#7c3aed',
+    href: '/services/website-development',
+    desc: 'Modern, responsive websites that give your business a professional presence online.',
+  },
+  {
+    title: 'Digital Marketing',
+    tag: 'SEO, Social & Campaigns',
+    accent: '#ea580c',
+    href: '/services/digital-marketing',
+    desc: 'SEO, social media and campaigns that help the right audience find you.',
+  },
+  {
+    title: 'All Services',
+    tag: 'Build. Grow. Learn.',
+    accent: '#0f766e',
+    href: '/services',
+    desc: 'See everything Orynez offers, from websites to tech education.',
+  },
+];
 
 export default function WebApplicationsPage() {
-  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
-
-
-  // Intersection Observer for Scroll Animations
-  useEffect(() => {
-    const observerCallback: IntersectionObserverCallback = (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible');
-          entry.target.classList.add('visible');
-        } else {
-          entry.target.classList.remove('is-visible');
-          entry.target.classList.remove('visible');
-        }
-      });
-    };
-
-    const observer = new IntersectionObserver(observerCallback, {
-      threshold: 0.1,
-      rootMargin: '0px 0px -40px 0px',
-    });
-
-    const selector =
-      '.reveal-up, .reveal-left, .reveal-right, .reveal-scale, .fade-up';
-    const elements = document.querySelectorAll(selector);
-    elements.forEach((el) => observer.observe(el));
-
-    return () => observer.disconnect();
-  }, []);
-
-  const capabilities: CapabilityCard[] = [
-    {
-      title: 'Custom Business Software',
-      badge: 'Tailored Workflows',
-      description:
-        'Software applications built specifically around your internal business logic, operational workflows, and employee requirements.',
-      features: [
-        'Custom Workflow Automation',
-        'Role-Based Access Control',
-        'Real-Time Data Dashboard',
-        'Third-Party API Integrations',
-      ],
-      icon: (
-        <svg
-          width="26"
-          height="26"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round">
-          <polyline points="16 18 22 12 16 6" />
-          <polyline points="8 6 2 12 8 18" />
-        </svg>
-      ),
-    },
-    {
-      title: 'Enterprise ERP & Management Systems',
-      badge: 'Unified Operations',
-      description:
-        'Centralized ERP solutions connecting finance, inventory, HR, sales, and reporting into a single intuitive digital platform.',
-      features: [
-        'Centralized Master Database',
-        'Inventory & Supply Management',
-        'Automated Reporting & Analytics',
-        'High Scalability Architecture',
-      ],
-      icon: (
-        <svg
-          width="26"
-          height="26"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round">
-          <rect x="2" y="3" width="20" height="14" rx="2" />
-          <line x1="8" y1="21" x2="16" y2="21" />
-          <line x1="12" y1="17" x2="12" y2="21" />
-        </svg>
-      ),
-    },
-    {
-      title: 'SaaS Platform Development',
-      badge: 'Cloud Products',
-      description:
-        'Multi-tenant Software-as-a-Service platforms engineered for high throughput, recurring subscriptions, and seamless user onboarding.',
-      features: [
-        'Multi-Tenant Data Isolation',
-        'Subscription & Billing Engine',
-        'Automated User Provisioning',
-        'Cloud Auto-Scaling Setup',
-      ],
-      icon: (
-        <svg
-          width="26"
-          height="26"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round">
-          <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z" />
-        </svg>
-      ),
-    },
-    {
-      title: 'API & Microservice Architectures',
-      badge: 'Backend Power',
-      description:
-        'High-speed REST and GraphQL APIs developed using Python (FastAPI/Flask) and Node.js for robust data processing and service connectivity.',
-      features: [
-        'High Throughput Execution',
-        'Secure OAuth2 / JWT Auth',
-        'PostgreSQL / Supabase Integration',
-        'Comprehensive API Docs',
-      ],
-      icon: (
-        <svg
-          width="26"
-          height="26"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round">
-          <rect x="4" y="4" width="16" height="16" rx="2" />
-          <rect x="9" y="9" width="6" height="6" />
-          <line x1="9" y1="1" x2="9" y2="4" />
-          <line x1="15" y1="1" x2="15" y2="4" />
-          <line x1="9" y1="20" x2="9" y2="23" />
-          <line x1="15" y1="20" x2="15" y2="23" />
-          <line x1="20" y1="9" x2="23" y2="9" />
-          <line x1="20" y1="15" x2="23" y2="15" />
-          <line x1="1" y1="9" x2="4" y2="9" />
-          <line x1="1" y1="15" x2="4" y2="15" />
-        </svg>
-      ),
-    },
-  ];
-
-  const processSteps: ProcessStep[] = [
-    {
-      number: '01',
-      title: 'Workflow & System Architecture',
-      description:
-        'We map out your business logic, database schemas, user permissions, and technical stack specifications before writing code.',
-    },
-    {
-      number: '02',
-      title: 'Prototyping & UX Flow',
-      description:
-        'Interactive Figma prototypes designed to test complex user workflows, ensure clarity, and eliminate friction points early.',
-    },
-    {
-      number: '03',
-      title: 'Agile Full-Stack Engineering',
-      description:
-        'Modular, clean development utilizing React/Next.js for frontend and Python/Node.js with PostgreSQL for secure backend services.',
-    },
-    {
-      number: '04',
-      title: 'Security & Stress Testing',
-      description:
-        'Comprehensive unit tests, endpoint validation, load testing, and security audits to guarantee zero downtime reliability.',
-    },
-    {
-      number: '05',
-      title: 'Deployment & Continuous Evolution',
-      description:
-        'CI/CD pipeline deployment to cloud environments (Vercel, AWS) with ongoing monitoring, feature updates, and scaling.',
-    },
-  ];
-
-  const faqs: FAQItem[] = [
-    {
-      question: 'What technologies do you use for web applications?',
-      answer:
-        'We specialize in Next.js, React, and TypeScript for responsive frontends, coupled with Python (FastAPI, Flask) or Node.js for backend services, and PostgreSQL, Supabase, or MongoDB for data management.',
-    },
-    {
-      question:
-        'Can you migrate legacy software to modern cloud infrastructure?',
-      answer:
-        'Yes! We help businesses modernize legacy desktop or monolith systems by upgrading them into cloud-native, secure web applications.',
-    },
-    {
-      question: 'How do you handle security and data protection?',
-      answer:
-        'We adhere to industry-standard security protocols including encrypted data storage, role-based access control, secure token authentication, and regular vulnerability audits.',
-    },
-    {
-      question: 'Do you offer ongoing maintenance for web applications?',
-      answer:
-        'Yes, we provide dedicated support contracts including server monitoring, security patches, database backups, and feature enhancements.',
-    },
-  ];
-
-  const techStack = [
-    { name: 'Next.js', src: '/site/nextjs.webp' },
-    { name: 'React', src: '/site/react.webp' },
-    { name: 'TypeScript', src: '/site/typescript.webp' },
-    { name: 'Python', src: '/site/python.webp' },
-    { name: 'FastAPI', src: '/site/fastapi.webp' },
-    { name: 'Flask', src: '/site/flask.webp' },
-    { name: 'Node.js', src: '/site/nodejs.webp' },
-    { name: 'PostgreSQL', src: '/site/postgre.webp' },
-    { name: 'Supabase', src: '/site/supbase.webp' },
-    { name: 'MongoDB', src: '/site/mongo-db.webp' },
-  ];
-
   return (
-    <>
-      {/* Hero Header */}
-      <section className="services-page-header">
-        <HeroBackground />
-        <div className="services-header-container container">
-          <div className="services-header-content reveal-up">
-            <span className="services-eyebrow-badge">CORE SERVICE</span>
-            <h1 className="services-main-title">Web & Software Applications</h1>
-            <p className="services-main-desc">
-              We design and build enterprise-grade web applications, SaaS
-              platforms, and custom software systems designed around the way
-              your business actually operates.
-            </p>
-          </div>
+    <div className="ix-wrap">
+      <IxMotion />
+
+      <IxHero
+        eyebrow="Core Service · Web & Software Applications"
+        title={
+          <>
+            Software built around <span className="ix-grad">your business workflows.</span>
+          </>
+        }
+        sub="Off-the-shelf software often forces you to compromise your processes. We build custom web applications around your operational logic — for team automation, clearer data, and room to grow."
+        visual={
+          <IxFrame
+            src="/site/webapp.webp"
+            alt="Web and software applications by Orynez — business dashboard on a laptop"
+            label="Orynez · Web Applications"
+            chips={[
+              { title: 'Dashboards & ERP', sub: 'One clear view', style: { left: -18, top: 44 } },
+              {
+                title: 'Role-Based Access',
+                sub: 'Right people, right data',
+                style: { right: -14, bottom: 40, animationDelay: '1.4s' },
+              },
+            ]}
+          />
+        }>
+        <div className="ix-cta-row ix-reveal ix-d3" style={{ marginTop: 34 }}>
+          <Link href={CONTACT_HREF} className="ix-btn ix-btn-primary">
+            Start Building <ArrowRight size={16} strokeWidth={2.6} />
+          </Link>
+          <a href="#capabilities" className="ix-btn ix-btn-ghost">
+            What We Build
+          </a>
         </div>
-      </section>
-
-      {/* Overview Section */}
-      <section className="services-overview-section">
-        <div className="container hero-services-grid">
-          <div className="hero-right">
-            <span className="hero-category">APPLICATION EXCELLENCE</span>
-            <h2 className="hero-title">
-              Software built around{' '}
-              <span className="highlight-purple">your business workflows.</span>
-            </h2>
-            <p className="hero-description">
-              Off-the-shelf software often forces you to compromise your
-              processes. We craft custom web applications engineered
-              specifically for your operational logic, enabling team automation,
-              data intelligence, and frictionless scaling.
-            </p>
-            <div className="hero-action-row">
-              <Link href="/contact?type=Custom Software" className="btn-primary">
-                Start Building
-              </Link>
-            </div>
-          </div>
-          <div className="hero-services-right">
-            <div className="hero-img-box">
-              <img
-                src="/site/webapp.webp"
-                alt="Web & Software Applications Showcase"
-                className="services-hero-img"
-              />
-            </div>
-          </div>
+        <div className="ix-chips ix-reveal ix-d4">
+          {CAPABILITIES.map((c) => (
+            <span key={c.title} className="ix-chip" style={accentVars(c.accent)}>
+              <span className="ix-dot" />
+              {c.title}
+            </span>
+          ))}
         </div>
-      </section>
+        <p className="ix-reveal ix-d4" style={{ marginTop: 26 }}>
+          <Link href="/services" className="ix-link">
+            <ArrowLeft size={15} strokeWidth={2.6} /> All Services
+          </Link>
+        </p>
+      </IxHero>
 
-      {/* Capabilities Section */}
-      <section id="capabilities" className="services-4grid-section section">
-        <div className="container">
-          <div className="services-section-header reveal-up">
-            <span className="services-eyebrow">WHAT WE BUILD</span>
-            <h2 className="services-section-title">
-              Custom Software Capabilities
-            </h2>
-            <p className="services-section-desc">
-              From internal portals to high-traffic SaaS products, we turn
-              complex operations into simple digital tools.
-            </p>
-          </div>
+      <IxMarquee items={CAPABILITIES.map((c) => ({ label: c.title, accent: c.accent }))} />
 
-          <div className="services-4grid reveal-up stagger-1">
-            {capabilities.map((cap, idx) => (
-              <div key={idx} className="core-service-card">
-                <div>
-                  <div className="service-card-icon">{cap.icon}</div>
-                  <span className="service-card-num">{cap.badge}</span>
-                  <h3 className="service-card-title">{cap.title}</h3>
-                  <p className="service-card-desc">{cap.description}</p>
-                  <ul className="service-capabilities-list">
-                    {cap.features.map((feat, fIdx) => (
-                      <li key={fIdx} className="service-capability-item">
-                        <svg
-                          width="16"
-                          height="16"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="#7C3AED"
-                          strokeWidth="2.5"
-                          strokeLinecap="round"
-                          strokeLinejoin="round">
-                          <polyline points="20 6 9 17 4 12" />
-                        </svg>
-                        <span>{feat}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-                <Link href="/contact?type=Custom Software" className="service-card-link">
-                  <span>Start Application Project</span>
-                  <svg
-                    width="16"
-                    height="16"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round">
-                    <line x1="5" y1="12" x2="19" y2="12" />
-                    <polyline points="12 5 19 12 12 19" />
-                  </svg>
-                </Link>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Process Section */}
-      <section className="how-we-work-section">
-        <div className="container">
-          <div className="services-section-header reveal-up">
-            <span className="services-eyebrow">DEVELOPMENT WORKFLOW</span>
-            <h2 className="services-section-title">
-              Our Software Engineering Process
-            </h2>
-            <p className="services-section-desc">
-              A disciplined agile framework ensuring data integrity, high
-              performance, and rapid deployment.
-            </p>
-          </div>
-
-          <div className="connected-process-wrapper reveal-up stagger-1">
-            <div className="process-track-line">
-              <div className="process-track-glow"></div>
-            </div>
-
-            <div className="process-5grid">
-              {processSteps.map((step) => (
-                <div key={step.number} className="process-step-card">
-                  <div className="step-node-header">
-                    <div className="process-step-num">
-                      <span>{step.number}</span>
-                      <div className="node-pulse-ring"></div>
-                    </div>
+      {/* ---------- (01) Capabilities ---------- */}
+      <section className="ix-section" id="capabilities">
+        <div className="ix-container">
+          <IxHead
+            num="01"
+            label="What We Build"
+            title={
+              <>
+                Custom software <span className="ix-outline">capabilities.</span>
+              </>
+            }
+            sub="From internal portals to SaaS products, we turn complex operations into simple digital tools."
+          />
+          <div className="ix-grid-2">
+            {CAPABILITIES.map((c, i) => (
+              <article
+                key={c.title}
+                className={`ix-card ix-reveal ix-d${(i % 2) + 1}`}
+                style={accentVars(c.accent)}
+                data-tilt>
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 14 }}>
+                  <div className="ix-icon">
+                    <c.icon size={25} strokeWidth={2.1} />
                   </div>
-                  <h3 className="process-step-title">{step.title}</h3>
-                  <p className="process-step-text">{step.description}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Technology Stack Grid */}
-      <section className="technology-section">
-        <div className="container">
-          <div className="services-section-header reveal-up">
-            <span className="services-eyebrow">TECH STACK</span>
-            <h2 className="services-section-title">
-              Battle-Tested Stack for Enterprise Apps
-            </h2>
-            <p className="services-section-desc">
-              We select modern frameworks and resilient databases engineered for
-              reliability and performance.
-            </p>
-          </div>
-
-          <div
-            className="tech-logos-grid reveal-up stagger-1"
-            style={{
-              maxWidth: '900px',
-              margin: '0 auto',
-              display: 'flex',
-              justifyContent: 'center',
-              flexWrap: 'wrap',
-              gap: '18px',
-            }}>
-            {techStack.map((tech) => (
-              <div
-                key={tech.name}
-                className="tech-logo-card"
-                style={{ padding: '16px 24px', borderRadius: '16px' }}>
-                <img
-                  src={tech.src}
-                  alt={`${tech.name} logo`}
-                  style={{
-                    width: '36px',
-                    height: '36px',
-                    objectFit: 'contain',
-                  }}
-                />
-                <span
-                  className="tech-logo-name"
-                  style={{ fontSize: '15px', fontWeight: '700' }}>
-                  {tech.name}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* FAQ Accordion */}
-      <section className="faq-section-clean">
-        <div className="container">
-          <div className="services-section-header reveal-up">
-            <span className="services-eyebrow">FAQS</span>
-            <h2 className="services-section-title">
-              Frequently Asked Questions
-            </h2>
-          </div>
-
-          <div className="faq-accordion-container reveal-up stagger-1">
-            {faqs.map((faq, idx) => (
-              <div
-                key={idx}
-                className={`faq-card ${openFaqIndex === idx ? 'open' : ''}`}>
-                <button
-                  className="faq-question-button"
-                  onClick={() =>
-                    setOpenFaqIndex(openFaqIndex === idx ? null : idx)
-                  }>
-                  <span>{faq.question}</span>
-                  <span className="faq-toggle-plus">
-                    {openFaqIndex === idx ? '−' : '+'}
+                  <span className="ix-tag" style={{ alignSelf: 'flex-start' }}>
+                    {c.tag}
                   </span>
-                </button>
-                {openFaqIndex === idx && (
-                  <div className="faq-answer-body">
-                    <p>{faq.answer}</p>
-                  </div>
-                )}
+                </div>
+                <h3 className="ix-h3" style={{ fontSize: 25 }}>
+                  {c.title}
+                </h3>
+                <p>{c.desc}</p>
+                <ul className="ix-checks" style={{ marginBottom: 0 }}>
+                  {c.points.map((point) => (
+                    <li key={point}>
+                      <Check size={16} strokeWidth={3} style={{ color: c.accent }} />
+                      {point}
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ---------- (02) Process ---------- */}
+      <section className="ix-section ix-white">
+        <div className="ix-container">
+          <IxHead
+            num="02"
+            label="Development Workflow"
+            title={
+              <>
+                Our software <span className="ix-grad">engineering process.</span>
+              </>
+            }
+            sub="A disciplined approach that keeps data integrity, performance, and deployment in view from day one."
+          />
+          <div className="ix-steps ix-steps-5">
+            {PROCESS.map((step, i) => (
+              <div key={step.title} className={`ix-step ix-reveal ix-d${Math.min(i + 1, 4)}`}>
+                <span className="ix-step-ghost" aria-hidden="true">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <h3>{step.title}</h3>
+                <p>{step.desc}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
-    </>
+
+      {/* ---------- (03) Tech stack ---------- */}
+      <section className="ix-section ix-tint">
+        <div className="ix-container">
+          <IxHead
+            num="03"
+            label="Tech Stack"
+            title={
+              <>
+                A proven stack for <span className="ix-grad">business applications.</span>
+              </>
+            }
+            sub="Modern frameworks and resilient databases, selected for reliability and performance on each project."
+          />
+          <div className="ix-grid-3">
+            {TECH_GROUPS.map((group, i) => (
+              <article
+                key={group.category}
+                className={`ix-card ix-reveal ix-d${i + 1}`}
+                style={accentVars(group.accent)}
+                data-tilt>
+                <span className="ix-tag" style={{ alignSelf: 'flex-start', marginBottom: 20 }}>
+                  {group.category}
+                </span>
+                <div style={{ display: 'grid', gap: 14 }}>
+                  {group.items.map((item) => (
+                    <span
+                      key={item.name}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 14,
+                        fontWeight: 700,
+                        fontSize: 16,
+                        color: '#35314f',
+                      }}>
+                      <img
+                        src={item.src}
+                        alt=""
+                        loading="lazy"
+                        style={{
+                          width: 38,
+                          height: 38,
+                          objectFit: 'contain',
+                          borderRadius: 10,
+                          background: '#fdfcff',
+                          border: '1px solid #f0ebfb',
+                          padding: 4,
+                          boxSizing: 'border-box',
+                        }}
+                      />
+                      {item.name}
+                    </span>
+                  ))}
+                </div>
+              </article>
+            ))}
+          </div>
+          <p className="ix-reveal" style={{ marginTop: 34 }}>
+            <Link href={CONTACT_HREF} className="ix-btn ix-btn-primary">
+              Start Application Project <ArrowRight size={16} strokeWidth={2.6} />
+            </Link>
+          </p>
+        </div>
+      </section>
+
+      {/* ---------- (04) FAQ ---------- */}
+      <section className="ix-section ix-white">
+        <div className="ix-container">
+          <IxHead
+            num="04"
+            label="FAQ"
+            center
+            title={
+              <>
+                Questions about <span className="ix-grad">web applications</span>
+              </>
+            }
+          />
+          <IxFaq items={FAQS} />
+        </div>
+      </section>
+
+      {/* ---------- (05) Related ---------- */}
+      <section className="ix-section">
+        <div className="ix-container">
+          <IxHead num="05" label="Related Services" title="Keep exploring" />
+          <div className="ix-grid-3">
+            {RELATED.map((r, i) => (
+              <Link
+                key={r.href}
+                href={r.href}
+                className={`ix-card ix-reveal ix-d${i + 1}`}
+                style={accentVars(r.accent)}
+                data-tilt>
+                <span className="ix-tag" style={{ alignSelf: 'flex-start', marginBottom: 16 }}>
+                  {r.tag}
+                </span>
+                <h3 className="ix-h3" style={{ fontSize: 24 }}>
+                  {r.title}
+                </h3>
+                <p className="ix-grow">{r.desc}</p>
+                <span className="ix-link">
+                  Explore <ArrowRight size={15} strokeWidth={2.6} />
+                </span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <IxCTA
+        title={
+          <>
+            Ready to build software around <span style={{ color: '#fdba74' }}>how you work?</span>
+          </>
+        }
+        sub="Tell us about your workflows and where off-the-shelf tools fall short — we will map the right application and a clear plan to build it."
+        primaryLabel="Start Building"
+        primaryHref={CONTACT_HREF}
+        secondaryLabel="All Services"
+        secondaryHref="/services"
+      />
+    </div>
   );
 }

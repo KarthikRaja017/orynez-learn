@@ -63,7 +63,8 @@ export default function Navbar() {
     };
   }, [mobileMenuOpen]);
 
-  const isTransparentDark = pathname !== '/';
+  // All website heroes are light in the industrial design — header always light.
+  const isTransparentDark = false;
 
   const isLinkActive = (path: string) =>
     path === '/about' ? pathname === path : pathname === path || pathname?.startsWith(`${path}/`);

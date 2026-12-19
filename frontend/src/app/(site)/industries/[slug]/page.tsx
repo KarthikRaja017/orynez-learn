@@ -1,6 +1,30 @@
 import React from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
+import {
+  IxCTA,
+  IxHead,
+  IxHero,
+  IxMarquee,
+  IxMotion,
+} from '@/site/components/industrial';
+
+const accentVars = (accent: string) =>
+  ({ '--ix-accent': accent, '--ix-soft': `${accent}14` }) as React.CSSProperties;
+
+const ACCENTS: Record<string, string> = {
+  healthcare: '#0f766e',
+  finance: '#2563eb',
+  logistics: '#ea580c',
+  retail: '#db2777',
+  proptech: '#7c3aed',
+  edtech: '#db2777',
+  manufacturing: '#ea580c',
+  energy: '#ca8a04',
+  legal: '#2563eb',
+  agtech: '#16a34a',
+};
 
 interface IndustryData {
   name: string;
@@ -270,191 +294,199 @@ export default async function IndustryDetailPage({
 }: {
   params: Promise<{ slug: string }>;
 }) {
-  const resolvedParams = await params;
-  const industry = industriesDb[resolvedParams.slug];
+  const { slug } = await params;
+  const industry = industriesDb[slug];
 
   if (!industry) {
     notFound();
   }
 
+  const accent = ACCENTS[slug] ?? '#7c3aed';
+  const slugs = Object.keys(industriesDb);
+  const start = slugs.indexOf(slug);
+  const related = [1, 2, 3].map((offset) => {
+    const relatedSlug = slugs[(start + offset) % slugs.length];
+    return { slug: relatedSlug, ...industriesDb[relatedSlug] };
+  });
+  const enquireHref = `/contact?type=Custom Software&industry=${encodeURIComponent(industry.name)}`;
+
   return (
-    <>
-      <section className="page-hero page-hero-dark">
-        <div className="container">
-          <Link
-            href="/industries"
-            className="caption"
-            style={{
-              color: 'rgba(255,255,255,0.6)',
-              marginBottom: '32px',
-              display: 'inline-block',
-            }}>
-            &larr; Back to Industries
+    <div className="ix-wrap" style={accentVars(accent)}>
+      <IxMotion />
+
+      <IxHero
+        center
+        eyebrow={`Industries · ${industry.badge}`}
+        title={
+          <>
+            {industry.name.split(' & ')[0]}
+            {industry.name.includes(' & ') && (
+              <>
+                {' '}
+                <span className="ix-outline">&amp;</span>{' '}
+                <span className="ix-grad">{industry.name.split(' & ')[1]}</span>
+              </>
+            )}
+          </>
+        }
+        sub={industry.problem}>
+        <div className="ix-cta-row ix-reveal ix-d3" style={{ marginTop: 34 }}>
+          <Link href={enquireHref} className="ix-btn ix-btn-primary">
+            Enquire about {industry.name} <ArrowRight size={16} strokeWidth={2.6} />
           </Link>
-          <div>
-            <span
-              className="eyebrow"
-              style={{
-                color: '#C084FC',
-                background: 'rgba(124, 58, 237, 0.25)',
-                padding: '4px 12px',
-                borderRadius: '100px',
-                display: 'inline-block',
-                marginBottom: '16px',
-              }}>
-              {industry.badge}
-            </span>
-          </div>
-          <h1 className="fade-up" style={{ color: '#FFFFFF' }}>
-            {industry.name}
-          </h1>
-          <p
-            className="page-hero-subtext fade-up"
-            style={{
-              color: 'rgba(255,255,255,0.75)',
-              transitionDelay: '100ms',
-              maxWidth: '820px',
-            }}>
-            {industry.problem}
-          </p>
+          <Link href="/industries" className="ix-btn ix-btn-ghost">
+            <ArrowLeft size={16} strokeWidth={2.6} /> All Industries
+          </Link>
         </div>
-      </section>
+        <div className="ix-chips ix-reveal ix-d4">
+          {industry.tech.map((techItem) => (
+            <span key={techItem} className="ix-chip" style={accentVars(accent)}>
+              <span className="ix-dot" />
+              {techItem}
+            </span>
+          ))}
+        </div>
+      </IxHero>
 
-      <section className="section" style={{ backgroundColor: '#F8FAFC' }}>
-        <div className="container">
-          <div className="grid-2" style={{ alignItems: 'start', gap: '48px' }}>
-            <div className="fade-up">
-              <span className="eyebrow">ENGINEERING STRATEGY</span>
-              <h2 style={{ fontSize: '32px', fontWeight: 800, marginTop: '8px' }}>
+      <IxMarquee
+        items={[
+          ...industry.solutions.map((s) => ({ label: s.title, accent })),
+          { label: industry.badge, accent: '#f97316' },
+        ]}
+      />
+
+      {/* ---------- (01) Challenge & approach ---------- */}
+      <section className="ix-section">
+        <div className="ix-container">
+          <IxHead
+            num="01"
+            label="Engineering Strategy"
+            title={
+              <>
+                The challenge, and <span className="ix-grad">our approach.</span>
+              </>
+            }
+          />
+          <div className="ix-grid-2">
+            <article className="ix-card ix-reveal ix-d1" style={accentVars('#ea580c')} data-tilt>
+              <span className="ix-tag" style={{ alignSelf: 'flex-start', marginBottom: 16 }}>
+                The Challenge
+              </span>
+              <h3 className="ix-h3">What {industry.name} teams face</h3>
+              <p style={{ margin: 0, fontSize: 15.5 }}>{industry.problem}</p>
+            </article>
+            <article className="ix-card ix-reveal ix-d2" style={accentVars(accent)} data-tilt>
+              <span className="ix-tag" style={{ alignSelf: 'flex-start', marginBottom: 16 }}>
                 Our Technical Approach
-              </h2>
-              <p
-                style={{
-                  marginTop: '20px',
-                  fontSize: '16px',
-                  lineHeight: '1.7',
-                  color: '#475569',
-                }}>
-                {industry.approach}
-              </p>
-
-              <h4
-                style={{
-                  margin: '40px 0 16px',
-                  fontSize: '18px',
-                  fontWeight: 700,
-                  color: '#0F172A',
-                }}>
-                Target Technologies & Standards
-              </h4>
-              <div className="tags" style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-                {industry.tech.map((techItem: string) => (
-                  <span
-                    key={techItem}
-                    className="tag"
-                    style={{
-                      padding: '6px 14px',
-                      borderRadius: '8px',
-                      background: '#EDE9FE',
-                      color: '#6D28D9',
-                      fontSize: '13px',
-                      fontWeight: 600,
-                    }}>
+              </span>
+              <h3 className="ix-h3">How we build for it</h3>
+              <p style={{ margin: 0, fontSize: 15.5 }}>{industry.approach}</p>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 20 }}>
+                {industry.tech.map((techItem) => (
+                  <span key={techItem} className="ix-tag">
                     {techItem}
                   </span>
                 ))}
               </div>
-            </div>
-
-            <div className="fade-up" style={{ transitionDelay: '100ms' }}>
-              <span className="eyebrow">CAPABILITIES</span>
-              <h2 style={{ fontSize: '32px', fontWeight: 800, marginTop: '8px' }}>
-                Core Solutions
-              </h2>
-              <div
-                style={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '20px',
-                  marginTop: '20px',
-                }}>
-                {industry.solutions.map((item, idx: number) => (
-                  <div
-                    key={idx}
-                    className="card"
-                    style={{
-                      padding: '24px',
-                      borderRadius: '16px',
-                      background: '#FFFFFF',
-                      border: '1px solid #E2E8F0',
-                      boxShadow: '0 4px 12px rgba(15, 23, 42, 0.04)',
-                    }}>
-                    <h4
-                      style={{
-                        color: '#7C3AED',
-                        fontSize: '18px',
-                        fontWeight: 700,
-                        marginBottom: '8px',
-                      }}>
-                      {item.title}
-                    </h4>
-                    <p
-                      style={{
-                        margin: 0,
-                        color: '#64748B',
-                        fontSize: '14px',
-                        lineHeight: '1.6',
-                      }}>
-                      {item.desc}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </div>
+            </article>
           </div>
         </div>
       </section>
 
-      {/* ENQUIRY CTA SECTION */}
-      <section
-        className="section"
-        style={{
-          textAlign: 'center',
-          backgroundColor: '#FFFFFF',
-          borderTop: '1px solid #E2E8F0',
-          padding: '80px 24px',
-        }}>
-        <div className="container fade-up" style={{ maxWidth: '720px', margin: '0 auto' }}>
-          <span className="eyebrow">CUSTOM ENGAGEMENT</span>
-          <h2 style={{ fontSize: '32px', fontWeight: 800, marginTop: '8px' }}>
-            Build Solutions for {industry.name}
-          </h2>
-          <p
-            style={{
-              margin: '20px auto 36px',
-              color: '#64748B',
-              fontSize: '16px',
-              lineHeight: '1.6',
-            }}>
-            Every domain has unique architectural constraints and user expectations. Reach
-            out to discuss your project scope and receive a customized technical roadmap.
-          </p>
-          <div style={{ display: 'flex', gap: '16px', justifyContent: 'center', flexWrap: 'wrap' }}>
-            <Link
-              href={`/contact?type=Custom Software&industry=${encodeURIComponent(industry.name)}`}
-              className="btn btn-primary"
-              style={{ padding: '14px 28px', fontSize: '15px' }}>
-              Enquire about {industry.name} Solutions &rarr;
-            </Link>
-            <Link
-              href="/industries"
-              className="btn btn-secondary"
-              style={{ padding: '14px 24px', fontSize: '15px' }}>
-              Browse Other Industries
-            </Link>
+      {/* ---------- (02) Core solutions ---------- */}
+      <section className="ix-section ix-tint">
+        <div className="ix-container">
+          <IxHead
+            num="02"
+            label="Capabilities"
+            title={
+              <>
+                Core solutions for <span className="ix-grad">{industry.name}.</span>
+              </>
+            }
+            sub="Every domain has unique constraints and user expectations — these are the building blocks we shape around yours."
+          />
+          <div className="ix-grid-3">
+            {industry.solutions.map((item, i) => (
+              <article
+                key={item.title}
+                className={`ix-card ix-reveal ix-d${i + 1}`}
+                style={accentVars(accent)}
+                data-tilt>
+                <span
+                  aria-hidden="true"
+                  style={{
+                    fontFamily: 'var(--font-space-grotesk), sans-serif',
+                    fontSize: 44,
+                    fontWeight: 700,
+                    lineHeight: 1,
+                    color: 'transparent',
+                    WebkitTextStroke: `1.5px ${accent}66`,
+                    marginBottom: 16,
+                    display: 'block',
+                  }}>
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <h3 className="ix-h3">{item.title}</h3>
+                <p style={{ margin: 0 }}>{item.desc}</p>
+              </article>
+            ))}
           </div>
         </div>
       </section>
-    </>
+
+      {/* ---------- (03) Related industries ---------- */}
+      <section className="ix-section ix-white">
+        <div className="ix-container">
+          <IxHead
+            num="03"
+            label="Keep Exploring"
+            title={
+              <>
+                Related <span className="ix-outline">industries.</span>
+              </>
+            }
+          />
+          <div className="ix-rows ix-reveal">
+            {related.map((item, i) => (
+              <Link
+                key={item.slug}
+                href={`/industries/${item.slug}`}
+                className="ix-row"
+                style={accentVars(ACCENTS[item.slug] ?? '#7c3aed')}>
+                <span className="ix-row-num">({String(i + 1).padStart(2, '0')})</span>
+                <div>
+                  <h3>{item.name}</h3>
+                  <p>{item.badge}</p>
+                </div>
+                <span className="ix-row-price">
+                  <strong style={{ fontSize: 15, color: ACCENTS[item.slug] ?? '#7c3aed' }}>
+                    View Sector
+                  </strong>
+                  <span>Solutions &amp; approach</span>
+                </span>
+                <span className="ix-row-arrow" aria-hidden="true">
+                  <ArrowUpRight size={20} strokeWidth={2.4} />
+                </span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <IxCTA
+        title={
+          <>
+            Build solutions for {industry.name}.{' '}
+            <span style={{ color: '#fde68a' }}>Let&apos;s talk.</span>
+          </>
+        }
+        sub="Reach out to discuss your project scope and receive a customised technical roadmap."
+        primaryLabel={`Enquire about ${industry.name}`}
+        primaryHref={enquireHref}
+        secondaryLabel="Browse Other Industries"
+        secondaryHref="/industries"
+      />
+    </div>
   );
 }
