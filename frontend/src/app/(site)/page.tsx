@@ -13,6 +13,7 @@ import React, { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import '@/site/styles/HomeIndustrial.css';
 import { IxMotion } from '@/site/components/industrial';
+import { ORYNEZ_HERO_LOGO_3D } from '@/site/hero-logo-data';
 
 /* ---------- Original SVG icon system (consistent 2px stroke) ---------- */
 type IconProps = { color: string; size?: number };
@@ -237,9 +238,9 @@ export default function Home() {
           violet wave bottom, strong multi-layer parallax. */}
       <IxMotion />
       <section className="v8-hero" data-hero>
-        <div className="v8-hero-bg" aria-hidden="true" data-hplx="90" data-hscale="1" />
+        <div className="v8-hero-bg" aria-hidden="true" data-hplx="190" data-hscale="1" />
         <svg className="v8-waves" viewBox="0 0 1440 220" preserveAspectRatio="none"
-          aria-hidden="true" data-hplx="45">
+          aria-hidden="true" data-hplx="95">
           <path d="M0,150 C240,70 420,190 720,150 C1020,110 1200,40 1440,110 L1440,220 L0,220 Z"
             fill="rgba(167,139,250,.28)" />
           <path d="M0,185 C260,120 520,215 820,180 C1080,150 1260,105 1440,160 L1440,220 L0,220 Z"
@@ -249,7 +250,7 @@ export default function Home() {
         </svg>
 
         <div className="ih-container v8-grid">
-          <div className="v8-copy" data-hplx="-155" data-hfade="1" data-hmouse="5">
+          <div className="v8-copy" data-hplx="-300" data-hfade="1" data-hmouse="14">
             <span className="v8-eyebrow v6-rise" style={{ animationDelay: '.05s' }}>
               <span className="v8-spark" aria-hidden="true">✦</span>
               Origin • Reach • Your Network • Empower • Zenith
@@ -274,11 +275,11 @@ export default function Home() {
           </div>
 
           <div className="v8-visual v6-rise" style={{ animationDelay: '.35s' }}
-            data-hplx="-70" data-hmouse="11">
+            data-hplx="-165" data-hmouse="26">
             <div className="v8-logo3d" data-tilt>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/site/orynez-hero-logo3d.webp"
+                src={ORYNEZ_HERO_LOGO_3D}
                 alt="3D glossy violet Orynez logo with orbiting glass ring"
                 width={1280}
                 height={960}
@@ -288,7 +289,7 @@ export default function Home() {
             </div>
 
 
-            <div className="v8-glass v8-glass-a" data-hplx="-125" data-hmouse="24" aria-hidden="true">
+            <div className="v8-glass v8-glass-a" data-hplx="-255" data-hmouse="52" aria-hidden="true">
               <div className="v8-glass-inner v8-float-a">
                 <span className="v8-glass-icon">
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7c3aed"
@@ -300,7 +301,7 @@ export default function Home() {
                 <i className="v8-glass-dot" />
               </div>
             </div>
-            <div className="v8-glass v8-glass-b" data-hplx="-150" data-hmouse="30" aria-hidden="true">
+            <div className="v8-glass v8-glass-b" data-hplx="-320" data-hmouse="64" aria-hidden="true">
               <div className="v8-glass-inner v8-float-b">
                 <span className="v8-glass-icon">
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="#7c3aed" aria-hidden="true">
@@ -311,7 +312,7 @@ export default function Home() {
                 <i className="v8-glass-dot" />
               </div>
             </div>
-            <div className="v8-glass v8-glass-c" data-hplx="-105" data-hmouse="18" aria-hidden="true">
+            <div className="v8-glass v8-glass-c" data-hplx="-215" data-hmouse="42" aria-hidden="true">
               <div className="v8-glass-inner v8-float-c">
                 <span className="v8-glass-icon">
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="#7c3aed" aria-hidden="true">
@@ -328,7 +329,7 @@ export default function Home() {
           </div>
         </div>
 
-        <div className="v8-cue" data-hplx="-60" data-hfade="1">
+        <div className="v8-cue" data-hplx="-110" data-hfade="1">
           <button
             type="button"
             aria-label="Scroll to explore"

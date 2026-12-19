@@ -1,10 +1,8 @@
 import React from 'react';
 import type { Metadata } from 'next';
-import Link from 'next/link';
-import { ArrowRight, BookOpen, ShieldCheck, Target, Zap } from 'lucide-react';
+import { BookOpen, ShieldCheck, Target, Zap } from 'lucide-react';
 import {
   IxCTA,
-  IxFrame,
   IxHead,
   IxHero,
   IxMarquee,
@@ -52,7 +50,6 @@ const FOUNDERS = [
     name: 'Karthik Raja',
     role: 'Co-Founder & Chief Technology Officer',
     tagline: 'The Engineering Mind',
-    image: '/site/ka.webp',
     bio: 'A full-stack developer who leads engineering at Orynez — product architecture, backend systems and the build quality behind everything the company ships. He cares about clean architecture, fast pages and software that stays maintainable as it grows.',
     skills: [
       'Full-Stack Architecture',
@@ -68,7 +65,6 @@ const FOUNDERS = [
     name: 'Joe Lawrance',
     role: 'Co-Founder & Chief Executive Officer',
     tagline: 'The Business & Operations Mind',
-    image: '/site/joe.webp',
     bio: 'Leads strategy, operations and client relationships at Orynez — translating what clients actually need into product direction, brand and growth plans the engineering team can build against.',
     skills: [
       'Brand & Product Strategy',
@@ -139,40 +135,7 @@ export default function AboutPage() {
           </>
         }
         sub="Orynez began when two college friends — Karthik, the engineer, and Joe, the business thinker — combined their skills to bridge the gap between complex code and real-world market success."
-        visual={
-          <IxFrame
-            src="/site/founders.webp"
-            alt="Orynez founders Karthik Raja and Joe Lawrance"
-            label="orynez.com/about"
-            chips={[
-              { title: 'Karthik Raja', sub: 'Co-Founder & CTO', style: { left: -18, top: 64 } },
-              { title: 'Joe Lawrance', sub: 'Co-Founder & CEO', style: { right: -14, bottom: 56 } },
-            ]}
-          />
-        }>
-        <div className="ix-cta-row ix-reveal ix-d3" style={{ marginTop: 34 }}>
-          <a href="#story" className="ix-btn ix-btn-primary">
-            Our Story <ArrowRight size={16} strokeWidth={2.6} />
-          </a>
-          <Link href="/products" className="ix-btn ix-btn-ghost">
-            See What We Build
-          </Link>
-        </div>
-        <div className="ix-chips ix-reveal ix-d4">
-          <span className="ix-chip" style={accentVars('#7c3aed')}>
-            <span className="ix-dot" /> Products
-          </span>
-          <span className="ix-chip" style={accentVars('#f97316')}>
-            <span className="ix-dot" /> Services
-          </span>
-          <span className="ix-chip" style={accentVars('#0d9488')}>
-            <span className="ix-dot" /> Orynez Learn
-          </span>
-          <span className="ix-chip" style={accentVars('#db2777')}>
-            <span className="ix-dot" /> Based in Chennai
-          </span>
-        </div>
-      </IxHero>
+      />
 
       <IxMarquee
         items={[
@@ -265,9 +228,6 @@ export default function AboutPage() {
                 className={`ix-card ix-person ix-reveal ix-d${i + 1}`}
                 data-tilt
                 style={accentVars(founder.accent)}>
-                <div className="ix-person-media" data-plx-img>
-                  <img src={founder.image} alt={`${founder.name}, ${founder.role} of Orynez`} loading="lazy" />
-                </div>
                 <span className="ix-tag" style={{ alignSelf: 'flex-start' }}>
                   {founder.tagline}
                 </span>
@@ -321,6 +281,53 @@ export default function AboutPage() {
                 </span>
                 <h3 className="ix-h3">{value.title}</h3>
                 <p style={{ margin: 0 }}>{value.desc}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* (04) Meet the Team */}
+      <section className="ix-section ix-white" id="team">
+        <div className="ix-container">
+          <IxHead
+            num="04"
+            label="Meet the Team"
+            title={
+              <>
+                The people behind <span className="ix-grad">Orynez.</span>
+              </>
+            }
+            sub="A founder-led team in Chennai — engineering and business leadership working directly on every product and client project."
+          />
+          <div className="ix-grid-2">
+            {FOUNDERS.map((founder, i) => (
+              <article
+                key={founder.name}
+                className={`ix-card ix-person ix-reveal ix-d${i + 1}`}
+                data-tilt
+                style={accentVars(founder.accent)}>
+                <div className="ix-team-initials" aria-hidden="true">
+                  {founder.name.split(' ').map((part) => part[0]).join('')}
+                </div>
+                <span className="ix-tag" style={{ alignSelf: 'flex-start' }}>
+                  {founder.tagline}
+                </span>
+                <h3 className="ix-h3" style={{ fontSize: 28, margin: '14px 0 4px' }}>
+                  {founder.name}
+                </h3>
+                <p style={{ fontWeight: 700, color: founder.accent, margin: '0 0 14px', fontSize: 14.5 }}>
+                  {founder.role}
+                </p>
+                <p>{founder.bio}</p>
+                <div className="ix-chips" style={{ marginTop: 4 }}>
+                  {founder.skills.map((skill) => (
+                    <span key={skill} className="ix-chip" style={accentVars(founder.accent)}>
+                      <span className="ix-dot" />
+                      {skill}
+                    </span>
+                  ))}
+                </div>
               </article>
             ))}
           </div>
