@@ -9,10 +9,10 @@
    no invented stats or testimonials.
    ============================================================ */
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import '@/site/styles/HomeIndustrial.css';
-import { IxHero, IxMotion } from '@/site/components/industrial';
+import { IxMotion } from '@/site/components/industrial';
 
 /* ---------- Original SVG icon system (consistent 2px stroke) ---------- */
 type IconProps = { color: string; size?: number };
@@ -177,21 +177,9 @@ function SectionHead({ num, label, children, sub }: {
   );
 }
 
-const HERO_AUDIENCES = ['restaurants', 'PG owners', 'salons', 'growing teams', 'learners'];
-
 export default function Home() {
   const stripRef = useRef<HTMLDivElement>(null);
   const drag = useRef({ down: false, startX: 0, startScroll: 0, moved: 0 });
-  const [audience, setAudience] = useState(0);
-
-  /* Rotating audience word in the hero headline */
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const id = window.setInterval(
-      () => setAudience((a) => (a + 1) % HERO_AUDIENCES.length), 2400,
-    );
-    return () => window.clearInterval(id);
-  }, []);
 
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -243,175 +231,116 @@ export default function Home() {
 
   return (
     <div className="ih-wrap v3-wrap">
-      {/* ================= HERO — shared pattern, home variant ================= */}
+      {/* ================= HERO v9 — owner reference =================
+          Split hero: copy left, 3D glossy Orynez logo mark with orbit
+          ring right (the logo IS the visual), floating glass cards,
+          violet wave bottom, strong multi-layer parallax. */}
       <IxMotion />
-      <IxHero
-        variant="home"
-        num="00"
-        ghost="Orynez"
-        eyebrow="Orynez · Chennai, India — Tech products & education"
-        title={
-          <>
-            Build.
-            <br />
-            <span className="ix-outline">Grow.</span>
-            <br />
-            <span className="ix-grad">Learn.</span>
-          </>
-        }
-        sub={
-          <>
-            Focused software products made for{' '}
-            <span className="v4-rotator" aria-live="off">
-              <span key={audience} className="v4-rotator-word">{HERO_AUDIENCES[audience]}</span>
+      <section className="v8-hero" data-hero>
+        <div className="v8-hero-bg" aria-hidden="true" data-hplx="90" data-hscale="1" />
+        <svg className="v8-waves" viewBox="0 0 1440 220" preserveAspectRatio="none"
+          aria-hidden="true" data-hplx="45">
+          <path d="M0,150 C240,70 420,190 720,150 C1020,110 1200,40 1440,110 L1440,220 L0,220 Z"
+            fill="rgba(167,139,250,.28)" />
+          <path d="M0,185 C260,120 520,215 820,180 C1080,150 1260,105 1440,160 L1440,220 L0,220 Z"
+            fill="rgba(124,58,237,.38)" />
+          <path d="M0,208 C320,165 640,228 960,205 C1180,190 1320,165 1440,195 L1440,220 L0,220 Z"
+            fill="rgba(109,40,217,.55)" />
+        </svg>
+
+        <div className="ih-container v8-grid">
+          <div className="v8-copy" data-hplx="-155" data-hfade="1" data-hmouse="5">
+            <span className="v8-eyebrow v6-rise" style={{ animationDelay: '.05s' }}>
+              <span className="v8-spark" aria-hidden="true">✦</span>
+              Origin • Reach • Your Network • Empower • Zenith
             </span>
-            {' '}across India — and the learning to master the technology behind them.
-          </>
-        }
-        marquee={PRODUCTS.map((p) => ({ label: p.name, href: p.href, accent: p.accent }))}
-        visual={
-          <div className="v5-visual" aria-hidden="true">
-            <div className="v5-arch">
-              <div className="v5-arch-inner">
-                <svg className="v5-scene" viewBox="0 0 560 640" preserveAspectRatio="xMidYMid slice" data-plx-img="">
-                  <defs>
-                    <linearGradient id="v5-bg" x1="0" y1="0" x2="1" y2="1">
-                      <stop offset="0" stopColor="#f3edff" />
-                      <stop offset=".55" stopColor="#fdfbff" />
-                      <stop offset="1" stopColor="#fff4e8" />
-                    </linearGradient>
-                    <linearGradient id="v5-violet" x1="0" y1="0" x2="1" y2="1">
-                      <stop offset="0" stopColor="#8b5cf6" /><stop offset="1" stopColor="#6d28d9" />
-                    </linearGradient>
-                    <linearGradient id="v5-orange" x1="0" y1="0" x2="1" y2="1">
-                      <stop offset="0" stopColor="#fb923c" /><stop offset="1" stopColor="#ea580c" />
-                    </linearGradient>
-                    <linearGradient id="v5-teal" x1="0" y1="0" x2="1" y2="1">
-                      <stop offset="0" stopColor="#2dd4bf" /><stop offset="1" stopColor="#0d9488" />
-                    </linearGradient>
-                    <linearGradient id="v5-chart" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0" stopColor="#8b5cf6" stopOpacity=".34" />
-                      <stop offset="1" stopColor="#8b5cf6" stopOpacity="0" />
-                    </linearGradient>
-                    <pattern id="v5-dots" width="26" height="26" patternUnits="userSpaceOnUse">
-                      <circle cx="2" cy="2" r="2" fill="#7c3aed" opacity=".13" />
-                    </pattern>
-                    <filter id="v5-shadow" x="-30%" y="-30%" width="160%" height="170%">
-                      <feDropShadow dx="0" dy="22" stdDeviation="22" floodColor="#4c1d95" floodOpacity=".20" />
-                    </filter>
-                  </defs>
-
-                  <rect width="560" height="640" fill="url(#v5-bg)" />
-                  <rect width="560" height="640" fill="url(#v5-dots)" />
-                  <circle cx="478" cy="96" r="148" fill="#8b5cf6" opacity=".11" />
-                  <circle cx="478" cy="96" r="104" fill="none" stroke="#8b5cf6" strokeOpacity=".22" strokeWidth="1.5" strokeDasharray="3 8" />
-                  <circle cx="58" cy="556" r="118" fill="#fb923c" opacity=".12" />
-                  <circle cx="96" cy="104" r="34" fill="#2dd4bf" opacity=".16" />
-                  <g stroke="#7c3aed" strokeWidth="3" strokeLinecap="round" opacity=".5">
-                    <path d="M492 268v20M482 278h20" />
-                    <path d="M64 300v16M56 308h16" stroke="#ea580c" />
-                  </g>
-                  <circle cx="512" cy="392" r="6" fill="#f97316" />
-                  <circle cx="44" cy="428" r="5" fill="#14b8a6" />
-
-                  <g transform="translate(30 34) scale(.893)"><ellipse cx="280" cy="548" rx="196" ry="20" fill="#4c1d95" opacity=".12" />
-
-                  {/* One clean dashboard — the Orynez ecosystem at work */}
-                  <g filter="url(#v5-shadow)">
-                    <rect x="66" y="116" width="428" height="412" rx="30" fill="#ffffff" />
-                  </g>
-                  <circle cx="98" cy="150" r="6" fill="#f87171" />
-                  <circle cx="120" cy="150" r="6" fill="#fbbf24" />
-                  <circle cx="142" cy="150" r="6" fill="#34d399" />
-                  <rect x="168" y="137" width="178" height="26" rx="13" fill="#f3efff" />
-                  <text x="186" y="154" fontSize="12.5" fontWeight="700" fill="#7a7694">orynez · your business</text>
-                  <circle cx="456" cy="150" r="14" fill="url(#v5-violet)" />
-                  <circle cx="456" cy="146" r="4.5" fill="#fff" />
-                  <path d="M448 159c1.6-4.4 4.6-6.6 8-6.6s6.4 2.2 8 6.6" fill="#fff" />
-                  <line x1="66" y1="182" x2="494" y2="182" stroke="#f0eafc" strokeWidth="1.5" />
-
-                  {/* Sidebar */}
-                  <rect x="86" y="202" width="38" height="38" rx="12" fill="url(#v5-violet)" />
-                  <path d="M97 221l6 6 12-13" fill="none" stroke="#fff" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
-                  {[
-                    { y: 262, c: '#fff1e6', d: '#ea580c' },
-                    { y: 310, c: '#f1eaff', d: '#7c3aed' },
-                    { y: 358, c: '#e6f7f4', d: '#0d9488' },
-                    { y: 406, c: '#fdeef6', d: '#db2777' },
-                  ].map(({ y, c, d }) => (
-                    <g key={y}>
-                      <rect x="86" y={y} width="38" height="38" rx="12" fill={c} />
-                      <circle cx="105" cy={y + 19} r="6" fill={d} />
-                    </g>
-                  ))}
-                  <rect x="92" y="472" width="26" height="8" rx="4" fill="#e7e0fa" />
-                  <rect x="92" y="488" width="18" height="8" rx="4" fill="#f0eafc" />
-                  <line x1="142" y1="202" x2="142" y2="508" stroke="#f0eafc" strokeWidth="1.5" />
-
-                  {/* Main panel */}
-                  <text x="162" y="222" fontSize="19" fontWeight="800" fill="#262240">Good morning</text>
-                  <rect x="162" y="232" width="132" height="9" rx="4.5" fill="#e7e0fa" />
-                  <rect x="404" y="204" width="68" height="28" rx="14" fill="url(#v5-orange)" />
-                  <text x="420" y="222" fontSize="12" fontWeight="800" fill="#fff">+ New</text>
-
-                  {[
-                    { x: 162, fill: '#fff6ee', bar: 'url(#v5-orange)', label: 'Orders' },
-                    { x: 272, fill: '#f5f0ff', bar: 'url(#v5-violet)', label: 'Revenue' },
-                    { x: 382, fill: '#ecfdf9', bar: 'url(#v5-teal)', label: 'Customers' },
-                  ].map(({ x, fill, bar, label }) => (
-                    <g key={label}>
-                      <rect x={x} y="256" width="98" height="78" rx="16" fill={fill} />
-                      <rect x={x + 14} y="270" width="26" height="8" rx="4" fill={bar} />
-                      <text x={x + 14} y="302" fontSize="12.5" fontWeight="700" fill="#5b5678">{label}</text>
-                      <rect x={x + 14} y="312" width="52" height="9" rx="4.5" fill="#ddd3f5" />
-                    </g>
-                  ))}
-
-                  {/* Chart */}
-                  <rect x="162" y="348" width="318" height="104" rx="16" fill="#faf8ff" stroke="#eee7fd" />
-                  <text x="178" y="372" fontSize="12.5" fontWeight="700" fill="#5b5678">Growth</text>
-                  <path d="M178 432 C220 424 238 398 272 402 C306 406 322 378 356 380 C392 382 414 362 464 356 L464 438 L178 438 Z" fill="url(#v5-chart)" />
-                  <path d="M178 432 C220 424 238 398 272 402 C306 406 322 378 356 380 C392 382 414 362 464 356"
-                    fill="none" stroke="#7c3aed" strokeWidth="3.5" strokeLinecap="round" />
-                  <circle cx="272" cy="402" r="5" fill="#fff" stroke="#7c3aed" strokeWidth="3" />
-                  <circle cx="356" cy="380" r="5" fill="#fff" stroke="#f97316" strokeWidth="3" />
-                  <circle cx="464" cy="356" r="5" fill="#fff" stroke="#14b8a6" strokeWidth="3" />
-
-                  {/* Bottom widgets: pickup order + learning */}
-                  <rect x="162" y="464" width="186" height="46" rx="14" fill="#fff6ee" />
-                  <circle cx="184" cy="487" r="10" fill="url(#v5-orange)" />
-                  <path d="M179 487l4 4 7-8" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-                  <text x="202" y="484" fontSize="12.5" fontWeight="800" fill="#262240">NahiQ pickup</text>
-                  <text x="202" y="500" fontSize="11" fontWeight="600" fill="#8a86a3">Order ready</text>
-
-                  <rect x="360" y="464" width="120" height="46" rx="14" fill="#f5f0ff" />
-                  <circle cx="382" cy="487" r="11" fill="url(#v5-violet)" />
-                  <path d="M378 481l10 6-10 6z" fill="#fff" />
-                  <text x="400" y="484" fontSize="12.5" fontWeight="800" fill="#262240">Python</text>
-                  <rect x="400" y="492" width="62" height="6" rx="3" fill="#e7e0fa" />
-                  <rect x="400" y="492" width="40" height="6" rx="3" fill="url(#v5-violet)" />
-                  </g>
-                </svg>
-              </div>
-            </div>
-            <div className="v5-chip v5-chip-a" data-hplx="-92" data-hmouse="26">
-              <span className="v5-chip-inner"><IconCheck /> Plans from ₹299/month</span>
-            </div>
-            <div className="v5-chip v5-chip-b" data-hplx="-78" data-hmouse="20">
-              <span className="v5-chip-inner"><IconLearn color="#7c3aed" size={17} /> Python course · 69 lessons</span>
+            <h1 className="v8-h1 v6-rise" style={{ animationDelay: '.16s' }}>
+              We Turn Ideas<br />
+              Into <span className="v8-grad">Digital</span> Reality<span className="v8-dot">.</span>
+            </h1>
+            <p className="v8-sub v6-rise" style={{ animationDelay: '.3s' }}>
+              Complete IT Solutions for a Smarter, Stronger{' '}<br className="v8-br" />
+              and More Connected Tomorrow.
+            </p>
+            <div className="v8-cta-row v6-rise" style={{ animationDelay: '.44s' }}>
+              <Link href="/products" className="v8-btn v8-btn-primary">
+                Explore Our Work
+                <span className="v8-btn-arrow" aria-hidden="true"><IconArrow /></span>
+              </Link>
+              <Link href="/contact" className="v8-btn v8-btn-ghost">
+                Let&apos;s Talk <span className="v8-spark" aria-hidden="true">✦</span>
+              </Link>
             </div>
           </div>
-        }>
-        <div className="ix-cta-row ix-reveal ix-d3">
-          <Link href="/products" className="ix-btn ix-btn-primary">Explore Products <IconArrow /></Link>
-          <Link href="/learn" className="ix-btn ix-btn-ghost">Start Learning</Link>
+
+          <div className="v8-visual v6-rise" style={{ animationDelay: '.35s' }}
+            data-hplx="-70" data-hmouse="11">
+            <div className="v8-logo3d" data-tilt>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/site/orynez-hero-logo3d.webp"
+                alt="3D glossy violet Orynez logo with orbiting glass ring"
+                width={1280}
+                height={960}
+                loading="eager"
+                fetchPriority="high"
+              />
+            </div>
+
+
+            <div className="v8-glass v8-glass-a" data-hplx="-125" data-hmouse="24" aria-hidden="true">
+              <div className="v8-glass-inner v8-float-a">
+                <span className="v8-glass-icon">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7c3aed"
+                    strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="m8 7-5 5 5 5M16 7l5 5-5 5" />
+                  </svg>
+                </span>
+                <span>Build<br />Innovative<br />Solutions</span>
+                <i className="v8-glass-dot" />
+              </div>
+            </div>
+            <div className="v8-glass v8-glass-b" data-hplx="-150" data-hmouse="30" aria-hidden="true">
+              <div className="v8-glass-inner v8-float-b">
+                <span className="v8-glass-icon">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="#7c3aed" aria-hidden="true">
+                    <path d="M12 2.5c3 2 4.8 5.6 4.8 9.6l2.7 2.7-3.6.5c-.7 1.6-1.7 3-3 4.1l-.9 2.1-1-2.1c-1.3-1.1-2.3-2.5-3-4.1l-3.6-.5 2.7-2.7C7.2 8.1 9 4.5 12 2.5Zm0 5.2a2.3 2.3 0 1 0 0 4.6 2.3 2.3 0 0 0 0-4.6Z" />
+                  </svg>
+                </span>
+                <span>Launch<br />Your Ideas</span>
+                <i className="v8-glass-dot" />
+              </div>
+            </div>
+            <div className="v8-glass v8-glass-c" data-hplx="-105" data-hmouse="18" aria-hidden="true">
+              <div className="v8-glass-inner v8-float-c">
+                <span className="v8-glass-icon">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="#7c3aed" aria-hidden="true">
+                    <rect x="4" y="13" width="3.6" height="7" rx="1" />
+                    <rect x="10.2" y="9" width="3.6" height="11" rx="1" />
+                    <rect x="16.4" y="5" width="3.6" height="15" rx="1" />
+                  </svg>
+                </span>
+                <span>Grow<br />Together</span>
+                <i className="v8-glass-dot" />
+                <span className="v8-glass-arrow" aria-hidden="true">→</span>
+              </div>
+            </div>
+          </div>
         </div>
-        <div className="v4-proof ix-reveal ix-d4">
-          <span><IconCheck /> 6 focused products</span>
-          <span><IconCheck /> Plans from ₹299/month</span>
-          <span><IconCheck /> Built &amp; supported in Chennai</span>
+
+        <div className="v8-cue" data-hplx="-60" data-hfade="1">
+          <button
+            type="button"
+            aria-label="Scroll to explore"
+            onClick={() => window.scrollBy({ top: window.innerHeight * 0.92, behavior: 'smooth' })}>
+            <span className="v8-cue-mouse" aria-hidden="true">
+              <span className="v8-cue-dot" />
+            </span>
+            <span>Scroll to explore</span>
+            <span className="v8-cue-line" aria-hidden="true" />
+          </button>
         </div>
-      </IxHero>
+      </section>
 
       {/* ================= (01) WHAT WE BUILD ================= */}
       <section className="v3-section">

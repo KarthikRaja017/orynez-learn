@@ -47,7 +47,7 @@
     radial-gradient(520px 360px at 55% 115%, rgba(20,184,166,.10), transparent 60%),
     linear-gradient(180deg, #ffffff 0%, #fbfbfe 100%);
 }
-.orynez-site .ih-hero-grid { display: grid; grid-template-columns: 1.02fr .98fr; gap: 56px; align-items: center; }
+.orynez-site .ih-hero-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 56px; align-items: center; }
 .orynez-site .ih-hero h1 {
   font-family: var(--font-space-grotesk), sans-serif;
   font-size: clamp(40px, 5.2vw, 64px); line-height: 1.06; font-weight: 700;
@@ -664,7 +664,7 @@
   padding-top: 24px; padding-bottom: 18px;
 }
 .orynez-site .v4-grid {
-  display: grid; grid-template-columns: 1.02fr .98fr; gap: 48px; align-items: center;
+  display: grid; grid-template-columns: 1.1fr .9fr; gap: 48px; align-items: center;
   perspective: 1400px;
 }
 
@@ -935,4 +935,300 @@
 @media (prefers-reduced-motion:reduce) {
   .orynez-site .v5-chip-inner { animation:none; }
   .orynez-site .v5-scene { transform:none; }
+}
+
+/* ============================================================
+   HERO v6 — industrial standard. Restraint over decoration:
+   real product screenshot, refined type, neutral palette,
+   one violet accent, precise alignment, soft realistic shadow.
+   ============================================================ */
+.orynez-site .v6-hero {
+  position: relative;
+  overflow: hidden;
+  background: #fcfcfd;
+  padding: 126px 0 0;
+}
+.orynez-site .v6-hero-bg {
+  position: absolute; inset: -12% 0;
+  background:
+    radial-gradient(720px 420px at 50% -8%, rgba(124, 58, 237, .10), transparent 68%),
+    radial-gradient(560px 360px at 88% 22%, rgba(249, 115, 22, .05), transparent 70%),
+    linear-gradient(rgba(23, 19, 43, .045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(23, 19, 43, .045) 1px, transparent 1px);
+  background-size: auto, auto, 72px 72px, 72px 72px;
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 96%);
+  mask-image: linear-gradient(to bottom, #000 55%, transparent 96%);
+  pointer-events: none;
+}
+.orynez-site .v6-hero-inner { position: relative; z-index: 1; }
+.orynez-site .v6-copy {
+  max-width: 860px; margin: 0 auto; text-align: center;
+  will-change: transform, opacity;
+}
+@keyframes v6-rise-in {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+.orynez-site .v6-rise { opacity: 0; animation: v6-rise-in .9s cubic-bezier(.22, .8, .3, 1) forwards; }
+.orynez-site .v6-eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 12.5px; font-weight: 600; letter-spacing: .04em;
+  color: #5b5678; background: #fff;
+  border: 1px solid #e6e2f2; border-radius: 999px;
+  padding: 7px 14px;
+  box-shadow: 0 1px 2px rgba(23, 19, 43, .05);
+}
+.orynez-site .v6-eyebrow-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: #16a34a; box-shadow: 0 0 0 3px rgba(22, 163, 74, .15);
+}
+.orynez-site .v6-h1 {
+  font-family: var(--font-space-grotesk), sans-serif;
+  font-size: clamp(38px, 5.2vw, 64px);
+  font-weight: 600; line-height: 1.08; letter-spacing: -.028em;
+  color: #14101f; margin: 22px 0 0; text-wrap: balance;
+}
+.orynez-site .v6-accent {
+  background: linear-gradient(92deg, #6d28d9, #9333ea 55%, #ea580c 130%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.orynez-site .v6-sub {
+  font-size: clamp(16.5px, 1.6vw, 19px); line-height: 1.65;
+  color: #55506e; max-width: 640px; margin: 18px auto 0; text-wrap: balance;
+}
+.orynez-site .v6-cta-row {
+  display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 28px;
+}
+.orynez-site .v6-btn {
+  display: inline-flex; align-items: center; gap: 9px;
+  font-size: 15.5px; font-weight: 600; letter-spacing: -.01em;
+  padding: 13px 24px; border-radius: 10px; text-decoration: none;
+  transition: transform .18s ease, box-shadow .18s ease, background .18s ease, border-color .18s ease;
+}
+.orynez-site .v6-btn-primary {
+  color: #fff; background: #6d28d9;
+  box-shadow: 0 1px 2px rgba(76, 29, 149, .3), 0 8px 20px -8px rgba(109, 40, 217, .55);
+}
+.orynez-site .v6-btn-primary:hover {
+  background: #5b21b6; transform: translateY(-1px);
+  box-shadow: 0 2px 3px rgba(76, 29, 149, .3), 0 14px 28px -10px rgba(109, 40, 217, .6);
+}
+.orynez-site .v6-btn-secondary {
+  color: #241d3d; background: #fff; border: 1px solid #ddd7ee;
+  box-shadow: 0 1px 2px rgba(23, 19, 43, .05);
+}
+.orynez-site .v6-btn-secondary:hover { border-color: #c4b8e8; transform: translateY(-1px); }
+.orynez-site .v6-proof {
+  margin: 20px 0 0; font-size: 13.5px; font-weight: 500; color: #8a86a3;
+}
+.orynez-site .v6-proof span { margin: 0 6px; color: #c9c3de; }
+
+/* Premium 3D glass visual, edge-faded into the hero background
+   so there is no hard rectangle — the scene melts into the page. */
+.orynez-site .v6-visual {
+  position: relative; max-width: 1140px; margin: 30px auto 0;
+  will-change: transform;
+}
+.orynez-site .v6-visual::before {
+  content: ''; position: absolute; inset: 14% 6% 2%;
+  background: radial-gradient(50% 60% at 50% 42%, rgba(124, 58, 237, .22), transparent 72%);
+  filter: blur(30px); z-index: -1;
+}
+.orynez-site .v7-visual {
+  transition: transform .35s cubic-bezier(.22, .8, .3, 1);
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 0, #000 7%, #000 93%, transparent 100%),
+    linear-gradient(to bottom, transparent 0, #000 9%, #000 88%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent 0, #000 7%, #000 93%, transparent 100%),
+    linear-gradient(to bottom, transparent 0, #000 9%, #000 88%, transparent 100%);
+  mask-composite: intersect;
+}
+.orynez-site .v7-visual img { display: block; width: 100%; height: auto; }
+.orynez-site .v6-visual-caption {
+  text-align: center; font-size: 12.5px; font-weight: 500;
+  color: #9b96b5; margin: -14px 0 0; letter-spacing: .02em;
+}
+.orynez-site .v6-hero .ix-marquee { margin-top: 52px; }
+
+@media (max-width: 640px) {
+  .orynez-site .v6-hero { padding-top: 118px; }
+  .orynez-site .v6-eyebrow { font-size: 11px; padding: 6px 11px; white-space: nowrap; }
+  .orynez-site .v6-cta-row { flex-direction: column; align-items: stretch; max-width: 340px; margin-left: auto; margin-right: auto; }
+  .orynez-site .v6-btn { justify-content: center; }
+  .orynez-site .v6-visual { margin-top: 34px; }
+  .orynez-site .v6-hero .ix-marquee { margin-top: 36px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .orynez-site .v6-rise { opacity: 1; animation: none; }
+  .orynez-site .v6-btn, .orynez-site .v7-visual { transition: none; }
+}
+
+/* ============================================================
+   HERO v9 — owner reference: split hero, 3D glossy Orynez logo
+   mark with orbit ring, floating glass cards, wave bottom,
+   strong multi-layer parallax.
+   ============================================================ */
+.orynez-site .v8-hero {
+  position: relative; overflow: hidden; isolation: isolate;
+  min-height: 100svh; display: flex; flex-direction: column;
+  background: linear-gradient(160deg, #fdfbff 0%, #f6f1ff 52%, #efe7ff 100%);
+  padding: 118px 0 0;
+}
+.orynez-site .v8-hero-bg {
+  position: absolute; inset: -14% 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(640px 460px at 82% 30%, rgba(167,139,250,.30), transparent 68%),
+    radial-gradient(520px 380px at 8% 18%, rgba(196,181,253,.28), transparent 70%),
+    radial-gradient(420px 300px at 55% 88%, rgba(249,115,22,.07), transparent 70%);
+}
+.orynez-site .v8-waves {
+  position: absolute; left: 0; right: 0; bottom: -6px; z-index: 0;
+  width: 100%; height: clamp(90px, 16vh, 170px); pointer-events: none;
+}
+.orynez-site .v8-grid {
+  position: relative; z-index: 1; flex: 1; width: 100%;
+  display: grid; grid-template-columns: 1.1fr .9fr;
+  align-items: center; gap: clamp(20px, 3vw, 48px);
+}
+.orynez-site .v8-copy { will-change: transform, opacity; padding-bottom: 40px; }
+.orynez-site .v8-eyebrow {
+  display: inline-flex; align-items: center; gap: 9px;
+  font-size: 13.5px; font-weight: 600; color: #4c4470; letter-spacing: .01em;
+  background: rgba(255,255,255,.72); backdrop-filter: blur(8px);
+  border: 1px solid rgba(196,181,253,.55); border-radius: 999px;
+  padding: 9px 18px; box-shadow: 0 8px 24px -14px rgba(109,40,217,.45);
+  white-space: nowrap;
+}
+.orynez-site .v8-spark { color: #7c3aed; font-size: 15px; }
+.orynez-site .v8-h1 {
+  font-family: var(--font-space-grotesk), sans-serif;
+  font-size: clamp(44px, 4.7vw, 70px); font-weight: 700;
+  line-height: 1.04; letter-spacing: -.03em; color: #100b24;
+  margin: 26px 0 0;
+}
+.orynez-site .v8-grad {
+  background: linear-gradient(92deg, #4f46e5, #7c3aed 55%, #a855f7);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.orynez-site .v8-dot { color: #7c3aed; }
+.orynez-site .v8-sub {
+  font-size: clamp(16.5px, 1.55vw, 20px); line-height: 1.6;
+  color: #4c4668; margin: 24px 0 0; font-weight: 500;
+}
+.orynez-site .v8-cta-row { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 36px; }
+.orynez-site .v8-btn {
+  display: inline-flex; align-items: center; gap: 12px;
+  font-size: 16px; font-weight: 700; letter-spacing: -.01em;
+  padding: 15px 26px; border-radius: 999px; text-decoration: none;
+  transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+}
+.orynez-site .v8-btn-primary {
+  color: #fff; background: linear-gradient(120deg, #6d28d9, #9333ea);
+  box-shadow: 0 18px 36px -14px rgba(109,40,217,.65);
+}
+.orynez-site .v8-btn-primary:hover { transform: translateY(-2px); box-shadow: 0 24px 44px -16px rgba(109,40,217,.7); }
+.orynez-site .v8-btn-arrow {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 30px; height: 30px; border-radius: 50%;
+  background: rgba(255,255,255,.22); margin-right: -8px;
+}
+.orynez-site .v8-btn-ghost {
+  color: #241d3d; background: rgba(255,255,255,.65); backdrop-filter: blur(8px);
+  border: 1.5px solid rgba(167,139,250,.65);
+}
+.orynez-site .v8-btn-ghost:hover { transform: translateY(-2px); background: #fff; }
+
+/* Right visual */
+.orynez-site .v8-visual { position: relative; will-change: transform; }
+.orynez-site .v8-logo3d {
+  transition: transform .4s cubic-bezier(.22,.8,.3,1);
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 0, #000 8%, #000 94%, transparent 100%),
+    linear-gradient(to bottom, transparent 0, #000 8%, #000 90%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent 0, #000 8%, #000 94%, transparent 100%),
+    linear-gradient(to bottom, transparent 0, #000 8%, #000 90%, transparent 100%);
+  mask-composite: intersect;
+}
+.orynez-site .v8-logo3d { width: 114%; margin-left: -7%; }
+.orynez-site .v8-logo3d img { display: block; width: 100%; height: auto; }
+.orynez-site .v8-glass { position: absolute; z-index: 6; will-change: transform; }
+.orynez-site .v8-glass-inner {
+  position: relative; display: flex; flex-direction: column; gap: 8px;
+  min-width: 138px; padding: 16px 18px; border-radius: 18px;
+  background: rgba(255,255,255,.78); backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255,255,255,.85);
+  box-shadow: 0 28px 52px -24px rgba(76,29,149,.5);
+  font-family: var(--font-space-grotesk), sans-serif;
+  font-size: 15.5px; font-weight: 700; line-height: 1.3; color: #1d1738;
+}
+.orynez-site .v8-glass-icon { display: inline-flex; }
+.orynez-site .v8-glass-dot {
+  position: absolute; top: 14px; right: 14px; width: 8px; height: 8px;
+  border-radius: 50%; background: #9333ea;
+}
+.orynez-site .v8-glass-arrow { align-self: flex-end; color: #7c3aed; font-weight: 800; }
+.orynez-site .v8-glass-a { left: 1%; top: 7%; }
+.orynez-site .v8-glass-a .v8-glass-inner { transform: rotate(-6deg); }
+.orynez-site .v8-glass-b { right: 0; top: 4%; }
+.orynez-site .v8-glass-b .v8-glass-inner { transform: rotate(5deg); }
+.orynez-site .v8-glass-c { right: 1%; bottom: 9%; }
+.orynez-site .v8-glass-c .v8-glass-inner { transform: rotate(-4deg); }
+@keyframes v8-float { 0%,100% { translate: 0 0; } 50% { translate: 0 -10px; } }
+.orynez-site .v8-float-a { animation: v8-float 6.5s ease-in-out infinite; }
+.orynez-site .v8-float-b { animation: v8-float 7.5s ease-in-out infinite; animation-delay: 1.2s; }
+.orynez-site .v8-float-c { animation: v8-float 8.5s ease-in-out infinite; animation-delay: 2.2s; }
+
+/* Scroll cue */
+.orynez-site .v8-cue {
+  position: relative; z-index: 2; align-self: center;
+  margin-top: 6px; padding-bottom: 0; will-change: transform, opacity;
+}
+.orynez-site .v8-cue button {
+  display: flex; flex-direction: column; align-items: center; gap: 7px;
+  background: none; border: none; cursor: pointer; padding: 4px 16px 0;
+  font: inherit; font-size: 12.5px; font-weight: 700;
+  letter-spacing: .22em; text-transform: uppercase; color: #3d3468;
+}
+.orynez-site .v8-cue-mouse {
+  width: 26px; height: 42px; border: 2px solid rgba(109,40,217,.55);
+  border-radius: 999px; display: flex; justify-content: center; padding-top: 8px;
+  background: rgba(255,255,255,.55); backdrop-filter: blur(6px);
+}
+.orynez-site .v8-cue-dot {
+  width: 5px; height: 9px; border-radius: 999px; background: #7c3aed;
+  animation: v4-mouse-dot 1.9s ease-in-out infinite;
+}
+.orynez-site .v8-cue-line {
+  width: 2px; height: 44px; border-radius: 2px;
+  background: linear-gradient(to bottom, rgba(109,40,217,.7), transparent);
+}
+
+@media (max-width: 1020px) {
+  .orynez-site .v8-grid { grid-template-columns: 1fr; gap: 8px; padding-top: 18px; }
+  .orynez-site .v8-copy { text-align: center; padding-bottom: 0; }
+  .orynez-site .v8-eyebrow { white-space: normal; text-align: center; }
+  .orynez-site .v8-cta-row { justify-content: center; }
+  .orynez-site .v8-visual { max-width: 620px; margin: 0 auto; width: 100%; }
+  .orynez-site .v8-br { display: none; }
+}
+@media (max-width: 560px) {
+  .orynez-site .v8-hero { padding-top: 104px; }
+  .orynez-site .v8-h1 { font-size: clamp(40px, 12vw, 54px); }
+  .orynez-site .v8-eyebrow { font-size: 11.5px; padding: 8px 14px; }
+  .orynez-site .v8-cta-row { flex-direction: column; align-items: stretch; max-width: 330px; margin-left: auto; margin-right: auto; }
+  .orynez-site .v8-btn { justify-content: center; }
+  .orynez-site .v8-glass-inner { min-width: 104px; padding: 12px 14px; font-size: 12.5px; border-radius: 14px; }
+  .orynez-site .v8-glass-a { left: 0; top: 4%; }
+  .orynez-site .v8-glass-b { right: 0; top: 2%; }
+  .orynez-site .v8-glass-c { right: 0; bottom: 5%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .orynez-site .v8-float-a, .orynez-site .v8-float-b, .orynez-site .v8-float-c,
+  .orynez-site .v8-cue-dot { animation: none; }
+  .orynez-site .v8-logo3d, .orynez-site .v8-btn { transition: none; }
 }
