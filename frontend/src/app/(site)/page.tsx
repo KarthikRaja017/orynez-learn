@@ -9,10 +9,11 @@
    no invented stats or testimonials.
    ============================================================ */
 
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import '@/site/styles/HomeIndustrial.css';
 import { IxMotion } from '@/site/components/industrial';
+import { ORYNEZ_LOGO_3D } from '@/site/logo3d-data';
 
 /* ---------- Original SVG icon system (consistent 2px stroke) ---------- */
 type IconProps = { color: string; size?: number };
@@ -53,6 +54,12 @@ const IconTeam = ({ color, size = 26 }: IconProps) => (
   <svg width={size} height={size} viewBox="0 0 24 24" {...stroke(color)} aria-hidden="true">
     <circle cx="9" cy="8" r="3.2" /><path d="M3.5 20c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5" />
     <path d="M16 5.4a3.2 3.2 0 0 1 0 5.9M17.8 15.3c1.7.7 2.9 2.3 3.2 4.7" />
+  </svg>
+);
+const IconReceipt = ({ color, size = 26 }: IconProps) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" {...stroke(color)} aria-hidden="true">
+    <path d="M6 3h12v18l-2-1.6L14 21l-2-1.6L10 21l-2-1.6L6 21V3Z" />
+    <path d="M9.5 8h5M9.5 12h5" />
   </svg>
 );
 const IconCheck = ({ color = '#16a34a', size = 19 }: Partial<IconProps>) => (
@@ -177,64 +184,147 @@ function SectionHead({ num, label, children, sub }: {
   );
 }
 
-/* ---------- Orynez mark: separate SVG element ----------
-   Traced from the real logo mark (logo-icon.png) so the hero visual
-   is composed layer by layer — mark, balls, ring, gem — with no
-   single placed image. Extruded copies + gradient + gloss give the
-   glossy 3D feel; it rotates slowly like a loader. */
-const ORYNEZ_MARK_PATH =
-  'M51.2 12.9 Q68.4 4.8 79.1 9.0 Q89.8 13.3 99.8 18.3 Q109.8 23.3 114.6 29.0 Q119.5 34.6 125.6 47.8' +
-  ' Q131.8 60.9 133.0 65.0 Q134.1 69.2 133.8 74.2 Q133.5 79.3 126.7 94.9 Q119.8 110.6 118.2 112.6 Q' +
-  '116.6 114.7 111.1 119.0 Q105.6 123.3 91.8 129.9 Q78.0 136.4 74.5 137.3 Q71.0 138.2 68.3 138.2 Q6' +
-  '5.6 138.2 63.4 137.4 Q61.3 136.6 43.7 128.2 Q26.1 119.8 22.2 114.4 Q18.3 108.9 10.2 90.6 Q2.1 72' +
-  '.3 10.1 53.2 Q18.1 34.0 19.5 32.1 Q21.0 30.3 27.6 25.6 Q34.1 21.0 51.2 12.9 Z M56.4 22.4 Q69.1 1' +
-  '6.3 70.7 16.6 Q72.3 16.8 74.8 18.4 Q77.4 20.0 81.5 23.9 Q85.6 27.8 89.6 33.3 Q93.6 38.8 95.3 42.' +
-  '7 Q97.1 46.5 98.3 54.8 Q99.6 63.0 99.2 68.9 Q98.8 74.8 99.2 80.7 Q99.7 86.5 100.8 86.8 Q101.9 87' +
-  '.0 104.1 85.8 Q106.3 84.5 110.3 80.4 Q114.3 76.3 113.1 74.0 Q112.0 71.7 108.9 59.1 Q105.7 46.5 1' +
-  '01.5 37.2 Q97.3 27.9 101.9 29.6 Q106.5 31.2 109.0 33.2 Q111.5 35.2 111.8 40.2 Q112.1 45.2 118.4 ' +
-  '58.7 Q124.8 72.3 124.2 74.5 Q123.6 76.7 120.9 80.2 Q118.3 83.7 109.8 90.2 Q101.4 96.7 92.9 99.3 ' +
-  'Q84.5 102.0 78.9 102.2 Q73.3 102.4 69.3 101.9 Q65.2 101.3 60.0 103.0 Q54.8 104.7 54.5 105.6 Q54.' +
-  '1 106.5 54.6 107.5 Q55.2 108.4 58.9 112.2 Q62.6 116.0 63.8 116.5 Q65.0 117.0 83.2 111.7 Q101.3 1' +
-  '06.4 107.0 103.9 Q112.6 101.3 111.2 105.5 Q109.9 109.8 108.1 112.2 Q106.4 114.6 100.8 115.0 Q95.' +
-  '2 115.5 84.3 121.2 Q73.3 126.9 71.0 127.5 Q68.7 128.2 66.8 127.5 Q64.9 126.8 60.2 123.1 Q55.4 11' +
-  '9.5 51.8 115.1 Q48.2 110.7 45.4 105.9 Q42.6 101.1 40.5 93.8 Q38.4 86.5 38.7 78.2 Q39.0 70.0 38.4' +
-  ' 63.9 Q37.8 57.8 36.9 57.7 Q36.1 57.5 34.3 58.6 Q32.5 59.7 28.8 62.5 Q25.1 65.2 24.8 66.1 Q24.4 ' +
-  '67.0 28.4 81.5 Q32.4 96.1 34.2 100.9 Q36.1 105.7 38.9 110.5 Q41.6 115.3 41.5 116.1 Q41.4 116.9 3' +
-  '8.1 115.6 Q34.9 114.3 30.3 111.1 Q25.8 107.8 25.3 102.6 Q24.9 97.3 19.0 84.5 Q13.1 71.7 17.3 65.' +
-  '4 Q21.5 59.1 30.1 53.0 Q38.8 46.9 45.2 44.7 Q51.5 42.6 59.5 42.3 Q67.5 41.9 70.2 42.4 Q73.0 42.9' +
-  ' 78.6 41.0 Q84.2 39.1 84.4 38.2 Q84.5 37.3 82.1 34.6 Q79.8 32.0 76.6 29.8 Q73.3 27.7 61.3 30.8 Q' +
-  '49.3 33.9 37.1 38.9 Q24.8 43.8 25.4 41.4 Q26.1 39.0 29.3 34.2 Q32.4 29.4 38.0 28.9 Q43.6 28.4 56' +
-  '.4 22.4 Z';
+/* ---------- Orynez mark: separate realistic 3D element ----------
+   Photorealistic glossy violet glass render of the real logo mark,
+   background removed to transparency (logo3d-data.ts). Composed
+   layer by layer with balls, ONE orbit ring and gem — no placed
+   image box. Rotates slowly like a loader. */
 const OrynezMark = () => (
-  <svg viewBox="0 0 136 143" role="img" aria-label="Orynez logo" className="v8-mark-svg">
-    <defs>
-      <linearGradient id="v8MarkGrad" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stopColor="#c084fc" />
-        <stop offset=".38" stopColor="#9333ea" />
-        <stop offset=".72" stopColor="#6d28d9" />
-        <stop offset="1" stopColor="#4f46e5" />
-      </linearGradient>
-      <linearGradient id="v8MarkGloss" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor="#ffffff" stopOpacity=".38" />
-        <stop offset=".55" stopColor="#ffffff" stopOpacity="0" />
-      </linearGradient>
-      <clipPath id="v8MarkClip">
-        <path d={ORYNEZ_MARK_PATH} clipRule="evenodd" />
-      </clipPath>
-    </defs>
-    {[4, 3, 2, 1].map((i) => (
-      <path key={i} d={ORYNEZ_MARK_PATH} fillRule="evenodd"
-        fill={i > 2 ? '#3b1478' : '#4c1d95'}
-        transform={`translate(${i * 0.45} ${i * 1.15})`} />
-    ))}
-    <path d={ORYNEZ_MARK_PATH} fillRule="evenodd" fill="url(#v8MarkGrad)"
-      stroke="rgba(255,255,255,.45)" strokeWidth=".7" />
-    <g clipPath="url(#v8MarkClip)">
-      <ellipse cx="52" cy="26" rx="58" ry="34" fill="url(#v8MarkGloss)"
-        transform="rotate(-18 52 26)" />
-    </g>
-  </svg>
+  // eslint-disable-next-line @next/next/no-img-element
+  <img src={ORYNEZ_LOGO_3D} alt="Orynez logo" className="v8-mark-img" draggable={false} />
 );
+
+/* ---------- (02) Why Orynez — Orbit Builder ----------
+   Left: Origin → Reach → Zenith steps (the name, explained).
+   Right: separate elements in the hero's language — the 3D logo
+   mark at the centre, ONE orbit ring carrying product nodes that
+   counter-rotate so labels stay readable, glossy balls, glow.
+   Steps auto-cycle in sync with the orbit: each beat highlights
+   the next step and pulses the next product node + ring glow. */
+const WHY_STEPS = [
+  { n: '01', accent: '#7c3aed', title: 'Origin',
+    desc: 'We start from your business problem, not a template. Roles, billing, permissions and the daily workflow are mapped before a single screen is designed.' },
+  { n: '02', accent: '#ea580c', title: 'Reach',
+    desc: 'Products, services and learning connect. A restaurant, a PG, a salon or a student — each gets software shaped to its operation, from one accountable team.' },
+  { n: '03', accent: '#0d9488', title: 'Zenith',
+    desc: 'Launch is not the finish line. Onboarding, training and support continue after go-live — with honest rupee pricing and no surprise cuts.' },
+];
+const ORBIT_NODES = [
+  { name: 'NahiQ', tag: 'Restaurants', accent: '#ea580c', soft: '#fff1e6', Icon: IconQueue, angle: -90 },
+  { name: 'Orynez Learn', tag: 'Education', accent: '#7c3aed', soft: '#f1eaff', Icon: IconLearn, angle: 0 },
+  { name: 'Trivon', tag: 'PG Management', accent: '#d97706', soft: '#fef3e2', Icon: IconBuilding, angle: 90 },
+  { name: 'EasyBillz', tag: 'Restaurant Billing', accent: '#4f46e5', soft: '#e9eaff', Icon: IconReceipt, angle: 180 },
+];
+
+function WhyOrynez() {
+  const [beat, setBeat] = useState(0);
+  const sectionRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const activeStep = beat % WHY_STEPS.length;
+  const activeNode = beat % ORBIT_NODES.length;
+
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setVisible(entry.isIntersecting),
+      { threshold: 0.25 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  /* One beat every 2.8s while on screen; hovering a step resets
+     the beat, so step highlight, progress bar and node pulse
+     always stay in sync. */
+  useEffect(() => {
+    if (!visible) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const timer = setTimeout(() => setBeat((b) => b + 1), 2800);
+    return () => clearTimeout(timer);
+  }, [visible, beat]);
+
+  const onMouseMove = (e: React.MouseEvent) => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const r = stage.getBoundingClientRect();
+    stage.style.setProperty('--wx', (((e.clientX - r.left) / r.width - 0.5) * 2).toFixed(3));
+    stage.style.setProperty('--wy', (((e.clientY - r.top) / r.height - 0.5) * 2).toFixed(3));
+  };
+
+  return (
+    <div className="wo-grid" ref={sectionRef}>
+      <div className="wo-copy ih-reveal">
+        <h2 className="v3-h2">Why <span className="v3-grad">Orynez?</span></h2>
+        <p className="wo-intro">
+          Our name is the journey — Origin, Reach, Your Network, Empower, Zenith.
+          One Chennai team building products, services and learning that work as one system.
+        </p>
+        <div className="wo-steps">
+          {WHY_STEPS.map(({ n, accent, title, desc }, i) => (
+            <button key={n} type="button"
+              className={`wo-step${i === activeStep ? ' wo-step-active' : ''}`}
+              style={{ '--ih-accent': accent } as React.CSSProperties}
+              aria-pressed={i === activeStep}
+              onMouseEnter={() => setBeat(i)}
+              onFocus={() => setBeat(i)}
+              onClick={() => setBeat(i)}>
+              <span className="wo-step-num">{n}</span>
+              <span className="wo-step-body">
+                <span className="wo-step-title">{title}</span>
+                <span className="wo-step-desc">{desc}</span>
+                <span className="wo-step-bar" aria-hidden="true">
+                  <i key={i === activeStep ? `run-${beat}` : 'idle'}
+                    className={i === activeStep ? 'wo-step-bar-run' : ''} />
+                </span>
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="wo-visual ih-reveal ih-d2"
+        style={{ '--wo-glow': WHY_STEPS[activeStep].accent } as React.CSSProperties}>
+        <div className="wo-stage" ref={stageRef} onMouseMove={onMouseMove}
+          onMouseLeave={() => {
+            stageRef.current?.style.setProperty('--wx', '0');
+            stageRef.current?.style.setProperty('--wy', '0');
+          }}>
+          <div className="wo-glow" aria-hidden="true" />
+          <div className="wo-parallax">
+            <div className="wo-orbit" aria-hidden="true">
+              <div className="wo-orbit-ring" />
+              {ORBIT_NODES.map(({ name, tag, accent, soft, Icon, angle }, i) => (
+                <div key={name} className="wo-node"
+                  style={{ '--wo-angle': `${angle}deg`, '--ih-accent': accent, '--ih-soft': soft } as React.CSSProperties}>
+                  <div className="wo-chip">
+                    <div className={`wo-chip-inner${i === activeNode ? ' wo-chip-active' : ''}`}>
+                      <span className="wo-chip-icon"><Icon color={accent} size={20} /></span>
+                      <span className="wo-chip-text"><strong>{name}</strong><small>{tag}</small></span>
+                      <i className="wo-chip-dot" aria-hidden="true" />
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="wo-mark-shadow" aria-hidden="true" />
+            <div className="wo-mark">
+              <div className="v8-mark-sway">
+                <div className="v8-mark-spin">
+                  <OrynezMark />
+                </div>
+              </div>
+            </div>
+          </div>
+          <div className="wo-ball wo-ball-a" aria-hidden="true"><i /></div>
+          <div className="wo-ball wo-ball-b" aria-hidden="true"><i /></div>
+          <div className="wo-ball wo-ball-c" aria-hidden="true"><i /></div>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function Home() {
   const stripRef = useRef<HTMLDivElement>(null);
@@ -450,12 +540,18 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ================= (02) WHY ORYNEZ ================= */}
+      {/* ================= (02) WHY ORYNEZ — Orbit Builder ================= */}
       <section className="v3-section v3-why">
         <div className="ih-container">
-          <SectionHead num="02" label="Why Orynez">
-            Built like a product company,<br /><span className="v3-grad">priced for small business.</span>
-          </SectionHead>
+          <div className="v3-head-meta ih-reveal">
+            <span className="v3-head-num">(02)</span>
+            <span className="v3-head-line" aria-hidden="true" />
+            <span className="v3-head-label">Why Orynez</span>
+          </div>
+          <WhyOrynez />
+          <p className="wo-principles-head ih-reveal">
+            Built like a product company, <span className="v3-grad">priced for small business.</span>
+          </p>
           <div className="v3-principles">
             {PRINCIPLES.map(({ n, accent, title, desc }, i) => (
               <article key={n} className={`v3-principle ih-reveal ih-d${i + 1}`}

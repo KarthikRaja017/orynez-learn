@@ -8,6 +8,7 @@ import {
   IxMarquee,
   IxMotion,
 } from '@/site/components/industrial';
+import { JOE_PHOTO, KARTHIK_PHOTO } from '@/site/team-photos-data';
 
 export const metadata: Metadata = {
   title: 'About Us',
@@ -48,6 +49,7 @@ const TIMELINE = [
 const FOUNDERS = [
   {
     name: 'Karthik Raja',
+    photo: KARTHIK_PHOTO,
     role: 'Co-Founder & Chief Technology Officer',
     tagline: 'The Engineering Mind',
     bio: 'A full-stack developer who leads engineering at Orynez — product architecture, backend systems and the build quality behind everything the company ships. He cares about clean architecture, fast pages and software that stays maintainable as it grows.',
@@ -63,6 +65,7 @@ const FOUNDERS = [
   },
   {
     name: 'Joe Lawrance',
+    photo: JOE_PHOTO,
     role: 'Co-Founder & Chief Executive Officer',
     tagline: 'The Business & Operations Mind',
     bio: 'Leads strategy, operations and client relationships at Orynez — translating what clients actually need into product direction, brand and growth plans the engineering team can build against.',
@@ -307,8 +310,15 @@ export default function AboutPage() {
                 className={`ix-card ix-person ix-reveal ix-d${i + 1}`}
                 data-tilt
                 style={accentVars(founder.accent)}>
-                <div className="ix-team-initials" aria-hidden="true">
-                  {founder.name.split(' ').map((part) => part[0]).join('')}
+                <div className="ix-person-media ix-team-photo">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={founder.photo}
+                    alt={`${founder.name}, ${founder.role} at Orynez`}
+                    width={600}
+                    height={750}
+                    loading="lazy"
+                  />
                 </div>
                 <span className="ix-tag" style={{ alignSelf: 'flex-start' }}>
                   {founder.tagline}
