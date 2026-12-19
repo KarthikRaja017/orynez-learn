@@ -5,23 +5,72 @@ one-time Google setup the owner must do for private streaming.
 
 ## How playback works now
 
-Every episode with a video linked plays in one of two modes, chosen
-automatically by the backend (`playback_mode` in the episode response):
+Playback is **stream-only**. Students never see a Drive link: no Drive
+preview/embed URL, no download URL and no Drive file id appears in any
+student-facing API response, page or error message. There is no
+"Anyone with the link" fallback anymore.
 
-| Mode | When | Player | Resume position |
-|---|---|---|---|
-| **Stream** (preferred) | Service-account credential configured (below), or a local file | Orynez Learn HTML5 player (play/pause, seek, speed, fullscreen, prev/next, chapter playlist) | **Yes** — saved as you watch, restored on return |
-| **Preview** (fallback) | No streaming credential configured | Google Drive preview embed (`drive.google.com/file/d/<id>/preview`) | No — Google's player does not expose the position |
+The episode response carries a `stream` object:
 
-Stream mode requests `GET /api/drive/stream/{episode_id}`. The backend
-checks the student is enrolled (admins always allowed), then proxies
-byte ranges from Google Drive with the service account, answering
-`206 Partial Content` so seeking works. The Drive file itself can stay
-**Restricted** — students never see the Drive link, and only enrolled
-students can stream. (This is access control, not DRM: a determined
-viewer can still record their screen.)
+```json
+"stream": {
+  "available": true,
+  "url": "/api/drive/stream/<episode_id>?token=<signed-token>",
+  "expires_at": "2026-12-19T02:10:00Z"
+}
+```
 
-### Resume behaviour (stream mode)
+- `available: true` when the backend can proxy the video bytes (the
+  service-account credential below is configured, or the episode is a
+  local `MEDIA_DIR` file that exists). The player plays `stream.url`
+  in the Orynez Learn HTML5 player (play/pause, seek, speed,
+  fullscreen, prev/next, chapter playlist, bookmarks).
+- `available: false` (url/expires_at null) when streaming is not
+  configured or no video is linked yet. The player shows a
+  "video not available yet" state instead of any Drive embed — finish
+  the owner setup below to make lessons playable.
+
+Stream mode requests `GET /api/drive/stream/{episode_id}`. It accepts
+either the student's Bearer JWT or the `?token=` signed token from
+`stream.url` (a `<video>` element cannot send headers). The token is
+an HMAC-SHA256 signature over (user, episode, expiry) using the server
+secret, valid for **~10 minutes** and only for that one episode and
+that one student; expired, tampered or wrong-episode tokens get
+`403`, and the player re-fetches the episode for a fresh token.
+Enrollment is re-checked on every stream request (admins always
+allowed), then the backend proxies byte ranges from Google Drive with
+the service account, answering `206 Partial Content` so seeking
+works. The Drive file itself stays **Restricted**.
+
+### Download protection — what it does and does not do
+
+Responses are served `Content-Disposition: inline` with
+`Cache-Control: private, no-store`, there is no direct file URL, and
+the signed stream URL stops working after ~10 minutes and only ever
+worked for the enrolled student it was issued to. That stops casual
+downloading, link sharing and "open in Drive" copying — the realistic
+leaks for a course like this.
+
+Honest limit: this is access control, not DRM. **Screen recording
+cannot be prevented by any web player** — a determined viewer can
+record what plays on their screen, and no website (YouTube included,
+without a full DRM stack) can stop that. Do not promise students or
+partners stronger protection than this.
+
+### Bookmarks
+
+Students can bookmark a named position inside the player (e.g.
+"Important formula" at 12:34). Bookmarks are persisted per student
+(`video_bookmarks` table, migration `008_video_bookmarks.sql` — also
+in the one-file sync SQL) and returned with the episode payload, so
+they are there on return and on other devices. API:
+`GET/POST /api/student/bookmarks`, `PATCH/DELETE
+/api/student/bookmarks/{id}` — always only the signed-in student's
+own bookmarks. If migration 008 has not run yet, reads return an
+empty list and writes return `503` with setup instructions instead of
+erroring.
+
+### Resume behaviour
 
 - Position saves every 5 seconds while playing, on pause, on seek, and
   via `sendBeacon` when the tab closes.
@@ -38,9 +87,10 @@ viewer can still record their screen.)
 
 ## Owner setup for private Drive streaming (one time, ~10 minutes)
 
-Until this is done, lessons use the Preview fallback, which only plays
-if each file is shared **"Anyone with the link"** (see §Fallback).
-With streaming configured, files can stay private.
+Until this is done, lessons simply show as not available
+(`stream.available: false`) — students are never sent to Drive.
+With streaming configured, files can stay private. The setup itself
+is unchanged from before: service account + folder share.
 
 1. Go to <https://console.cloud.google.com>, sign in with the Orynez
    Google account, and create/select a project (e.g. `orynez-learn`).
@@ -76,20 +126,19 @@ With streaming configured, files can stay private.
 
 | Symptom | Cause / fix |
 |---|---|
-| Lesson still shows the Drive preview player | Credential env var missing/invalid, or backend not restarted. Check the var name and that the JSON is complete. |
-| Player error "Google Drive refused access … (403/404)" | The file/folder is not shared with the service-account email (step 6), or the episode's Drive link points at a different file. |
+| Lesson shows "video not available yet" | Credential env var missing/invalid, or backend not restarted. Check the var name and that the JSON is complete. |
+| Player error "This video is not available right now" | The file/folder is not shared with the service-account email (step 6), or the episode's Drive link points at a different file. |
 | "Google rejected the service-account credential" | Wrong/rotated key, or Drive API not enabled in that Google Cloud project (step 2). Create a fresh JSON key. |
-| Preview player shows "You need access" | Fallback mode and the file is Restricted. Either share "Anyone with the link", or finish the streaming setup above. |
+| Video stops / "link has expired" after pausing a long time | The signed stream token lasts ~10 minutes; reopening or reloading the lesson issues a fresh one automatically. |
 | Video buffers a lot | Large original file. Re-export at 720p H.264 MP4; streaming serves the original bytes (Drive does not transcode for downloads). |
 
-## Fallback: preview mode sharing
+## Sharing settings on Drive
 
-With no credential configured, each video file must be shared so the
-student's browser can play the embed: Drive → file → **Share** →
-General access → **"Anyone with the link"**, role **Viewer**. Anyone
-who obtains the link can then watch/download outside Orynez Learn, and
-resume position is not tracked inside Google's player (completion,
-notes and bookmarks still save). Prefer streaming for paid content.
+Keep every course file/folder **Restricted** and shared only with the
+service-account email as Viewer. Do **not** set "Anyone with the
+link": students never receive a Drive link, and link-sharing would
+only weaken the protection above. (Files shared that way earlier can
+be set back to Restricted once streaming works.)
 
 ## Local videos (development / testing)
 

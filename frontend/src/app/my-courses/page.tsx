@@ -111,6 +111,7 @@ export default function MyCourses() {
 
       <FadeIn>
         <div className="mb-6 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <div className="no-scrollbar -mx-1 overflow-x-auto px-1 lg:mx-0 lg:px-0">
           <Tabs<Filter>
             tone="light"
             value={filter}
@@ -122,12 +123,13 @@ export default function MyCourses() {
               { value: "completed", label: "Completed", count: counts.completed },
             ]}
           />
+          </div>
           <SearchInput
             tone="light"
             value={q}
             onChange={setQ}
             placeholder="Search my courses…"
-            className="w-full lg:w-80"
+            className="w-full shrink-0 lg:w-80"
           />
         </div>
       </FadeIn>
@@ -174,10 +176,10 @@ export default function MyCourses() {
               <StaggerItem key={c.id} className="h-full">
                 <Link
                   href={`/learn/${c.course_id}`}
-                  className="card-hover group block h-full overflow-hidden rounded-2xl border border-line bg-white shadow-card hover:shadow-lift"
+                  className="card-hover group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-card hover:shadow-lift"
                 >
                   <div aria-hidden className={`${grad} h-1.5`} />
-                  <div className="relative h-44 overflow-hidden">
+                  <div className="relative h-44 shrink-0 overflow-hidden">
                     <Image
                       src={c.thumbnail_url || courseImage(c.course_id)}
                       alt={c.title}
@@ -194,8 +196,8 @@ export default function MyCourses() {
                       {pct >= 100 ? <Trophy className="h-4.5 w-4.5" /> : <Play className="ml-0.5 h-4.5 w-4.5" />}
                     </span>
                   </div>
-                  <div className="p-5">
-                    <h2 className="line-clamp-2 break-words font-display text-lg font-bold leading-snug text-slate-900">{c.title}</h2>
+                  <div className="flex flex-1 flex-col p-5">
+                    <h2 className="line-clamp-2 min-h-[3.5rem] break-words font-display text-lg font-bold leading-snug text-slate-900">{c.title}</h2>
                     <p className="mt-1 truncate text-sm text-slate-500">
                       {c.instructor_name || "Orynez Faculty"}
                     </p>
@@ -217,9 +219,11 @@ export default function MyCourses() {
                       <ProgressBar value={c.progress_percent} tone="light" className="flex-1" />
                       <span className="shrink-0 text-sm font-extrabold text-slate-900">{pct}%</span>
                     </div>
-                    <span className={`${grad} mt-5 inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-extrabold text-white shadow-card transition group-hover:brightness-110`}>
+                    <span className="mt-auto pt-5">
+                      <span className={`${grad} inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-extrabold text-white shadow-card transition group-hover:brightness-110`}>
                       {pct >= 100 ? "Review course" : pct > 0 ? "Continue" : "Start course"}
-                      <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
+                        <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
+                      </span>
                     </span>
                   </div>
                 </Link>

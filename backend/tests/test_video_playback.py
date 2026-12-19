@@ -11,8 +11,9 @@ import pytest
 
 from app.config import settings
 from app.drive import (
-    cap_range_header, is_local_source, make_playback_token, playback_mode,
-    resolve_local_path, service_account_info, verify_playback_token,
+    cap_range_header, is_local_source, make_playback_token, make_stream_token,
+    playback_mode, resolve_local_path, service_account_info,
+    verify_playback_token, verify_stream_token,
 )
 
 SAMPLE = bytes((i * 7) % 256 for i in range(100_000))
@@ -133,35 +134,51 @@ def test_stream_auth_and_isolation(client, auth, video_course):
     detail = client.get(f"/api/student/episodes/{ep}",
                         headers=video_course["sauth"]).json()["data"]
     assert detail["playback_mode"] == "stream"
-    assert detail["stream_url"].startswith(f"/api/drive/stream/{ep}?token=")
-    r = client.get(detail["stream_url"], headers={"Range": "bytes=0-3"})
+    assert detail["stream"]["available"] is True
+    assert detail["stream"]["url"].startswith(f"/api/drive/stream/{ep}?token=")
+    assert detail["stream"]["expires_at"]
+    assert detail["stream_url"] == detail["stream"]["url"]
+    # signed-token streaming without a Bearer header (what <video> uses)
+    r = client.get(detail["stream"]["url"], headers={"Range": "bytes=0-3"})
     assert r.status_code == 206 and r.content == SAMPLE[:4]
+    assert r.headers["content-disposition"] == "inline"
+    assert r.headers["cache-control"] == "private, no-store"
     # a token minted for a different episode is rejected
-    other = make_playback_token(video_course["student_id"],
-                                video_course["episodes"]["drive"])
-    assert client.get(f"/api/drive/stream/{ep}?token={other}").status_code == 401
+    other, _ = make_stream_token(video_course["student_id"],
+                                 video_course["episodes"]["drive"])
+    assert client.get(f"/api/drive/stream/{ep}?token={other}").status_code == 403
     # preview episodes stream for any signed-in user
     r = client.get(f"/api/drive/stream/{video_course['episodes']['preview']}",
                    headers={**video_course["outsider"], "Range": "bytes=0-3"})
     assert r.status_code == 206
 
 
-def test_drive_episode_without_credentials_is_preview_mode(client, video_course, monkeypatch):
+def test_drive_episode_without_credentials_stream_unavailable(client, video_course, monkeypatch):
+    """No service account: stream.available=false and NO Drive link,
+    preview/download URL or file id anywhere in the student payload."""
     monkeypatch.setattr(settings, "GOOGLE_SERVICE_ACCOUNT_JSON", "")
     monkeypatch.setattr(settings, "GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON", "")
     monkeypatch.setattr(settings, "GOOGLE_SERVICE_ACCOUNT_JSON_PATH", "")
     monkeypatch.setattr(settings, "GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON_PATH", "")
     ep = video_course["episodes"]["drive"]
-    detail = client.get(f"/api/student/episodes/{ep}",
-                        headers=video_course["sauth"]).json()["data"]
-    assert detail["playback_mode"] == "preview"
+    r = client.get(f"/api/student/episodes/{ep}", headers=video_course["sauth"])
+    assert r.status_code == 200, r.text
+    assert "drive.google" not in r.text
+    detail = r.json()["data"]
+    assert detail["stream"] == {"available": False, "url": None, "expires_at": None}
+    assert detail["playback_mode"] is None
     assert detail["stream_url"] is None
-    assert detail["preview_url"] == \
-        "https://drive.google.com/file/d/1AbC2dEfGhIjKlMnOpQrStUvWxYz/preview"
-    # stream endpoint is honest about the missing credential (player falls back)
+    for leaked in ("preview_url", "download_url", "drive_url", "drive_file_id"):
+        assert leaked not in detail
+    # learning page episodes are scrubbed the same way
+    r = client.get(f"/api/student/courses/{video_course['id']}",
+                   headers=video_course["sauth"])
+    assert "drive.google" not in r.text
+    # stream endpoint is honest about the missing credential
     r = client.get(f"/api/drive/stream/{ep}", headers=video_course["sauth"])
     assert r.status_code == 503
     assert r.json()["detail"]["code"] == "STREAMING_NOT_CONFIGURED"
+    assert "drive.google" not in r.text
 
 
 def test_drive_stream_proxies_range(client, video_course, monkeypatch):
@@ -185,6 +202,7 @@ def test_drive_stream_proxies_range(client, video_course, monkeypatch):
     detail = client.get(f"/api/student/episodes/{ep}",
                         headers=video_course["sauth"]).json()["data"]
     assert detail["playback_mode"] == "stream"
+    assert detail["stream"]["available"] is True
     r = client.get(f"/api/drive/stream/{ep}",
                    headers={**video_course["sauth"], "Range": "bytes=2000-"})
     assert r.status_code == 206 and r.content == SAMPLE[2000:3000]
@@ -286,6 +304,7 @@ def test_local_source_resolution(media):
     assert resolve_local_path("local:../secret.mp4") is None
     assert resolve_local_path("local:/etc/passwd") is None
     assert playback_mode("local:sample.mp4") == "stream"
+    assert playback_mode("local:missing.mp4") is None  # file must exist
     assert playback_mode(None) is None
 
 

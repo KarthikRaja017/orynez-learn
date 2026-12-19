@@ -89,10 +89,10 @@ function CourseCard({ c }: { c: DashCourse }) {
   return (
     <Link
       href={`/learn/${c.course_id}`}
-      className="card-hover group block h-full overflow-hidden rounded-2xl border border-line bg-white shadow-card hover:shadow-lift"
+      className="card-hover group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-card hover:shadow-lift"
     >
       <div aria-hidden className={`${grad} h-1.5`} />
-      <div className="relative h-40 overflow-hidden">
+      <div className="relative h-40 shrink-0 overflow-hidden">
         <Image
           src={c.thumbnail_url || courseImage(c.course_id)}
           alt={c.title}
@@ -109,8 +109,8 @@ function CourseCard({ c }: { c: DashCourse }) {
           <Play className="ml-0.5 h-4.5 w-4.5" />
         </span>
       </div>
-      <div className="p-5">
-        <h3 className="font-display text-[17px] font-bold leading-snug text-slate-900">{c.title}</h3>
+      <div className="flex flex-1 flex-col p-5">
+        <h3 className="line-clamp-2 font-display text-[17px] font-bold leading-snug text-slate-900">{c.title}</h3>
         <p className="mt-1 truncate text-[13px] text-slate-500">
           {c.instructor_name || "Orynez Faculty"} · {c.episode_count} episodes
         </p>
@@ -120,7 +120,7 @@ function CourseCard({ c }: { c: DashCourse }) {
             {c.completed_episodes}/{c.total_episodes} done
           </span>
         </div>
-        <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-extrabold text-brand-600 transition-all group-hover:gap-2.5 group-hover:text-brand-700">
+        <span className="mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-extrabold text-brand-600 transition-all group-hover:gap-2.5 group-hover:text-brand-700">
           {pct >= 100 ? "Review course" : pct > 0 ? "Continue learning" : "Start course"}
           <ArrowRight className="h-4 w-4" />
         </span>
@@ -265,7 +265,7 @@ export default function StudentDashboard() {
           />
           <div aria-hidden className="absolute inset-0 bg-rainbow-soft" />
           <OrbitDecor className="pointer-events-none absolute -right-10 -top-10 w-56 opacity-80" />
-          <div className="relative grid items-center gap-5 p-5 sm:p-6 lg:grid-cols-[1.25fr_1fr]">
+          <div className="relative grid items-center gap-6 p-5 sm:p-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:p-7">
             <div className="min-w-0">
               <span className="border border-line bg-white shadow-card inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.14em] text-brand-700">
                 <Sparkles className="h-3.5 w-3.5" /> Student portal
@@ -301,7 +301,7 @@ export default function StudentDashboard() {
                 </ButtonLink>
               </div>
             </div>
-            <div className="relative mx-auto hidden w-full max-w-[300px] md:block">
+            <div className="relative mx-auto hidden w-full max-w-[320px] md:block">
               <Float><DashboardArt className="h-auto w-full" /></Float>
             </div>
           </div>
@@ -397,7 +397,7 @@ export default function StudentDashboard() {
             ) : (
               <Stagger className="grid gap-4 sm:grid-cols-2">
                 {data.courses.slice(0, 4).map((c) => (
-                  <StaggerItem key={c.id}>
+                  <StaggerItem key={c.id} className="h-full">
                     <CourseCard c={c} />
                   </StaggerItem>
                 ))}
@@ -415,10 +415,10 @@ export default function StudentDashboard() {
                 {data.recommended_courses.map((c) => (
                   <article
                     key={c.id}
-                    className="card-hover group overflow-hidden rounded-2xl border border-line bg-white shadow-card hover:shadow-lift"
+                    className="card-hover group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-card hover:shadow-lift"
                   >
                     <div aria-hidden className={`${courseGradient(c.id + c.title)} h-1.5`} />
-                    <div className="relative h-36 overflow-hidden">
+                    <div className="relative h-36 shrink-0 overflow-hidden">
                       <Image
                         src={c.thumbnail_url || courseImage(c.id)}
                         alt={c.title}
@@ -436,13 +436,13 @@ export default function StudentDashboard() {
                         <Sparkles className="h-3.5 w-3.5" /> Recommended
                       </span>
                     </div>
-                    <div className="p-5">
-                      <h3 className="font-display text-[17px] font-bold leading-snug text-slate-900">{c.title}</h3>
+                    <div className="flex flex-1 flex-col p-5">
+                      <h3 className="line-clamp-2 font-display text-[17px] font-bold leading-snug text-slate-900">{c.title}</h3>
                       <p className="mt-1 text-[13px] text-slate-500">
                         {c.episode_count} episodes
                         {c.difficulty ? ` · ${c.difficulty}` : ""}
                       </p>
-                      <p className="mt-3 text-[13px] leading-relaxed text-slate-500">
+                      <p className="mt-auto pt-3 text-[13px] leading-relaxed text-slate-500">
                         Ask your administrator to enrol you in this course.
                       </p>
                     </div>

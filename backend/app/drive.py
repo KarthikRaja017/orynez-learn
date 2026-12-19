@@ -1,20 +1,16 @@
 """Google Drive video playback helpers.
 
-Two playback modes (see docs/video-playback.md):
-
-1. **Stream** (preferred): an HTML5 ``<video>`` player plays
-   ``GET /api/drive/stream/{episode_id}``. The backend checks enrollment,
-   then proxies byte ranges from Google Drive using a service-account
-   credential (server-side only), so the Drive file can stay Restricted.
-   Episodes whose ``drive_file_id`` starts with ``local:`` are streamed
-   from ``MEDIA_DIR`` instead — that is the dev/testing source and needs
-   no Google credentials.
-
-2. **Preview** (fallback, no streaming credentials): the watch page embeds
-   ``https://drive.google.com/file/d/<id>/preview``. That only plays when
-   the file is shared "Anyone with the link" (or with the viewer's Google
-   account), and resume-position tracking is not possible inside Google's
-   player.
+Playback is stream-only (see docs/video-playback.md): an HTML5
+``<video>`` player plays ``GET /api/drive/stream/{episode_id}`` with a
+short-lived signed token. The backend checks enrollment, then proxies
+byte ranges from Google Drive using a service-account credential
+(server-side only), so the Drive file can stay Restricted and students
+never see a Drive link, file id, preview embed or download URL. When no
+streaming credential is configured the episode simply reports
+``stream.available = false`` — there is no Drive-embed fallback.
+Episodes whose ``drive_file_id`` starts with ``local:`` are streamed
+from ``MEDIA_DIR`` instead — that is the dev/testing source and needs
+no Google credentials.
 
 The service-account OAuth flow (RS256 JWT -> access token -> Drive
 ``files.get?alt=media``) is implemented with the standard library only:
@@ -23,6 +19,7 @@ PKCS#1 v1.5 signature is computed directly from the PEM key.
 """
 import base64
 import hashlib
+import hmac
 import json
 import mimetypes
 import os
@@ -64,6 +61,8 @@ def extract_drive_file_id(url_or_id: str):
     return None
 
 
+# Admin-only helpers (episode management screens). These URLs must never
+# be sent in student-facing responses.
 def preview_url(file_id: str) -> str:
     return f"https://drive.google.com/file/d/{file_id}/preview"
 
@@ -212,17 +211,21 @@ def service_account_info():
 
 
 def streaming_configured(drive_file_id) -> bool:
+    """True when the backend can proxy this episode's bytes right now:
+    a local file that exists under MEDIA_DIR, or a Drive file with a
+    service-account credential configured."""
+    if not drive_file_id:
+        return False
     if is_local_source(drive_file_id):
-        return True
+        path = resolve_local_path(drive_file_id)
+        return path is not None and path.is_file()
     return service_account_info() is not None
 
 
 def playback_mode(drive_file_id):
-    """'stream' when the backend can proxy bytes, 'preview' for the Drive
-    embed fallback, None when the episode has no video linked."""
-    if not drive_file_id:
-        return None
-    return "stream" if streaming_configured(drive_file_id) else "preview"
+    """'stream' when the backend can proxy bytes, else None. There is no
+    Drive preview/embed fallback: students never receive a Drive URL."""
+    return "stream" if streaming_configured(drive_file_id) else None
 
 
 # --- RSA PKCS#1 v1.5 (SHA-256) signing from a PEM private key -------------
@@ -323,9 +326,9 @@ def get_drive_access_token() -> str:
     if not info:
         raise DriveStreamError(
             503, "STREAMING_NOT_CONFIGURED",
-            "Drive streaming is not configured on the server. Set "
-            "GOOGLE_SERVICE_ACCOUNT_JSON (see docs/video-playback.md), or "
-            "share the video 'Anyone with the link' for the preview player.")
+            "Video streaming is not configured on the server yet. "
+            "The site owner needs to set GOOGLE_SERVICE_ACCOUNT_JSON "
+            "(see docs/video-playback.md).")
     if (_token_cache["token"] and _token_cache["email"] == info["client_email"]
             and _token_cache["expires_at"] > time.time() + 60):
         return _token_cache["token"]
@@ -370,12 +373,13 @@ def open_drive_media(file_id: str, range_header: str = None):
     except urllib.error.HTTPError as exc:
         exc.read()
         if exc.code in (403, 404):
-            email = (service_account_info() or {}).get("client_email", "the service account")
+            # Never leak the Drive file id / URL / service-account email
+            # to students; the owner setup steps are in the docs.
             raise DriveStreamError(
                 exc.code, "DRIVE_ACCESS_DENIED",
-                f"Google Drive refused access to this video ({exc.code}). "
-                f"Share the file or its folder with {email} as Viewer, "
-                "then try again (docs/video-playback.md).")
+                "This video is not available right now. The site owner "
+                "needs to share the video folder with the streaming "
+                "service account as Viewer (docs/video-playback.md).")
         if exc.code == 416:
             raise DriveStreamError(416, "RANGE_NOT_SATISFIABLE", "Requested range is not satisfiable")
         raise DriveStreamError(502, "DRIVE_STREAM_FAILED", f"Google Drive returned {exc.code}")
@@ -400,12 +404,69 @@ def iter_response_body(resp, chunk: int = 64 * 1024):
 
 
 # --------------------------------------------------------------------------
-# Short-lived playback tokens
+# Signed stream tokens (the ?token= on /api/drive/stream/{episode_id})
 #
-# A <video> element and navigator.sendBeacon cannot send an Authorization
-# header, so the episode-detail response carries a signed, episode-scoped
-# token the player puts in the stream URL / beacon body. Enrollment is
-# still re-checked on every request; the token only identifies the user.
+# A <video> element cannot send an Authorization header, so the episode
+# response carries stream.url with a short-lived HMAC-SHA256 token bound
+# to (user_id, episode_id, expiry) and signed with the server JWT secret.
+# ~10 minutes: long enough to start playback and seek, short enough that
+# a copied URL quickly stops working. Enrollment is still re-checked on
+# every stream request; the token only identifies the user. The player
+# re-fetches the episode (fresh token) if a stream request is refused.
+# --------------------------------------------------------------------------
+
+STREAM_TOKEN_TTL_SECONDS = 10 * 60
+
+
+def _stream_signature(user_id, episode_id, expiry: int) -> str:
+    msg = f"v1.{user_id}.{episode_id}.{expiry}".encode()
+    digest = hmac.new(str(settings.JWT_SECRET).encode(), msg,
+                      hashlib.sha256).digest()
+    return _b64url(digest)
+
+
+def make_stream_token(user_id, episode_id, ttl_seconds=STREAM_TOKEN_TTL_SECONDS,
+                      now: int = None):
+    """(token, expires_at_iso) for one user + episode."""
+    expiry = (int(time.time()) if now is None else int(now)) + int(ttl_seconds)
+    token = ".".join(["v1", str(expiry), _b64url(str(user_id).encode()),
+                      _stream_signature(user_id, episode_id, expiry)])
+    expires_at = datetime.fromtimestamp(expiry, tz=timezone.utc).isoformat() \
+        .replace("+00:00", "Z")
+    return token, expires_at
+
+
+def verify_stream_token(token: str, episode_id, now: int = None):
+    """User id when the token is a valid, unexpired stream token minted
+    for exactly this episode; None for expired / tampered / wrong-episode
+    / malformed tokens. Signature compared in constant time."""
+    if not token:
+        return None
+    parts = str(token).split(".")
+    if len(parts) != 4 or parts[0] != "v1":
+        return None
+    try:
+        expiry = int(parts[1])
+        user_id = base64.urlsafe_b64decode(
+            parts[2] + "=" * (-len(parts[2]) % 4)).decode()
+    except Exception:
+        return None
+    if expiry <= (int(time.time()) if now is None else int(now)):
+        return None
+    expected = _stream_signature(user_id, episode_id, expiry)
+    if not hmac.compare_digest(expected, parts[3]):
+        return None
+    return user_id
+
+
+# --------------------------------------------------------------------------
+# Playback (beacon) tokens
+#
+# navigator.sendBeacon cannot send an Authorization header either, so the
+# episode-detail response also carries this longer-lived, episode-scoped
+# JWT for the progress-save beacon body only (it is not accepted by the
+# stream endpoint). Enrollment is still re-checked on every request; the
+# token only identifies the user.
 # --------------------------------------------------------------------------
 
 PLAYBACK_TOKEN_TTL_HOURS = 6
