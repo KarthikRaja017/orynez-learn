@@ -187,7 +187,7 @@ function SectionHead({ num, label, children, sub }: {
 /* ---------- Orynez mark: separate realistic 3D element ----------
    Photorealistic glossy violet glass render of the real logo mark,
    background removed to transparency (logo3d-data.ts). Composed
-   layer by layer with volumetric light rays, particles, glass
+   layer by layer with soft studio key light, rim glow, particles, glass
    light sweep — no orbit circles, balls or diamonds, no placed
    image box. Rotates slowly like a loader; a periodic light sweep
    (brightened copy masked to the mark's own pixels) crosses it. */
@@ -231,15 +231,15 @@ const Particles = ({ from, to }: { from: number; to: number }) => (
    Steps auto-cycle: each beat highlights the next step and
    pulses the next product chip. */
 const WHY_STEPS = [
-  { n: 'O', accent: '#7c3aed', title: 'Origin',
+  { n: '01', accent: '#7c3aed', title: 'Origin',
     desc: 'We start from your business problem, not a template. Roles, billing, permissions and the daily workflow are mapped before a single screen is designed.' },
-  { n: 'R', accent: '#ea580c', title: 'Reach',
+  { n: '02', accent: '#ea580c', title: 'Reach',
     desc: 'Products, services and learning connect. A restaurant, a PG, a salon or a student — each gets software shaped to its operation.' },
-  { n: 'YN', accent: '#2563eb', title: 'Your Network',
+  { n: '03', accent: '#2563eb', title: 'Your Network',
     desc: 'Owners, staff, customers and students work in one system — every role sees exactly what it should, nothing more.' },
-  { n: 'E', accent: '#db2777', title: 'Empower',
+  { n: '04', accent: '#db2777', title: 'Empower',
     desc: 'Training, onboarding and clear dashboards give your team control from day one — no dependency, no confusion.' },
-  { n: 'Z', accent: '#0d9488', title: 'Zenith',
+  { n: '05', accent: '#0d9488', title: 'Zenith',
     desc: 'Launch is not the finish line. Support continues after go-live — with honest rupee pricing and no surprise cuts.' },
 ];
 const ORBIT_NODES = [
@@ -251,10 +251,15 @@ const ORBIT_NODES = [
 
 function WhyOrynez() {
   const [beat, setBeat] = useState(0);
+  const [paused, setPaused] = useState(false);
   const sectionRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const activeStep = beat % WHY_STEPS.length;
   const activeNode = beat % ORBIT_NODES.length;
+  /* Carousel window: exactly 3 rows visible at the original
+     3-step height; the track slides so the active step stays
+     centred (clamped at both ends), auto-scrolling 1→5→1. */
+  const windowOffset = Math.min(Math.max(activeStep - 1, 0), WHY_STEPS.length - 3);
 
   const [visible, setVisible] = useState(false);
   useEffect(() => {
@@ -271,11 +276,11 @@ function WhyOrynez() {
      the beat, so step highlight, progress bar and node pulse
      always stay in sync. */
   useEffect(() => {
-    if (!visible) return;
+    if (!visible || paused) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const timer = setTimeout(() => setBeat((b) => b + 1), 2800);
     return () => clearTimeout(timer);
-  }, [visible, beat]);
+  }, [visible, beat, paused]);
 
   const onMouseMove = (e: React.MouseEvent) => {
     const stage = stageRef.current;
@@ -294,7 +299,13 @@ function WhyOrynez() {
           Our name is the journey — Origin, Reach, Your Network, Empower, Zenith.
           One Chennai team building products, services and learning that work as one system.
         </p>
-        <div className="wo-steps">
+        <div className="wo-steps"
+          onMouseEnter={() => setPaused(true)}
+          onMouseLeave={() => setPaused(false)}
+          onFocus={() => setPaused(true)}
+          onBlur={() => setPaused(false)}>
+          <div className="wo-track"
+            style={{ transform: `translateY(calc(var(--wo-row) * ${-windowOffset}))` }}>
           {WHY_STEPS.map(({ n, accent, title, desc }, i) => (
             <button key={n} type="button"
               className={`wo-step${i === activeStep ? ' wo-step-active' : ''}`}
@@ -314,6 +325,7 @@ function WhyOrynez() {
               </span>
             </button>
           ))}
+          </div>
         </div>
       </div>
 
@@ -488,7 +500,7 @@ export default function Home() {
           <div className="v8-visual v6-rise" style={{ animationDelay: '.35s' }}
             data-hplx="-165" data-hmouse="26">
             {/* Separate elements, layer by layer — no placed image,
-                no orbit circles: volumetric light rays, drifting
+                no orbit circles: studio key light + rim glow, drifting
                 particles, logo mark with light sweep, each with its own motion +
                 parallax depth. */}
             <div className="v8-stage" data-tilt>
