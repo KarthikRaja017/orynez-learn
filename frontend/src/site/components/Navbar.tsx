@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { LEARN_LOGIN_URL } from '@/site/config';
@@ -38,27 +38,58 @@ const SERVICE_SUB_LINKS = [
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
+  const [hidden, setHidden] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const lastY = useRef(0);
+  const accum = useRef(0);
   const pathname = usePathname();
 
   // Transparent while over the page hero; solid white once the hero
   // has scrolled past (under) the header. Fallback threshold if a
-  // page has no hero.
+  // page has no hero. Direction-aware: hide while scrolling DOWN,
+  // show again scrolling UP; always visible near the top. A small
+  // accumulated-delta threshold avoids jitter on tiny movements.
   useEffect(() => {
+    lastY.current = window.scrollY;
+    accum.current = 0;
+    setHidden(false);
+    let ticking = false;
     const update = () => {
+      ticking = false;
+      const y = window.scrollY;
       const hero = document.querySelector<HTMLElement>('[data-hero]');
       if (hero) {
         setScrolled(hero.getBoundingClientRect().bottom <= 72);
       } else {
-        setScrolled(window.scrollY > 80);
+        setScrolled(y > 80);
+      }
+      const delta = y - lastY.current;
+      lastY.current = y;
+      if (y <= 140) {
+        accum.current = 0;
+        setHidden(false);
+        return;
+      }
+      // Reset accumulation when direction flips.
+      if ((delta > 0 && accum.current < 0) || (delta < 0 && accum.current > 0)) {
+        accum.current = 0;
+      }
+      accum.current += delta;
+      if (accum.current > 10) setHidden(true);
+      else if (accum.current < -10) setHidden(false);
+    };
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(update);
       }
     };
     update();
-    window.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
     return () => {
-      window.removeEventListener('scroll', update);
-      window.removeEventListener('resize', update);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
     };
   }, [pathname]);
 
@@ -75,7 +106,9 @@ export default function Navbar() {
   const isLinkActive = (path: string) =>
     path === '/about' ? pathname === path : pathname === path || pathname?.startsWith(`${path}/`);
 
-  const headerClass = `navbar ${scrolled || mobileMenuOpen ? 'scrolled' : 'nav-transparent'}`;
+  const headerClass = `navbar ${scrolled || mobileMenuOpen ? 'scrolled' : 'nav-transparent'}${
+    hidden && !mobileMenuOpen ? ' nav-hidden' : ''
+  }`;
 
   const logo = (className: string) => (
     <span className={className}>
