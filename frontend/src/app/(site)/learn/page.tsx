@@ -1,595 +1,455 @@
-'use client';
-
-import React, { useEffect, useState } from 'react';
+import React from 'react';
+import type { Metadata } from 'next';
 import Link from 'next/link';
-import HeroBackground from '@/site/components/HeroBackground';
+import {
+  ArrowRight,
+  Award,
+  Bookmark,
+  Check,
+  ListVideo,
+  Play,
+  RotateCcw,
+} from 'lucide-react';
+import {
+  IxCTA,
+  IxFaq,
+  IxHead,
+  IxHero,
+  IxMarquee,
+  IxMotion,
+} from '@/site/components/industrial';
 import { LEARN_LOGIN_URL } from '@/site/config';
 
-interface CapabilityCard {
-  title: string;
-  badge: string;
-  description: string;
-  features: string[];
-  icon: React.ReactNode;
-}
+export const metadata: Metadata = {
+  title: 'Orynez Learn',
+  description:
+    'Practical tech education by Orynez — guided video courses with chapters, quizzes, exercises and certificates, starting with Python Programming for complete beginners.',
+};
 
-interface ProcessStep {
-  number: string;
-  title: string;
-  description: string;
-}
+const accentVars = (accent: string) =>
+  ({ '--ix-accent': accent, '--ix-soft': `${accent}14` }) as React.CSSProperties;
 
-interface FAQItem {
-  question: string;
-  answer: string;
+const CHAPTERS = [
+  'Course Introduction',
+  'Installing Python & Getting Started',
+  'Variables',
+  'Numbers in Python',
+  'Strings — Handling Text',
+  'Logic & Conditional Flow',
+  'Data Structures',
+  'Loops',
+  'Functions',
+  'Object-Oriented Programming',
+];
+
+const STEPS = [
+  {
+    title: 'Login to Learn',
+    desc: 'Sign in with the account provided to you and open your course dashboard.',
+  },
+  {
+    title: 'Watch Chapter Lessons',
+    desc: 'Work through guided video chapters in order, from the basics to object-oriented programming.',
+  },
+  {
+    title: 'Practise & Check',
+    desc: 'Use the exercise and quiz resources along the way to test what you have understood.',
+  },
+  {
+    title: 'Earn Your Certificate',
+    desc: 'Complete the course and receive your verified certificate of completion.',
+  },
+];
+
+const FEATURES = [
+  {
+    title: 'Resume & Continue Watching',
+    accent: '#7c3aed',
+    icon: RotateCcw,
+    text: 'Pick up exactly where you left off — your progress in every lesson is remembered.',
+  },
+  {
+    title: 'Bookmarks',
+    accent: '#ea580c',
+    icon: Bookmark,
+    text: 'Mark the moments that matter inside a video and jump straight back to them.',
+  },
+  {
+    title: 'Up Next',
+    accent: '#0f766e',
+    icon: ListVideo,
+    text: 'See what lesson comes next and keep your learning flow moving chapter by chapter.',
+  },
+  {
+    title: 'Certificates',
+    accent: '#db2777',
+    icon: Award,
+    text: 'Finish a course and earn a verified certificate that proves your new skills.',
+  },
+];
+
+const FAQS = [
+  {
+    q: 'Who is Orynez Learn designed for?',
+    a: 'Orynez Learn is built for students, aspiring software engineers and professionals who want practical, structured technology skills.',
+  },
+  {
+    q: 'Do I need prior coding experience to join?',
+    a: 'No. The Python Programming course is made for complete beginners, starting from installing Python.',
+  },
+  {
+    q: 'What makes Orynez Learn different from video tutorials?',
+    a: 'Courses are structured into guided chapters with quizzes, exercise resources, progress tracking and verified certificates — so learning is measured, not just watched.',
+  },
+  {
+    q: 'How do I access a course?',
+    a: 'Login to Orynez Learn with the account provided to you. If you do not have an account yet, contact us at contact@orynez.com and we will help you get enrolled.',
+  },
+];
+
+/* Course visual — video-player style card (no stock imagery, no invented stats) */
+function CourseVisual() {
+  return (
+    <div style={{ position: 'relative' }} data-plx="0.02">
+      <div className="ix-frame" data-tilt>
+        <div className="ix-frame-bar" aria-hidden="true">
+          <i style={{ background: '#f87171' }} />
+          <i style={{ background: '#fbbf24' }} />
+          <i style={{ background: '#34d399' }} />
+          <span>Orynez Learn · Python Programming</span>
+        </div>
+        <div
+          style={{
+            position: 'relative',
+            padding: '34px 30px 30px',
+            background:
+              'radial-gradient(420px 220px at 90% -10%,rgba(249,115,22,.16),transparent 60%),radial-gradient(420px 240px at -10% 110%,rgba(20,184,166,.14),transparent 60%),linear-gradient(160deg,#f7f3ff,#ffffff)',
+          }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 22 }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/site/python.webp"
+              alt="Python logo"
+              style={{ width: 52, height: 52, objectFit: 'contain' }}
+            />
+            <div>
+              <span className="ix-tag" style={accentVars('#7c3aed')}>
+                Featured Course
+              </span>
+              <div
+                style={{
+                  fontFamily: 'var(--font-space-grotesk), sans-serif',
+                  fontSize: 21,
+                  fontWeight: 700,
+                  color: '#17132b',
+                  marginTop: 6,
+                  lineHeight: 1.25,
+                }}>
+                Python Programming
+                <span style={{ display: 'block', fontSize: 14, color: '#7a7694', fontWeight: 600 }}>
+                  Complete Beginner Course
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 14,
+              background: '#fff',
+              border: '1px solid #ece7fa',
+              borderRadius: 16,
+              padding: '14px 16px',
+              boxShadow: '0 16px 32px -22px rgba(76,29,149,.45)',
+              marginBottom: 14,
+            }}>
+            <span
+              aria-hidden="true"
+              style={{
+                width: 44,
+                height: 44,
+                borderRadius: '50%',
+                flex: 'none',
+                display: 'grid',
+                placeItems: 'center',
+                background: 'linear-gradient(120deg,#6d28d9,#9333ea)',
+                color: '#fff',
+              }}>
+              <Play size={18} fill="currentColor" />
+            </span>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ fontWeight: 800, fontSize: 14.5, color: '#2c2747' }}>
+                Chapter 01 · Course Introduction
+              </div>
+              <div
+                aria-hidden="true"
+                style={{
+                  height: 6,
+                  borderRadius: 999,
+                  background: '#f1eaff',
+                  marginTop: 9,
+                  overflow: 'hidden',
+                }}>
+                <div
+                  style={{
+                    width: '38%',
+                    height: '100%',
+                    borderRadius: 999,
+                    background: 'linear-gradient(90deg,#7c3aed,#f97316)',
+                  }}
+                />
+              </div>
+            </div>
+            <span style={{ fontSize: 12, fontWeight: 800, color: '#7c3aed', whiteSpace: 'nowrap' }}>
+              Resume
+            </span>
+          </div>
+
+          <ul className="ix-checks" style={{ margin: 0 }}>
+            {[
+              '10 chapters · 69 video lessons',
+              'Exercise & quiz resources',
+              'Bookmarks & Up Next in the player',
+              'Verified certificate on completion',
+            ].map((item) => (
+              <li key={item}>
+                <Check size={16} strokeWidth={3} color="#7c3aed" />
+                {item}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+      <div className="ix-float-chip" style={{ right: -14, top: 38 }}>
+        <span>
+          Beginner friendly<small>Start from zero</small>
+        </span>
+      </div>
+      <div className="ix-float-chip" style={{ left: -18, bottom: 34, animationDelay: '1.4s' }}>
+        <span>
+          Continue Watching<small>Resume anytime</small>
+        </span>
+      </div>
+    </div>
+  );
 }
 
 export default function OrynezLearnPage() {
-  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
-
-  // Intersection Observer for Scroll Animations
-  useEffect(() => {
-    const observerCallback: IntersectionObserverCallback = (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible');
-          entry.target.classList.add('visible');
-        } else {
-          entry.target.classList.remove('is-visible');
-          entry.target.classList.remove('visible');
-        }
-      });
-    };
-
-    const observer = new IntersectionObserver(observerCallback, {
-      threshold: 0.1,
-      rootMargin: '0px 0px -40px 0px',
-    });
-
-    const selector =
-      '.reveal-up, .reveal-left, .reveal-right, .reveal-scale, .fade-up';
-    const elements = document.querySelectorAll(selector);
-    elements.forEach((el) => observer.observe(el));
-
-    return () => observer.disconnect();
-  }, []);
-
-  const capabilities: CapabilityCard[] = [
-    {
-      title: 'Video Courses & Guided Chapters',
-      badge: 'Learn by Watching',
-      description:
-        'Expert-led video courses organised into guided chapters and episodes, with progress tracking so you always know where you left off.',
-      features: [
-        'Chapter-by-chapter guided structure',
-        'Episode progress tracking',
-        'Notes & saved lessons',
-        'Dashboard recommendations',
-      ],
-      icon: (
-        <svg
-          width="26"
-          height="26"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round">
-          <polyline points="16 18 22 12 16 6" />
-          <polyline points="8 6 2 12 8 18" />
-        </svg>
-      ),
-    },
-    {
-      title: 'Python Programming Course',
-      badge: 'Beginner Friendly',
-      description:
-        'Our complete beginner Python course: 10 chapters and 80 lessons from installing Python to object-oriented programming.',
-      features: [
-        'Variables, numbers, strings & logic',
-        'Data structures, loops & functions',
-        'Object-oriented programming',
-        'Exercise & quiz resources',
-      ],
-      icon: (
-        <svg
-          width="26"
-          height="26"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round">
-          <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
-        </svg>
-      ),
-    },
-    {
-      title: 'Quizzes & Certificates',
-      badge: 'Prove Your Skills',
-      description:
-        'Check your understanding with chapter quizzes and earn a verified certificate when you complete a course.',
-      features: [
-        'Chapter quizzes & assessments',
-        'Verified completion certificates',
-        'Public certificate verification',
-        'Progress reports',
-      ],
-      icon: (
-        <svg
-          width="26"
-          height="26"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round">
-          <rect x="2" y="7" width="20" height="14" rx="2" ry="2" />
-          <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
-        </svg>
-      ),
-    },
-    {
-      title: 'Hands-on Workshops & Mentorship',
-      badge: 'Skill Up',
-      description:
-        'Hands-on workshops on specialised topics. Our Astra AI Swift workshop was held on 11 October 2026 — enquire for upcoming sessions.',
-      features: [
-        'Live, hands-on sessions',
-        'Real-world problem solving',
-        'Small-group learning',
-        'Enquire for upcoming dates',
-      ],
-      icon: (
-        <svg
-          width="26"
-          height="26"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round">
-          <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
-          <path d="M6 12v5c3 3 9 3 12 0v-5" />
-        </svg>
-      ),
-    },
-  ];
-
-  const processSteps: ProcessStep[] = [
-    {
-      number: '01',
-      title: 'Core Fundamentals',
-      description:
-        'Grasp essential programming concepts, logical thinking, syntax, and development tooling foundations.',
-    },
-    {
-      number: '02',
-      title: 'Guided Project Building',
-      description:
-        'Follow structured modules building responsive UI components, interactive web apps, and backend APIs.',
-    },
-    {
-      number: '03',
-      title: 'Code Review & Refactoring',
-      description:
-        'Receive personalized code feedback from senior developers to improve performance, security, and cleanliness.',
-    },
-    {
-      number: '04',
-      title: 'Capstone Real-World Project',
-      description:
-        'Design and deploy an end-to-end full-stack application that solves a real business or user problem.',
-    },
-    {
-      number: '05',
-      title: 'Portfolio & Career Readiness',
-      description:
-        'Showcase your live projects, optimize your GitHub profile, and prepare for tech industry opportunities.',
-    },
-  ];
-
-  const faqs: FAQItem[] = [
-    {
-      question: 'Who is Orynez Learn designed for?',
-      answer:
-        'Orynez Learn is built for students, aspiring software engineers, and professionals looking to transition into modern web development with practical, job-ready skills.',
-    },
-    {
-      question: 'Do I need prior coding experience to join?',
-      answer:
-        'No! We offer beginner-friendly pathways starting from HTML/CSS and JavaScript basics, as well as advanced modules for experienced developers.',
-    },
-    {
-      question: 'What makes Orynez Learn different from video tutorials?',
-      answer:
-        'Courses are structured into guided chapters with quizzes, exercise resources, progress tracking and verified certificates — so learning is measured, not just watched.',
-    },
-    {
-      question: 'How do I access a course?',
-      answer:
-        'Login to Orynez Learn with the account provided to you. If you do not have an account yet, contact us at contact@orynez.com and we will help you get enrolled.',
-    },
-  ];
-
-  const techStack = [
-    { name: 'Next.js', src: '/site/nextjs.webp' },
-    { name: 'React', src: '/site/react.webp' },
-    { name: 'TypeScript', src: '/site/typescript.webp' },
-    { name: 'Python', src: '/site/python.webp' },
-    { name: 'FastAPI', src: '/site/fastapi.webp' },
-    { name: 'Node.js', src: '/site/nodejs.webp' },
-    { name: 'PostgreSQL', src: '/site/postgre.webp' },
-  ];
-
   return (
-    <>
-      {/* Hero Header */}
-      <section className="services-page-header">
-        <HeroBackground />
-        <div className="services-header-container container">
-          <div className="services-header-content reveal-up">
-            <span className="services-eyebrow-badge">
-              PRACTICAL TECH EDUCATION
+    <div className="ix-wrap">
+      <IxMotion />
+
+      <IxHero
+        panorama={false}
+        eyebrow="Practical Tech Education · Orynez Learn"
+        title={
+          <>
+            Learn technology by <span className="ix-grad">building real things.</span>
+          </>
+        }
+        sub="Guided video courses organised into chapters, with exercises, quizzes and certificates — so your learning is measured, not just watched."
+        visual={<CourseVisual />}>
+        <div className="ix-cta-row ix-reveal ix-d3" style={{ marginTop: 34 }}>
+          <Link href={LEARN_LOGIN_URL} className="ix-btn ix-btn-primary">
+            Start Learning <ArrowRight size={16} strokeWidth={2.6} />
+          </Link>
+          <Link
+            href="/contact?type=Consulting&subject=Orynez+Learn+Enquiry"
+            className="ix-btn ix-btn-ghost">
+            Ask a Question
+          </Link>
+        </div>
+        <div className="ix-chips ix-reveal ix-d4">
+          {[
+            ['10 chapters · 69 video lessons', '#7c3aed'],
+            ['Quizzes & exercises', '#ea580c'],
+            ['Resume anytime', '#0f766e'],
+            ['Verified certificate', '#db2777'],
+          ].map(([label, accent]) => (
+            <span key={label} className="ix-chip" style={accentVars(accent)}>
+              <span className="ix-dot" />
+              {label}
             </span>
-            <h1 className="services-main-title">Orynez Learn</h1>
-            <p className="services-main-desc">
-              Learn technology by building real things. Master full-stack web
-              development, software engineering, and modern developer tools
-              through project-based learning.
-            </p>
-            <div
-              style={{
-                display: 'flex',
-                gap: '8px',
-                justifyContent: 'center',
-                flexWrap: 'wrap',
-                marginTop: '38px',
-              }}>
-              {[
-                '10 chapters · 80 lessons',
-                'Quizzes & exercises',
-                'Resume anytime',
-                'Verified certificate',
-              ].map((chip) => (
-                <span
-                  key={chip}
-                  style={{
-                    padding: '7px 14px',
-                    borderRadius: '100px',
-                    border: '1px solid rgba(192, 132, 252, 0.35)',
-                    background: 'rgba(124, 58, 237, 0.12)',
-                    color: '#E9D5FF',
-                    fontSize: '13px',
-                    fontWeight: 700,
-                    whiteSpace: 'nowrap',
-                    letterSpacing: '0.01em',
-                  }}>
-                  {chip}
-                </span>
-              ))}
-            </div>
-          </div>
+          ))}
         </div>
-      </section>
+      </IxHero>
 
-      {/* Upcoming Cohorts Notice */}
-      <section className="upcoming-workshop-banner-section">
-        <div className="container">
-          <div className="upcoming-workshop-card">
-            <div style={{ display: 'flex', alignItems: 'center', gap: '20px', flexWrap: 'wrap' }}>
-              <div style={{
-                background: 'rgba(124, 58, 237, 0.2)',
-                border: '1px solid rgba(192, 132, 252, 0.4)',
-                borderRadius: '16px',
-                padding: '12px 18px',
-                color: '#C084FC',
-                fontWeight: '900',
-                fontSize: '14px',
-                textAlign: 'center',
-                lineHeight: '1.2'
-              }}>
-                NOW<br /><span style={{ fontSize: '11px', color: '#FFFFFF', opacity: 0.8 }}>LIVE</span>
-              </div>
-              <div>
-                <span style={{ fontSize: '12px', fontWeight: '800', color: '#C084FC', letterSpacing: '0.12em' }}>
-                  ORYNEZ LEARN • FEATURED COURSE
+      <IxMarquee
+        items={[
+          { label: 'Python Programming', accent: '#7c3aed' },
+          { label: 'Guided Chapters', accent: '#ea580c' },
+          { label: 'Quizzes & Exercises', accent: '#0f766e' },
+          { label: 'Bookmarks & Up Next', accent: '#2563eb' },
+          { label: 'Verified Certificates', accent: '#db2777' },
+          { label: 'Hands-on Workshops', href: '/learn/workshops/astra-ai-swift', accent: '#ca8a04' },
+        ]}
+      />
+
+      {/* ---------- (01) Featured Python course ---------- */}
+      <section className="ix-section" id="python-course">
+        <div className="ix-container">
+          <IxHead
+            num="01"
+            label="Featured Course"
+            title={
+              <>
+                Python Programming —{' '}
+                <span className="ix-grad">complete beginner course.</span>
+              </>
+            }
+            sub="10 chapters and 69 video lessons, from installing Python to object-oriented programming, with exercise and quiz resources along the way."
+          />
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))',
+              gap: 20,
+            }}>
+            {CHAPTERS.map((chapter, i) => (
+              <article
+                key={chapter}
+                className={`ix-card ix-reveal ix-d${(i % 4) + 1}`}
+                style={{ ...accentVars(['#7c3aed', '#ea580c', '#0f766e', '#db2777', '#2563eb'][i % 5]), padding: 24 }}
+                data-tilt>
+                <span className="ix-tag" style={{ alignSelf: 'flex-start', marginBottom: 12 }}>
+                  Chapter {String(i + 1).padStart(2, '0')}
                 </span>
-                <h3 style={{ fontSize: '22px', fontWeight: '900', color: '#FFFFFF', margin: '4px 0 2px' }}>
-                  Python Programming — Complete Beginner Course
+                <h3 className="ix-h3" style={{ fontSize: 18, margin: 0 }}>
+                  {chapter}
                 </h3>
-                <p style={{ fontSize: '14px', color: '#94A3B8', margin: 0 }}>
-                  10 chapters, 80 lessons — from installing Python to object-oriented programming, with quizzes and a verified certificate.
-                </p>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 18px', marginTop: '10px' }}>
-                  {[
-                    'Variables, numbers & strings',
-                    'Logic & data structures',
-                    'Loops & functions',
-                    'Object-oriented programming',
-                  ].map((item) => (
-                    <span key={item} style={{ display: 'inline-flex', alignItems: 'center', gap: '7px', fontSize: '13.5px', fontWeight: 600, color: '#E2E8F0' }}>
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#A78BFA" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                        <polyline points="20 6 9 17 4 12" />
-                      </svg>
-                      {item}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </div>
-            <div>
-              <Link href={LEARN_LOGIN_URL} className="btn-primary" style={{ padding: '12px 24px', fontSize: '14px' }}>
-                Start learning →
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Overview Section */}
-      <section className="services-overview-section">
-        <div className="container hero-services-grid">
-          <div className="hero-right">
-            <span className="hero-category">EDUCATION WITH PURPOSE</span>
-            <h2 className="hero-title">
-              Bridge the gap between{' '}
-              <span className="highlight-purple">theory and building.</span>
-            </h2>
-            <p className="hero-description">
-              The best way to learn software development is by writing code and
-              shipping real products. Orynez Learn delivers practical, hands-on
-              tech education designed around modern industry standards, giving
-              learners confidence to build production-grade web applications.
-            </p>
-            <div className="hero-action-row">
-              <Link href={LEARN_LOGIN_URL} className="btn-primary">
-                Start learning
-              </Link>
-              <Link href="/contact?type=Consulting&subject=Orynez+Learn+Enquiry" className="btn-secondary">
-                Ask a question
-              </Link>
-            </div>
-          </div>
-          <div className="hero-services-right">
-            <div className="hero-img-box">
-              <img
-                src="/site/learn.webp"
-                alt="Orynez Learn Education Showcase"
-                className="services-hero-img"
-              />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Python Course Curriculum */}
-      <section id="python-course" className="services-4grid-section section">
-        <div className="container">
-          <div className="services-section-header reveal-up">
-            <span className="services-eyebrow">FEATURED COURSE</span>
-            <h2 className="services-section-title">Python Programming — Complete Beginner Course</h2>
-            <p className="services-section-desc">
-              10 chapters, 80 lessons. Login to access the full course with
-              video lessons, exercise resources, quizzes and a verified
-              certificate on completion.
-            </p>
-          </div>
-          <div className="services-4grid reveal-up stagger-1">
-            {[
-              ['01', 'Course Introduction', '1 lesson'],
-              ['02', 'Installing Python & Getting Started', '3 lessons'],
-              ['03', 'Variables', '6 lessons'],
-              ['04', 'Numbers in Python', '7 lessons'],
-              ['05', 'Strings — Handling Text', '17 lessons'],
-              ['06', 'Logic & Conditional Flow', '8 lessons'],
-              ['07', 'Data Structures', '11 lessons'],
-              ['08', 'Loops', '9 lessons'],
-              ['09', 'Functions', '10 lessons'],
-              ['10', 'Object-Oriented Programming', '8 lessons'],
-            ].map(([num, title, count]) => (
-              <div key={num} className="core-service-card">
-                <div>
-                  <span className="service-card-num">Chapter {num}</span>
-                  <h3 className="service-card-title">{title}</h3>
-                  <p className="service-card-desc">{count}</p>
-                </div>
-              </div>
+              </article>
             ))}
           </div>
-          <div style={{ textAlign: 'center', marginTop: '40px' }}>
-            <Link href={LEARN_LOGIN_URL} className="btn-primary" style={{ padding: '14px 32px', fontSize: '15px' }}>
-              Login to access the course
+          <div className="ix-reveal" style={{ textAlign: 'center', marginTop: 44 }}>
+            <Link href={LEARN_LOGIN_URL} className="ix-btn ix-btn-primary">
+              Login to Access the Course <ArrowRight size={16} strokeWidth={2.6} />
             </Link>
           </div>
         </div>
       </section>
 
-      {/* Capabilities Section */}
-      <section id="capabilities" className="services-4grid-section section">
-        <div className="container">
-          <div className="services-section-header reveal-up">
-            <span className="services-eyebrow">LEARNING PATHWAYS</span>
-            <h2 className="services-section-title">Practical Tech Programs</h2>
-            <p className="services-section-desc">
-              Comprehensive learning tracks designed to take you from
-              foundational syntax to building scalable full-stack applications.
-            </p>
+      {/* ---------- (02) How learning works ---------- */}
+      <section className="ix-section ix-white">
+        <div className="ix-container">
+          <IxHead
+            num="02"
+            label="How Learning Works"
+            title={
+              <>
+                From login to <span className="ix-outline">certificate,</span> in four steps.
+              </>
+            }
+            sub="A structured path that builds confidence lesson by lesson — no guesswork about what comes next."
+          />
+          <div className="ix-steps">
+            {STEPS.map((step, i) => (
+              <div key={step.title} className={`ix-step ix-reveal ix-d${i + 1}`}>
+                <span className="ix-step-ghost" aria-hidden="true">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <h3>{step.title}</h3>
+                <p>{step.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ---------- (03) Features + workshops ---------- */}
+      <section className="ix-section ix-tint">
+        <div className="ix-container">
+          <IxHead
+            num="03"
+            label="Inside Orynez Learn"
+            title={
+              <>
+                Built for <span className="ix-grad">steady progress.</span>
+              </>
+            }
+            sub="The player and course tools are designed to keep you moving — and to prove what you have learned."
+          />
+          <div className="ix-grid-4">
+            {FEATURES.map((feature, i) => (
+              <article
+                key={feature.title}
+                className={`ix-card ix-reveal ix-d${i + 1}`}
+                style={accentVars(feature.accent)}
+                data-tilt>
+                <div className="ix-icon">
+                  <feature.icon size={26} strokeWidth={2} />
+                </div>
+                <h3 className="ix-h3">{feature.title}</h3>
+                <p style={{ margin: 0 }}>{feature.text}</p>
+              </article>
+            ))}
           </div>
 
-          <div className="services-4grid reveal-up stagger-1">
-            {capabilities.map((cap, idx) => (
-              <div key={idx} className="core-service-card">
-                <div>
-                  <div className="service-card-icon">{cap.icon}</div>
-                  <span className="service-card-num">{cap.badge}</span>
-                  <h3 className="service-card-title">{cap.title}</h3>
-                  <p className="service-card-desc">{cap.description}</p>
-                  <ul className="service-capabilities-list">
-                    {cap.features.map((feat, fIdx) => (
-                      <li key={fIdx} className="service-capability-item">
-                        <svg
-                          width="16"
-                          height="16"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="#7C3AED"
-                          strokeWidth="2.5"
-                          strokeLinecap="round"
-                          strokeLinejoin="round">
-                          <polyline points="20 6 9 17 4 12" />
-                        </svg>
-                        <span>{feat}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-                <Link href={LEARN_LOGIN_URL} className="service-card-link">
-                  <span>Login to access</span>
-                  <svg
-                    width="16"
-                    height="16"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round">
-                    <line x1="5" y1="12" x2="19" y2="12" />
-                    <polyline points="12 5 19 12 12 19" />
-                  </svg>
+          <article
+            className="ix-card ix-reveal"
+            style={{ ...accentVars('#ca8a04'), marginTop: 24 }}
+            data-tilt>
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                flexWrap: 'wrap',
+                gap: 20,
+              }}>
+              <div style={{ maxWidth: 720 }}>
+                <span className="ix-tag" style={{ marginBottom: 12 }}>
+                  Workshops · Past Session
+                </span>
+                <h3 className="ix-h3">Hands-on Workshops</h3>
+                <p style={{ margin: 0 }}>
+                  Alongside courses, Orynez Learn runs hands-on workshops on specialised
+                  topics. Our Astra: The AI Swift workshop was held on 11 October 2026 —
+                  enquire for upcoming sessions.
+                </p>
+              </div>
+              <div className="ix-cta-row">
+                <Link href="/learn/workshops/astra-ai-swift" className="ix-btn ix-btn-ghost">
+                  View Past Workshop
+                </Link>
+                <Link
+                  href="/contact?type=Consulting&subject=Upcoming+Workshop+Enquiry"
+                  className="ix-btn ix-btn-primary">
+                  Enquire for Upcoming
                 </Link>
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Process Section */}
-      <section className="how-we-work-section">
-        <div className="container">
-          <div className="services-section-header reveal-up">
-            <span className="services-eyebrow">LEARNING JOURNEY</span>
-            <h2 className="services-section-title">
-              The 5-Step Learning Roadmap
-            </h2>
-            <p className="services-section-desc">
-              A structured, progressive path designed to build confidence and
-              real-world coding capability.
-            </p>
-          </div>
-
-          <div className="connected-process-wrapper reveal-up stagger-1">
-            <div className="process-track-line">
-              <div className="process-track-glow"></div>
             </div>
+          </article>
 
-            <div className="process-5grid">
-              {processSteps.map((step) => (
-                <div key={step.number} className="process-step-card">
-                  <div className="step-node-header">
-                    <div className="process-step-num">
-                      <span>{step.number}</span>
-                      <div className="node-pulse-ring"></div>
-                    </div>
-                  </div>
-                  <h3 className="process-step-title">{step.title}</h3>
-                  <p className="process-step-text">{step.description}</p>
-                </div>
-              ))}
-            </div>
+          <div style={{ marginTop: 72 }}>
+            <IxHead
+              num="04"
+              label="FAQs"
+              center
+              title={
+                <>
+                  Questions, <span className="ix-grad">answered.</span>
+                </>
+              }
+            />
+            <IxFaq items={FAQS} />
           </div>
         </div>
       </section>
 
-      {/* Tech Learned */}
-      <section className="technology-section">
-        <div className="container">
-          <div className="services-section-header reveal-up">
-            <span className="services-eyebrow">SKILLS & TOOLS</span>
-            <h2 className="services-section-title">
-              Technologies You Will Master
-            </h2>
-            <p className="services-section-desc">
-              Gain practical proficiency in industry-demanded tools used by
-              engineering teams worldwide.
-            </p>
-          </div>
-
-          <div
-            className="tech-logos-grid reveal-up stagger-1"
-            style={{
-              maxWidth: '850px',
-              margin: '0 auto',
-              display: 'flex',
-              justifyContent: 'center',
-              flexWrap: 'wrap',
-              gap: '18px',
-            }}>
-            {techStack.map((tech) => (
-              <div
-                key={tech.name}
-                className="tech-logo-card"
-                style={{ padding: '16px 24px', borderRadius: '16px' }}>
-                <img
-                  src={tech.src}
-                  alt={`${tech.name} logo`}
-                  style={{
-                    width: '36px',
-                    height: '36px',
-                    objectFit: 'contain',
-                  }}
-                />
-                <span
-                  className="tech-logo-name"
-                  style={{ fontSize: '15px', fontWeight: '700' }}>
-                  {tech.name}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* FAQ Accordion */}
-      <section className="faq-section-clean">
-        <div className="container">
-          <div className="services-section-header reveal-up">
-            <span className="services-eyebrow">FAQS</span>
-            <h2 className="services-section-title">
-              Frequently Asked Questions
-            </h2>
-          </div>
-
-          <div className="faq-accordion-container reveal-up stagger-1">
-            {faqs.map((faq, idx) => (
-              <div
-                key={idx}
-                className={`faq-card ${openFaqIndex === idx ? 'open' : ''}`}>
-                <button
-                  className="faq-question-button"
-                  onClick={() =>
-                    setOpenFaqIndex(openFaqIndex === idx ? null : idx)
-                  }>
-                  <span>{faq.question}</span>
-                  <span className="faq-toggle-plus">
-                    {openFaqIndex === idx ? '−' : '+'}
-                  </span>
-                </button>
-                {openFaqIndex === idx && (
-                  <div className="faq-answer-body">
-                    <p>{faq.answer}</p>
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-    </>
+      <IxCTA
+        title={
+          <>
+            Ready to start learning? <span style={{ color: '#fde68a' }}>Login and begin.</span>
+          </>
+        }
+        sub="Open Orynez Learn, pick up the Python course from chapter one, and learn at your own pace."
+        primaryLabel="Login to Orynez Learn"
+        primaryHref={LEARN_LOGIN_URL}
+        secondaryLabel="Ask a Question"
+        secondaryHref="/contact?type=Consulting&subject=Orynez+Learn+Enquiry"
+      />
+    </div>
   );
 }

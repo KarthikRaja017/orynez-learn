@@ -1,8 +1,18 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import HeroBackground from '@/site/components/HeroBackground';
+import {
+  ArrowUpRight,
+  Check,
+  CheckCircle2,
+  Copy,
+  Mail,
+  MapPin,
+  Send,
+} from 'lucide-react';
+import { IxFaq, IxHead, IxHero, IxMotion } from '@/site/components/industrial';
 
 const INQUIRY_OPTIONS = [
   'Custom Software',
@@ -13,9 +23,11 @@ const INQUIRY_OPTIONS = [
   'Job Application',
 ];
 
+const accentVars = (accent: string) =>
+  ({ '--ix-accent': accent, '--ix-soft': `${accent}14` }) as React.CSSProperties;
+
 function ContactFormContent() {
   const searchParams = useSearchParams();
-  const [faqOpen, setFaqOpen] = useState<number | null>(0);
   const jobParam = searchParams.get('job');
   const productParam = searchParams.get('product');
   const typeParam = searchParams.get('type') || searchParams.get('service');
@@ -132,10 +144,6 @@ function ContactFormContent() {
     setTimeout(() => setCopiedEmail(false), 2500);
   };
 
-  const toggleFaq = (idx: number) => {
-    setFaqOpen(faqOpen === idx ? null : idx);
-  };
-
   const inquiryOptions = INQUIRY_OPTIONS;
 
   const faqs = [
@@ -157,130 +165,141 @@ function ContactFormContent() {
     },
   ];
 
-  return (
-    <>
-      {/* HERO SECTION */}
-      <section className="page-hero">
-        <HeroBackground />
-        <div
-          className="container"
-          style={{ textAlign: 'center', position: 'relative', zIndex: 10 }}>
-          <div style={{ maxWidth: '820px', margin: '0 auto' }}>
-            <span className="eyebrow reveal-up">GET IN TOUCH • LET'S TALK</span>
-            <h1 className="reveal-up stagger-1">
-              Let's Build Something Extraordinary Together.
-            </h1>
-            <p
-              className="page-hero-subtext reveal-up stagger-2"
-              style={{ margin: '0 auto' }}>
-              Have a high-impact project in mind? Whether you need custom web
-              applications, SaaS tools, digital marketing, or technical
-              consulting-our team is ready to deliver.
-            </p>
-          </div>
-        </div>
-      </section>
+  const quickLinks = [
+    { label: 'Our Products', sub: 'NahiQ, Trivon, Rivaa & more', href: '/products', accent: '#7c3aed' },
+    { label: 'Our Services', sub: 'Software, web & marketing', href: '/services', accent: '#f97316' },
+    { label: 'Orynez Learn', sub: 'Practical tech education', href: '/learn', accent: '#0d9488' },
+    { label: 'Careers', sub: 'Open positions & internships', href: '/careers', accent: '#db2777' },
+  ];
 
-      {/* MAIN CONTACT SECTION */}
-      <section
-        className="section hero-next"
-        style={{ backgroundColor: '#F8FAFC', padding: '90px 24px' }}>
-        <div className="container">
-          <div className="contact-grid">
-            {/* FORM SIDE */}
-            <div className="reveal-left">
-              <div className="card contact-form-card">
-                <div style={{ marginBottom: '32px' }}>
-                  <h3
-                    style={{
-                      fontSize: '24px',
-                      fontWeight: 800,
-                      color: '#0F172A',
-                      marginBottom: '8px',
-                    }}>
-                    Send Us a Message
-                  </h3>
-                  <p style={{ color: '#64748B', fontSize: '15px' }}>
-                    Fill out the form below and we'll get back to you with a
-                    detailed proposal.
-                  </p>
+  return (
+    <div className="ix-wrap">
+      <IxMotion />
+
+      <IxHero
+        center
+        eyebrow="Get in Touch · Let's Talk"
+        title={
+          <>
+            Let&rsquo;s build something{' '}
+            <span className="ix-grad">extraordinary</span>{' '}
+            <span className="ix-outline">together.</span>
+          </>
+        }
+        sub="Have a project in mind? Whether you need custom web applications, SaaS tools, digital marketing, or technical consulting — tell us about it below and we will reply by email.">
+        <div className="ix-chips ix-reveal ix-d3">
+          {inquiryOptions.map((opt, i) => (
+            <button
+              key={opt}
+              type="button"
+              className="ix-chip"
+              style={{
+                ...accentVars(['#7c3aed', '#f97316', '#0d9488', '#db2777', '#2563eb', '#9333ea'][i]),
+                cursor: 'pointer',
+                fontFamily: 'inherit',
+                ...(inquiryType === opt
+                  ? { borderColor: '#7c3aed', background: '#f1eaff', color: '#4c1d95' }
+                  : {}),
+              }}
+              onClick={() => setInquiryType(opt)}>
+              <span className="ix-dot" />
+              {opt}
+            </button>
+          ))}
+        </div>
+      </IxHero>
+
+      {/* (01) Form + info */}
+      <section className="ix-section" style={{ paddingTop: 72 }}>
+        <div className="ix-container">
+          <IxHead
+            num="01"
+            label="Send a Message"
+            title={
+              <>
+                Tell us what you&rsquo;re <span className="ix-outline">working on.</span>
+              </>
+            }
+            sub="Fill out the form and we'll get back to you. Prefer email? Write to contact@orynez.com directly."
+          />
+
+          <div className="ix-grid-2" style={{ alignItems: 'start' }}>
+            {/* FORM CARD */}
+            <article className="ix-card ix-reveal ix-d1" style={accentVars('#7c3aed')}>
+              <h3 className="ix-h3" style={{ fontSize: 26 }}>
+                Send Us a Message
+              </h3>
+              <p>
+                Fill out the form below and we&rsquo;ll get back to you with a
+                detailed proposal.
+              </p>
+
+              {submitSuccess && (
+                <div
+                  role="status"
+                  style={{
+                    padding: '16px 20px',
+                    borderRadius: 14,
+                    background: '#ecfdf5',
+                    border: '1px solid #a7f3d0',
+                    color: '#065f46',
+                    fontSize: 14,
+                    fontWeight: 600,
+                    marginBottom: 24,
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 10,
+                  }}>
+                  <CheckCircle2 size={19} strokeWidth={2.4} style={{ flex: 'none' }} />
+                  <span>
+                    Thank you! Your message has been sent successfully. We
+                    will contact you shortly.
+                  </span>
+                </div>
+              )}
+
+              {submitError && (
+                <div
+                  role="alert"
+                  style={{
+                    marginBottom: 24,
+                    padding: '14px 18px',
+                    borderRadius: 14,
+                    background: '#fef2f2',
+                    border: '1px solid #fecaca',
+                    color: '#991b1b',
+                    fontSize: 14,
+                    fontWeight: 600,
+                  }}>
+                  {submitError}{' '}
+                  <a href="mailto:contact@orynez.com" style={{ color: '#7c3aed', fontWeight: 700 }}>
+                    Email contact@orynez.com
+                  </a>
+                </div>
+              )}
+
+              <form onSubmit={handleSubmit} noValidate className="ix-form">
+                {/* INQUIRY TYPE SELECT DROPDOWN */}
+                <div className="ix-field">
+                  <label htmlFor="contact-inquiry">What can we help you with?</label>
+                  <select
+                    name="inquirySelect"
+                    id="contact-inquiry"
+                    value={inquiryType}
+                    onChange={(e) => setInquiryType(e.target.value)}>
+                    {inquiryOptions.map((opt) => (
+                      <option key={opt} value={opt}>
+                        {opt}
+                      </option>
+                    ))}
+                  </select>
                 </div>
 
-                {submitSuccess && (
-                  <div
-                    style={{
-                      padding: '16px 20px',
-                      borderRadius: '12px',
-                      background: '#ECFDF5',
-                      border: '1px solid #A7F3D0',
-                      color: '#065F46',
-                      fontSize: '14px',
-                      fontWeight: 600,
-                      marginBottom: '24px',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '10px',
-                    }}>
-                    <span>✅</span>
-                    <span>
-                      Thank you! Your message has been sent successfully. We
-                      will contact you shortly.
-                    </span>
-                  </div>
-                )}
-
-                {submitError && (
-                  <div role="alert" style={{ marginBottom: '24px', padding: '14px 18px', borderRadius: '12px', background: '#FEF2F2', border: '1px solid #FECACA', color: '#991B1B', fontSize: '14px', fontWeight: 600 }}>
-                    {submitError}{' '}
-                    <a href="mailto:contact@orynez.com" style={{ color: '#7C3AED', fontWeight: 700 }}>
-                      Email contact@orynez.com
-                    </a>
-                  </div>
-                )}
-                <form onSubmit={handleSubmit} noValidate>
-                  {/* INQUIRY TYPE SELECT DROPDOWN */}
-                  <div className="form-group" style={{ marginBottom: '24px' }}>
-                    <label
-                      htmlFor="contact-inquiry"
-                      className="form-label"
-                      style={{ fontWeight: 700, color: '#1E293B' }}>
-                      What can we help you with?
-                    </label>
-                    <select
-                      className="form-control"
-                      name="inquirySelect"
-                          id="contact-inquiry"
-                      value={inquiryType}
-                      onChange={(e) => setInquiryType(e.target.value)}
-                      style={{
-                        padding: '14px 18px',
-                        borderRadius: '12px',
-                        border: '1px solid #CBD5E1',
-                        fontSize: '15px',
-                        width: '100%',
-                        backgroundColor: '#F8FAFC',
-                        color: '#0F172A',
-                        fontWeight: 600,
-                        cursor: 'pointer',
-                      }}>
-                      {inquiryOptions.map((opt) => (
-                        <option key={opt} value={opt}>
-                          {opt}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div className="form-group" style={{ marginBottom: '20px' }}>
-                    <label
-                      htmlFor="contact-name"
-                      className="form-label"
-                      style={{ fontWeight: 700, color: '#1E293B' }}>
-                      Your Full Name
-                    </label>
+                <div className="ix-form-2">
+                  <div className="ix-field">
+                    <label htmlFor="contact-name">Your Full Name</label>
                     <input
                       type="text"
-                      className="form-control"
                       id="contact-name"
                       placeholder="e.g. Sarah Jenkins"
                       required
@@ -288,27 +307,13 @@ function ContactFormContent() {
                       onChange={(e) =>
                         setFormData({ ...formData, name: e.target.value })
                       }
-                      style={{
-                        padding: '14px 18px',
-                        borderRadius: '12px',
-                        border: '1px solid #CBD5E1',
-                        fontSize: '15px',
-                        width: '100%',
-                        backgroundColor: '#F8FAFC',
-                      }}
                     />
                   </div>
 
-                  <div className="form-group" style={{ marginBottom: '20px' }}>
-                    <label
-                      htmlFor="contact-email"
-                      className="form-label"
-                      style={{ fontWeight: 700, color: '#1E293B' }}>
-                      Email Address
-                    </label>
+                  <div className="ix-field">
+                    <label htmlFor="contact-email">Email Address</label>
                     <input
                       type="email"
-                      className="form-control"
                       id="contact-email"
                       placeholder="sarah@company.com"
                       required
@@ -316,341 +321,229 @@ function ContactFormContent() {
                       onChange={(e) =>
                         setFormData({ ...formData, email: e.target.value })
                       }
-                      style={{
-                        padding: '14px 18px',
-                        borderRadius: '12px',
-                        border: '1px solid #CBD5E1',
-                        fontSize: '15px',
-                        width: '100%',
-                        backgroundColor: '#F8FAFC',
-                      }}
                     />
                   </div>
+                </div>
 
-                  {/* DYNAMIC FIELD BASED ON INQUIRY TYPE */}
-                  <div className="form-group" style={{ marginBottom: '20px' }}>
-                    {inquiryType === 'Product Inquiry' ? (
+                {/* DYNAMIC FIELD BASED ON INQUIRY TYPE */}
+                <div className="ix-field">
+                  {inquiryType === 'Product Inquiry' ? (
+                    <>
+                      <label htmlFor="contact-product">Select Product</label>
+                      <select
+                        name="productSelect"
+                        id="contact-product"
+                        value={selectedProduct}
+                        onChange={(e) => setSelectedProduct(e.target.value)}>
+                        <option value="NahiQ">
+                          NahiQ (Restaurant Ordering)
+                        </option>
+                        <option value="Orynez Learn">
+                          Orynez Learn (Learning Platform)
+                        </option>
+                        <option value="Rivaa">
+                          Rivaa (Salon & Beauty ERP)
+                        </option>
+                        <option value="Orynez Daily">
+                          Orynez Daily (Subscription Ordering)
+                        </option>
+                        <option value="Unifloq">
+                          Unifloq (Business Operations)
+                        </option>
+                        <option value="Trivon">
+                          Trivon (Smart PG Management)
+                        </option>
+                      </select>
+                    </>
+                  ) : inquiryType === 'Job Application' ? (
+                    <>
+                      <label htmlFor="contact-job">Select Position</label>
+                      <select
+                        value={selectedJob}
+                        name="jobSelect"
+                        id="contact-job"
+                        onChange={(e) => setSelectedJob(e.target.value)}>
+                        <option value="">Choose a position...</option>
+                        <option>Senior Full Stack Engineer</option>
+                        <option>UI/UX Product Designer</option>
+                        <option>Backend Specialist (Node/Go)</option>
+                        <option>Full Stack Developer Intern</option>
+                        <option>Digital Marketing Specialist</option>
+                      </select>
+                    </>
+                  ) : (
+                    <>
+                      <label htmlFor="contact-budget">Estimated Budget Range</label>
+                      <select name="budgetSelect" id="contact-budget">
+                        <option>₹50,000 - ₹1,00,000</option>
+                        <option>₹1,00,000 - ₹5,00,000</option>
+                        <option>₹5,00,000+</option>
+                      </select>
+                    </>
+                  )}
+                </div>
+
+                <div className="ix-field">
+                  <label htmlFor="contact-message">Project Details & Goals</label>
+                  <textarea
+                    id="contact-message"
+                    placeholder="Tell us about your project requirements, target goals, or key questions..."
+                    required
+                    rows={5}
+                    value={formData.message}
+                    onChange={(e) =>
+                      setFormData({ ...formData, message: e.target.value })
+                    }
+                    style={{ resize: 'vertical' }}
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  className="ix-btn ix-btn-primary"
+                  style={{
+                    width: '100%',
+                    justifyContent: 'center',
+                    opacity: isSubmitting ? 0.7 : 1,
+                    cursor: isSubmitting ? 'wait' : 'pointer',
+                  }}
+                  disabled={isSubmitting}>
+                  {isSubmitting ? (
+                    'Sending Proposal Request...'
+                  ) : (
+                    <>
+                      Send Message <Send size={16} strokeWidth={2.6} />
+                    </>
+                  )}
+                </button>
+                <p style={{ margin: 0, fontSize: 13.5, color: '#7a7694', textAlign: 'center' }}>
+                  Prefer email? Write to{' '}
+                  <a href="mailto:contact@orynez.com" className="ix-link">
+                    contact@orynez.com
+                  </a>
+                </p>
+              </form>
+            </article>
+
+            {/* INFO CARDS */}
+            <div style={{ display: 'grid', gap: 24 }}>
+              <article className="ix-card ix-reveal ix-d2" style={accentVars('#7c3aed')}>
+                <div className="ix-icon">
+                  <Mail size={24} strokeWidth={2.2} />
+                </div>
+                <span className="ix-tag" style={{ alignSelf: 'flex-start', marginBottom: 12 }}>
+                  Direct Email
+                </span>
+                <h3 className="ix-h3" style={{ fontSize: 24, wordBreak: 'break-all' }}>
+                  contact@orynez.com
+                </h3>
+                <p>
+                  Reach our technical leads directly for urgent RFPs or
+                  strategic partnerships.
+                </p>
+                <div className="ix-cta-row">
+                  <a href="mailto:contact@orynez.com" className="ix-btn ix-btn-primary" style={{ padding: '12px 22px' }}>
+                    Email Us <ArrowUpRight size={15} strokeWidth={2.6} />
+                  </a>
+                  <button
+                    type="button"
+                    onClick={copyToClipboard}
+                    className="ix-btn ix-btn-ghost"
+                    style={{
+                      padding: '12px 22px',
+                      fontFamily: 'inherit',
+                      ...(copiedEmail
+                        ? { background: '#ecfdf5', borderColor: '#a7f3d0', color: '#065f46' }
+                        : {}),
+                    }}>
+                    {copiedEmail ? (
                       <>
-                        <label
-                          htmlFor="contact-product"
-                          className="form-label"
-                          style={{ fontWeight: 700, color: '#1E293B' }}>
-                          Select Product
-                        </label>
-                        <select
-                          className="form-control"
-                          name="productSelect"
-                          id="contact-product"
-                          value={selectedProduct}
-                          onChange={(e) => setSelectedProduct(e.target.value)}
-                          style={{
-                            padding: '14px 18px',
-                            borderRadius: '12px',
-                            border: '1px solid #CBD5E1',
-                            fontSize: '15px',
-                            width: '100%',
-                            backgroundColor: '#F8FAFC',
-                          }}>
-                          <option value="NahiQ">
-                            NahiQ (Restaurant Ordering)
-                          </option>
-                          <option value="Orynez Learn">
-                            Orynez Learn (Learning Platform)
-                          </option>
-                          <option value="Rivaa">
-                            Rivaa (Salon & Beauty ERP)
-                          </option>
-                          <option value="Orynez Daily">
-                            Orynez Daily (Subscription Ordering)
-                          </option>
-                          <option value="Unifloq">
-                            Unifloq (Business Operations)
-                          </option>
-                          <option value="Trivon">
-                            Trivon (Smart PG Management)
-                          </option>
-                        </select>
-                      </>
-                    ) : inquiryType === 'Job Application' ? (
-                      <>
-                        <label
-                          htmlFor="contact-job"
-                          className="form-label"
-                          style={{ fontWeight: 700, color: '#1E293B' }}>
-                          Select Position
-                        </label>
-                        <select
-                          className="form-control"
-                          value={selectedJob}
-                          name="jobSelect"
-                          id="contact-job"
-                          onChange={(e) => setSelectedJob(e.target.value)}
-                          style={{
-                            padding: '14px 18px',
-                            borderRadius: '12px',
-                            border: '1px solid #CBD5E1',
-                            fontSize: '15px',
-                            width: '100%',
-                            backgroundColor: '#F8FAFC',
-                          }}>
-                          <option value="">Choose a position...</option>
-                          <option>Senior Full Stack Engineer</option>
-                          <option>UI/UX Product Designer</option>
-                          <option>Backend Specialist (Node/Go)</option>
-                          <option>Full Stack Developer Intern</option>
-                          <option>Digital Marketing Specialist</option>
-                        </select>
+                        Copied <Check size={15} strokeWidth={3} />
                       </>
                     ) : (
                       <>
-                        <label
-                          htmlFor="contact-budget"
-                          className="form-label"
-                          style={{ fontWeight: 700, color: '#1E293B' }}>
-                          Estimated Budget Range
-                        </label>
-                        <select
-                          className="form-control"
-                          name="budgetSelect"
-                          id="contact-budget"
-                          style={{
-                            padding: '14px 18px',
-                            borderRadius: '12px',
-                            border: '1px solid #CBD5E1',
-                            fontSize: '15px',
-                            width: '100%',
-                            backgroundColor: '#F8FAFC',
-                          }}>
-                          <option>₹50,000 - ₹1,00,000</option>
-                          <option>₹1,00,000 - ₹5,00,000</option>
-                          <option>₹5,00,000+</option>
-                        </select>
+                        Copy Email <Copy size={15} strokeWidth={2.4} />
                       </>
                     )}
-                  </div>
-
-                  <div className="form-group" style={{ marginBottom: '28px' }}>
-                    <label
-                      htmlFor="contact-message"
-                      className="form-label"
-                      style={{ fontWeight: 700, color: '#1E293B' }}>
-                      Project Details & Goals
-                    </label>
-                    <textarea
-                      className="form-control"
-                      id="contact-message"
-                      placeholder="Tell us about your project requirements, target goals, or key questions..."
-                      required
-                      rows={5}
-                      value={formData.message}
-                      onChange={(e) =>
-                        setFormData({ ...formData, message: e.target.value })
-                      }
-                      style={{
-                        padding: '14px 18px',
-                        borderRadius: '12px',
-                        border: '1px solid #CBD5E1',
-                        fontSize: '15px',
-                        width: '100%',
-                        backgroundColor: '#F8FAFC',
-                        resize: 'vertical',
-                      }}></textarea>
-                  </div>
-
-                  <button
-                    type="submit"
-                    className="btn btn-primary"
-                    style={{
-                      width: '100%',
-                      padding: '16px',
-                      borderRadius: '12px',
-                      fontSize: '16px',
-                      fontWeight: 700,
-                      background:
-                        'linear-gradient(135deg, #7C3AED 0%, #A855F7 100%)',
-                      boxShadow: '0 8px 24px rgba(124, 58, 237, 0.35)',
-                      cursor: 'pointer',
-                    }}
-                    disabled={isSubmitting}>
-                    {isSubmitting
-                      ? 'Sending Proposal Request...'
-                      : 'Send Message →'}
                   </button>
-                  <p style={{ marginTop: '16px', fontSize: '13px', color: '#64748B', textAlign: 'center' }}>
-                    Prefer email? Write to{' '}
-                    <a href="mailto:contact@orynez.com" style={{ color: '#7C3AED', fontWeight: 700 }}>
-                      contact@orynez.com
-                    </a>
-                  </p>
-                </form>
-              </div>
-            </div>
+                </div>
+              </article>
 
-            {/* SIDE INFO CARDS */}
-            <div className="reveal-right stagger-1">
-              <div
-                style={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '24px',
-                }}>
-                {/* DIRECT EMAIL CARD */}
-                <div className="card contact-side-card">
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      marginBottom: '12px',
-                    }}>
-                    <span className="eyebrow" style={{ margin: 0 }}>
-                      DIRECT EMAIL
-                    </span>
-                    <span
+              <article className="ix-card ix-reveal ix-d3" style={accentVars('#f97316')}>
+                <div className="ix-icon">
+                  <MapPin size={24} strokeWidth={2.2} />
+                </div>
+                <span className="ix-tag" style={{ alignSelf: 'flex-start', marginBottom: 12 }}>
+                  Headquarters
+                </span>
+                <h3 className="ix-h3" style={{ fontSize: 24 }}>
+                  Chennai, India
+                </h3>
+                <p style={{ margin: 0 }}>
+                  Pine 1203, Krishnaveni Nagar, Vengavasal, Tamil Nadu 600126.
+                  (Remote-first team operating globally).
+                </p>
+              </article>
+
+              <article className="ix-card ix-reveal ix-d4" style={accentVars('#0d9488')}>
+                <span className="ix-tag" style={{ alignSelf: 'flex-start', marginBottom: 16 }}>
+                  Quick Links
+                </span>
+                <div style={{ display: 'grid', gap: 6 }}>
+                  {quickLinks.map((link) => (
+                    <Link
+                      key={link.href}
+                      href={link.href}
                       style={{
-                        fontSize: '11px',
-                        fontWeight: 800,
-                        color: '#059669',
-                        background: '#D1FAE5',
-                        padding: '4px 10px',
-                        borderRadius: '100px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: 16,
+                        padding: '12px 14px',
+                        borderRadius: 14,
+                        textDecoration: 'none',
+                        border: '1px solid #f0ebfb',
                       }}>
-                      ✉️ Email us anytime
-                    </span>
-                  </div>
-                  <h3
-                    style={{
-                      fontSize: '20px',
-                      fontWeight: 800,
-                      color: '#0F172A',
-                      marginBottom: '8px',
-                    }}>
-                    contact@orynez.com
-                  </h3>
-                  <p
-                    style={{
-                      color: '#64748B',
-                      fontSize: '14px',
-                      marginBottom: '16px',
-                    }}>
-                    Reach our technical leads directly for urgent RFPs or
-                    strategic partnerships.
-                  </p>
-                  <button
-                    onClick={copyToClipboard}
-                    style={{
-                      padding: '10px 18px',
-                      borderRadius: '100px',
-                      fontSize: '13px',
-                      fontWeight: 700,
-                      background: copiedEmail ? '#10B981' : '#F1F5F9',
-                      color: copiedEmail ? '#FFFFFF' : '#475569',
-                      border: '1px solid #CBD5E1',
-                      cursor: 'pointer',
-                      transition: 'all 0.2s ease',
-                      maxWidth: '100%',
-                    }}>
-                    {copiedEmail
-                      ? 'Copied to Clipboard! ✓'
-                      : 'Copy Email Address 📋'}
-                  </button>
+                      <span>
+                        <strong
+                          style={{
+                            display: 'block',
+                            fontSize: 15,
+                            color: '#17132b',
+                          }}>
+                          {link.label}
+                        </strong>
+                        <span style={{ fontSize: 13, color: '#7a7694', fontWeight: 600 }}>
+                          {link.sub}
+                        </span>
+                      </span>
+                      <ArrowUpRight size={18} strokeWidth={2.4} color={link.accent} style={{ flex: 'none' }} />
+                    </Link>
+                  ))}
                 </div>
-
-                {/* OFFICE LOCATION */}
-                <div className="card contact-side-card">
-                  <span
-                    className="eyebrow"
-                    style={{ display: 'inline-block', marginBottom: '12px' }}>
-                    HEADQUARTERS
-                  </span>
-
-                  <h3
-                    style={{
-                      fontSize: '20px',
-                      fontWeight: 800,
-                      color: '#0F172A',
-                      marginBottom: '4px',
-                    }}>
-                    Chennai, India
-                  </h3>
-
-                  <p style={{ color: '#64748B', fontSize: '14px', margin: 0 }}>
-                    Pine 1203, Krishnaveni Nagar, Vengavasal, Tamil Nadu 600126.
-                    (Remote-first team operating globally).
-                  </p>
-                </div>
-
-                {/* MAP EMBED */}
-                <div
-                  className="card"
-                  style={{
-                    padding: 0,
-                    overflow: 'hidden',
-                    height: '260px',
-                    borderRadius: '20px',
-                    border: '1px solid #E2E8F0',
-                    boxShadow: '0 8px 24px rgba(0, 0, 0, 0.03)',
-                  }}>
-                  <iframe
-                    title="Orynez location map — Chennai, Tamil Nadu"
-                    loading="lazy"
-                    width="100%"
-                    height="100%"
-                    frameBorder="0"
-                    style={{ border: 0 }}
-                    src="https://maps.google.com/maps?q=Pine%201203%2C%20Krishnaveni%20Nagar%2C%20Vengavasal%2C%20Tamil%20Nadu%20600126&t=&z=15&ie=UTF8&iwloc=&output=embed"
-                    allowFullScreen
-                  />
-                </div>
-              </div>
+              </article>
             </div>
           </div>
         </div>
       </section>
 
-      {/* FAQ ACCORDION SECTION */}
-      <section className="faq-section-clean">
-        <div className="container">
-          <div
-            className="services-section-header reveal-up"
-            style={{ textAlign: 'center', marginBottom: '50px' }}>
-            <span className="services-eyebrow">COMMON QUESTIONS</span>
-            <h2
-              className="services-section-title"
-              style={{
-                fontSize: '36px',
-                fontWeight: 800,
-                color: '#0F172A',
-                marginTop: '12px',
-              }}>
-              Everything You Need to Know
-            </h2>
-          </div>
-
-          <div className="faq-accordion-container reveal-up stagger-1">
-            {faqs.map((faq, idx) => (
-              <div
-                key={idx}
-                className={`faq-card ${faqOpen === idx ? 'open' : ''}`}>
-                <button
-                  className="faq-question-button"
-                  onClick={() => toggleFaq(idx)}>
-                  <span>{faq.q}</span>
-                  <span className="faq-toggle-plus">
-                    {faqOpen === idx ? '−' : '+'}
-                  </span>
-                </button>
-                {faqOpen === idx && (
-                  <div className="faq-answer-body">
-                    <p>{faq.a}</p>
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
+      {/* (02) FAQ */}
+      <section className="ix-section ix-tint">
+        <div className="ix-container">
+          <IxHead
+            num="02"
+            label="Common Questions"
+            title={
+              <>
+                Everything you <span className="ix-grad">need to know.</span>
+              </>
+            }
+            center
+          />
+          <IxFaq items={faqs} />
         </div>
       </section>
-    </>
+    </div>
   );
 }
 
@@ -658,8 +551,13 @@ export default function ContactPage() {
   return (
     <React.Suspense
       fallback={
-        <div style={{ padding: '160px 24px', textAlign: 'center' }}>
-          Loading Contact Page...
+        <div
+          className="ix-wrap"
+          style={{ padding: '200px 24px 140px', textAlign: 'center' }}>
+          <span className="ix-eyebrow">Contact</span>
+          <p className="ix-sub" style={{ margin: '20px auto 0' }}>
+            Loading contact page…
+          </p>
         </div>
       }>
       <ContactFormContent />

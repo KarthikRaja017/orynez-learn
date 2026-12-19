@@ -1,548 +1,394 @@
-'use client';
-
-import React, { useEffect, useState } from 'react';
+import React from 'react';
+import type { Metadata } from 'next';
 import Link from 'next/link';
-import HeroBackground from '@/site/components/HeroBackground';
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Building2,
+  Check,
+  Factory,
+  GraduationCap,
+  HeartPulse,
+  Landmark,
+  Scale,
+  ShoppingCart,
+  Sprout,
+  Truck,
+  Zap,
+} from 'lucide-react';
+import {
+  IxCTA,
+  IxFaq,
+  IxFrame,
+  IxHead,
+  IxHero,
+  IxMarquee,
+  IxMotion,
+} from '@/site/components/industrial';
 
-interface IndustrySector {
-  id: string;
-  name: string;
-  badge: string;
-  description: string;
-  useCases: string[];
-  icon: React.ReactNode;
-}
+export const metadata: Metadata = {
+  title: 'Industries',
+  description:
+    'Software by Orynez shaped around the workflows of healthcare, finance, logistics, retail, education and more.',
+};
 
-interface SectorCard {
-  id: string;
-  name: string;
-  description: string;
-  icon: React.ReactNode;
-}
+const accentVars = (accent: string) =>
+  ({ '--ix-accent': accent, '--ix-soft': `${accent}14` }) as React.CSSProperties;
 
-interface FAQItem {
-  question: string;
-  answer: string;
-}
+const FEATURED = [
+  {
+    id: 'healthcare',
+    name: 'Healthcare & MedTech',
+    badge: 'Secure & Scalable',
+    accent: '#0f766e',
+    icon: HeartPulse,
+    description:
+      'Digital health infrastructure, patient management portals and data integrations built to streamline clinical workflows.',
+    useCases: [
+      'Patient Management Systems',
+      'Telemedicine Platforms',
+      'EHR & Clinical Data Sync',
+      'Health Data Analytics',
+    ],
+  },
+  {
+    id: 'finance',
+    name: 'Finance & Fintech',
+    badge: 'Secure & Real-Time',
+    accent: '#2563eb',
+    icon: Landmark,
+    description:
+      'Financial software, secure payment processing and real-time transaction pipelines built with strong security standards.',
+    useCases: [
+      'Secure Payment Gateways',
+      'Investment & Wealth Portals',
+      'Fraud Detection Pipelines',
+      'Core Banking API Integrations',
+    ],
+  },
+  {
+    id: 'logistics',
+    name: 'Logistics & Supply Chain',
+    badge: 'Real-Time Tracking',
+    accent: '#ea580c',
+    icon: Truck,
+    description:
+      'Fleet tracking, warehouse automation and end-to-end supply chain platforms engineered to simplify operations.',
+    useCases: [
+      'Real-Time Fleet & GPS Tracking',
+      'Automated Warehouse Ops',
+      'Last-Mile Delivery Tech',
+      'Inventory & Stock Sync',
+    ],
+  },
+  {
+    id: 'retail',
+    name: 'Retail & E-Commerce',
+    badge: 'Omnichannel Growth',
+    accent: '#db2777',
+    icon: ShoppingCart,
+    description:
+      'Headless e-commerce storefronts, inventory management systems and personalised shopping experiences designed for conversion.',
+    useCases: [
+      'Headless E-Commerce Engines',
+      'Multi-Storefront Inventory',
+      'Personalised Recommendation',
+      'POS & Checkout Integrations',
+    ],
+  },
+];
+
+const MORE = [
+  {
+    id: 'proptech',
+    name: 'Real Estate & PropTech',
+    accent: '#7c3aed',
+    icon: Building2,
+    description: 'Property management dashboards, virtual tours & CRM sync.',
+  },
+  {
+    id: 'edtech',
+    name: 'Education & EdTech',
+    accent: '#db2777',
+    icon: GraduationCap,
+    description: 'Interactive learning portals, LMS platforms & student analytics.',
+  },
+  {
+    id: 'manufacturing',
+    name: 'Manufacturing & Industry 4.0',
+    accent: '#ea580c',
+    icon: Factory,
+    description: 'IoT sensor monitoring, maintenance tracking & plant automation.',
+  },
+  {
+    id: 'energy',
+    name: 'Energy & Utilities',
+    accent: '#ca8a04',
+    icon: Zap,
+    description: 'Smart grid data pipelines, usage dashboards & sustainability metrics.',
+  },
+  {
+    id: 'legal',
+    name: 'Legal & Professional Services',
+    accent: '#2563eb',
+    icon: Scale,
+    description: 'Secure document management, contract workflows & portal security.',
+  },
+  {
+    id: 'agtech',
+    name: 'Smart Agriculture & AgTech',
+    accent: '#16a34a',
+    icon: Sprout,
+    description: 'Crop health tracking, weather data sync & yield forecasting.',
+  },
+];
+
+const WHY = [
+  {
+    title: 'Domain-Specific Engineering',
+    accent: '#7c3aed',
+    text: "We don't build generic templates. We study your sector's workflows and users to deliver targeted software.",
+  },
+  {
+    title: 'Security & Access Control',
+    accent: '#0f766e',
+    text: 'Role-based access, careful data handling and secure authentication designed in from the start for sensitive industries.',
+  },
+  {
+    title: 'Built to Grow With You',
+    accent: '#ea580c',
+    text: 'Modern architecture that can scale with your transaction volume and user base as demand grows.',
+  },
+];
+
+const FAQS = [
+  {
+    q: 'Do you build custom software for specialised industries?',
+    a: 'Yes. We tailor our engineering process around the operational rules and user personas of your industry.',
+  },
+  {
+    q: 'How do you approach data security?',
+    a: 'We design with role-based permissions, secure authentication and careful data handling, matched to how sensitive your sector’s data is.',
+  },
+  {
+    q: 'Can you integrate with our existing legacy systems?',
+    a: 'Yes. We build custom API connectors and data middleware to link your existing databases with modern web portals.',
+  },
+  {
+    q: 'How do we get started with a domain-specific project?',
+    a: 'Contact our team to schedule a discovery conversation. We will review your workflow requirements, technical specs and project timeline.',
+  },
+];
 
 export default function IndustriesPage() {
-  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
-
-
-  // Intersection Observer for Scroll Animations
-  useEffect(() => {
-    const observerCallback: IntersectionObserverCallback = (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible');
-          entry.target.classList.add('visible');
-        } else {
-          entry.target.classList.remove('is-visible');
-          entry.target.classList.remove('visible');
-        }
-      });
-    };
-
-    const observer = new IntersectionObserver(observerCallback, {
-      threshold: 0.1,
-      rootMargin: '0px 0px -40px 0px',
-    });
-
-    const selector =
-      '.reveal-up, .reveal-left, .reveal-right, .reveal-scale, .fade-up';
-    const elements = document.querySelectorAll(selector);
-    elements.forEach((el) => observer.observe(el));
-
-    return () => observer.disconnect();
-  }, []);
-
-  const featuredSectors: IndustrySector[] = [
-    {
-      id: 'healthcare',
-      name: 'Healthcare & MedTech',
-      badge: 'HIPAA & Scalable',
-      description:
-        'Secure digital health infrastructure, patient management portals, and compliant data integrations built to streamline clinical workflows.',
-      useCases: [
-        'Patient Management Systems',
-        'Telemedicine Platforms',
-        'EHR & Clinical Data Sync',
-        'Health Data Analytics',
-      ],
-      icon: (
-        <svg
-          width="26"
-          height="26"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round">
-          <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
-        </svg>
-      ),
-    },
-    {
-      id: 'finance',
-      name: 'Finance & Fintech',
-      badge: 'Secure & Real-Time',
-      description:
-        'Resilient financial software, secure payment processing, and real-time transaction pipelines built with high-throughput security standards.',
-      useCases: [
-        'Secure Payment Gateways',
-        'Investment & Wealth Portals',
-        'Fraud Detection Pipelines',
-        'Core Banking API Integrations',
-      ],
-      icon: (
-        <svg
-          width="26"
-          height="26"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round">
-          <line x1="12" y1="1" x2="12" y2="23" />
-          <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
-        </svg>
-      ),
-    },
-    {
-      id: 'logistics',
-      name: 'Logistics & Supply Chain',
-      badge: 'Real-Time Tracking',
-      description:
-        'Intelligent fleet tracking, warehouse automation, and end-to-end supply chain platforms engineered to optimize global operations.',
-      useCases: [
-        'Real-Time Fleet & GPS Tracking',
-        'Automated Warehouse Ops',
-        'Last-Mile Delivery Tech',
-        'Inventory & Stock Sync',
-      ],
-      icon: (
-        <svg
-          width="26"
-          height="26"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round">
-          <rect x="1" y="3" width="15" height="13" />
-          <polygon points="16 8 20 8 23 11 23 16 16 16 16 8" />
-          <circle cx="5.5" cy="18.5" r="2.5" />
-          <circle cx="18.5" cy="18.5" r="2.5" />
-        </svg>
-      ),
-    },
-    {
-      id: 'retail',
-      name: 'Retail & E-Commerce',
-      badge: 'Omnichannel Growth',
-      description:
-        'Modern headless e-commerce storefronts, inventory management systems, and personalized shopping experiences designed for high conversion.',
-      useCases: [
-        'Headless E-Commerce Engines',
-        'Multi-Storefront Inventory',
-        'Personalized Recommendation',
-        'POS & Checkout Integrations',
-      ],
-      icon: (
-        <svg
-          width="26"
-          height="26"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round">
-          <circle cx="9" cy="21" r="1" />
-          <circle cx="20" cy="21" r="1" />
-          <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
-        </svg>
-      ),
-    },
-  ];
-
-  const additionalSectors: SectorCard[] = [
-    {
-      id: 'proptech',
-      name: 'Real Estate & PropTech',
-      description: 'Property management dashboards, Virtual tours & CRM sync.',
-      icon: (
-        <svg
-          width="24"
-          height="24"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="#7C3AED"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round">
-          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-          <polyline points="9 22 9 12 15 12 15 22" />
-        </svg>
-      ),
-    },
-    {
-      id: 'edtech',
-      name: 'Education & EdTech',
-      description:
-        'Interactive learning portals, LMS platforms & student analytics.',
-      icon: (
-        <svg
-          width="24"
-          height="24"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="#7C3AED"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round">
-          <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
-          <path d="M6 12v5c3 3 9 3 12 0v-5" />
-        </svg>
-      ),
-    },
-    {
-      id: 'manufacturing',
-      name: 'Manufacturing & Industry 4.0',
-      description:
-        'IoT sensor monitoring, maintenance tracking & plant automation.',
-      icon: (
-        <svg
-          width="24"
-          height="24"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="#7C3AED"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round">
-          <polygon points="12 2 2 7 12 12 22 7 12 2" />
-          <polyline points="2 17 12 22 22 17" />
-          <polyline points="2 12 12 17 22 12" />
-        </svg>
-      ),
-    },
-    {
-      id: 'energy',
-      name: 'Energy & Utilities',
-      description:
-        'Smart grid data pipelines, usage dashboards & sustainability metrics.',
-      icon: (
-        <svg
-          width="24"
-          height="24"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="#7C3AED"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round">
-          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
-        </svg>
-      ),
-    },
-    {
-      id: 'legal',
-      name: 'Legal & Professional Services',
-      description:
-        'Secure document management, contract workflows & portal security.',
-      icon: (
-        <svg
-          width="24"
-          height="24"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="#7C3AED"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round">
-          <path d="M12 2L2 7l10 5 10-5-10-5z" />
-          <path d="M2 17l10 5 10-5" />
-          <path d="M2 12l10 5 10-5" />
-        </svg>
-      ),
-    },
-    {
-      id: 'agtech',
-      name: 'Smart Agriculture & AgTech',
-      description:
-        'Crop health tracking, weather data sync & yield forecasting.',
-      icon: (
-        <svg
-          width="24"
-          height="24"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="#7C3AED"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round">
-          <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
-        </svg>
-      ),
-    },
-  ];
-
-  const whyOrynezCards = [
-    {
-      num: '01',
-      title: 'Domain-Specific Engineering',
-      text: "We don't build generic templates. We analyze your sector's regulations, workflows, and users to deliver targeted software.",
-    },
-    {
-      num: '02',
-      title: 'Enterprise Security & Compliance',
-      text: 'Built from the ground up with data encryption, access control (RBAC), and compliance readiness for sensitive industries.',
-    },
-    {
-      num: '03',
-      title: 'Built for High Throughput',
-      text: 'Architected with modern microservices to scale seamlessly with your transaction volume and user base.',
-    },
-  ];
-
-  const faqs: FAQItem[] = [
-    {
-      question: 'Do you build custom software for specialized industries?',
-      answer:
-        'Yes! We tailor our engineering process around the specific operational rules, compliance standards, and user personas of your industry.',
-    },
-    {
-      question: 'How do you ensure data security and compliance?',
-      answer:
-        'We adhere to rigorous security standards including end-to-end encryption, role-based permissions, OAuth2 authentication, and regular code audits.',
-    },
-    {
-      question: 'Can you integrate with our existing legacy systems?',
-      answer:
-        'Absolutely. We build custom API connectors and data middleware to seamlessly link your legacy databases with modern web portals.',
-    },
-    {
-      question: 'How do we get started with a domain-specific project?',
-      answer:
-        'Contact our team to schedule a discovery workshop. We will review your workflow requirements, technical specs, and project timeline.',
-    },
-  ];
-
   return (
-    <>
-      {/* Hero Header */}
-      <section className="services-page-header">
-        <HeroBackground />
-        <div className="services-header-container container">
-          <div className="services-header-content reveal-up">
-            <span className="services-eyebrow-badge">DOMAINS & SECTORS</span>
-            <h1 className="services-main-title">Industries We Serve</h1>
-            <p className="services-main-desc">
-              We combine deep domain understanding with modern full-stack
-              engineering to build mission-critical software across specialized
-              global industries.
-            </p>
-          </div>
-        </div>
-      </section>
+    <div className="ix-wrap">
+      <IxMotion />
 
-      {/* Overview Section */}
-      <section className="services-overview-section">
-        <div className="container hero-services-grid">
-          <div className="hero-right">
-            <span className="hero-category">DOMAIN EXCELLENCE</span>
-            <h2 className="hero-title">
-              Software engineered for{' '}
-              <span className="highlight-purple">every sector.</span>
-            </h2>
-            <p className="hero-description">
-              Every industry operates under distinct workflows, user
-              expectations, and regulatory requirements. At Orynez, we build
-              software solutions designed specifically around your sector's
-              operational logic.
-            </p>
-            <div className="hero-action-row">
-              <Link href="/contact?type=Custom Software" className="btn-primary">
-                Start a Project
+      <IxHero
+        eyebrow="Domains & Sectors · Industries"
+        title={
+          <>
+            Software engineered for <span className="ix-grad">every sector.</span>
+          </>
+        }
+        sub="Every industry runs on distinct workflows, user expectations and requirements. We combine domain understanding with modern full-stack engineering to build software shaped around your sector's operational logic."
+        visual={
+          <IxFrame
+            src="/site/industries.webp"
+            alt="Orynez digital solutions across industries"
+            label="Orynez · Industries"
+            chips={[
+              { title: 'Healthcare to Retail', sub: 'Sector-shaped software', style: { left: -18, top: 44 } },
+              {
+                title: 'Your workflow first',
+                sub: 'Not generic templates',
+                style: { right: -14, bottom: 40, animationDelay: '1.4s' },
+              },
+            ]}
+          />
+        }>
+        <div className="ix-cta-row ix-reveal ix-d3" style={{ marginTop: 34 }}>
+          <Link href="/contact?type=Custom Software" className="ix-btn ix-btn-primary">
+            Start a Project <ArrowRight size={16} strokeWidth={2.6} />
+          </Link>
+          <a href="#sectors" className="ix-btn ix-btn-ghost">
+            Explore Sectors
+          </a>
+        </div>
+        <div className="ix-chips ix-reveal ix-d4">
+          {FEATURED.map((s) => (
+            <Link key={s.id} href={`/industries/${s.id}`} className="ix-chip" style={accentVars(s.accent)}>
+              <span className="ix-dot" />
+              {s.name}
+            </Link>
+          ))}
+        </div>
+      </IxHero>
+
+      <IxMarquee
+        items={[...FEATURED, ...MORE].map((s) => ({
+          label: s.name,
+          href: `/industries/${s.id}`,
+          accent: s.accent,
+        }))}
+      />
+
+      {/* ---------- (01) Sectors ---------- */}
+      <section className="ix-section" id="sectors">
+        <div className="ix-container">
+          <IxHead
+            num="01"
+            label="Strategic Industry Solutions"
+            title={
+              <>
+                Core sectors, <span className="ix-outline">built</span> for{' '}
+                <span className="ix-grad">real demand.</span>
+              </>
+            }
+            sub="Sector software engineered for reliability, performance and a seamless user experience."
+          />
+
+          <div className="ix-grid-2">
+            {FEATURED.map((sector, i) => (
+              <article
+                key={sector.id}
+                className={`ix-card ix-reveal ix-d${(i % 4) + 1}`}
+                style={accentVars(sector.accent)}
+                data-tilt>
+                <div className="ix-icon">
+                  <sector.icon size={26} strokeWidth={2} />
+                </div>
+                <span className="ix-tag" style={{ alignSelf: 'flex-start', marginBottom: 14 }}>
+                  {sector.badge}
+                </span>
+                <h3 className="ix-h3">{sector.name}</h3>
+                <p>{sector.description}</p>
+                <ul className="ix-checks">
+                  {sector.useCases.map((useCase) => (
+                    <li key={useCase}>
+                      <Check size={16} strokeWidth={3} color={sector.accent} />
+                      {useCase}
+                    </li>
+                  ))}
+                </ul>
+                <div
+                  style={{
+                    marginTop: 'auto',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    flexWrap: 'wrap',
+                    gap: 12,
+                  }}>
+                  <Link href={`/industries/${sector.id}`} className="ix-link">
+                    View Sector Details <ArrowRight size={15} strokeWidth={2.6} />
+                  </Link>
+                  <Link
+                    href={`/contact?type=Custom Software&industry=${encodeURIComponent(sector.name)}`}
+                    className="ix-link"
+                    style={{ color: '#7a7694' }}>
+                    Enquire for {sector.name.split(' ')[0]}
+                  </Link>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          <div className="ix-rows ix-reveal" style={{ marginTop: 72 }}>
+            {MORE.map((sector, i) => (
+              <Link
+                key={sector.id}
+                href={`/industries/${sector.id}`}
+                className="ix-row"
+                style={accentVars(sector.accent)}>
+                <span className="ix-row-num">({String(i + 5).padStart(2, '0')})</span>
+                <div>
+                  <h3>{sector.name}</h3>
+                  <p>{sector.description}</p>
+                </div>
+                <span className="ix-row-price">
+                  <strong style={{ fontSize: 15, color: sector.accent }}>View Sector</strong>
+                  <span>Solutions &amp; approach</span>
+                </span>
+                <span className="ix-row-arrow" aria-hidden="true">
+                  <ArrowUpRight size={20} strokeWidth={2.4} />
+                </span>
               </Link>
-            </div>
-          </div>
-          <div className="hero-services-right">
-            <div className="hero-img-box">
-              <img
-                src="/site/industries.webp"
-                alt="Industries Digital Solutions Showcase"
-                className="services-hero-img"
-              />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Featured Strategic Sectors */}
-      <section id="sectors" className="services-4grid-section section">
-        <div className="container">
-          <div className="services-section-header reveal-up">
-            <span className="services-eyebrow">MISSION CRITICAL SECTORS</span>
-            <h2 className="services-section-title">
-              Strategic Industry Solutions
-            </h2>
-            <p className="services-section-desc">
-              Core sector software engineered for high reliability, performance,
-              and seamless user experiences.
-            </p>
-          </div>
-
-          <div className="services-4grid reveal-up stagger-1">
-            {featuredSectors.map((sector) => (
-              <div key={sector.id} className="core-service-card">
-                <div>
-                  <div className="service-card-icon">{sector.icon}</div>
-                  <span className="service-card-num">{sector.badge}</span>
-                  <h3 className="service-card-title">{sector.name}</h3>
-                  <p className="service-card-desc">{sector.description}</p>
-                  <ul className="service-capabilities-list">
-                    {sector.useCases.map((usecase, uIdx) => (
-                      <li key={uIdx} className="service-capability-item">
-                        <svg
-                          width="16"
-                          height="16"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2.5"
-                          strokeLinecap="round"
-                          strokeLinejoin="round">
-                          <polyline points="20 6 9 17 4 12" />
-                        </svg>
-                        <span>{usecase}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '24px', flexWrap: 'wrap', gap: '12px' }}>
-                  <Link href={`/industries/${sector.id}`} style={{ fontSize: '14px', fontWeight: 700, color: '#7C3AED' }}>
-                    View Sector Details →
-                  </Link>
-                  <Link href={`/contact?type=Custom Software&industry=${encodeURIComponent(sector.name)}`} className="service-card-link" style={{ marginTop: 0 }}>
-                    <span>Enquire for {sector.name.split(' ')[0]}</span>
-                    <svg
-                      width="16"
-                      height="16"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round">
-                      <line x1="5" y1="12" x2="19" y2="12" />
-                      <polyline points="12 5 19 12 12 19" />
-                    </svg>
-                  </Link>
-                </div>
-              </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Additional Sectors Grid */}
-      <section className="technology-section">
-        <div className="container">
-          <div className="services-section-header reveal-up">
-            <span className="services-eyebrow">GLOBAL REACH</span>
-            <h2 className="services-section-title">Diverse Domain Coverage</h2>
-            <p className="services-section-desc">
-              Extensive engineering capabilities powering digital transformation
-              across diverse global markets.
-            </p>
+      {/* ---------- (02) How we help ---------- */}
+      <section className="ix-section ix-tint">
+        <div className="ix-container">
+          <IxHead
+            num="02"
+            label="Why Orynez"
+            title={
+              <>
+                How we help your <span className="ix-grad">sector move.</span>
+              </>
+            }
+            sub="Domain understanding first, then engineering — so the software fits how your industry actually works."
+          />
+          <div className="ix-grid-3">
+            {WHY.map((card, i) => (
+              <article
+                key={card.title}
+                className={`ix-card ix-reveal ix-d${i + 1}`}
+                style={accentVars(card.accent)}
+                data-tilt>
+                <span
+                  aria-hidden="true"
+                  style={{
+                    fontFamily: 'var(--font-space-grotesk), sans-serif',
+                    fontSize: 44,
+                    fontWeight: 700,
+                    lineHeight: 1,
+                    color: 'transparent',
+                    WebkitTextStroke: `1.5px ${card.accent}66`,
+                    marginBottom: 16,
+                    display: 'block',
+                  }}>
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <h3 className="ix-h3">{card.title}</h3>
+                <p style={{ margin: 0 }}>{card.text}</p>
+              </article>
+            ))}
           </div>
 
-          <div className="industries-sectors-grid reveal-up stagger-1">
-            {additionalSectors.map((card) => (
-              <div key={card.id} className="build-card" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-                <div>
-                  <div style={{ marginBottom: '14px' }}>{card.icon}</div>
-                  <h3 className="build-card-type" style={{ fontSize: '18px' }}>
-                    {card.name}
-                  </h3>
-                  <p className="build-card-text">{card.description}</p>
-                </div>
-                <div style={{ marginTop: '20px', paddingTop: '16px', borderTop: '1px solid #E2E8F0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <Link href={`/industries/${card.id}`} style={{ fontSize: '13px', fontWeight: 700, color: '#7C3AED' }}>
-                    View Sector →
-                  </Link>
-                  <Link href={`/contact?type=Custom Software&industry=${encodeURIComponent(card.name)}`} style={{ fontSize: '13px', fontWeight: 600, color: '#64748B' }}>
-                    Enquire
-                  </Link>
-                </div>
-              </div>
-            ))}
+          <div style={{ marginTop: 72 }}>
+            <IxHead
+              num="03"
+              label="FAQs"
+              center
+              title={
+                <>
+                  Questions, <span className="ix-grad">answered.</span>
+                </>
+              }
+            />
+            <IxFaq items={FAQS} />
           </div>
         </div>
       </section>
 
-      {/* Why Orynez for Industries */}
-      <section className="why-orynez-section">
-        <div className="container">
-          <div className="services-section-header reveal-up">
-            <span className="services-eyebrow">WHY ORYNEZ</span>
-            <h2 className="services-section-title">
-              Built for Real Industry Demand
-            </h2>
-          </div>
-
-          <div className="why-3grid reveal-up stagger-1">
-            {whyOrynezCards.map((card) => (
-              <div key={card.num} className="why-card">
-                <div className="why-card-num">{card.num}</div>
-                <h3 className="why-card-title">{card.title}</h3>
-                <p className="why-card-text">{card.text}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* FAQ Accordion */}
-      <section className="faq-section-clean">
-        <div className="container">
-          <div className="services-section-header reveal-up">
-            <span className="services-eyebrow">FAQS</span>
-            <h2 className="services-section-title">
-              Frequently Asked Questions
-            </h2>
-          </div>
-
-          <div className="faq-accordion-container reveal-up stagger-1">
-            {faqs.map((faq, idx) => (
-              <div
-                key={idx}
-                className={`faq-card ${openFaqIndex === idx ? 'open' : ''}`}>
-                <button
-                  className="faq-question-button"
-                  onClick={() =>
-                    setOpenFaqIndex(openFaqIndex === idx ? null : idx)
-                  }>
-                  <span>{faq.question}</span>
-                  <span className="faq-toggle-plus">
-                    {openFaqIndex === idx ? '−' : '+'}
-                  </span>
-                </button>
-                {openFaqIndex === idx && (
-                  <div className="faq-answer-body">
-                    <p>{faq.answer}</p>
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-    </>
+      <IxCTA
+        title={
+          <>
+            Building for a specialised sector?{' '}
+            <span style={{ color: '#fde68a' }}>Let&apos;s talk.</span>
+          </>
+        }
+        sub="Tell us about your industry and workflow — we will map the right software approach for it."
+        primaryLabel="Start a Project"
+        primaryHref="/contact?type=Custom Software"
+        secondaryLabel="Explore Services"
+        secondaryHref="/services"
+      />
+    </div>
   );
 }

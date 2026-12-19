@@ -1,14 +1,29 @@
 import React from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, ArrowRight, Check, Plus } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import { PRODUCTS, productBySlug, type ProductInfo } from '@/site/products-data';
+import {
+  IxCTA,
+  IxFaq,
+  IxFrame,
+  IxHead,
+  IxMarquee,
+  IxMotion,
+  IxPanorama,
+} from '@/site/components/industrial';
 
 const accentVars = (p: ProductInfo) =>
-  ({ '--px-accent': p.accent, '--px-accent2': p.accent2 }) as React.CSSProperties;
+  ({ '--ix-accent': p.accent, '--ix-soft': `${p.accent}14` }) as React.CSSProperties;
 
 const enquireHref = (p: ProductInfo) =>
   `/contact?type=Product Inquiry&product=${encodeURIComponent(p.name)}`;
+
+/** Images cleared for the industrial pages (learn.webp / digital.webp excluded). */
+const productImage = (p: ProductInfo) =>
+  p.image && !p.image.includes('learn.webp') && !p.image.includes('digital.webp')
+    ? p.image
+    : undefined;
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -31,114 +46,224 @@ export default async function ProductDetailPage({
   if (!product) notFound();
 
   const related = PRODUCTS.filter((p) => p.slug !== product.slug).slice(0, 3);
+  const image = productImage(product);
   const [chipA, chipB] = [product.highlights[0], product.highlights[1]];
-  const ChipIconA = product.features[0].icon;
-  const ChipIconB = product.features[1].icon;
 
   return (
-    <div className="px" style={accentVars(product)}>
+    <div className="ix-wrap" style={accentVars(product)}>
+      <IxMotion />
+
       {/* ---------- Hero ---------- */}
-      <section className="px-detail-hero">
-        <div className="container">
-          <Link href="/products" className="px-breadcrumb">
+      <section className="ix-hero">
+        <div className="ix-grid-bg" aria-hidden="true" />
+        <div
+          className="ix-orb"
+          aria-hidden="true"
+          data-plx="0.06"
+          style={{
+            width: 340,
+            height: 340,
+            right: '-90px',
+            top: '60px',
+            background: `radial-gradient(circle, ${product.accent}38, transparent 70%)`,
+          }}
+        />
+        <div
+          className="ix-orb"
+          aria-hidden="true"
+          data-plx="0.1"
+          style={{
+            width: 260,
+            height: 260,
+            left: '-70px',
+            bottom: '40px',
+            background: `radial-gradient(circle, ${product.accent2}30, transparent 70%)`,
+          }}
+        />
+        <IxPanorama />
+        <div className="ix-container">
+          <Link href="/products" className="ix-link ix-reveal" style={{ marginBottom: 30 }}>
             <ArrowLeft size={15} strokeWidth={2.6} /> All Products
           </Link>
-          <div className="px-detail-grid">
+          <div className="ix-hero-grid">
             <div>
-              <div className="px-detail-badges reveal-up">
-                <span className="px-badge px-badge-status">{product.status}</span>
-                <span className="px-badge px-badge-tag">{product.tag}</span>
+              <div className="ix-reveal" style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                <span className="ix-eyebrow">{product.status}</span>
+                <span className="ix-tag" style={{ alignSelf: 'center', padding: '8px 14px' }}>
+                  {product.tag}
+                </span>
               </div>
-              <h1 className="reveal-up stagger-1">{product.name}</h1>
-              <p className="px-detail-tagline reveal-up stagger-2">{product.tagline}</p>
-              <p className="px-detail-audience reveal-up stagger-2">{product.audience}</p>
-              <div className="px-detail-ctas reveal-up stagger-3">
+              <h1 className="ix-h1 ix-reveal ix-d1">
+                {product.name}
+                <br />
+                <span
+                  style={{
+                    background: `linear-gradient(92deg, ${product.accent}, ${product.accent2})`,
+                    WebkitBackgroundClip: 'text',
+                    backgroundClip: 'text',
+                    color: 'transparent',
+                  }}>
+                  {product.headline}
+                </span>
+              </h1>
+              <p className="ix-sub ix-reveal ix-d2">{product.tagline}</p>
+              <p
+                className="ix-reveal ix-d2"
+                style={{ marginTop: 14, fontSize: 15, fontWeight: 700, color: '#35314f' }}>
+                {product.audience}
+              </p>
+              <div className="ix-cta-row ix-reveal ix-d3" style={{ marginTop: 32 }}>
                 {product.primaryCta ? (
-                  <Link href={product.primaryCta.href} className="px-btn px-btn-primary">
+                  <Link href={product.primaryCta.href} className="ix-btn ix-btn-primary">
                     {product.primaryCta.label} <ArrowRight size={16} strokeWidth={2.6} />
                   </Link>
                 ) : (
-                  <Link href={enquireHref(product)} className="px-btn px-btn-primary">
+                  <Link href={enquireHref(product)} className="ix-btn ix-btn-primary">
                     Enquire about {product.name} <ArrowRight size={16} strokeWidth={2.6} />
                   </Link>
                 )}
-                <a href="#pricing" className="px-btn px-btn-ghost-dark">
+                <a href="#pricing" className="ix-btn ix-btn-ghost">
                   {product.pricing ? 'See Pricing' : 'Pricing & Access'}
                 </a>
               </div>
-              <ul className="px-detail-highlights reveal-up stagger-4">
+              <div className="ix-chips ix-reveal ix-d4">
                 {product.highlights.map((h) => (
-                  <li key={h}>
-                    <Check size={17} strokeWidth={3} /> {h}
-                  </li>
+                  <span key={h} className="ix-chip">
+                    <Check size={15} strokeWidth={3} style={{ color: product.accent }} />
+                    {h}
+                  </span>
                 ))}
-              </ul>
+              </div>
             </div>
 
-            <div className="px-detail-visual reveal-scale stagger-2">
-              <div className="px-visual-frame">
-                {product.image ? (
-                  <img src={product.image} alt={`${product.name} — ${product.tag}`} />
-                ) : (
-                  <div className="px-media-monogram" aria-hidden="true">
-                    <span className="px-mono-name">{product.name}</span>
-                    <span className="px-mono-tag">{product.tag}</span>
+            <div className="ix-hero-visual ix-reveal ix-d2">
+              {image ? (
+                <IxFrame
+                  src={image}
+                  alt={`${product.name} — ${product.tag}`}
+                  label={`${product.name} · ${product.tag}`}
+                  chips={[
+                    { title: chipA, style: { left: -18, top: 44 } },
+                    { title: chipB, style: { right: -14, bottom: 40, animationDelay: '1.4s' } },
+                  ]}
+                />
+              ) : (
+                <div style={{ position: 'relative' }} data-plx="0.02">
+                  <div
+                    className="ix-frame"
+                    data-tilt
+                    style={{
+                      minHeight: 380,
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: 14,
+                      textAlign: 'center',
+                      padding: '48px 36px',
+                      background: `linear-gradient(140deg, ${product.accent}14, #ffffff 55%, ${product.accent2}1f)`,
+                    }}>
+                    <span
+                      aria-hidden="true"
+                      style={{
+                        fontFamily: 'var(--font-space-grotesk), sans-serif',
+                        fontSize: 'clamp(52px, 7vw, 84px)',
+                        fontWeight: 700,
+                        letterSpacing: '-.03em',
+                        lineHeight: 1.02,
+                        background: `linear-gradient(92deg, ${product.accent}, ${product.accent2})`,
+                        WebkitBackgroundClip: 'text',
+                        backgroundClip: 'text',
+                        color: 'transparent',
+                      }}>
+                      {product.name}
+                    </span>
+                    <span
+                      style={{
+                        fontSize: 12.5,
+                        fontWeight: 800,
+                        letterSpacing: '.16em',
+                        textTransform: 'uppercase',
+                        color: '#57536e',
+                      }}>
+                      {product.tag}
+                    </span>
+                    <span className="ix-tag">{product.status}</span>
                   </div>
-                )}
-              </div>
-              <span className="px-visual-chip chip-a">
-                <ChipIconA size={17} strokeWidth={2.4} /> {chipA}
-              </span>
-              <span className="px-visual-chip chip-b">
-                <ChipIconB size={17} strokeWidth={2.4} /> {chipB}
-              </span>
+                  <div className="ix-float-chip" style={{ left: -18, top: 44 }}>
+                    <span>{chipA}</span>
+                  </div>
+                  <div
+                    className="ix-float-chip"
+                    style={{ right: -14, bottom: 40, animationDelay: '1.4s' }}>
+                    <span>{chipB}</span>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </div>
       </section>
+
+      <IxMarquee
+        items={[
+          { label: product.name, accent: product.accent },
+          ...product.highlights.map((h) => ({ label: h, accent: product.accent2 })),
+          { label: product.tag, accent: product.accent },
+        ]}
+      />
 
       {/* ---------- Overview ---------- */}
-      <section className="px-overview">
-        <div className="container">
-          <div className="px-overview-inner reveal-up">
-            <span className="px-eyebrow on-light">Overview</span>
-            <p>{product.overview}</p>
+      <section className="ix-section-sm ix-white">
+        <div className="ix-container">
+          <div className="ix-reveal" style={{ maxWidth: 880 }}>
+            <span className="ix-secnum">Overview</span>
+            <p
+              style={{
+                fontFamily: 'var(--font-space-grotesk), sans-serif',
+                fontSize: 'clamp(21px, 2.6vw, 28px)',
+                lineHeight: 1.5,
+                fontWeight: 500,
+                color: '#2c2747',
+                margin: '20px 0 0',
+              }}>
+              {product.overview}
+            </p>
           </div>
         </div>
       </section>
 
-      {/* ---------- Features ---------- */}
-      <section className="px-section">
-        <div className="container">
-          <div className="px-section-head reveal-up">
-            <span className="px-eyebrow on-light">Features</span>
-            <h2>{product.featuresHeading}</h2>
-          </div>
-          <div className="px-features-grid">
+      {/* ---------- (01) Features ---------- */}
+      <section className="ix-section">
+        <div className="ix-container">
+          <IxHead num="01" label="Features" title={product.featuresHeading} />
+          <div className="ix-grid-3">
             {product.features.map((feature, i) => (
-              <div key={feature.title} className={`px-feature reveal-up stagger-${(i % 3) + 1}`}>
-                <div className="px-feature-icon">
+              <article
+                key={feature.title}
+                className={`ix-card ix-reveal ix-d${(i % 3) + 1}`}
+                data-tilt>
+                <div className="ix-icon">
                   <feature.icon size={25} strokeWidth={2.1} />
                 </div>
-                <h3>{feature.title}</h3>
-                <p>{feature.desc}</p>
-              </div>
+                <h3 className="ix-h3">{feature.title}</h3>
+                <p style={{ margin: 0 }}>{feature.desc}</p>
+              </article>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ---------- How it works ---------- */}
-      <section className="px-section white">
-        <div className="container">
-          <div className="px-section-head reveal-up">
-            <span className="px-eyebrow on-light">How It Works</span>
-            <h2>{product.stepsHeading}</h2>
-          </div>
-          <div className="px-steps">
+      {/* ---------- (02) How it works ---------- */}
+      <section className="ix-section ix-white">
+        <div className="ix-container">
+          <IxHead num="02" label="How It Works" title={product.stepsHeading} />
+          <div className="ix-steps">
             {product.steps.map((step, i) => (
-              <div key={step.title} className={`px-step reveal-up stagger-${i + 1}`}>
-                <div className="px-step-num">{i + 1}</div>
+              <div key={step.title} className={`ix-step ix-reveal ix-d${i + 1}`}>
+                <span className="ix-step-ghost" aria-hidden="true">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
                 <h3>{step.title}</h3>
                 <p>{step.desc}</p>
               </div>
@@ -147,159 +272,174 @@ export default async function ProductDetailPage({
         </div>
       </section>
 
-      {/* ---------- Pricing ---------- */}
-      <section className="px-section" id="pricing">
-        <div className="container">
-          <div className="px-section-head reveal-up">
-            <span className="px-eyebrow on-light">Pricing</span>
-            <h2>
-              {product.pricing
-                ? `Simple pricing for ${product.name}`
-                : `Pricing for ${product.name}`}
-            </h2>
-            <p>
-              {product.pricing
+      {/* ---------- (03) Pricing ---------- */}
+      <section className="ix-section ix-tint" id="pricing">
+        <div className="ix-container">
+          <IxHead
+            num="03"
+            label="Pricing"
+            center
+            title={
+              product.pricing ? (
+                <>
+                  Simple pricing for <span className="ix-grad">{product.name}</span>
+                </>
+              ) : (
+                <>
+                  Pricing for <span className="ix-grad">{product.name}</span>
+                </>
+              )
+            }
+            sub={
+              product.pricing
                 ? 'Published plans, no surprises — pick the tier that fits today and grow into the next.'
-                : 'Shared on enquiry, based on your scope, size and deployment needs — no rigid or arbitrary tiers.'}
-            </p>
-          </div>
+                : 'Shared on enquiry, based on your scope, size and deployment needs — no rigid or arbitrary tiers.'
+            }
+          />
 
           {product.pricing ? (
             <>
-              <div className="px-pricing-grid">
+              <div className="ix-pricing">
                 {product.pricing.map((tier, i) => (
-                  <div
+                  <article
                     key={tier.plan}
-                    className={`px-price-card ${tier.featured ? 'featured' : ''} reveal-up stagger-${i + 1}`}>
-                    {tier.featured && <span className="px-price-flag">Most Popular</span>}
-                    <span className="px-price-plan">{tier.plan}</span>
-                    <div className="px-price-value">
-                      {tier.price}
+                    className={`ix-plan ix-reveal ix-d${i + 1}${tier.featured ? ' ix-featured' : ''}`}>
+                    {tier.featured && <span className="ix-plan-badge">Most Popular</span>}
+                    <span
+                      className="ix-tag"
+                      style={
+                        tier.featured
+                          ? { alignSelf: 'flex-start', background: 'rgba(255,255,255,.16)', color: '#fff' }
+                          : { alignSelf: 'flex-start' }
+                      }>
+                      {tier.plan}
+                    </span>
+                    <div className="ix-plan-price">
+                      <strong>{tier.price}</strong>
                       {tier.period && <span>{tier.period}</span>}
                     </div>
-                    <p className="px-price-note">{tier.note}</p>
-                    <ul className="px-checks">
+                    <p style={{ margin: '0 0 22px', fontSize: 14.5, fontWeight: 600 }}>{tier.note}</p>
+                    <ul className="ix-checks" style={{ marginBottom: 28 }}>
                       {tier.points.map((point) => (
                         <li key={point}>
-                          <span className="px-check">
-                            <Check size={12} strokeWidth={3.2} />
-                          </span>
+                          <Check
+                            size={16}
+                            strokeWidth={3}
+                            style={{ color: tier.featured ? '#fdba74' : product.accent }}
+                          />
                           {point}
                         </li>
                       ))}
                     </ul>
-                    <div className="px-price-cta">
-                      <Link
-                        href={enquireHref(product)}
-                        className={`px-btn ${tier.featured ? 'px-btn-primary' : 'px-btn-ghost-light'}`}>
-                        {tier.price === 'Custom' ? 'Talk to Us' : `Start with ${tier.plan}`}
-                        <ArrowRight size={16} strokeWidth={2.6} />
-                      </Link>
-                    </div>
-                  </div>
+                    <Link
+                      href={enquireHref(product)}
+                      className={`ix-btn ${tier.featured ? 'ix-btn-light' : 'ix-btn-ghost'}`}
+                      style={{ marginTop: 'auto', justifyContent: 'center' }}>
+                      {tier.price === 'Custom' ? 'Talk to Us' : `Start with ${tier.plan}`}
+                      <ArrowRight size={16} strokeWidth={2.6} />
+                    </Link>
+                  </article>
                 ))}
               </div>
               {product.pricingNote && (
-                <p className="px-pricing-note reveal-up">{product.pricingNote}</p>
+                <p
+                  className="ix-reveal"
+                  style={{
+                    textAlign: 'center',
+                    maxWidth: 760,
+                    margin: '36px auto 0',
+                    fontSize: 15,
+                    lineHeight: 1.7,
+                    color: '#57536e',
+                    fontWeight: 600,
+                  }}>
+                  {product.pricingNote}
+                </p>
               )}
             </>
           ) : (
-            <div className="px-enquiry-card reveal-up">
-              <p>
+            <div className="ix-card ix-reveal" style={{ maxWidth: 960, margin: '0 auto', padding: 44 }}>
+              <p style={{ fontSize: 16.5, lineHeight: 1.72, color: '#44405e', margin: '0 0 30px' }}>
                 Tell us about your setup and we will come back with a clear, scoped quote for{' '}
                 {product.name} — including what is included, what it costs, and how onboarding
                 works.
               </p>
-              <div className="px-enquiry-steps">
-                <div className="px-enquiry-step">
-                  <strong>1 · Discovery</strong>
-                  <span>We understand your workflow, team size and requirements.</span>
-                </div>
-                <div className="px-enquiry-step">
-                  <strong>2 · Clear proposal</strong>
-                  <span>A milestone-driven quote tailored to your deployment.</span>
-                </div>
-                <div className="px-enquiry-step">
-                  <strong>3 · Ongoing support</strong>
-                  <span>Maintenance and engineering support scoped to your needs.</span>
-                </div>
+              <div className="ix-grid-3" style={{ gap: 20, marginBottom: 34 }}>
+                {[
+                  ['1 · Discovery', 'We understand your workflow, team size and requirements.'],
+                  ['2 · Clear proposal', 'A milestone-driven quote tailored to your deployment.'],
+                  ['3 · Ongoing support', 'Maintenance and engineering support scoped to your needs.'],
+                ].map(([title, desc]) => (
+                  <div
+                    key={title}
+                    style={{
+                      background: `${product.accent}0d`,
+                      border: `1px solid ${product.accent}26`,
+                      borderRadius: 18,
+                      padding: '20px 22px',
+                    }}>
+                    <strong
+                      style={{
+                        display: 'block',
+                        fontFamily: 'var(--font-space-grotesk), sans-serif',
+                        fontSize: 16,
+                        color: '#17132b',
+                        marginBottom: 7,
+                      }}>
+                      {title}
+                    </strong>
+                    <span style={{ fontSize: 14, lineHeight: 1.6, color: '#57536e' }}>{desc}</span>
+                  </div>
+                ))}
               </div>
-              <Link href={enquireHref(product)} className="px-btn px-btn-primary">
-                {product.primaryCta ? `Enquire about ${product.name}` : 'Request Pricing'}{' '}
-                <ArrowRight size={16} strokeWidth={2.6} />
-              </Link>
+              <div>
+                <Link href={enquireHref(product)} className="ix-btn ix-btn-primary">
+                  {product.primaryCta ? `Enquire about ${product.name}` : 'Request Pricing'}{' '}
+                  <ArrowRight size={16} strokeWidth={2.6} />
+                </Link>
+              </div>
             </div>
           )}
         </div>
       </section>
 
-      {/* ---------- FAQ ---------- */}
-      <section className="px-section white">
-        <div className="container">
-          <div className="px-section-head reveal-up">
-            <span className="px-eyebrow on-light">FAQ</span>
-            <h2>Questions about {product.name}</h2>
-          </div>
-          <div className="px-faq">
-            {product.faqs.map((faq, i) => (
-              <details key={faq.q} className="px-faq-item reveal-up" open={i === 0}>
-                <summary>
-                  {faq.q}
-                  <span className="px-faq-plus">
-                    <Plus size={16} strokeWidth={2.8} />
-                  </span>
-                </summary>
-                <p className="px-faq-answer">{faq.a}</p>
-              </details>
-            ))}
-          </div>
+      {/* ---------- (04) FAQ ---------- */}
+      <section className="ix-section ix-white">
+        <div className="ix-container">
+          <IxHead
+            num="04"
+            label="FAQ"
+            center
+            title={
+              <>
+                Questions about <span className="ix-grad">{product.name}</span>
+              </>
+            }
+          />
+          <IxFaq items={product.faqs} />
         </div>
       </section>
 
-      {/* ---------- CTA + related ---------- */}
-      <section className="px-section">
-        <div className="container">
-          <div className="px-cta reveal-scale">
-            <h2>
-              {product.primaryCta
-                ? `Start learning with ${product.name}`
-                : `Ready to see ${product.name} in action?`}
-            </h2>
-            <p>
-              {product.audience} Talk to the Orynez team and we will walk you through{' '}
-              {product.name} — features, pricing and how to get started.
-            </p>
-            <div className="px-cta-actions">
-              {product.primaryCta ? (
-                <Link href={product.primaryCta.href} className="px-btn px-btn-white">
-                  {product.primaryCta.label} <ArrowRight size={16} strokeWidth={2.6} />
-                </Link>
-              ) : (
-                <Link href={enquireHref(product)} className="px-btn px-btn-white">
-                  Enquire about {product.name} <ArrowRight size={16} strokeWidth={2.6} />
-                </Link>
-              )}
-              <Link href="/products" className="px-btn px-btn-ghost-dark">
-                Explore All Products
-              </Link>
-            </div>
-          </div>
-
-          <div className="px-section-head reveal-up" style={{ marginTop: 88 }}>
-            <span className="px-eyebrow on-light">More From Orynez</span>
-            <h2>Explore other products</h2>
-          </div>
-          <div className="px-related-grid">
+      {/* ---------- (05) Related ---------- */}
+      <section className="ix-section">
+        <div className="ix-container">
+          <IxHead num="05" label="More From Orynez" title="Explore other products" />
+          <div className="ix-grid-3">
             {related.map((p, i) => (
               <Link
                 key={p.slug}
                 href={`/products/${p.slug}`}
-                className={`px-related-card reveal-up stagger-${i + 1}`}
-                style={accentVars(p)}>
-                <span className="px-card-tag">{p.tag}</span>
-                <h3>{p.name}</h3>
-                <p>{p.headline}</p>
-                <span className="px-related-link">
+                className={`ix-card ix-reveal ix-d${i + 1}`}
+                style={accentVars(p)}
+                data-tilt>
+                <span className="ix-tag" style={{ alignSelf: 'flex-start', marginBottom: 16 }}>
+                  {p.tag}
+                </span>
+                <h3 className="ix-h3" style={{ fontSize: 25 }}>
+                  {p.name}
+                </h3>
+                <p className="ix-grow">{p.headline}</p>
+                <span className="ix-link">
                   View Product <ArrowRight size={15} strokeWidth={2.6} />
                 </span>
               </Link>
@@ -307,6 +447,25 @@ export default async function ProductDetailPage({
           </div>
         </div>
       </section>
+
+      <IxCTA
+        title={
+          product.primaryCta ? (
+            <>
+              Start learning with <span style={{ color: '#fdba74' }}>{product.name}</span>
+            </>
+          ) : (
+            <>
+              Ready to see <span style={{ color: '#fdba74' }}>{product.name}</span> in action?
+            </>
+          )
+        }
+        sub={`${product.audience} Talk to the Orynez team and we will walk you through ${product.name} — features, pricing and how to get started.`}
+        primaryLabel={product.primaryCta ? product.primaryCta.label : `Enquire about ${product.name}`}
+        primaryHref={product.primaryCta ? product.primaryCta.href : enquireHref(product)}
+        secondaryLabel="Explore All Products"
+        secondaryHref="/products"
+      />
     </div>
   );
 }

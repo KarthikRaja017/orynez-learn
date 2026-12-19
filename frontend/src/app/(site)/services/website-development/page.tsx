@@ -1,471 +1,423 @@
-'use client';
-
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import Link from 'next/link';
-import HeroBackground from '@/site/components/HeroBackground';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  Monitor,
+  PenTool,
+  Rocket,
+  ShoppingCart,
+} from 'lucide-react';
+import {
+  IxCTA,
+  IxFaq,
+  IxFrame,
+  IxHead,
+  IxHero,
+  IxMarquee,
+  IxMotion,
+} from '@/site/components/industrial';
 
-interface CapabilityCard {
-  title: string;
-  badge: string;
-  description: string;
-  features: string[];
-  icon: React.ReactNode;
-}
+const CONTACT_HREF = '/contact?type=Website Development';
 
-interface ProcessStep {
-  number: string;
-  title: string;
-  description: string;
-}
+const accentVars = (accent: string) =>
+  ({ '--ix-accent': accent, '--ix-soft': `${accent}14` }) as React.CSSProperties;
 
-interface FAQItem {
-  question: string;
-  answer: string;
-}
+const CAPABILITIES = [
+  {
+    icon: Monitor,
+    tag: 'Brand Presence',
+    accent: '#7c3aed',
+    title: 'Corporate & Business Websites',
+    desc: 'Professional, polished corporate websites designed to showcase your services and engage your target audience.',
+    points: [
+      'Custom UI/UX Design',
+      'Responsive Mobile-First Layout',
+      'SEO-Optimized Codebase',
+      'Speed & Performance Tuning',
+    ],
+  },
+  {
+    icon: Rocket,
+    tag: 'Growth & Leads',
+    accent: '#ea580c',
+    title: 'Landing Pages',
+    desc: 'Targeted landing pages built around a clear message, fast load times, and a simple path to enquiry during campaigns.',
+    points: [
+      'Clear Call-To-Action Flow',
+      'A/B Test Ready Architecture',
+      'Form & CRM Integrations',
+      'Fast Loading Times',
+    ],
+  },
+  {
+    icon: ShoppingCart,
+    tag: 'Online Commerce',
+    accent: '#0f766e',
+    title: 'E-Commerce Storefronts',
+    desc: 'Digital store experiences with clear product showcases, search, cart management, and secure checkout workflows.',
+    points: [
+      'Product Catalog & Filters',
+      'Secure Payment Gateways',
+      'Inventory & Order Sync',
+      'Customer Account Portal',
+    ],
+  },
+  {
+    icon: PenTool,
+    tag: 'Modern UI/UX',
+    accent: '#db2777',
+    title: 'Custom Web Design & Redesign',
+    desc: 'Refresh an outdated website into a modern digital experience with considered motion and smooth navigation.',
+    points: [
+      'Complete UI/UX Refresh',
+      'Interactive Motion Effects',
+      'Content & Asset Migration',
+      'Accessibility-Conscious Design',
+    ],
+  },
+];
+
+const PROCESS = [
+  {
+    title: 'Discovery & Requirement Analysis',
+    desc: 'We explore your brand identity, business objectives, target audience, and feature requirements to build a clear project roadmap.',
+  },
+  {
+    title: 'Wireframing & Visual Design',
+    desc: 'We create intuitive wireframes and UI designs with custom typography, cohesive colors, and responsive layouts.',
+  },
+  {
+    title: 'Modern Development (Next.js/React)',
+    desc: 'We engineer clean, modular, and maintainable code using Next.js, React, and TypeScript, with performance and SEO in mind.',
+  },
+  {
+    title: 'Quality Testing & Optimization',
+    desc: 'Testing across screen sizes and mobile browsers, plus speed and security checks before going live.',
+  },
+  {
+    title: 'Deployment & Continuous Support',
+    desc: 'We launch your website and provide ongoing maintenance, security updates, and analytics support as agreed.',
+  },
+];
+
+const TECH = [
+  { name: 'Next.js', src: '/site/nextjs.webp' },
+  { name: 'React', src: '/site/react.webp' },
+  { name: 'TypeScript', src: '/site/typescript.webp' },
+  { name: 'HTML5', src: '/site/html.webp' },
+  { name: 'CSS3', src: '/site/css.webp' },
+];
+
+const INCLUDED = [
+  'Responsive, mobile-first layouts',
+  'Semantic structure and meta tags for SEO',
+  'OpenGraph data and XML sitemap',
+  'Performance-conscious build',
+  'Content updates via CMS or admin controls, where scoped',
+  'Launch support and maintenance options',
+];
+
+const FAQS = [
+  {
+    q: 'How long does it take to build a custom website?',
+    a: 'Timelines depend on scope — a standard corporate website is quicker to deliver than a custom e-commerce or large multi-page project. We agree the timeline with you before work begins.',
+  },
+  {
+    q: 'Will my website be mobile-responsive and fast?',
+    a: 'Yes. Every website we build is designed mobile-first and optimized for speed, so it works well across phones, tablets, and desktops.',
+  },
+  {
+    q: 'Do you implement SEO best practices?',
+    a: 'Yes. Our websites include semantic HTML structure, meta tags, OpenGraph data, fast page rendering, and XML sitemaps built into the codebase.',
+  },
+  {
+    q: 'Can I update content on my website after launch?',
+    a: 'Yes. We can integrate a user-friendly headless CMS or custom admin controls so you can update text, images, and blog posts.',
+  },
+];
+
+const RELATED = [
+  {
+    title: 'Web & Software Applications',
+    tag: 'Custom Architecture',
+    accent: '#0f766e',
+    href: '/services/web-applications',
+    desc: 'Custom software, SaaS platforms and dashboards shaped around your workflows.',
+  },
+  {
+    title: 'Digital Marketing',
+    tag: 'SEO, Social & Campaigns',
+    accent: '#ea580c',
+    href: '/services/digital-marketing',
+    desc: 'SEO, social media and campaigns that help the right audience find you.',
+  },
+  {
+    title: 'All Services',
+    tag: 'Build. Grow. Learn.',
+    accent: '#7c3aed',
+    href: '/services',
+    desc: 'See everything Orynez offers, from websites to tech education.',
+  },
+];
 
 export default function WebsiteDevelopmentPage() {
-  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
-
-
-  // Intersection Observer for Scroll Animations
-  useEffect(() => {
-    const observerCallback: IntersectionObserverCallback = (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible');
-          entry.target.classList.add('visible');
-        } else {
-          entry.target.classList.remove('is-visible');
-          entry.target.classList.remove('visible');
-        }
-      });
-    };
-
-    const observer = new IntersectionObserver(observerCallback, {
-      threshold: 0.1,
-      rootMargin: '0px 0px -40px 0px',
-    });
-
-    const selector =
-      '.reveal-up, .reveal-left, .reveal-right, .reveal-scale, .fade-up';
-    const elements = document.querySelectorAll(selector);
-    elements.forEach((el) => observer.observe(el));
-
-    return () => observer.disconnect();
-  }, []);
-
-  const capabilities: CapabilityCard[] = [
-    {
-      title: 'Corporate & Business Websites',
-      badge: 'Brand Presence',
-      description:
-        'Professional, polished corporate websites designed to build instant credibility, showcase services, and engage your target audience effectively.',
-      features: [
-        'Custom UI/UX Design System',
-        'Responsive Mobile-First Layout',
-        'SEO-Optimized Codebase',
-        'Speed & Performance Tuned',
-      ],
-      icon: (
-        <svg
-          width="26"
-          height="26"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round">
-          <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
-          <line x1="8" y1="21" x2="16" y2="21" />
-          <line x1="12" y1="17" x2="12" y2="21" />
-        </svg>
-      ),
-    },
-    {
-      title: 'High-Converting Landing Pages',
-      badge: 'Growth & Leads',
-      description:
-        'Targeted landing pages crafted for high conversion rates, fast load times, and seamless user interaction during ad campaigns.',
-      features: [
-        'Clear Call-To-Action Flow',
-        'A/B Test Ready Architecture',
-        'Form & CRM Integrations',
-        'Ultra-Fast Loading Times',
-      ],
-      icon: (
-        <svg
-          width="26"
-          height="26"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round">
-          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-        </svg>
-      ),
-    },
-    {
-      title: 'E-Commerce Storefronts',
-      badge: 'Online Commerce',
-      description:
-        'Scalable digital store experiences with seamless product showcases, fast search, cart management, and secure checkout workflows.',
-      features: [
-        'Product Catalog & Filters',
-        'Secure Payment Gateways',
-        'Inventory & Order Sync',
-        'Customer Account Portal',
-      ],
-      icon: (
-        <svg
-          width="26"
-          height="26"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round">
-          <circle cx="9" cy="21" r="1" />
-          <circle cx="20" cy="21" r="1" />
-          <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
-        </svg>
-      ),
-    },
-    {
-      title: 'Custom Web Design & Redesign',
-      badge: 'Modern UI/UX',
-      description:
-        'Transform outdated websites into modern, sleek digital experiences with custom animations, glassmorphic UI, and smooth navigation.',
-      features: [
-        'Complete UI/UX Refresh',
-        'Interactive Motion Effects',
-        'Content & Asset Migration',
-        'Accessibility (WCAG) Standard',
-      ],
-      icon: (
-        <svg
-          width="26"
-          height="26"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round">
-          <path d="M12 19l7-7 3 3-7 7-3-3z" />
-          <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z" />
-          <path d="M2 2l7.586 7.586" />
-          <circle cx="11" cy="11" r="2" />
-        </svg>
-      ),
-    },
-  ];
-
-  const processSteps: ProcessStep[] = [
-    {
-      number: '01',
-      title: 'Discovery & Requirement Analysis',
-      description:
-        'We explore your brand identity, business objectives, target audience, and feature requirements to build a clear project roadmap.',
-    },
-    {
-      number: '02',
-      title: 'Wireframing & Visual Design',
-      description:
-        'Our designers create intuitive wireframes and interactive UI mockups with custom typography, cohesive colors, and responsive layouts.',
-    },
-    {
-      number: '03',
-      title: 'Modern Development (Next.js/React)',
-      description:
-        'We engineer clean, modular, and maintainable code using Next.js, React, and TypeScript, ensuring ultra-fast load times and SEO performance.',
-    },
-    {
-      number: '04',
-      title: 'Quality Testing & Optimization',
-      description:
-        'Rigorous testing across screen resolutions, mobile browsers, speed benchmarks, and security protocols before going live.',
-    },
-    {
-      number: '05',
-      title: 'Deployment & Continuous Support',
-      description:
-        'We launch your website on high-performance cloud infrastructure and provide ongoing maintenance, security updates, and analytics support.',
-    },
-  ];
-
-  const faqs: FAQItem[] = [
-    {
-      question: 'How long does it take to build a custom website?',
-      answer:
-        'Project timelines vary based on scope. Standard corporate websites usually take 2 to 4 weeks, while custom e-commerce or large multi-page projects typically take 4 to 8 weeks.',
-    },
-    {
-      question: 'Will my website be mobile-responsive and fast?',
-      answer:
-        'Yes, absolutely! Every website we build is crafted mobile-first and optimized for speed, passing Google Lighthouse benchmarks with high performance scores.',
-    },
-    {
-      question: 'Do you implement SEO best practices?',
-      answer:
-        'Yes. All our websites include semantic HTML5 structure, automated meta tags, OpenGraph data, fast page rendering, and XML sitemaps built directly into the codebase.',
-    },
-    {
-      question: 'Can I update content on my website after launch?',
-      answer:
-        'Yes! We can integrate user-friendly headless CMS solutions or custom admin controls so you can update text, images, and blog posts effortlessly.',
-    },
-  ];
-
-  const techStack = [
-    { name: 'Next.js', src: '/site/nextjs.webp' },
-    { name: 'React', src: '/site/react.webp' },
-    { name: 'TypeScript', src: '/site/typescript.webp' },
-    { name: 'HTML5', src: '/site/html.webp' },
-    { name: 'CSS3', src: '/site/css.webp' },
-  ];
-
   return (
-    <>
-      {/* Hero Header */}
-      <section className="services-page-header">
-        <HeroBackground />
-        <div className="services-header-container container">
-          <div className="services-header-content reveal-up">
-            <span className="services-eyebrow-badge">CORE SERVICE</span>
-            <h1 className="services-main-title">Website Development</h1>
-            <p className="services-main-desc">
-              We design and engineer high-performance, modern websites that
-              communicate your brand values, captivate visitors, and drive
-              business growth online.
-            </p>
-          </div>
+    <div className="ix-wrap">
+      <IxMotion />
+
+      <IxHero
+        eyebrow="Core Service · Website Development"
+        title={
+          <>
+            Your website is your <span className="ix-grad">digital first impression.</span>
+          </>
+        }
+        sub="We design and engineer modern websites that communicate your brand values and help visitors become enquiries. A website needs to load quickly, work well on mobile screens, and make the next step obvious."
+        visual={
+          <IxFrame
+            src="/site/web.webp"
+            alt="Website development by Orynez — responsive website design across laptop and phone"
+            label="Orynez · Website Development"
+            chips={[
+              { title: 'Responsive Design', sub: 'Mobile-first', style: { left: -18, top: 44 } },
+              {
+                title: 'SEO Foundations',
+                sub: 'Built into the code',
+                style: { right: -14, bottom: 40, animationDelay: '1.4s' },
+              },
+            ]}
+          />
+        }>
+        <div className="ix-cta-row ix-reveal ix-d3" style={{ marginTop: 34 }}>
+          <Link href={CONTACT_HREF} className="ix-btn ix-btn-primary">
+            Get a Quote <ArrowRight size={16} strokeWidth={2.6} />
+          </Link>
+          <a href="#capabilities" className="ix-btn ix-btn-ghost">
+            What We Deliver
+          </a>
         </div>
-      </section>
-
-      {/* Overview Grid Section */}
-      <section className="services-overview-section">
-        <div className="container hero-services-grid">
-          <div className="hero-right">
-            <span className="hero-category">WEBSITE EXCELLENCE</span>
-            <h2 className="hero-title">
-              Your website is your{' '}
-              <span className="highlight-purple">
-                digital first impression.
-              </span>
-            </h2>
-            <p className="hero-description">
-              In today's digital landscape, a website must do more than look
-              good-it needs to load instantly, work flawlessly on mobile
-              screens, and convert visitors into long-term clients. At Orynez,
-              we combine visual craftsmanship with modern web technology.
-            </p>
-            <div className="hero-action-row">
-              <Link href="/contact?type=Website Development" className="btn-primary">
-                Get a Quote
-              </Link>
-            </div>
-          </div>
-          <div className="hero-services-right">
-            <div className="hero-img-box">
-              <img
-                src="/site/web.webp"
-                alt="Website Development Showcase"
-                className="services-hero-img"
-              />
-            </div>
-          </div>
+        <div className="ix-chips ix-reveal ix-d4">
+          {CAPABILITIES.map((c) => (
+            <span key={c.title} className="ix-chip" style={accentVars(c.accent)}>
+              <span className="ix-dot" />
+              {c.title}
+            </span>
+          ))}
         </div>
-      </section>
+        <p className="ix-reveal ix-d4" style={{ marginTop: 26 }}>
+          <Link href="/services" className="ix-link">
+            <ArrowLeft size={15} strokeWidth={2.6} /> All Services
+          </Link>
+        </p>
+      </IxHero>
 
-      {/* Capabilities Section */}
-      <section id="capabilities" className="services-4grid-section section">
-        <div className="container">
-          <div className="services-section-header reveal-up">
-            <span className="services-eyebrow">WHAT WE DELIVER</span>
-            <h2 className="services-section-title">
-              Comprehensive Website Capabilities
-            </h2>
-            <p className="services-section-desc">
-              Tailored web development solutions crafted for high performance,
-              aesthetics, and usability.
-            </p>
-          </div>
+      <IxMarquee
+        items={CAPABILITIES.map((c) => ({ label: c.title, accent: c.accent }))}
+      />
 
-          <div className="services-4grid reveal-up stagger-1">
-            {capabilities.map((cap, idx) => (
-              <div key={idx} className="core-service-card">
-                <div>
-                  <div className="service-card-icon">{cap.icon}</div>
-                  <span className="service-card-num">{cap.badge}</span>
-                  <h3 className="service-card-title">{cap.title}</h3>
-                  <p className="service-card-desc">{cap.description}</p>
-                  <ul className="service-capabilities-list">
-                    {cap.features.map((feat, fIdx) => (
-                      <li key={fIdx} className="service-capability-item">
-                        <svg
-                          width="16"
-                          height="16"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="#7C3AED"
-                          strokeWidth="2.5"
-                          strokeLinecap="round"
-                          strokeLinejoin="round">
-                          <polyline points="20 6 9 17 4 12" />
-                        </svg>
-                        <span>{feat}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-                <Link href="/contact?type=Website Development" className="service-card-link">
-                  <span>Inquire Now</span>
-                  <svg
-                    width="16"
-                    height="16"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round">
-                    <line x1="5" y1="12" x2="19" y2="12" />
-                    <polyline points="12 5 19 12 12 19" />
-                  </svg>
-                </Link>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Process Section */}
-      <section className="how-we-work-section">
-        <div className="container">
-          <div className="services-section-header reveal-up">
-            <span className="services-eyebrow">DEVELOPMENT WORKFLOW</span>
-            <h2 className="services-section-title">
-              Our 5-Step Website Building Process
-            </h2>
-            <p className="services-section-desc">
-              A precise, transparent engineering process ensuring quality from
-              strategy to deployment.
-            </p>
-          </div>
-
-          <div className="connected-process-wrapper reveal-up stagger-1">
-            <div className="process-track-line">
-              <div className="process-track-glow"></div>
-            </div>
-
-            <div className="process-5grid">
-              {processSteps.map((step) => (
-                <div key={step.number} className="process-step-card">
-                  <div className="step-node-header">
-                    <div className="process-step-num">
-                      <span>{step.number}</span>
-                      <div className="node-pulse-ring"></div>
-                    </div>
+      {/* ---------- (01) Capabilities ---------- */}
+      <section className="ix-section" id="capabilities">
+        <div className="ix-container">
+          <IxHead
+            num="01"
+            label="What We Deliver"
+            title={
+              <>
+                Comprehensive <span className="ix-outline">website</span>{' '}
+                <span className="ix-grad">capabilities.</span>
+              </>
+            }
+            sub="Tailored web development solutions crafted for performance, aesthetics, and usability."
+          />
+          <div className="ix-grid-2">
+            {CAPABILITIES.map((c, i) => (
+              <article
+                key={c.title}
+                className={`ix-card ix-reveal ix-d${(i % 2) + 1}`}
+                style={accentVars(c.accent)}
+                data-tilt>
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 14 }}>
+                  <div className="ix-icon">
+                    <c.icon size={25} strokeWidth={2.1} />
                   </div>
-                  <h3 className="process-step-title">{step.title}</h3>
-                  <p className="process-step-text">{step.description}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Technologies Used */}
-      <section className="technology-section">
-        <div className="container">
-          <div className="services-section-header reveal-up">
-            <span className="services-eyebrow">TECH STACK</span>
-            <h2 className="services-section-title">
-              Powered by Modern Web Technologies
-            </h2>
-            <p className="services-section-desc">
-              We leverage industry-leading frontend frameworks to build
-              lightning-fast web experiences.
-            </p>
-          </div>
-
-          <div
-            className="tech-logos-grid reveal-up stagger-1"
-            style={{
-              maxWidth: '800px',
-              margin: '0 auto',
-              display: 'flex',
-              justifyContent: 'center',
-              flexWrap: 'wrap',
-              gap: '20px',
-            }}>
-            {techStack.map((tech) => (
-              <div
-                key={tech.name}
-                className="tech-logo-card"
-                style={{ padding: '16px 24px', borderRadius: '16px' }}>
-                <img
-                  src={tech.src}
-                  alt={`${tech.name} logo`}
-                  style={{
-                    width: '36px',
-                    height: '36px',
-                    objectFit: 'contain',
-                  }}
-                />
-                <span
-                  className="tech-logo-name"
-                  style={{ fontSize: '15px', fontWeight: '700' }}>
-                  {tech.name}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* FAQ Accordion */}
-      <section className="faq-section-clean">
-        <div className="container">
-          <div className="services-section-header reveal-up">
-            <span className="services-eyebrow">FAQS</span>
-            <h2 className="services-section-title">
-              Frequently Asked Questions
-            </h2>
-          </div>
-
-          <div className="faq-accordion-container reveal-up stagger-1">
-            {faqs.map((faq, idx) => (
-              <div
-                key={idx}
-                className={`faq-card ${openFaqIndex === idx ? 'open' : ''}`}>
-                <button
-                  className="faq-question-button"
-                  onClick={() =>
-                    setOpenFaqIndex(openFaqIndex === idx ? null : idx)
-                  }>
-                  <span>{faq.question}</span>
-                  <span className="faq-toggle-plus">
-                    {openFaqIndex === idx ? '−' : '+'}
+                  <span className="ix-tag" style={{ alignSelf: 'flex-start' }}>
+                    {c.tag}
                   </span>
-                </button>
-                {openFaqIndex === idx && (
-                  <div className="faq-answer-body">
-                    <p>{faq.answer}</p>
-                  </div>
-                )}
+                </div>
+                <h3 className="ix-h3" style={{ fontSize: 25 }}>
+                  {c.title}
+                </h3>
+                <p>{c.desc}</p>
+                <ul className="ix-checks" style={{ marginBottom: 0 }}>
+                  {c.points.map((point) => (
+                    <li key={point}>
+                      <Check size={16} strokeWidth={3} style={{ color: c.accent }} />
+                      {point}
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ---------- (02) Process ---------- */}
+      <section className="ix-section ix-white">
+        <div className="ix-container">
+          <IxHead
+            num="02"
+            label="Development Workflow"
+            title={
+              <>
+                Our 5-step website <span className="ix-grad">building process.</span>
+              </>
+            }
+            sub="A clear, transparent process from strategy to deployment."
+          />
+          <div className="ix-steps ix-steps-5">
+            {PROCESS.map((step, i) => (
+              <div key={step.title} className={`ix-step ix-reveal ix-d${Math.min(i + 1, 4)}`}>
+                <span className="ix-step-ghost" aria-hidden="true">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <h3>{step.title}</h3>
+                <p>{step.desc}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Bottom CTA Banner */}
-    </>
+      {/* ---------- (03) Tech + inclusions ---------- */}
+      <section className="ix-section ix-tint">
+        <div className="ix-container">
+          <IxHead
+            num="03"
+            label="Tech Stack"
+            title={
+              <>
+                Powered by modern <span className="ix-grad">web technologies.</span>
+              </>
+            }
+            sub="We build with established frontend frameworks, and every build includes the essentials below."
+          />
+          <div className="ix-grid-2">
+            <article className="ix-card ix-reveal ix-d1" style={accentVars('#7c3aed')} data-tilt>
+              <span className="ix-tag" style={{ alignSelf: 'flex-start', marginBottom: 20 }}>
+                Frontend Stack
+              </span>
+              <div style={{ display: 'grid', gap: 14 }}>
+                {TECH.map((tech) => (
+                  <span
+                    key={tech.name}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 14,
+                      fontWeight: 700,
+                      fontSize: 16,
+                      color: '#35314f',
+                    }}>
+                    <img
+                      src={tech.src}
+                      alt=""
+                      loading="lazy"
+                      style={{
+                        width: 38,
+                        height: 38,
+                        objectFit: 'contain',
+                        borderRadius: 10,
+                        background: '#fdfcff',
+                        border: '1px solid #f0ebfb',
+                        padding: 4,
+                        boxSizing: 'border-box',
+                      }}
+                    />
+                    {tech.name}
+                  </span>
+                ))}
+              </div>
+            </article>
+            <article className="ix-card ix-reveal ix-d2" style={accentVars('#ea580c')} data-tilt>
+              <span className="ix-tag" style={{ alignSelf: 'flex-start', marginBottom: 20 }}>
+                Included In Every Build
+              </span>
+              <ul className="ix-checks" style={{ gap: 14, marginBottom: 26 }}>
+                {INCLUDED.map((item) => (
+                  <li key={item} style={{ fontSize: 15 }}>
+                    <Check size={17} strokeWidth={3} style={{ color: '#ea580c' }} />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+              <Link href={CONTACT_HREF} className="ix-link" style={{ marginTop: 'auto' }}>
+                Inquire Now <ArrowRight size={15} strokeWidth={2.6} />
+              </Link>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      {/* ---------- (04) FAQ ---------- */}
+      <section className="ix-section ix-white">
+        <div className="ix-container">
+          <IxHead
+            num="04"
+            label="FAQ"
+            center
+            title={
+              <>
+                Questions about <span className="ix-grad">website development</span>
+              </>
+            }
+          />
+          <IxFaq items={FAQS} />
+        </div>
+      </section>
+
+      {/* ---------- (05) Related ---------- */}
+      <section className="ix-section">
+        <div className="ix-container">
+          <IxHead num="05" label="Related Services" title="Keep exploring" />
+          <div className="ix-grid-3">
+            {RELATED.map((r, i) => (
+              <Link
+                key={r.href}
+                href={r.href}
+                className={`ix-card ix-reveal ix-d${i + 1}`}
+                style={accentVars(r.accent)}
+                data-tilt>
+                <span className="ix-tag" style={{ alignSelf: 'flex-start', marginBottom: 16 }}>
+                  {r.tag}
+                </span>
+                <h3 className="ix-h3" style={{ fontSize: 24 }}>
+                  {r.title}
+                </h3>
+                <p className="ix-grow">{r.desc}</p>
+                <span className="ix-link">
+                  Explore <ArrowRight size={15} strokeWidth={2.6} />
+                </span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <IxCTA
+        title={
+          <>
+            Ready for a website that <span style={{ color: '#fdba74' }}>works as good as it looks?</span>
+          </>
+        }
+        sub="Tell us about your business and the website you have in mind — we will come back with scope, approach, and a clear quote."
+        primaryLabel="Get a Quote"
+        primaryHref={CONTACT_HREF}
+        secondaryLabel="All Services"
+        secondaryHref="/services"
+      />
+    </div>
   );
 }

@@ -17,6 +17,7 @@ import "@/site/styles/Navbar.css";
 import "@/site/styles/Footer.css";
 import "@/site/styles/OrynezMeaning.css";
 import "@/site/styles/PageLoader.css";
+import "@/site/styles/Industrial.css";
 
 // Website fonts — exactly as the old orynez.com (src/app/layout.tsx @ e34537b):
 // Inter for body text, Space Grotesk 400–700 for headings. Loaded here and
