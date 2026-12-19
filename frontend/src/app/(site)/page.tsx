@@ -194,6 +194,58 @@ const OrynezMark = () => (
   <img src={ORYNEZ_LOGO_3D} alt="Orynez logo" className="v8-mark-img" draggable={false} />
 );
 
+/* Cinematic orbit ring — ONE luminous glass ellipse with a travelling
+   light + trail. Rendered twice in the hero: back arc behind the logo
+   (clipped bottom half, dimmer/blurred for depth) and front arc OVER
+   the top of the logo (clipped top half, bright + glow shadow), so the
+   ring truly passes around the mark in 3D. Both copies share identical
+   SMIL timing, so the light stays continuous across the seam. */
+const ORBIT_PATH = 'M 22,260 a 478,238 0 1,1 956,0 a 478,238 0 1,1 -956,0';
+const OrbitRing = ({ id }: { id: string }) => (
+  <svg className="v8-orbit-svg" viewBox="0 0 1000 520" fill="none" aria-hidden="true">
+    <defs>
+      <linearGradient id={`${id}-grad`} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#f5f0ff" />
+        <stop offset="30%" stopColor="#c4b5fd" />
+        <stop offset="62%" stopColor="#8b5cf6" />
+        <stop offset="100%" stopColor="#5b21b6" />
+      </linearGradient>
+      <radialGradient id={`${id}-light`}>
+        <stop offset="0%" stopColor="#ffffff" stopOpacity="0.95" />
+        <stop offset="35%" stopColor="#c4b5fd" stopOpacity="0.55" />
+        <stop offset="100%" stopColor="#7c3aed" stopOpacity="0" />
+      </radialGradient>
+      <filter id={`${id}-blur`} x="-20%" y="-60%" width="140%" height="220%">
+        <feGaussianBlur stdDeviation="9" />
+      </filter>
+    </defs>
+    <ellipse cx="500" cy="260" rx="478" ry="238" stroke={`url(#${id}-grad)`}
+      strokeWidth="11" opacity="0.32" filter={`url(#${id}-blur)`} />
+    <ellipse cx="500" cy="260" rx="478" ry="238" stroke={`url(#${id}-grad)`} strokeWidth="3" />
+    <ellipse cx="500" cy="260" rx="478" ry="238" stroke="#ffffff" strokeWidth="1.1" opacity="0.75" />
+    <g className="v8-orbit-light">
+      {[0, 1, 2, 3, 4, 5].map((i) => (
+        <circle key={i} r={4.6 - i * 0.62} fill="#c4b5fd" opacity={0.5 - i * 0.075}>
+          <animateMotion dur="13s" repeatCount="indefinite"
+            begin={`${-1.2 + i * 0.085}s`} path={ORBIT_PATH} />
+        </circle>
+      ))}
+      <circle r="17" fill={`url(#${id}-light)`}>
+        <animateMotion dur="13s" repeatCount="indefinite" begin="-1.2s" path={ORBIT_PATH} />
+      </circle>
+      <circle r="5.2" fill="#ffffff">
+        <animateMotion dur="13s" repeatCount="indefinite" begin="-1.2s" path={ORBIT_PATH} />
+      </circle>
+      <circle r="10" fill={`url(#${id}-light)`} opacity="0.8">
+        <animateMotion dur="13s" repeatCount="indefinite" begin="-7.7s" path={ORBIT_PATH} />
+      </circle>
+      <circle r="3.2" fill="#ede9fe">
+        <animateMotion dur="13s" repeatCount="indefinite" begin="-7.7s" path={ORBIT_PATH} />
+      </circle>
+    </g>
+  </svg>
+);
+
 /* ---------- (02) Why Orynez — Orbit Builder ----------
    Left: Origin → Reach → Zenith steps (the name, explained).
    Right: separate elements in the hero's language — the 3D logo
@@ -315,6 +367,10 @@ function WhyOrynez() {
                   <OrynezMark />
                 </div>
               </div>
+            </div>
+            {/* Front arc of the same ring, over the top of the logo */}
+            <div className="wo-orbit-front" aria-hidden="true">
+              <div className="wo-orbit-ring wo-ring-spin" />
             </div>
           </div>
           <div className="wo-ball wo-ball-a" aria-hidden="true"><i /></div>
@@ -438,15 +494,12 @@ export default function Home() {
           <div className="v8-visual v6-rise" style={{ animationDelay: '.35s' }}
             data-hplx="-165" data-hmouse="26">
             {/* Separate elements, layer by layer — no placed image:
-                ONE orbit ring (behind), logo mark, glossy balls and
-                a gem, each with its own motion + parallax depth. */}
+                ONE cinematic orbit ring (back arc behind, front arc
+                over the logo top), logo mark, glossy balls and a gem,
+                each with its own motion + parallax depth. */}
             <div className="v8-stage" data-tilt>
-              <div className="v8-orbit" aria-hidden="true" data-hplx="-70" data-hmouse="12">
-                <div className="v8-orbit-ring">
-                  <i className="v8-orbit-dot v8-orbit-dot-a" />
-                  <i className="v8-orbit-dot v8-orbit-dot-b" />
-                  <i className="v8-orbit-dot v8-orbit-dot-c" />
-                </div>
+              <div className="v8-orbit v8-orbit-back" aria-hidden="true" data-hplx="-70" data-hmouse="12">
+                <OrbitRing id="orbit-back" />
               </div>
               <div className="v8-mark-shadow" aria-hidden="true" />
               <div className="v8-mark" data-hplx="-45" data-hmouse="20">
@@ -455,6 +508,9 @@ export default function Home() {
                     <OrynezMark />
                   </div>
                 </div>
+              </div>
+              <div className="v8-orbit v8-orbit-front" aria-hidden="true" data-hplx="-70" data-hmouse="12">
+                <OrbitRing id="orbit-front" />
               </div>
               <div className="v8-ball v8-ball-a" aria-hidden="true" data-hplx="-120" data-hmouse="46"><i /></div>
               <div className="v8-ball v8-ball-b" aria-hidden="true" data-hplx="-30" data-hmouse="24"><i /></div>

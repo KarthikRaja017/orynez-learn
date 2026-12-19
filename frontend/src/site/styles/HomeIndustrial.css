@@ -1210,37 +1210,42 @@
   0%, 100% { transform: scaleX(1); opacity: .85; }
   50% { transform: scaleX(.86); opacity: .6; }
 }
-/* ONE orbit ring only — tilted circle behind the mark, dots travelling. */
+/* ONE cinematic orbit ring — luminous glass ellipse tilted in 3D.
+   Back arc (bottom half) sits behind the logo, dimmer + blurred for
+   depth-of-field; front arc (top half) passes OVER the top of the
+   logo with glow + cast shadow. Travelling light with trail (SMIL). */
 .orynez-site .v8-orbit {
-  position: absolute; z-index: 2; left: 50%; top: 47%;
-  width: 116%; aspect-ratio: 1; pointer-events: none;
-  translate: -50% -50%; rotate: -13deg; will-change: transform;
+  position: absolute; left: 50%; top: 47%;
+  width: 128%; aspect-ratio: 1000 / 520; pointer-events: none;
+  translate: -50% -50%; rotate: -12deg; will-change: transform;
 }
-.orynez-site .v8-orbit-ring {
-  position: absolute; inset: 0; border-radius: 50%;
-  border: 3px solid rgba(124,58,237,.5);
-  box-shadow: 0 0 0 1px rgba(255,255,255,.4) inset, 0 18px 34px -22px rgba(109,40,217,.55);
-  transform-style: preserve-3d; will-change: transform;
-  animation: v8-orbit-spin 16s linear infinite;
+.orynez-site .v8-orbit-svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.orynez-site .v8-orbit-back {
+  z-index: 2; opacity: .62; clip-path: inset(49.4% 0 0 0);
+  filter: blur(.7px) saturate(.92);
 }
-@keyframes v8-orbit-spin {
-  from { transform: rotateX(68deg) rotateZ(0deg); }
-  to { transform: rotateX(68deg) rotateZ(360deg); }
+.orynez-site .v8-orbit-front {
+  z-index: 4; clip-path: inset(0 0 49.4% 0);
+  filter: drop-shadow(0 14px 16px rgba(76,29,149,.38));
 }
-.orynez-site .v8-orbit-dot {
-  position: absolute; border-radius: 50%;
-  background: radial-gradient(circle at 32% 30%, #e9d5ff, #9333ea 58%, #6d28d9);
-  box-shadow: 0 6px 16px -4px rgba(109,40,217,.75);
-}
-.orynez-site .v8-orbit-dot-a { width: 24px; height: 24px; left: 50%; top: -12px; margin-left: -12px; }
-.orynez-site .v8-orbit-dot-b { width: 15px; height: 15px; left: 50%; bottom: -5px; margin-left: -7px; opacity: .85; }
-.orynez-site .v8-orbit-dot-c { width: 9px; height: 9px; top: 50%; right: -4px; margin-top: -4px; opacity: .7; }
-/* Glossy balls — separate spheres, own float + parallax depth. */
+/* Glossy balls — separate realistic spheres: specular highlight,
+   rim reflection, inner shading, soft cast shadow. Own float depth. */
 .orynez-site .v8-ball { position: absolute; will-change: transform; }
-.orynez-site .v8-ball i {
-  display: block; width: 100%; height: 100%; border-radius: 50%;
-  background: radial-gradient(circle at 30% 26%, #f3e8ff 0%, #c084fc 34%, #9333ea 68%, #5b21b6 100%);
-  box-shadow: inset -6px -10px 18px rgba(59,7,100,.45), 0 18px 28px -12px rgba(109,40,217,.65);
+.orynez-site .v8-ball i, .orynez-site .wo-ball i {
+  position: relative; display: block; width: 100%; height: 100%; border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 24%, rgba(255,255,255,.95) 0%, rgba(255,255,255,0) 26%),
+    radial-gradient(circle at 50% 88%, rgba(216,180,254,.75) 0%, rgba(216,180,254,0) 46%),
+    radial-gradient(circle at 38% 34%, #d8b4fe 0%, #a855f7 42%, #7c3aed 72%, #4c1d95 100%);
+  box-shadow:
+    inset -8px -12px 20px rgba(46,16,101,.55),
+    inset 4px 6px 12px rgba(255,255,255,.35),
+    0 24px 34px -14px rgba(76,29,149,.6);
+}
+.orynez-site .v8-ball i::after, .orynez-site .wo-ball i::after {
+  content: ""; position: absolute; left: 22%; top: 13%;
+  width: 26%; height: 17%; border-radius: 50%; rotate: -24deg;
+  background: radial-gradient(50% 50% at 50% 50%, rgba(255,255,255,.98), rgba(255,255,255,0) 72%);
 }
 .orynez-site .v8-ball-a { z-index: 5; width: 52px; height: 52px; right: 25%; top: 1%; }
 .orynez-site .v8-ball-a i { animation: v8-ball-float 6s ease-in-out infinite; }
@@ -1255,7 +1260,7 @@
   50% { transform: translateY(-16px); }
 }
 /* Crystal gem — separate small element. */
-.orynez-site .v8-gem { position: absolute; z-index: 4; right: 1%; top: 40%; width: 48px; height: 62px; will-change: transform; }
+.orynez-site .v8-gem { position: absolute; z-index: 5; right: 1%; top: 40%; width: 48px; height: 62px; will-change: transform; }
 .orynez-site .v8-gem i {
   display: block; width: 100%; height: 100%;
   clip-path: polygon(50% 0, 100% 32%, 50% 100%, 0 32%);
@@ -1348,7 +1353,8 @@
   .orynez-site .v8-float-a, .orynez-site .v8-float-b, .orynez-site .v8-float-c,
   .orynez-site .v8-cue-dot, .orynez-site .v8-mark-sway, .orynez-site .v8-mark-spin,
   .orynez-site .v8-mark-shadow, .orynez-site .v8-ball i, .orynez-site .v8-gem i,
-  .orynez-site .v8-orbit-ring, .orynez-site .v8-wave-layer { animation: none; }
+  .orynez-site .v8-wave-layer { animation: none; }
+  .orynez-site .v8-orbit-light { display: none; }
   .orynez-site .v8-stage, .orynez-site .v8-btn { transition: none; }
 }
 
@@ -1423,6 +1429,7 @@
   transition: transform .35s ease-out;
 }
 /* ONE orbit ring, product nodes travelling on it */
+.orynez-site .wo-orbit .wo-orbit-ring { opacity: .82; }
 .orynez-site .wo-orbit {
   position: absolute; left: 50%; top: 50%; z-index: 2;
   width: calc(var(--wo-r) * 2); aspect-ratio: 1;
@@ -1432,14 +1439,34 @@
   from { transform: translate(-50%, -50%) rotate(0deg); }
   to { transform: translate(-50%, -50%) rotate(360deg); }
 }
+/* ONE cinematic luminous ring — conic gradient masked to a thin
+   glass band, glow travelling with the chips. Front arc copy passes
+   OVER the top of the centre logo (clipped top half, seam stays
+   horizontal while the gradient spins in sync with the orbit). */
 .orynez-site .wo-orbit-ring {
   position: absolute; inset: 0; border-radius: 50%;
-  border: 2.5px solid color-mix(in srgb, var(--wo-glow) 55%, #c4b5fd);
-  box-shadow:
-    0 0 0 1px rgba(255,255,255,.5) inset,
-    0 0 34px -6px color-mix(in srgb, var(--wo-glow) 65%, transparent);
-  transition: border-color .6s ease, box-shadow .6s ease;
+  background: conic-gradient(from -90deg,
+    color-mix(in srgb, var(--wo-glow) 30%, transparent) 0deg,
+    color-mix(in srgb, var(--wo-glow) 75%, #c4b5fd) 70deg,
+    #ffffff 118deg,
+    color-mix(in srgb, var(--wo-glow) 85%, #a78bfa) 165deg,
+    color-mix(in srgb, var(--wo-glow) 28%, transparent) 235deg,
+    color-mix(in srgb, var(--wo-glow) 55%, #c4b5fd) 315deg,
+    color-mix(in srgb, var(--wo-glow) 30%, transparent) 360deg);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 2.5px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 2.5px));
+  filter: drop-shadow(0 0 12px color-mix(in srgb, var(--wo-glow) 55%, transparent));
+  transition: filter .6s ease;
 }
+.orynez-site .wo-orbit-front {
+  position: absolute; left: 50%; top: 50%; z-index: 4;
+  width: calc(var(--wo-r) * 2); aspect-ratio: 1;
+  translate: -50% -50%; pointer-events: none;
+  clip-path: inset(0 0 49.4% 0);
+  filter: drop-shadow(0 12px 14px rgba(76,29,149,.35));
+}
+.orynez-site .wo-ring-spin { animation: wo-ring-spin 30s linear infinite; will-change: transform; }
+@keyframes wo-ring-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 .orynez-site .wo-node {
   position: absolute; left: 50%; top: 50%; width: 0; height: 0;
   transform: rotate(var(--wo-angle)) translateX(var(--wo-r)) rotate(calc(var(--wo-angle) * -1));
@@ -1496,14 +1523,9 @@
   filter: blur(6px); animation: v8-shadow-pulse 11s ease-in-out infinite;
 }
 /* Glossy balls — separate, own float + deeper mouse parallax */
-.orynez-site .wo-ball { position: absolute; z-index: 4; will-change: transform;
+.orynez-site .wo-ball { position: absolute; z-index: 5; will-change: transform;
   transform: translate3d(calc(var(--wx) * var(--wo-d, 18px)), calc(var(--wy) * var(--wo-d, 18px)), 0);
   transition: transform .35s ease-out; }
-.orynez-site .wo-ball i {
-  display: block; width: 100%; height: 100%; border-radius: 50%;
-  background: radial-gradient(circle at 30% 26%, #f3e8ff 0%, #c084fc 34%, #9333ea 68%, #5b21b6 100%);
-  box-shadow: inset -6px -10px 18px rgba(59,7,100,.45), 0 18px 28px -12px rgba(109,40,217,.65);
-}
 .orynez-site .wo-ball-a { --wo-d: 26px; width: 44px; height: 44px; right: 9%; top: 3%; }
 .orynez-site .wo-ball-a i { animation: v8-ball-float 6s ease-in-out infinite; }
 .orynez-site .wo-ball-b { --wo-d: 14px; width: 28px; height: 28px; left: 0; top: 14%; opacity: .92; }
@@ -1531,7 +1553,7 @@
   .orynez-site .wo-ball-b { width: 22px; height: 22px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .orynez-site .wo-orbit, .orynez-site .wo-chip, .orynez-site .wo-glow,
+  .orynez-site .wo-orbit, .orynez-site .wo-chip, .orynez-site .wo-glow, .orynez-site .wo-ring-spin,
   .orynez-site .wo-chip-active, .orynez-site .wo-ball i, .orynez-site .wo-mark-shadow,
   .orynez-site .wo-step-bar i.wo-step-bar-run { animation: none; }
   .orynez-site .wo-step, .orynez-site .wo-parallax, .orynez-site .wo-ball,
