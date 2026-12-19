@@ -81,7 +81,7 @@ export function IxMotion() {
           const depth = parseFloat(el.dataset.hmouse || '0');
           const x = st.mx * depth * 2;
           const y = progress * factor + st.my * depth * 2;
-          const scale = el.dataset.hscale ? 1 + progress * 0.14 : 1;
+          const scale = el.dataset.hscale ? 1 + progress * 0.24 : 1;
           el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
           if (el.dataset.hfade) el.style.opacity = String(Math.max(0, 1 - progress * 1.15));
         });
@@ -187,14 +187,14 @@ export function IxPanorama({ opacity = 0.8 }: { opacity?: number }) {
   );
 }
 
-/* ---------- Hero: ONE shared pattern for every website page ----------
-   Editorial oversized type with italic gradient accent word, numbered
-   eyebrow, arch-framed visual with inner image parallax, panorama +
-   ghost-word background layers, strong scroll parallax at clearly
-   different speeds per layer, mouse parallax, scroll cue. */
+/* ---------- Common inner-page hero ----------
+   One clean pattern for every non-home website page, following the
+   Products hero without its image/buttons/chips: numbered eyebrow,
+   headline and sub only, centred, with subtle ghost/background
+   parallax. Extra props remain accepted for call-site compatibility
+   but are intentionally not rendered. */
 export function IxHero({
-  eyebrow, title, sub, children, visual, center = false, panorama = true,
-  num, ghost, accent, variant = 'inner', image, marquee, top,
+  eyebrow, title, sub, num, ghost, accent,
 }: {
   eyebrow: string;
   title: React.ReactNode;
@@ -211,83 +211,32 @@ export function IxHero({
   marquee?: { label: string; href?: string; accent?: string }[];
   top?: React.ReactNode;
 }) {
-  const scrollCue = (
-    <div className="ix-hero2-cue" data-hplx="-60" data-hfade="1">
-      <button
-        type="button"
-        aria-label="Scroll to explore"
-        onClick={() => window.scrollBy({
-          top: window.innerHeight * 0.92,
-          behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
-        })}>
-        <span className="ix-hero2-mouse"><span className="ix-hero2-mouse-dot" /></span>
-        Scroll to explore
-      </button>
-    </div>
-  );
-  const copy = (
-    <div className="ix-hero2-copy" data-hplx="-130" data-hfade="1" data-hmouse="6">
-      {top}
-      <span className="ix-eyebrow ix-hero2-eyebrow hero2-rise" style={{ animationDelay: '.05s' }}>
-        {num ? `(${num}) — ${eyebrow}` : eyebrow}
-      </span>
-      <h1 className="ix-h1 ix-hero2-title hero2-clip">{title}</h1>
-      {sub && <p className="ix-sub ix-hero2-sub hero2-rise" style={{ animationDelay: '.38s' }}>{sub}</p>}
-      {children}
-    </div>
-  );
-  const visualNode = visual ?? (image ? (
-    <div className="ix-hero2-arch" data-tilt>
-      <div className="ix-plx-img ix-hero2-arch-img" data-plx-img>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={image.src} alt={image.alt} loading="eager" />
-      </div>
-      {image.label && <span className="ix-hero2-arch-label">{image.label}</span>}
-    </div>
-  ) : null);
   return (
     <section
-      className={`ix-hero ix-hero2${variant === 'home' ? ' ix-hero2-home' : ''}${marquee ? ' ix-hero2-has-marquee' : ''}`}
+      className="ix-hero ix-hero2 ix-common-hero"
       data-hero
       style={accent ? ({ '--ix-accent': accent } as React.CSSProperties) : undefined}>
-      <div className="ix-hero2-bg" aria-hidden="true" data-hplx="140" data-hscale="1">
+      <div className="ix-hero2-bg" aria-hidden="true" data-hplx="70" data-hscale="1">
         <div className="ix-grid-bg" />
       </div>
-      <div className="ix-orb" aria-hidden="true" data-hplx="90" data-hmouse="18"
+      <div className="ix-orb" aria-hidden="true" data-hplx="55" data-hmouse="10"
         style={{ width: 380, height: 380, right: '-90px', top: '40px', background: `radial-gradient(circle, ${accent ? `${accent}40` : 'rgba(168,85,247,.24)'}, transparent 70%)` }} />
-      <div className="ix-orb" aria-hidden="true" data-hplx="170" data-hmouse="26"
+      <div className="ix-orb" aria-hidden="true" data-hplx="95" data-hmouse="14"
         style={{ width: 300, height: 300, left: '-80px', bottom: '30px', background: 'radial-gradient(circle, rgba(249,115,22,.20), transparent 70%)' }} />
       {ghost && (
-        <span className="ix-hero2-ghost" aria-hidden="true" data-hplx="200" data-hmouse="12">{ghost}</span>
-      )}
-      {panorama && (
-        <div className="ix-hero2-pano" aria-hidden="true" data-hplx="105">
-          <IxPanorama />
-        </div>
+        <span className="ix-hero2-ghost" aria-hidden="true" data-hplx="110" data-hmouse="8">{ghost}</span>
       )}
       <div className="ix-container ix-hero2-inner">
-        {center || !visualNode ? (
-          <div className="ix-hero-center">
-            {copy}
-            {visualNode && (
-              <div className="ix-hero2-wide-visual hero2-rise" style={{ animationDelay: '.5s' }}
-                data-hplx="-55" data-hmouse="10">
-                {visualNode}
-              </div>
-            )}
+        <div className="ix-hero-center">
+          <div className="ix-hero2-copy" data-hplx="-75" data-hfade="1" data-hmouse="4">
+            <span className="ix-eyebrow ix-hero2-eyebrow hero2-rise" style={{ animationDelay: '.05s' }}>
+              {num ? `(${num}) — ${eyebrow}` : eyebrow}
+            </span>
+            <h1 className="ix-h1 ix-hero2-title hero2-clip">{title}</h1>
+            {sub && <p className="ix-sub ix-hero2-sub hero2-rise" style={{ animationDelay: '.38s' }}>{sub}</p>}
           </div>
-        ) : (
-          <div className="ix-hero-grid">
-            {copy}
-            <div className="ix-hero-visual hero2-rise" style={{ animationDelay: '.45s' }}
-              data-hplx="-55" data-hmouse="16">
-              {visualNode}
-            </div>
-          </div>
-        )}
+        </div>
       </div>
-      {scrollCue}
-      {marquee && <IxMarquee items={marquee} />}
     </section>
   );
 }
