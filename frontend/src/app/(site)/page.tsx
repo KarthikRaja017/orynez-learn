@@ -188,7 +188,7 @@ function SectionHead({ num, label, children, sub }: {
    Photorealistic glossy violet glass render of the real logo mark,
    background removed to transparency (logo3d-data.ts). Composed
    layer by layer with volumetric light rays, particles, glass
-   shards, glossy balls and a gem — no orbit circles, no placed
+   light sweep — no orbit circles, balls or diamonds, no placed
    image box. Rotates slowly like a loader; a periodic light sweep
    (brightened copy masked to the mark's own pixels) crosses it. */
 const OrynezMark = ({ sweep = false }: { sweep?: boolean }) => (
@@ -223,20 +223,24 @@ const Particles = ({ from, to }: { from: number; to: number }) => (
 );
 
 /* ---------- (02) Why Orynez — constellation ----------
-   Left: Origin → Reach → Zenith steps (the name, explained).
+   Left: all five words of the name — Origin, Reach, Your Network, Empower, Zenith.
    Right: separate elements in the hero's language — the 3D logo
    mark at the centre, product chips drifting slowly around it as
    a constellation (subtle connecting light lines, NO visible
-   ring), glossy balls, particles, step-coloured glow.
+   ring), particles, step-coloured glow.
    Steps auto-cycle: each beat highlights the next step and
    pulses the next product chip. */
 const WHY_STEPS = [
-  { n: '01', accent: '#7c3aed', title: 'Origin',
+  { n: 'O', accent: '#7c3aed', title: 'Origin',
     desc: 'We start from your business problem, not a template. Roles, billing, permissions and the daily workflow are mapped before a single screen is designed.' },
-  { n: '02', accent: '#ea580c', title: 'Reach',
-    desc: 'Products, services and learning connect. A restaurant, a PG, a salon or a student — each gets software shaped to its operation, from one accountable team.' },
-  { n: '03', accent: '#0d9488', title: 'Zenith',
-    desc: 'Launch is not the finish line. Onboarding, training and support continue after go-live — with honest rupee pricing and no surprise cuts.' },
+  { n: 'R', accent: '#ea580c', title: 'Reach',
+    desc: 'Products, services and learning connect. A restaurant, a PG, a salon or a student — each gets software shaped to its operation.' },
+  { n: 'YN', accent: '#2563eb', title: 'Your Network',
+    desc: 'Owners, staff, customers and students work in one system — every role sees exactly what it should, nothing more.' },
+  { n: 'E', accent: '#db2777', title: 'Empower',
+    desc: 'Training, onboarding and clear dashboards give your team control from day one — no dependency, no confusion.' },
+  { n: 'Z', accent: '#0d9488', title: 'Zenith',
+    desc: 'Launch is not the finish line. Support continues after go-live — with honest rupee pricing and no surprise cuts.' },
 ];
 const ORBIT_NODES = [
   { name: 'NahiQ', tag: 'Restaurants', accent: '#ea580c', soft: '#fff1e6', Icon: IconQueue, angle: -90 },
@@ -365,9 +369,6 @@ function WhyOrynez() {
               <Particles from={0} to={8} />
             </div>
           </div>
-          <div className="wo-ball wo-ball-a" aria-hidden="true"><i /></div>
-          <div className="wo-ball wo-ball-b" aria-hidden="true"><i /></div>
-          <div className="wo-ball wo-ball-c" aria-hidden="true"><i /></div>
         </div>
       </div>
     </div>
@@ -431,7 +432,7 @@ export default function Home() {
       {/* ================= HERO v9 — owner reference =================
           Split hero: copy left, 3D glossy Orynez logo mark right
           (the logo IS the visual) in volumetric light with
-          particles and glass shards — no orbit circles — floating
+          particles — no orbit circles, balls or diamonds — floating
           glass cards, violet wave bottom, strong parallax. */}
       <IxMotion />
       <section className="v8-hero" data-hero>
@@ -488,8 +489,7 @@ export default function Home() {
             data-hplx="-165" data-hmouse="26">
             {/* Separate elements, layer by layer — no placed image,
                 no orbit circles: volumetric light rays, drifting
-                particles, logo mark with light sweep, glass shards,
-                glossy balls and a gem, each with its own motion +
+                particles, logo mark with light sweep, each with its own motion +
                 parallax depth. */}
             <div className="v8-stage" data-tilt>
               <div className="v8-rays" aria-hidden="true" data-hplx="-60" data-hmouse="10"><i /></div>
@@ -508,14 +508,6 @@ export default function Home() {
               <div className="v8-particles v8-particles-front" aria-hidden="true" data-hplx="-110" data-hmouse="40">
                 <Particles from={8} to={16} />
               </div>
-              <div className="v8-shard v8-shard-a" aria-hidden="true" data-hplx="-85" data-hmouse="34"><i /></div>
-              <div className="v8-shard v8-shard-b" aria-hidden="true" data-hplx="-55" data-hmouse="22"><i /></div>
-              <div className="v8-shard v8-shard-c" aria-hidden="true" data-hplx="-130" data-hmouse="48"><i /></div>
-              <div className="v8-ball v8-ball-a" aria-hidden="true" data-hplx="-120" data-hmouse="46"><i /></div>
-              <div className="v8-ball v8-ball-b" aria-hidden="true" data-hplx="-30" data-hmouse="24"><i /></div>
-              <div className="v8-ball v8-ball-c" aria-hidden="true" data-hplx="-150" data-hmouse="58"><i /></div>
-              <div className="v8-ball v8-ball-d" aria-hidden="true" data-hplx="25" data-hmouse="10"><i /></div>
-              <div className="v8-gem" aria-hidden="true" data-hplx="-95" data-hmouse="38"><i /></div>
             </div>
 
             <div className="v8-glass v8-glass-a" data-hplx="-255" data-hmouse="52" aria-hidden="true">

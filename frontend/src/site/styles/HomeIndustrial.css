@@ -1163,7 +1163,7 @@
 
 /* Right visual — separate elements, layer by layer (no placed image,
    no orbit circles): volumetric rays, particles, 3D logo mark with
-   light sweep, glass shards, glossy balls, gem. Each has its own
+   light sweep. Each has its own
    animation and parallax depth. */
 .orynez-site .v8-visual { position: relative; z-index: 1; will-change: transform; }
 .orynez-site .v8-stage {
@@ -1264,85 +1264,6 @@
   0%, 55% { -webkit-mask-position: 130% 0; mask-position: 130% 0; }
   82%, 100% { -webkit-mask-position: -30% 0; mask-position: -30% 0; }
 }
-/* Glass shards / prisms — faceted refraction gradients, slow
-   rotate + float, each at its own parallax depth. */
-.orynez-site .v8-shard { position: absolute; will-change: transform; pointer-events: none; }
-.orynez-site .v8-shard i {
-  display: block; width: 100%; height: 100%;
-  background:
-    linear-gradient(128deg, rgba(255,255,255,.95) 0%, rgba(237,233,254,.55) 30%, rgba(167,139,250,.18) 52%, rgba(124,58,237,.42) 82%, rgba(76,29,149,.55) 100%),
-    conic-gradient(from 200deg at 62% 30%, #ede9fe, #a78bfa 34%, #6d28d9 58%, #ddd6fe 82%, #8b5cf6);
-  filter: drop-shadow(0 20px 26px rgba(109,40,217,.42));
-}
-.orynez-site .v8-shard-a { z-index: 5; width: 62px; height: 102px; left: -1%; top: 44%; }
-.orynez-site .v8-shard-a i {
-  clip-path: polygon(58% 0, 100% 30%, 72% 100%, 8% 78%, 0 26%);
-  animation: v8-shard-float-a 9s ease-in-out infinite;
-}
-.orynez-site .v8-shard-b { z-index: 5; width: 46px; height: 76px; right: 13%; bottom: 2%; opacity: .96; }
-.orynez-site .v8-shard-b i {
-  clip-path: polygon(38% 0, 96% 22%, 100% 72%, 44% 100%, 0 58%);
-  animation: v8-shard-float-b 11s ease-in-out infinite; animation-delay: 1.6s;
-}
-.orynez-site .v8-shard-c { z-index: 5; width: 36px; height: 58px; left: 17%; bottom: 4%; }
-.orynez-site .v8-shard-c i {
-  clip-path: polygon(50% 0, 100% 38%, 66% 100%, 12% 82%, 0 30%);
-  animation: v8-shard-float-a 7.6s ease-in-out infinite; animation-delay: .9s;
-}
-@keyframes v8-shard-float-a {
-  0%, 100% { transform: translateY(0) rotate(-7deg) rotateY(-14deg); }
-  50% { transform: translateY(-17px) rotate(5deg) rotateY(16deg); }
-}
-@keyframes v8-shard-float-b {
-  0%, 100% { transform: translateY(0) rotate(8deg) rotateY(12deg); }
-  50% { transform: translateY(-13px) rotate(-6deg) rotateY(-16deg); }
-}
-/* Glossy balls — separate realistic spheres: specular highlight,
-   rim reflection, inner shading, soft cast shadow. Own float depth. */
-.orynez-site .v8-ball { position: absolute; will-change: transform; }
-.orynez-site .v8-ball i, .orynez-site .wo-ball i {
-  position: relative; display: block; width: 100%; height: 100%; border-radius: 50%;
-  background:
-    radial-gradient(circle at 32% 24%, rgba(255,255,255,.95) 0%, rgba(255,255,255,0) 26%),
-    radial-gradient(circle at 50% 88%, rgba(216,180,254,.75) 0%, rgba(216,180,254,0) 46%),
-    radial-gradient(circle at 38% 34%, #d8b4fe 0%, #a855f7 42%, #7c3aed 72%, #4c1d95 100%);
-  box-shadow:
-    inset -8px -12px 20px rgba(46,16,101,.55),
-    inset 4px 6px 12px rgba(255,255,255,.35),
-    0 24px 34px -14px rgba(76,29,149,.6);
-}
-.orynez-site .v8-ball i::after, .orynez-site .wo-ball i::after {
-  content: ""; position: absolute; left: 22%; top: 13%;
-  width: 26%; height: 17%; border-radius: 50%; rotate: -24deg;
-  background: radial-gradient(50% 50% at 50% 50%, rgba(255,255,255,.98), rgba(255,255,255,0) 72%);
-}
-.orynez-site .v8-ball-a { z-index: 5; width: 52px; height: 52px; right: 25%; top: 1%; }
-.orynez-site .v8-ball-a i { animation: v8-ball-float 6s ease-in-out infinite; }
-.orynez-site .v8-ball-b { z-index: 2; width: 36px; height: 36px; left: 5%; top: 34%; opacity: .92; }
-.orynez-site .v8-ball-b i { animation: v8-ball-float 7.4s ease-in-out infinite; animation-delay: 1.1s; }
-.orynez-site .v8-ball-c { z-index: 5; width: 24px; height: 24px; left: 15%; bottom: 15%; }
-.orynez-site .v8-ball-c i { animation: v8-ball-float 5.2s ease-in-out infinite; animation-delay: .6s; }
-.orynez-site .v8-ball-d { z-index: 2; width: 15px; height: 15px; left: 36%; top: 7%; opacity: .8; }
-.orynez-site .v8-ball-d i { animation: v8-ball-float 8.2s ease-in-out infinite; animation-delay: 2s; }
-@keyframes v8-ball-float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-16px); }
-}
-/* Crystal gem — separate small element. */
-.orynez-site .v8-gem { position: absolute; z-index: 5; right: 1%; top: 40%; width: 48px; height: 62px; will-change: transform; }
-.orynez-site .v8-gem i {
-  display: block; width: 100%; height: 100%;
-  clip-path: polygon(50% 0, 100% 32%, 50% 100%, 0 32%);
-  background:
-    linear-gradient(115deg, rgba(255,255,255,.85) 0%, rgba(216,180,254,.35) 34%, transparent 55%),
-    conic-gradient(from 210deg at 50% 34%, #e9d5ff, #a855f7 28%, #6d28d9 52%, #c084fc 76%, #7c3aed);
-  filter: drop-shadow(0 16px 20px rgba(109,40,217,.45));
-  animation: v8-gem-float 7s ease-in-out infinite;
-}
-@keyframes v8-gem-float {
-  0%, 100% { transform: translateY(0) rotate(-5deg); }
-  50% { transform: translateY(-14px) rotate(6deg); }
-}
 .orynez-site .v8-glass { position: absolute; z-index: 6; will-change: transform; }
 .orynez-site .v8-glass-inner {
   position: relative; display: flex; flex-direction: column; gap: 8px;
@@ -1414,19 +1335,11 @@
   .orynez-site .v8-glass-a { left: 0; top: 4%; }
   .orynez-site .v8-glass-b { right: 0; top: 2%; }
   .orynez-site .v8-glass-c { right: 0; bottom: 5%; }
-  .orynez-site .v8-ball-a { width: 40px; height: 40px; }
-  .orynez-site .v8-ball-b { width: 27px; height: 27px; }
-  .orynez-site .v8-gem { width: 36px; height: 47px; }
-  .orynez-site .v8-shard-a { width: 42px; height: 70px; }
-  .orynez-site .v8-shard-b { width: 32px; height: 54px; }
-  .orynez-site .v8-shard-c { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .orynez-site .v8-float-a, .orynez-site .v8-float-b, .orynez-site .v8-float-c,
   .orynez-site .v8-cue-dot, .orynez-site .v8-mark-sway, .orynez-site .v8-mark-spin,
-  .orynez-site .v8-mark-shadow, .orynez-site .v8-ball i, .orynez-site .v8-gem i,
-  .orynez-site .v8-rays i, .orynez-site .v8-particle, .orynez-site .v8-shard i,
-  .orynez-site .v8-mark-sweep, .orynez-site .v8-wave-layer { animation: none; }
+  .orynez-site .v8-mark-shadow,
   .orynez-site .v8-mark-sweep { display: none; }
   .orynez-site .v8-stage, .orynez-site .v8-btn { transition: none; }
 }
@@ -1436,17 +1349,17 @@
    steps auto-cycle in sync with the right visual: 3D logo mark
    centre with light sweep, product chips drifting around it on
    connecting light lines (no ring), rays, particles, glossy
-   balls, step-coloured glow. Separate elements only.
+   step-coloured glow. Separate elements only.
    ============================================================ */
 .orynez-site .wo-grid {
   display: grid; grid-template-columns: 1fr 1fr; gap: clamp(36px, 5vw, 72px);
   align-items: center; margin-bottom: 88px;
 }
 .orynez-site .wo-intro { font-size: 17.5px; line-height: 1.68; color: #57536e; margin: 22px 0 0; max-width: 520px; }
-.orynez-site .wo-steps { margin-top: 34px; border-top: 1.5px solid #e9e1fb; }
+.orynez-site .wo-steps { margin-top: 26px; border-top: 1.5px solid #e9e1fb; }
 .orynez-site .wo-step {
-  display: grid; grid-template-columns: 62px 1fr; gap: 18px; width: 100%;
-  padding: 22px 16px 20px; text-align: left; font: inherit; cursor: pointer;
+  display: grid; grid-template-columns: 54px 1fr; gap: 16px; width: 100%;
+  padding: 15px 16px 13px; text-align: left; font: inherit; cursor: pointer;
   background: transparent; border: none; border-bottom: 1.5px solid #e9e1fb;
   border-radius: 0 18px 18px 0; opacity: .52;
   transition: opacity .45s ease, background .45s ease, transform .45s cubic-bezier(.22,.8,.3,1);
@@ -1459,17 +1372,17 @@
 }
 .orynez-site .wo-step-num {
   font-family: var(--font-space-grotesk), sans-serif; font-weight: 700;
-  font-size: 40px; line-height: 1.05; letter-spacing: -0.02em;
+  font-size: 32px; line-height: 1.05; letter-spacing: -0.02em;
   color: transparent; -webkit-text-stroke: 1.8px var(--ih-accent);
 }
 .orynez-site .wo-step-body { display: block; min-width: 0; }
 .orynez-site .wo-step-title {
   display: block; font-family: var(--font-space-grotesk), sans-serif; font-weight: 700;
-  font-size: 26px; letter-spacing: -0.015em; color: #17132b; margin-bottom: 6px;
+  font-size: 22px; letter-spacing: -0.015em; color: #17132b; margin-bottom: 3px;
 }
-.orynez-site .wo-step-desc { display: block; font-size: 15.5px; line-height: 1.65; color: #57536e; }
+.orynez-site .wo-step-desc { display: block; font-size: 14.5px; line-height: 1.55; color: #57536e; }
 .orynez-site .wo-step-bar {
-  display: block; height: 3px; border-radius: 3px; margin-top: 14px;
+  display: block; height: 3px; border-radius: 3px; margin-top: 9px;
   background: #eee8fb; overflow: hidden;
 }
 .orynez-site .wo-step-bar i { display: block; height: 100%; width: 0; background: var(--ih-accent); border-radius: 3px; }
@@ -1596,26 +1509,15 @@
   background: radial-gradient(50% 50% at 50% 50%, rgba(76,29,149,.4), transparent 72%);
   filter: blur(6px); animation: v8-shadow-pulse 11s ease-in-out infinite;
 }
-/* Glossy balls — separate, own float + deeper mouse parallax */
-.orynez-site .wo-ball { position: absolute; z-index: 5; will-change: transform;
-  transform: translate3d(calc(var(--wx) * var(--wo-d, 18px)), calc(var(--wy) * var(--wo-d, 18px)), 0);
-  transition: transform .35s ease-out; }
-.orynez-site .wo-ball-a { --wo-d: 26px; width: 44px; height: 44px; right: 9%; top: 3%; }
-.orynez-site .wo-ball-a i { animation: v8-ball-float 6s ease-in-out infinite; }
-.orynez-site .wo-ball-b { --wo-d: 14px; width: 28px; height: 28px; left: 0; top: 14%; opacity: .92; }
-.orynez-site .wo-ball-b i { animation: v8-ball-float 7.4s ease-in-out infinite; animation-delay: 1.1s; }
-.orynez-site .wo-ball-c { --wo-d: 34px; width: 19px; height: 19px; right: 16%; bottom: 5%; }
-.orynez-site .wo-ball-c i { animation: v8-ball-float 5.2s ease-in-out infinite; animation-delay: .6s; }
-
 @media (max-width: 1020px) {
   .orynez-site .wo-grid { grid-template-columns: 1fr; gap: 44px; }
   .orynez-site .wo-stage { max-width: 500px; }
 }
 @media (max-width: 560px) {
   .orynez-site .wo-grid { margin-bottom: 64px; }
-  .orynez-site .wo-step { grid-template-columns: 48px 1fr; gap: 14px; padding: 18px 10px 16px; }
-  .orynez-site .wo-step-num { font-size: 30px; }
-  .orynez-site .wo-step-title { font-size: 22px; }
+  .orynez-site .wo-step { grid-template-columns: 42px 1fr; gap: 12px; padding: 13px 10px 11px; }
+  .orynez-site .wo-step-num { font-size: 25px; }
+  .orynez-site .wo-step-title { font-size: 19px; }
   .orynez-site .wo-stage { --wo-r: 35cqw; }
   .orynez-site .wo-chip-inner { padding: 6px 10px 6px 6px; border-radius: 12px; gap: 7px; }
   .orynez-site .wo-chip-icon { width: 26px; height: 26px; border-radius: 8px; }
@@ -1623,16 +1525,12 @@
   .orynez-site .wo-chip-text strong { font-size: 11.5px; }
   .orynez-site .wo-chip-text small { display: none; }
   .orynez-site .wo-chip-dot { display: none; }
-  .orynez-site .wo-ball-a { width: 34px; height: 34px; }
-  .orynez-site .wo-ball-b { width: 22px; height: 22px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .orynez-site .wo-orbit, .orynez-site .wo-chip, .orynez-site .wo-glow,
   .orynez-site .wo-links line, .orynez-site .wo-rays i,
-  .orynez-site .wo-chip-active, .orynez-site .wo-ball i, .orynez-site .wo-mark-shadow,
-  .orynez-site .wo-step-bar i.wo-step-bar-run { animation: none; }
-  .orynez-site .wo-step, .orynez-site .wo-parallax, .orynez-site .wo-ball,
-  .orynez-site .wo-chip-inner { transition: none; }
+  .orynez-site .wo-chip-active,
+  .orynez-site .wo-step, .orynez-site .wo-parallax,
   .orynez-site .wo-step { opacity: 1; }
   .orynez-site .wo-step-bar i.wo-step-bar-run { width: 100%; }
 }
