@@ -9,7 +9,7 @@ def test_clean_title():
     assert clean_title("27-Section-Overview-1.Mp4-1.m4v") == "Section Overview"
     assert clean_title("06-What-Is-A-Variable-1-1.m4v") == "What Is a Variable?"
     assert clean_title("12-Project-1-Crafting-A-Health-Potion-Part-1-1-1.m4v") == \
-        "Project 1: Crafting a Health Potion — Part 1"
+        "Project 1: Crafting a Health Potion - Part 1"
     assert clean_title("58-Packing-Unpacking-Using-Args-And-Kwargs-1-1.m4v") == \
         "Packing & Unpacking Using *args and **kwargs"
     assert "IDE" in clean_title(
@@ -20,7 +20,7 @@ def test_plan_shape():
     plan = build_plan()
     assert [c["title"] for c in plan] == [
         "Course Introduction", "Installing Python & Getting Started", "Variables",
-        "Numbers in Python", "Strings — Handling Text", "Logic & Conditional Flow",
+        "Numbers in Python", "Strings - Handling Text", "Logic & Conditional Flow",
         "Data Structures", "Loops", "Functions", "Object-Oriented Programming",
     ]
     assert sum(len(c["episodes"]) for c in plan) == 69
@@ -46,7 +46,7 @@ def test_seed_is_idempotent_and_visible(client, auth, student, sauth):
     r = client.get(f"/api/admin/courses/{course_id}", headers=auth)
     assert r.status_code == 200, r.text
     data = r.json()["data"]
-    assert data["title"] == "Python Programming — Complete Beginner Course"
+    assert data["title"] == "Python Programming - Complete Beginner Course"
     assert data["status"] == "Published" and data["difficulty"] == "Beginner"
     assert data["category_name"] == "Programming"
     assert len(data["chapters"]) == 10

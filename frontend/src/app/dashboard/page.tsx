@@ -1,19 +1,45 @@
-"use client";
-import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
-import Image from "next/image";
+'use client';
+import { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
+import Image from 'next/image';
 import {
-  ArrowRight, Award, BookOpen, CheckCircle2, Clock, Flame, Megaphone,
-  Play, PlayCircle, Sparkles, Trophy,
-} from "lucide-react";
-import { api } from "@/lib/api";
-import { courseImage, IMAGES } from "@/lib/images";
-import { Shell } from "@/components/layout";
+  ArrowRight,
+  Award,
+  BookOpen,
+  CheckCircle2,
+  Clock,
+  Flame,
+  Megaphone,
+  Play,
+  PlayCircle,
+  Sparkles,
+  Trophy,
+} from 'lucide-react';
+import { api } from '@/lib/api';
+import { courseImage, IMAGES } from '@/lib/images';
+import { Shell } from '@/components/layout';
 import {
-  Badge, ButtonLink, Card, EmptyState, ErrorState, FadeIn, ProgressBar,
-  ProgressRing, Skeleton, SkeletonCards, Stagger, StaggerItem, StatCard,
-} from "@/components/ui";
-import { CertificateArt, DashboardArt, EmptyCoursesArt, Float, OrbitDecor } from "@/components/illustrations";
+  Badge,
+  ButtonLink,
+  Card,
+  EmptyState,
+  ErrorState,
+  FadeIn,
+  ProgressBar,
+  ProgressRing,
+  Skeleton,
+  SkeletonCards,
+  Stagger,
+  StaggerItem,
+  StatCard,
+} from '@/components/ui';
+import {
+  CertificateArt,
+  DashboardArt,
+  EmptyCoursesArt,
+  Float,
+  OrbitDecor,
+} from '@/components/illustrations';
 
 type DashCourse = {
   id: string;
@@ -55,21 +81,29 @@ type Dashboard = {
   continue_watching?: ContinueWatching[];
   recommended_courses?: Recommended[];
   announcements?: Array<{ id: string; title: string; message: string }>;
-  recent_activity?: Array<{ id: string; activity_type: string; description: string }>;
+  recent_activity?: Array<{
+    id: string;
+    activity_type: string;
+    description: string;
+  }>;
 };
 
 function greeting(): string {
   const h = new Date().getHours();
-  if (h < 12) return "Good morning";
-  if (h < 17) return "Good afternoon";
-  return "Good evening";
+  if (h < 12) return 'Good morning';
+  if (h < 17) return 'Good afternoon';
+  return 'Good evening';
 }
-
 
 /** Deterministic vibrant identity per course (gradient band, tint, play + CTA). */
 const COURSE_GRADIENTS = [
-  "bg-violet-gradient", "bg-blue-gradient", "bg-teal-gradient",
-  "bg-orange-gradient", "bg-pink-gradient", "bg-green-gradient", "bg-rainbow-gradient",
+  'bg-violet-gradient',
+  'bg-blue-gradient',
+  'bg-teal-gradient',
+  'bg-orange-gradient',
+  'bg-pink-gradient',
+  'bg-green-gradient',
+  'bg-rainbow-gradient',
 ];
 function courseGradient(seed: string): string {
   let h = 0;
@@ -78,9 +112,23 @@ function courseGradient(seed: string): string {
 }
 
 function statusBadge(pct: number) {
-  if (pct >= 100) return <Badge tone="green" dot>Completed</Badge>;
-  if (pct > 0) return <Badge tone="violet" dot>In progress</Badge>;
-  return <Badge tone="orange" dot>Not started</Badge>;
+  if (pct >= 100)
+    return (
+      <Badge tone="green" dot>
+        Completed
+      </Badge>
+    );
+  if (pct > 0)
+    return (
+      <Badge tone="violet" dot>
+        In progress
+      </Badge>
+    );
+  return (
+    <Badge tone="orange" dot>
+      Not started
+    </Badge>
+  );
 }
 
 function CourseCard({ c }: { c: DashCourse }) {
@@ -89,8 +137,7 @@ function CourseCard({ c }: { c: DashCourse }) {
   return (
     <Link
       href={`/learn/${c.course_id}`}
-      className="card-hover group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-card hover:shadow-lift"
-    >
+      className="card-hover group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-card hover:shadow-lift">
       <div aria-hidden className={`${grad} h-1.5`} />
       <div className="relative h-40 shrink-0 overflow-hidden">
         <Image
@@ -100,28 +147,45 @@ function CourseCard({ c }: { c: DashCourse }) {
           sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw"
           className="object-cover transition duration-500 group-hover:scale-105"
         />
-        <div aria-hidden className={`${grad} absolute inset-0 opacity-25 mix-blend-multiply transition duration-500 group-hover:opacity-10`} />
-        <span className="absolute left-3 top-3">{statusBadge(c.progress_percent)}</span>
-        <span className={`${grad} absolute bottom-3 right-3 rounded-full px-2.5 py-1 text-xs font-extrabold text-white shadow-card`}>
+        <div
+          aria-hidden
+          className={`${grad} absolute inset-0 opacity-25 mix-blend-multiply transition duration-500 group-hover:opacity-10`}
+        />
+        <span className="absolute left-3 top-3">
+          {statusBadge(c.progress_percent)}
+        </span>
+        <span
+          className={`${grad} absolute bottom-3 right-3 rounded-full px-2.5 py-1 text-xs font-extrabold text-white shadow-card`}>
           {pct}%
         </span>
-        <span className={`${grad} absolute bottom-3 left-3 flex h-10 w-10 items-center justify-center rounded-full text-white shadow-lift transition duration-300`}>
+        <span
+          className={`${grad} absolute bottom-3 left-3 flex h-10 w-10 items-center justify-center rounded-full text-white shadow-lift transition duration-300`}>
           <Play className="ml-0.5 h-4.5 w-4.5" />
         </span>
       </div>
       <div className="flex flex-1 flex-col p-5">
-        <h3 className="line-clamp-2 font-display text-[17px] font-bold leading-snug text-slate-900">{c.title}</h3>
+        <h3 className="line-clamp-2 font-display text-[17px] font-bold leading-snug text-slate-900">
+          {c.title}
+        </h3>
         <p className="mt-1 truncate text-[13px] text-slate-500">
-          {c.instructor_name || "Orynez Faculty"} · {c.episode_count} episodes
+          {c.instructor_name || 'Orynez Faculty'} · {c.episode_count} episodes
         </p>
         <div className="mt-4 flex items-center gap-3">
-          <ProgressBar value={c.progress_percent} tone="light" className="flex-1" />
+          <ProgressBar
+            value={c.progress_percent}
+            tone="light"
+            className="flex-1"
+          />
           <span className="shrink-0 text-xs font-bold text-slate-600">
             {c.completed_episodes}/{c.total_episodes} done
           </span>
         </div>
         <span className="mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-extrabold text-brand-600 transition-all group-hover:gap-2.5 group-hover:text-brand-700">
-          {pct >= 100 ? "Review course" : pct > 0 ? "Continue learning" : "Start course"}
+          {pct >= 100
+            ? 'Review course'
+            : pct > 0
+              ? 'Continue learning'
+              : 'Start course'}
           <ArrowRight className="h-4 w-4" />
         </span>
       </div>
@@ -134,8 +198,8 @@ function fmtClock(sec: number): string {
   const h = Math.floor(s / 3600);
   const m = Math.floor((s % 3600) / 60);
   const r = s % 60;
-  const mm = h > 0 ? String(m).padStart(2, "0") : String(m);
-  return `${h > 0 ? `${h}:` : ""}${mm}:${String(r).padStart(2, "0")}`;
+  const mm = h > 0 ? String(m).padStart(2, '0') : String(m);
+  return `${h > 0 ? `${h}:` : ''}${mm}:${String(r).padStart(2, '0')}`;
 }
 
 function ContinueWatchingCard({ item }: { item: ContinueWatching }) {
@@ -144,8 +208,7 @@ function ContinueWatchingCard({ item }: { item: ContinueWatching }) {
   return (
     <Link
       href={`/watch/${item.episode_id}`}
-      className="card-hover group block w-[260px] shrink-0 snap-start overflow-hidden rounded-2xl border border-line bg-white shadow-card hover:shadow-lift sm:w-[300px]"
-    >
+      className="card-hover group block w-[260px] shrink-0 snap-start overflow-hidden rounded-2xl border border-line bg-white shadow-card hover:shadow-lift sm:w-[300px]">
       <div className={`${grad} relative h-32 overflow-hidden`}>
         <Image
           src={item.thumbnail_url || courseImage(item.course_id)}
@@ -154,37 +217,54 @@ function ContinueWatchingCard({ item }: { item: ContinueWatching }) {
           sizes="300px"
           className="object-cover transition duration-500 group-hover:scale-105"
         />
-        <div aria-hidden className={`${grad} absolute inset-0 opacity-25 mix-blend-multiply transition duration-500 group-hover:opacity-10`} />
+        <div
+          aria-hidden
+          className={`${grad} absolute inset-0 opacity-25 mix-blend-multiply transition duration-500 group-hover:opacity-10`}
+        />
         <span className="absolute inset-0 flex items-center justify-center">
-          <span className={`${grad} flex h-12 w-12 items-center justify-center rounded-full text-white shadow-lift transition duration-300 group-hover:scale-110`}>
+          <span
+            className={`${grad} flex h-12 w-12 items-center justify-center rounded-full text-white shadow-lift transition duration-300 group-hover:scale-110`}>
             <Play className="ml-0.5 h-5 w-5 fill-current" />
           </span>
         </span>
         <span className="absolute bottom-2.5 right-2.5 rounded-full bg-slate-950/75 px-2.5 py-1 text-[11px] font-extrabold tabular-nums text-white backdrop-blur">
           Resume at {fmtClock(item.resume_seconds)}
-          {item.duration_seconds > 0 ? ` / ${fmtClock(item.duration_seconds)}` : ""}
+          {item.duration_seconds > 0
+            ? ` / ${fmtClock(item.duration_seconds)}`
+            : ''}
         </span>
         {/* watched progress along the thumbnail's bottom edge */}
-        <span aria-hidden className="absolute inset-x-0 bottom-0 h-1.5 bg-slate-950/35">
-          <span className="bg-rainbow-gradient block h-full" style={{ width: `${pct}%` }} />
+        <span
+          aria-hidden
+          className="absolute inset-x-0 bottom-0 h-1.5 bg-slate-950/35">
+          <span
+            className="bg-rainbow-gradient block h-full"
+            style={{ width: `${pct}%` }}
+          />
         </span>
       </div>
       <div className="p-4">
         <h3 className="truncate font-display text-[15px] font-bold leading-snug text-slate-900">
           {item.episode_title}
         </h3>
-        <p className="mt-0.5 truncate text-[13px] text-slate-500">{item.course_title}</p>
+        <p className="mt-0.5 truncate text-[13px] text-slate-500">
+          {item.course_title}
+        </p>
         <div className="mt-3 flex items-center gap-3">
           <span
             role="progressbar"
             aria-valuenow={pct}
             aria-valuemin={0}
             aria-valuemax={100}
-            className="h-2 flex-1 overflow-hidden rounded-full bg-brand-100"
-          >
-            <span className="bg-rainbow-gradient block h-full rounded-full" style={{ width: `${pct}%` }} />
+            className="h-2 flex-1 overflow-hidden rounded-full bg-brand-100">
+            <span
+              className="bg-rainbow-gradient block h-full rounded-full"
+              style={{ width: `${pct}%` }}
+            />
           </span>
-          <span className="shrink-0 text-xs font-bold tabular-nums text-slate-600">{pct}% watched</span>
+          <span className="shrink-0 text-xs font-bold tabular-nums text-slate-600">
+            {pct}% watched
+          </span>
         </div>
       </div>
     </Link>
@@ -192,12 +272,20 @@ function ContinueWatchingCard({ item }: { item: ContinueWatching }) {
 }
 
 function SectionTitle({
-  title, sub, action,
-}: { title: string; sub?: string; action?: React.ReactNode }) {
+  title,
+  sub,
+  action,
+}: {
+  title: string;
+  sub?: string;
+  action?: React.ReactNode;
+}) {
   return (
     <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h2 className="font-display text-xl font-extrabold tracking-tight text-slate-900">{title}</h2>
+        <h2 className="font-display text-xl font-extrabold tracking-tight text-slate-900">
+          {title}
+        </h2>
         {sub && <p className="mt-0.5 text-sm text-slate-500">{sub}</p>}
       </div>
       {action}
@@ -207,12 +295,12 @@ function SectionTitle({
 
 export default function StudentDashboard() {
   const [data, setData] = useState<Dashboard | null>(null);
-  const [error, setError] = useState("");
+  const [error, setError] = useState('');
 
   const load = useCallback(() => {
-    setError("");
+    setError('');
     setData(null);
-    api("/api/student/dashboard")
+    api('/api/student/dashboard')
       .then((d) => setData(d as Dashboard))
       .catch((e: Error) => setError(e.message));
   }, []);
@@ -230,7 +318,10 @@ export default function StudentDashboard() {
   if (!data) {
     return (
       <Shell>
-        <div aria-busy="true" aria-label="Loading your dashboard" className="space-y-6">
+        <div
+          aria-busy="true"
+          aria-label="Loading your dashboard"
+          className="space-y-6">
           <Skeleton tone="light" className="h-56 w-full !rounded-2xl" />
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
             {[0, 1, 2, 3].map((i) => (
@@ -244,7 +335,9 @@ export default function StudentDashboard() {
   }
 
   const cont =
-    data.courses.find((c) => c.progress_percent > 0 && c.progress_percent < 100) ||
+    data.courses.find(
+      (c) => c.progress_percent > 0 && c.progress_percent < 100,
+    ) ||
     data.courses.find((c) => c.progress_percent < 100) ||
     data.courses[0];
   const firstName = data.user.full_name.split(/\s+/)[0] || data.user.full_name;
@@ -275,20 +368,20 @@ export default function StudentDashboard() {
               </h1>
               <p className="mt-2.5 max-w-xl leading-relaxed text-slate-600">
                 {data.total_courses === 0
-                  ? "Your courses will appear here as soon as your administrator assigns them."
+                  ? 'Your courses will appear here as soon as your administrator assigns them.'
                   : overall >= 100
-                    ? "Outstanding — you have completed everything assigned to you. Time to collect your certificates."
+                    ? 'Outstanding - you have completed everything assigned to you. Time to collect your certificates.'
                     : `You are ${overall}% through your learning journey. One more episode today keeps the momentum going.`}
               </p>
               <div className="mt-6 flex flex-wrap gap-3">
                 {cont ? (
                   <Link
                     href={`/learn/${cont.course_id}`}
-                    className="bg-rainbow-gradient inline-flex max-w-full items-center gap-2 rounded-xl px-5 py-3 text-sm font-extrabold text-white shadow-glow transition hover:-translate-y-px hover:brightness-110 active:scale-[0.97]"
-                  >
+                    className="bg-rainbow-gradient inline-flex max-w-full items-center gap-2 rounded-xl px-5 py-3 text-sm font-extrabold text-white shadow-glow transition hover:-translate-y-px hover:brightness-110 active:scale-[0.97]">
                     <Play className="h-4.5 w-4.5 shrink-0" />
                     <span className="truncate">
-                      {cont.progress_percent > 0 ? "Continue" : "Start"}: {cont.title}
+                      {cont.progress_percent > 0 ? 'Continue' : 'Start'}:{' '}
+                      {cont.title}
                     </span>
                   </Link>
                 ) : (
@@ -302,7 +395,9 @@ export default function StudentDashboard() {
               </div>
             </div>
             <div className="relative mx-auto hidden w-full max-w-[320px] md:block">
-              <Float><DashboardArt className="h-auto w-full" /></Float>
+              <Float>
+                <DashboardArt className="h-auto w-full" />
+              </Float>
             </div>
           </div>
         </section>
@@ -387,7 +482,7 @@ export default function StudentDashboard() {
                 tone="light"
                 illustration={<EmptyCoursesArt className="h-auto w-full" />}
                 title="No courses yet"
-                body="Your administrator will assign courses to you. Check back soon — or peek at your notifications for updates."
+                body="Your administrator will assign courses to you. Check back soon - or peek at your notifications for updates."
                 action={
                   <ButtonLink href="/notifications" variant="light">
                     Check notifications
@@ -415,9 +510,11 @@ export default function StudentDashboard() {
                 {data.recommended_courses.map((c) => (
                   <article
                     key={c.id}
-                    className="card-hover group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-card hover:shadow-lift"
-                  >
-                    <div aria-hidden className={`${courseGradient(c.id + c.title)} h-1.5`} />
+                    className="card-hover group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-card hover:shadow-lift">
+                    <div
+                      aria-hidden
+                      className={`${courseGradient(c.id + c.title)} h-1.5`}
+                    />
                     <div className="relative h-36 shrink-0 overflow-hidden">
                       <Image
                         src={c.thumbnail_url || courseImage(c.id)}
@@ -426,7 +523,10 @@ export default function StudentDashboard() {
                         sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw"
                         className="object-cover transition duration-500 group-hover:scale-105"
                       />
-                      <div aria-hidden className={`${courseGradient(c.id + c.title)} absolute inset-0 opacity-25 mix-blend-multiply transition duration-500 group-hover:opacity-10`} />
+                      <div
+                        aria-hidden
+                        className={`${courseGradient(c.id + c.title)} absolute inset-0 opacity-25 mix-blend-multiply transition duration-500 group-hover:opacity-10`}
+                      />
                       {c.difficulty && (
                         <span className="absolute left-3 top-3">
                           <Badge tone="pink">{c.difficulty}</Badge>
@@ -437,10 +537,12 @@ export default function StudentDashboard() {
                       </span>
                     </div>
                     <div className="flex flex-1 flex-col p-5">
-                      <h3 className="line-clamp-2 font-display text-[17px] font-bold leading-snug text-slate-900">{c.title}</h3>
+                      <h3 className="line-clamp-2 font-display text-[17px] font-bold leading-snug text-slate-900">
+                        {c.title}
+                      </h3>
                       <p className="mt-1 text-[13px] text-slate-500">
                         {c.episode_count} episodes
-                        {c.difficulty ? ` · ${c.difficulty}` : ""}
+                        {c.difficulty ? ` · ${c.difficulty}` : ''}
                       </p>
                       <p className="mt-auto pt-3 text-[13px] leading-relaxed text-slate-500">
                         Ask your administrator to enrol you in this course.
@@ -460,16 +562,24 @@ export default function StudentDashboard() {
             <Card tone="light" className="relative overflow-hidden p-6">
               <OrbitDecor className="pointer-events-none absolute -right-12 -top-12 w-48 opacity-60" />
               <div className="relative flex flex-col items-center text-center">
-                <ProgressRing value={data.overall_progress} size={132} tone="light" label="complete" />
+                <ProgressRing
+                  value={data.overall_progress}
+                  size={132}
+                  tone="light"
+                  label="complete"
+                />
                 <p className="mt-4 flex items-center gap-1.5 text-sm font-semibold text-slate-700">
                   <Flame className="h-4.5 w-4.5 text-orange-500" />
-                  {data.completed_episodes} episode{data.completed_episodes === 1 ? "" : "s"} completed
+                  {data.completed_episodes} episode
+                  {data.completed_episodes === 1 ? '' : 's'} completed
                 </p>
                 <p className="mt-1 text-[13px] text-slate-500">
                   {data.completed_courses} of {data.total_courses} course
-                  {data.total_courses === 1 ? "" : "s"} finished
+                  {data.total_courses === 1 ? '' : 's'} finished
                 </p>
-                <Float slow className="mt-3 w-28"><CertificateArt className="h-auto w-full" /></Float>
+                <Float slow className="mt-3 w-28">
+                  <CertificateArt className="h-auto w-full" />
+                </Float>
                 <div className="mt-5 grid w-full grid-cols-2 gap-2.5">
                   <ButtonLink href="/my-courses" variant="light" size="sm">
                     <BookOpen className="h-4 w-4" /> My courses
@@ -487,13 +597,20 @@ export default function StudentDashboard() {
               <SectionTitle title="Announcements" />
               <div className="space-y-3">
                 {data.announcements.map((a, i) => (
-                  <article key={a.id} className="card-hover flex gap-3.5 rounded-2xl border border-line bg-white p-4 shadow-card hover:shadow-lift">
-                    <span className={`${COURSE_GRADIENTS[i % COURSE_GRADIENTS.length]} flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white shadow-card`}>
+                  <article
+                    key={a.id}
+                    className="card-hover flex gap-3.5 rounded-2xl border border-line bg-white p-4 shadow-card hover:shadow-lift">
+                    <span
+                      className={`${COURSE_GRADIENTS[i % COURSE_GRADIENTS.length]} flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white shadow-card`}>
                       <Megaphone className="h-5 w-5" />
                     </span>
                     <div className="min-w-0">
-                      <h3 className="text-sm font-extrabold leading-snug text-slate-900">{a.title}</h3>
-                      <p className="mt-1 text-[13px] leading-relaxed text-slate-600">{a.message}</p>
+                      <h3 className="text-sm font-extrabold leading-snug text-slate-900">
+                        {a.title}
+                      </h3>
+                      <p className="mt-1 text-[13px] leading-relaxed text-slate-600">
+                        {a.message}
+                      </p>
                     </div>
                   </article>
                 ))}
@@ -514,9 +631,9 @@ export default function StudentDashboard() {
                       />
                       <p className="text-sm leading-relaxed text-slate-600">
                         <span className="font-extrabold capitalize text-slate-900">
-                          {a.activity_type.replace(/_/g, " ").toLowerCase()}
-                        </span>{" "}
-                        — {a.description}
+                          {a.activity_type.replace(/_/g, ' ').toLowerCase()}
+                        </span>{' '}
+                        - {a.description}
                       </p>
                     </li>
                   ))}

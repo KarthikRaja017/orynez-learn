@@ -17,7 +17,10 @@ export const metadata: Metadata = {
 };
 
 const accentVars = (accent: string) =>
-  ({ '--ix-accent': accent, '--ix-soft': `${accent}14` }) as React.CSSProperties;
+  ({
+    '--ix-accent': accent,
+    '--ix-soft': `${accent}14`,
+  }) as React.CSSProperties;
 
 const TIMELINE = [
   {
@@ -35,13 +38,13 @@ const TIMELINE = [
   {
     year: '2024',
     title: 'SaaS Tools & Orynez Learn',
-    desc: 'Expanded into building our own SaaS products and Orynez Learn — practical tech education for students and developers.',
+    desc: 'Expanded into building our own SaaS products and Orynez Learn - practical tech education for students and developers.',
     accent: '#0d9488',
   },
   {
     year: 'Present',
     title: 'Products & Services Today',
-    desc: 'Today Orynez builds web applications, custom software and SaaS products (NahiQ, Trivon, Rivaa and more), digital marketing, and tech education through Orynez Learn — based in Chennai, India.',
+    desc: 'Today Orynez builds web applications, custom software and SaaS products (NahiQ, Trivon, Rivaa and more), digital marketing, and tech education through Orynez Learn - based in Chennai, India.',
     accent: '#db2777',
   },
 ];
@@ -52,7 +55,7 @@ const FOUNDERS = [
     photo: KARTHIK_PHOTO,
     role: 'Co-Founder & Chief Technology Officer',
     tagline: 'The Engineering Mind',
-    bio: 'A full-stack developer who leads engineering at Orynez — product architecture, backend systems and the build quality behind everything the company ships. He cares about clean architecture, fast pages and software that stays maintainable as it grows.',
+    bio: 'A full-stack developer who leads engineering at Orynez - product architecture, backend systems and the build quality behind everything the company ships. He cares about clean architecture, fast pages and software that stays maintainable as it grows.',
     skills: [
       'Full-Stack Architecture',
       'AI & Cloud Systems',
@@ -60,7 +63,7 @@ const FOUNDERS = [
       'Database Optimization',
     ],
     quote:
-      "Software shouldn't just work — it should feel effortless, fast, and built to grow with the business using it.",
+      "Software shouldn't just work - it should feel effortless, fast, and built to grow with the business using it.",
     accent: '#7c3aed',
   },
   {
@@ -68,7 +71,7 @@ const FOUNDERS = [
     photo: JOE_PHOTO,
     role: 'Co-Founder & Chief Executive Officer',
     tagline: 'The Business & Operations Mind',
-    bio: 'Leads strategy, operations and client relationships at Orynez — translating what clients actually need into product direction, brand and growth plans the engineering team can build against.',
+    bio: 'Leads strategy, operations and client relationships at Orynez - translating what clients actually need into product direction, brand and growth plans the engineering team can build against.',
     skills: [
       'Brand & Product Strategy',
       'Digital Marketing',
@@ -81,14 +84,39 @@ const FOUNDERS = [
   },
 ];
 
-/* The meaning behind the name — content carried over from the
+/* The meaning behind the name - content carried over from the
    OrynezMeaning component, restyled in the industrial language. */
 const MEANING = [
-  { letter: 'O', name: 'Origin', tagline: 'Every journey starts with an idea.', accent: '#7c3aed' },
-  { letter: 'R', name: 'Reach', tagline: 'Take ideas beyond where they started.', accent: '#f97316' },
-  { letter: 'Y', name: 'Your Network', tagline: 'Technology becomes stronger when people connect.', accent: '#0d9488' },
-  { letter: 'E', name: 'Empower', tagline: 'Turn possibilities into action.', accent: '#2563eb' },
-  { letter: 'Z', name: 'Zenith', tagline: 'Keep moving toward what is possible.', accent: '#db2777' },
+  {
+    letter: 'O',
+    name: 'Origin',
+    tagline: 'Every journey starts with an idea.',
+    accent: '#7c3aed',
+  },
+  {
+    letter: 'R',
+    name: 'Reach',
+    tagline: 'Take ideas beyond where they started.',
+    accent: '#f97316',
+  },
+  {
+    letter: 'Y',
+    name: 'Your Network',
+    tagline: 'Technology becomes stronger when people connect.',
+    accent: '#0d9488',
+  },
+  {
+    letter: 'E',
+    name: 'Empower',
+    tagline: 'Turn possibilities into action.',
+    accent: '#2563eb',
+  },
+  {
+    letter: 'Z',
+    name: 'Zenith',
+    tagline: 'Keep moving toward what is possible.',
+    accent: '#db2777',
+  },
 ];
 
 const VALUES = [
@@ -109,7 +137,7 @@ const VALUES = [
   {
     num: '03',
     title: 'Radical Transparency',
-    desc: 'Clear communication, honest timelines, and no hidden complexity — we treat clients as true partners.',
+    desc: 'Clear communication, honest timelines, and no hidden complexity - we treat clients as true partners.',
     icon: ShieldCheck,
     accent: '#0d9488',
   },
@@ -127,7 +155,9 @@ export default function AboutPage() {
     <div className="ix-wrap">
       <IxMotion />
 
-      <IxHero num="05" ghost="Orynez"
+      <IxHero
+        num="05"
+        ghost="Orynez"
         eyebrow="About Orynez · Chennai, India"
         title={
           <>
@@ -137,7 +167,7 @@ export default function AboutPage() {
             <span className="ix-outline">company.</span>
           </>
         }
-        sub="Orynez began when two college friends — Karthik, the engineer, and Joe, the business thinker — combined their skills to bridge the gap between complex code and real-world market success."
+        sub="Orynez began when two college friends - Karthik, the engineer, and Joe, the business thinker - combined their skills to bridge the gap between complex code and real-world market success."
       />
 
       <IxMarquee
@@ -147,7 +177,10 @@ export default function AboutPage() {
           { label: 'Your Network', accent: '#0d9488' },
           { label: 'Empower', accent: '#2563eb' },
           { label: 'Zenith', accent: '#db2777' },
-          { label: 'From where you start to where you can go', accent: '#7c3aed' },
+          {
+            label: 'From where you start to where you can go',
+            accent: '#7c3aed',
+          },
         ]}
       />
 
@@ -159,7 +192,8 @@ export default function AboutPage() {
             label="Our Story"
             title={
               <>
-                From college roots to <span className="ix-outline">building products.</span>
+                From college roots to{' '}
+                <span className="ix-outline">building products.</span>
               </>
             }
             sub="What started as late-night coding sessions and digital strategy discussions in college grew, step by step, into the products, services and education company Orynez is today."
@@ -188,9 +222,9 @@ export default function AboutPage() {
               What does <span className="ix-grad">Orynez</span> stand for?
             </h3>
             <p className="ix-sub" style={{ marginBottom: 40 }}>
-              A journey — from where an idea begins, to how far it can reach, the
-              people around it, the power to grow, and the ambition to reach new
-              heights.
+              A journey - from where an idea begins, to how far it can reach,
+              the people around it, the power to grow, and the ambition to reach
+              new heights.
             </p>
           </div>
           <div className="ix-steps ix-steps-5">
@@ -219,10 +253,11 @@ export default function AboutPage() {
             label="Meet the Founders"
             title={
               <>
-                The synergy of <span className="ix-grad">code &amp; strategy.</span>
+                The synergy of{' '}
+                <span className="ix-grad">code &amp; strategy.</span>
               </>
             }
-            sub="Engineering leadership and business leadership, working as one team — that pairing is how every Orynez product and client project gets built."
+            sub="Engineering leadership and business leadership, working as one team - that pairing is how every Orynez product and client project gets built."
           />
           <div className="ix-grid-2">
             {FOUNDERS.map((founder, i) => (
@@ -234,22 +269,35 @@ export default function AboutPage() {
                 <span className="ix-tag" style={{ alignSelf: 'flex-start' }}>
                   {founder.tagline}
                 </span>
-                <h3 className="ix-h3" style={{ fontSize: 28, margin: '14px 0 4px' }}>
+                <h3
+                  className="ix-h3"
+                  style={{ fontSize: 28, margin: '14px 0 4px' }}>
                   {founder.name}
                 </h3>
-                <p style={{ fontWeight: 700, color: founder.accent, margin: '0 0 14px', fontSize: 14.5 }}>
+                <p
+                  style={{
+                    fontWeight: 700,
+                    color: founder.accent,
+                    margin: '0 0 14px',
+                    fontSize: 14.5,
+                  }}>
                   {founder.role}
                 </p>
                 <p>{founder.bio}</p>
                 <div className="ix-chips" style={{ marginTop: 4 }}>
                   {founder.skills.map((skill) => (
-                    <span key={skill} className="ix-chip" style={accentVars(founder.accent)}>
+                    <span
+                      key={skill}
+                      className="ix-chip"
+                      style={accentVars(founder.accent)}>
                       <span className="ix-dot" />
                       {skill}
                     </span>
                   ))}
                 </div>
-                <blockquote className="ix-quote">&ldquo;{founder.quote}&rdquo;</blockquote>
+                <blockquote className="ix-quote">
+                  &ldquo;{founder.quote}&rdquo;
+                </blockquote>
               </article>
             ))}
           </div>
@@ -279,7 +327,9 @@ export default function AboutPage() {
                 <div className="ix-icon">
                   <value.icon size={24} strokeWidth={2.2} />
                 </div>
-                <span className="ix-tag" style={{ alignSelf: 'flex-start', marginBottom: 14 }}>
+                <span
+                  className="ix-tag"
+                  style={{ alignSelf: 'flex-start', marginBottom: 14 }}>
                   {value.num}
                 </span>
                 <h3 className="ix-h3">{value.title}</h3>
@@ -301,7 +351,7 @@ export default function AboutPage() {
                 The people behind <span className="ix-grad">Orynez.</span>
               </>
             }
-            sub="A founder-led team in Chennai — engineering and business leadership working directly on every product and client project."
+            sub="A founder-led team in Chennai - engineering and business leadership working directly on every product and client project."
           />
           <div className="ix-grid-2">
             {FOUNDERS.map((founder, i) => (
@@ -323,16 +373,27 @@ export default function AboutPage() {
                 <span className="ix-tag" style={{ alignSelf: 'flex-start' }}>
                   {founder.tagline}
                 </span>
-                <h3 className="ix-h3" style={{ fontSize: 28, margin: '14px 0 4px' }}>
+                <h3
+                  className="ix-h3"
+                  style={{ fontSize: 28, margin: '14px 0 4px' }}>
                   {founder.name}
                 </h3>
-                <p style={{ fontWeight: 700, color: founder.accent, margin: '0 0 14px', fontSize: 14.5 }}>
+                <p
+                  style={{
+                    fontWeight: 700,
+                    color: founder.accent,
+                    margin: '0 0 14px',
+                    fontSize: 14.5,
+                  }}>
                   {founder.role}
                 </p>
                 <p>{founder.bio}</p>
                 <div className="ix-chips" style={{ marginTop: 4 }}>
                   {founder.skills.map((skill) => (
-                    <span key={skill} className="ix-chip" style={accentVars(founder.accent)}>
+                    <span
+                      key={skill}
+                      className="ix-chip"
+                      style={accentVars(founder.accent)}>
                       <span className="ix-dot" />
                       {skill}
                     </span>
@@ -347,10 +408,11 @@ export default function AboutPage() {
       <IxCTA
         title={
           <>
-            Want to build with <span style={{ color: '#fdba74' }}>this team?</span>
+            Want to build with{' '}
+            <span style={{ color: '#fdba74' }}>this team?</span>
           </>
         }
-        sub="Tell us about your product, your business, or what you want to learn — we read every message and reply ourselves."
+        sub="Tell us about your product, your business, or what you want to learn - we read every message and reply ourselves."
         primaryLabel="Start a Conversation"
         primaryHref="/contact"
         secondaryLabel="Explore Products"

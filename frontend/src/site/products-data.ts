@@ -95,7 +95,7 @@ export const PRODUCTS: ProductInfo[] = [
     audience: 'For restaurants, cafés and food outlets that want orders without delivery overhead.',
     accent: '#7C3AED',
     accent2: '#F97316',
-    image: '/site/apps.webp',
+    image: '/site/nahiq.webp',
     highlights: ['Free for customers', 'No per-order commission at launch', 'Plans from ₹299/month'],
     cardPoints: [
       'Customer app, restaurant app & super-admin on one platform',
@@ -203,7 +203,7 @@ export const PRODUCTS: ProductInfo[] = [
     audience: 'For learners building real tech skills, and teams that teach them.',
     accent: '#7C3AED',
     accent2: '#6366F1',
-    image: '/site/learn.webp',
+    image: '/site/orynez-learn.webp',
     highlights: ['Guided chapters & episodes', 'Quizzes & verified certificates', 'Python course live now'],
     cardPoints: [
       'Video courses with guided chapters and episode progress',
@@ -282,7 +282,7 @@ export const PRODUCTS: ProductInfo[] = [
     audience: 'For PG owners and operators running one property or many.',
     accent: '#EA580C',
     accent2: '#F59E0B',
-    image: '/site/proj-02.webp',
+    image: '/site/trivon.webp',
     highlights: ['QR meal tokens', 'Automated billing & dues', 'Plans from ₹1,499/month'],
     cardPoints: [
       'QR meal tokens and smart food management',
@@ -384,6 +384,7 @@ export const PRODUCTS: ProductInfo[] = [
     audience: 'For salons and beauty businesses that want operations without the register book.',
     accent: '#DB2777',
     accent2: '#F59E0B',
+    image: '/site/rivaa.webp',
     highlights: ['In active development', 'Early access on enquiry', 'Built by the Orynez product team'],
     cardPoints: [
       'Appointments, clients, staff and billing in one system',
@@ -450,83 +451,6 @@ export const PRODUCTS: ProductInfo[] = [
     ],
   },
   {
-    slug: 'orynez-daily',
-    name: 'Orynez Daily',
-    tag: 'Subscription Ordering Platform',
-    status: 'In Development · Early Access',
-    headline: 'Subscription ordering for everyday essentials.',
-    tagline: 'Recurring orders for vegetables and daily essentials, built for households and partner stores.',
-    overview:
-      'Orynez Daily is a subscription-based daily ordering platform for vegetables and essentials. Households set up recurring orders instead of re-ordering every day, and partner stores operate with tenant-isolated business operations. Full feature details and pilot access are available on enquiry.',
-    audience: 'For households that order daily, and stores that serve them.',
-    accent: '#059669',
-    accent2: '#84CC16',
-    highlights: ['Recurring subscription orders', 'Tenant-isolated partner stores', 'Pilot access on enquiry'],
-    cardPoints: [
-      'Recurring subscription orders for households',
-      'Business / tenant isolation for partner stores',
-      'Full feature details and pilot access on request',
-    ],
-    featuresHeading: 'What we are building',
-    features: [
-      {
-        icon: Repeat2,
-        title: 'Recurring Subscriptions',
-        desc: 'Households set their regular vegetables and essentials once — orders repeat without daily re-ordering.',
-      },
-      {
-        icon: ShoppingBasket,
-        title: 'Daily Essentials Catalogue',
-        desc: 'A focused catalogue of everyday vegetables and essentials, organised for quick subscription setup.',
-      },
-      {
-        icon: Store,
-        title: 'Partner Store Operations',
-        desc: 'Partner stores manage their own catalogue, orders and customers inside the platform.',
-      },
-      {
-        icon: ShieldCheck,
-        title: 'Tenant Isolation',
-        desc: 'Each business operates in its own isolated space — one store never sees another store\u2019s data.',
-      },
-      {
-        icon: AlarmClockCheck,
-        title: 'Predictable Daily Demand',
-        desc: 'Subscriptions turn daily demand into a known quantity stores can plan purchasing around.',
-      },
-      {
-        icon: Truck,
-        title: 'Fulfilment-Ready Orders',
-        desc: 'Orders arrive structured and scheduled, ready for the store\u2019s daily fulfilment routine.',
-      },
-    ],
-    stepsHeading: 'How Orynez Daily works',
-    steps: [
-      { title: 'Household subscribes', desc: 'Customers choose their regular vegetables and essentials and set a schedule.' },
-      { title: 'Orders repeat automatically', desc: 'Recurring orders are placed on schedule — no daily calls or messages.' },
-      { title: 'Store prepares with certainty', desc: 'Partner stores see the day\u2019s subscription orders in advance and plan stock.' },
-      { title: 'Adjust anytime', desc: 'Households pause, skip or change quantities as their week changes.' },
-    ],
-    faqs: [
-      {
-        q: 'Is Orynez Daily live?',
-        a: 'Orynez Daily is in development, with pilot access available on enquiry for partner stores and early households.',
-      },
-      {
-        q: 'What can households subscribe to?',
-        a: 'Vegetables and everyday essentials on a recurring schedule, instead of placing a fresh order every day.',
-      },
-      {
-        q: 'How do partner stores fit in?',
-        a: 'Stores operate as isolated tenants — their own catalogue, orders and customers, separated from every other business on the platform.',
-      },
-      {
-        q: 'How much does it cost?',
-        a: 'Pricing is shared on enquiry, based on pilot scope and store operations.',
-      },
-    ],
-  },
-  {
     slug: 'unifloq',
     name: 'Unifloq',
     tag: 'All-in-One Operations Platform',
@@ -538,7 +462,7 @@ export const PRODUCTS: ProductInfo[] = [
     audience: 'For teams that want HR, payroll, projects and chat under one roof.',
     accent: '#2563EB',
     accent2: '#7C3AED',
-    image: '/site/proj-01.webp',
+    image: '/site/unifloq.webp',
     highlights: ['HR, payroll & projects together', 'Team chat built in', 'One login for operations'],
     cardPoints: [
       'Employee Management — HR records, onboarding, attendance, leave',

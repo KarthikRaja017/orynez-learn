@@ -1,4 +1,4 @@
-/* Website header — balanced three-zone bar: logo left, nav centred,
+/* Website header - balanced three-zone bar: logo left, nav centred,
    Login / Let's Talk right, inside the same 1280px container as the page
    content. Big bold logo text and menu fonts per owner feedback.
    Scoped under .orynez-site like the rest of the original website styles. */
@@ -9,7 +9,7 @@
   left: 0;
   right: 0;
   z-index: 1000;
-  padding: 14px 0;
+  padding: 20px 0 18px;
   /* Transparent while over the hero (all heroes are light, dark menu
      text stays readable); white comes in once hero scrolls past. */
   background-color: transparent;
@@ -25,6 +25,7 @@
     border-color 0.35s ease,
     box-shadow 0.35s ease;
 }
+
 /* Hide on scroll down, slide back on scroll up (Navbar.tsx adds
    .nav-hidden past a delta threshold; never near the top and
    never while the mobile menu is open). */
@@ -40,14 +41,17 @@
     border-color 0.35s ease,
     box-shadow 0.35s ease;
 }
+
 @media (prefers-reduced-motion: reduce) {
+
   .orynez-site .navbar,
   .orynez-site .navbar.nav-hidden {
     transition: none;
   }
 }
+
 .orynez-site .navbar.scrolled {
-  padding: 9px 0;
+  padding: 16px 0 12px;
   background-color: rgba(255, 255, 255, 0.92);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
@@ -61,15 +65,19 @@
   align-items: center;
   gap: 32px;
 }
+
 .orynez-site .nav-container .logo-link {
   justify-self: start;
 }
+
 .orynez-site .nav-container .nav-links-desktop {
   justify-self: center;
 }
+
 .orynez-site .nav-container .nav-actions {
   justify-self: end;
 }
+
 .orynez-site .nav-container .hamburger {
   justify-self: end;
 }
@@ -79,35 +87,45 @@
   text-decoration: none;
   flex-shrink: 0;
 }
+
 .orynez-site .logo,
 .orynez-site .sidebar-logo {
   display: inline-flex;
   align-items: center;
   gap: 11px;
 }
+
+.orynez-site .navbar .logo {
+  gap: 2px;
+}
+
 .orynez-site .navbar .logomark {
-  width: 46px;
-  height: 46px;
+  width: 68px;
+  height: 68px;
   object-fit: contain;
   display: block;
+  margin: -2px -8px 0 -12px;
 }
+
 .orynez-site .navbar .wordmark {
-  font-size: 28px;
+  font-size: 32px;
   font-weight: 800;
   letter-spacing: -0.03em;
   color: #14102e;
   transition: color 0.3s ease;
 }
+
 .orynez-site .navbar.nav-transparent-dark .wordmark {
   color: #ffffff;
 }
 
-/* Primary links — one quiet row, generous air between items. */
+/* Primary links - one quiet row, generous air between items. */
 .orynez-site .nav-links-desktop {
   display: flex;
   align-items: center;
   gap: 40px;
 }
+
 .orynez-site .nav-link {
   position: relative;
   display: inline-flex;
@@ -122,6 +140,7 @@
   white-space: nowrap;
   transition: color 0.2s ease;
 }
+
 .orynez-site .nav-link::after {
   content: '';
   position: absolute;
@@ -133,24 +152,30 @@
   background: #7c3aed;
   transition: right 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
+
 .orynez-site .nav-link:hover {
   color: #7c3aed;
 }
+
 .orynez-site .nav-link:hover::after,
 .orynez-site .nav-link.active::after {
   right: 0;
 }
+
 .orynez-site .nav-link.active {
   color: #14102e;
   font-weight: 800;
 }
+
 .orynez-site .navbar.nav-transparent-dark .nav-link {
   color: #cbd5e1;
 }
+
 .orynez-site .navbar.nav-transparent-dark .nav-link:hover,
 .orynez-site .navbar.nav-transparent-dark .nav-link.active {
   color: #ffffff;
 }
+
 .orynez-site .navbar.nav-transparent-dark .nav-link::after {
   background: #c084fc;
 }
@@ -163,12 +188,15 @@
   padding: 10px 0;
   margin: -10px 0;
 }
+
 .orynez-site .dropdown-chevron {
   transition: transform 0.25s ease;
 }
+
 .orynez-site .nav-item-dropdown:hover .dropdown-chevron {
   transform: rotate(180deg);
 }
+
 .orynez-site .dropdown-menu {
   position: absolute;
   top: calc(100% + 12px);
@@ -186,6 +214,7 @@
   pointer-events: none;
   z-index: 1100;
 }
+
 .orynez-site .dropdown-menu::before {
   content: '';
   position: absolute;
@@ -194,6 +223,7 @@
   right: 0;
   height: 14px;
 }
+
 .orynez-site .nav-item-dropdown:hover .dropdown-menu,
 .orynez-site .nav-item-dropdown:focus-within .dropdown-menu {
   opacity: 1;
@@ -201,6 +231,7 @@
   transform: translate(-50%, 0);
   pointer-events: auto;
 }
+
 .orynez-site .dropdown-item {
   display: block;
   padding: 10px 12px;
@@ -208,9 +239,11 @@
   text-decoration: none;
   transition: background 0.18s ease;
 }
+
 .orynez-site .dropdown-item:hover {
   background: #f5f3ff;
 }
+
 .orynez-site .dropdown-item-title {
   display: block;
   font-size: 15px;
@@ -218,9 +251,11 @@
   color: #14102e;
   line-height: 1.35;
 }
+
 .orynez-site .dropdown-item.active .dropdown-item-title {
   color: #7c3aed;
 }
+
 .orynez-site .dropdown-item-desc {
   display: block;
   margin-top: 1px;
@@ -228,6 +263,7 @@
   color: #6b7280;
   line-height: 1.4;
 }
+
 .orynez-site .dropdown-main-link {
   display: block;
   margin-top: 4px;
@@ -240,6 +276,7 @@
   color: #7c3aed;
   text-decoration: none;
 }
+
 .orynez-site .dropdown-main-link:hover {
   opacity: 0.75;
 }
@@ -251,6 +288,7 @@
   gap: 26px;
   flex-shrink: 0;
 }
+
 .orynez-site .nav-login-link {
   font-size: 16.5px;
   font-weight: 700;
@@ -259,15 +297,19 @@
   white-space: nowrap;
   transition: color 0.2s ease;
 }
+
 .orynez-site .nav-login-link:hover {
   color: #7c3aed;
 }
+
 .orynez-site .navbar.nav-transparent-dark .nav-login-link {
   color: #e2e8f0;
 }
+
 .orynez-site .navbar.nav-transparent-dark .nav-login-link:hover {
   color: #ffffff;
 }
+
 .orynez-site .btn-nav-talk {
   display: inline-flex;
   align-items: center;
@@ -283,13 +325,16 @@
   box-shadow: 0 4px 16px rgba(124, 58, 237, 0.28);
   transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
+
 .orynez-site .btn-nav-talk:hover {
   transform: translateY(-1px);
   box-shadow: 0 8px 22px rgba(124, 58, 237, 0.4);
 }
+
 .orynez-site .btn-nav-talk svg {
   transition: transform 0.25s ease;
 }
+
 .orynez-site .btn-nav-talk:hover svg {
   transform: translate(2px, -2px);
 }
@@ -308,6 +353,7 @@
   cursor: pointer;
   flex-shrink: 0;
 }
+
 .orynez-site .hamburger span {
   display: block;
   width: 100%;
@@ -317,20 +363,24 @@
   transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease,
     background-color 0.3s ease;
 }
+
 .orynez-site .navbar.nav-transparent-dark .hamburger span {
   background-color: #ffffff;
 }
+
 .orynez-site .hamburger.open span:nth-child(1) {
   transform: translateY(7px) rotate(45deg);
 }
+
 .orynez-site .hamburger.open span:nth-child(2) {
   opacity: 0;
 }
+
 .orynez-site .hamburger.open span:nth-child(3) {
   transform: translateY(-7px) rotate(-45deg);
 }
 
-/* Mobile drawer — grouped: menu, then account actions pinned at the foot. */
+/* Mobile drawer - grouped: menu, then account actions pinned at the foot. */
 .orynez-site .sidebar-overlay {
   position: fixed;
   inset: 0;
@@ -342,10 +392,12 @@
   visibility: hidden;
   transition: opacity 0.35s ease, visibility 0.35s ease;
 }
+
 .orynez-site .sidebar-overlay.active {
   opacity: 1;
   visibility: visible;
 }
+
 .orynez-site .nav-sidebar {
   position: fixed;
   top: 0;
@@ -362,9 +414,11 @@
   transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
   overflow-y: auto;
 }
+
 .orynez-site .nav-sidebar.active {
   transform: translateX(0);
 }
+
 .orynez-site .sidebar-header {
   display: flex;
   align-items: center;
@@ -372,18 +426,21 @@
   padding-bottom: 18px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
+
 .orynez-site .sidebar-logo .logomark {
   width: 40px;
   height: 40px;
   object-fit: contain;
   display: block;
 }
+
 .orynez-site .sidebar-logo .wordmark {
   font-size: 24px;
   font-weight: 800;
   letter-spacing: -0.03em;
   color: #ffffff;
 }
+
 .orynez-site .sidebar-close-btn {
   width: 38px;
   height: 38px;
@@ -397,14 +454,17 @@
   cursor: pointer;
   transition: background 0.2s ease;
 }
+
 .orynez-site .sidebar-close-btn:hover {
   background: rgba(255, 255, 255, 0.16);
 }
+
 .orynez-site .sidebar-links {
   display: flex;
   flex-direction: column;
   padding-top: 22px;
 }
+
 .orynez-site .sidebar-label {
   font-size: 11px;
   font-weight: 800;
@@ -413,6 +473,7 @@
   color: #8b84b8;
   margin-bottom: 10px;
 }
+
 .orynez-site .sidebar-link {
   display: flex;
   align-items: center;
@@ -426,21 +487,25 @@
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
   transition: color 0.2s ease, padding-left 0.2s ease;
 }
+
 .orynez-site .sidebar-link-arrow {
   font-size: 15px;
   color: #6d6699;
   transition: transform 0.2s ease, color 0.2s ease;
 }
+
 .orynez-site .sidebar-link:hover,
 .orynez-site .sidebar-link.active {
   color: #c084fc;
   padding-left: 6px;
 }
+
 .orynez-site .sidebar-link:hover .sidebar-link-arrow,
 .orynez-site .sidebar-link.active .sidebar-link-arrow {
   color: #c084fc;
   transform: translateX(3px);
 }
+
 .orynez-site .mobile-sublinks {
   display: flex;
   flex-direction: column;
@@ -448,6 +513,7 @@
   padding: 8px 0 8px 16px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 }
+
 .orynez-site .mobile-sublink {
   padding: 7px 0;
   font-size: 14.5px;
@@ -456,10 +522,12 @@
   text-decoration: none;
   transition: color 0.2s ease;
 }
+
 .orynez-site .mobile-sublink:hover,
 .orynez-site .mobile-sublink.active {
   color: #ffffff;
 }
+
 .orynez-site .sidebar-actions {
   margin-top: auto;
   padding-top: 28px;
@@ -467,6 +535,7 @@
   flex-direction: column;
   gap: 12px;
 }
+
 .orynez-site .sidebar-login {
   display: flex;
   justify-content: center;
@@ -479,9 +548,11 @@
   text-decoration: none;
   transition: background 0.2s ease;
 }
+
 .orynez-site .sidebar-login:hover {
   background: rgba(255, 255, 255, 0.08);
 }
+
 .orynez-site .sidebar-cta {
   display: flex;
   justify-content: center;
@@ -500,38 +571,49 @@
   .orynez-site .nav-links-desktop {
     gap: 28px;
   }
+
   .orynez-site .nav-link,
   .orynez-site .nav-login-link {
     font-size: 15.5px;
   }
+
   .orynez-site .nav-container {
     gap: 24px;
   }
 }
+
 @media (max-width: 1024px) {
   .orynez-site .nav-links-desktop {
     display: none;
   }
+
   .orynez-site .hamburger {
     display: flex;
   }
 }
+
 @media (max-width: 640px) {
+
   /* Bar holds just logo + menu; Login / Let's Talk live in the drawer. */
   .orynez-site .nav-login-link,
   .orynez-site .btn-nav-talk {
     display: none;
   }
+
   .orynez-site .navbar {
-    padding: 10px 0;
+    padding: 18px 0 12px;
   }
+
   .orynez-site .navbar .logomark {
-    width: 38px;
-    height: 38px;
+    width: 52px;
+    height: 52px;
+    margin: -1px -6px 0 -10px;
   }
+
   .orynez-site .navbar .wordmark {
-    font-size: 23px;
+    font-size: 26px;
   }
+
   .orynez-site .nav-container {
     grid-template-columns: 1fr auto;
   }

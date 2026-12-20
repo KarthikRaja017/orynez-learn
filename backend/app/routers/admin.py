@@ -1047,7 +1047,7 @@ def _export_response(rows, kind, filename_base):
         buf = io.BytesIO()
         doc = SimpleDocTemplate(buf, pagesize=A4)
         styles = getSampleStyleSheet()
-        els = [Paragraph("Orynez Learn — Report", styles["Title"]), Spacer(1, 12)]
+        els = [Paragraph("Orynez Learn - Report", styles["Title"]), Spacer(1, 12)]
         if rows:
             header = list(rows[0].keys())[:6]
             data = [header] + [[str(r.get(h, ""))[:40] for h in header] for r in rows]

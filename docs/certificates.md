@@ -1,4 +1,4 @@
-# Certificates — where to create, upload and issue
+# Certificates - where to create, upload and issue
 
 Everything lives in **Admin → Certificates** (left sidebar, "People" section).
 
@@ -6,11 +6,11 @@ Everything lives in **Admin → Certificates** (left sidebar, "People" section).
 
 Admin → Certificates → **Certificate templates** card (right side):
 
-1. **Template name** — e.g. "Orynez Learn — Completion Certificate".
-2. **Design file** — upload your certificate design as PNG, JPEG, WebP or
+1. **Template name** - e.g. "Orynez Learn - Completion Certificate".
+2. **Design file** - upload your certificate design as PNG, JPEG, WebP or
    PDF (up to 10 MB). The real file type is verified from the file
    contents, not the name.
-3. Optionally tick **Use as default template** — new certificates then use
+3. Optionally tick **Use as default template** - new certificates then use
    this design automatically.
 4. Click **Upload template**. Uploaded templates are listed under the form;
    you can **Make default** or delete any of them.
@@ -53,5 +53,5 @@ valid. Issuing again to the same student + course reactivates it.
 
 Templates/revoke need migration `007_certificate_templates.sql`. If your
 database is behind (any "column does not exist" error), run the one-file
-sync instead — see README "Database out of date?" — it includes 007 and
+sync instead - see README "Database out of date?" - it includes 007 and
 is safe to re-run.

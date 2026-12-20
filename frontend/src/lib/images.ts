@@ -1,4 +1,4 @@
-// All imagery verified to load (HTTP 200) — Unsplash education photos.
+// All imagery verified to load (HTTP 200) - Unsplash education photos.
 // Original set verified 2026-12-09; additions verified 2026-12-16.
 const u = (id: string, w = 1200) =>
   `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=70`;

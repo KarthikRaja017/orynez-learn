@@ -2,7 +2,14 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, ArrowUp, ArrowUpRight, BookOpen, LogIn, Mail } from 'lucide-react';
+import {
+  ArrowRight,
+  ArrowUp,
+  ArrowUpRight,
+  BookOpen,
+  LogIn,
+  Mail,
+} from 'lucide-react';
 import { LEARN_LOGIN_URL } from '@/site/config';
 
 const NAV_LINKS = [
@@ -74,37 +81,53 @@ export default function Footer() {
   };
 
   const scrollToTop = () => {
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduced = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches;
     window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
   };
 
   return (
     <div className="ix-footer-wrap">
-      {/* CTA band — industrial language, same offers/routes as before */}
+      {/* CTA band - industrial language, same offers/routes as before */}
       <section className="ix-section-sm" style={{ paddingBottom: 0 }}>
         <div className="ix-container">
           <div className="ix-cta-band">
-            <div className="ix-cta-ring" aria-hidden="true" style={{ width: 340, height: 340, right: -110, top: -150 }} />
-            <div className="ix-cta-ring" aria-hidden="true" style={{ width: 260, height: 260, left: -90, bottom: -140 }} />
-            <span className="ix-footer-cta-eyebrow">Let&apos;s build something extraordinary</span>
+            <div
+              className="ix-cta-ring"
+              aria-hidden="true"
+              style={{ width: 340, height: 340, right: -110, top: -150 }}
+            />
+            <div
+              className="ix-cta-ring"
+              aria-hidden="true"
+              style={{ width: 260, height: 260, left: -90, bottom: -140 }}
+            />
+            <span className="ix-footer-cta-eyebrow">
+              Let&apos;s build something extraordinary
+            </span>
             <h2>
               Have a bold idea?
               <br />
               Let&apos;s bring it to life.
             </h2>
             <p>
-              From web applications and digital products to technology learning, Orynez
-              helps transform visions into high-impact digital experiences.
+              From web applications and digital products to technology learning,
+              Orynez helps transform visions into high-impact digital
+              experiences.
             </p>
             <div className="ix-cta-row">
-              <Link href="/contact?type=Custom Software" className="ix-btn ix-btn-light">
+              <Link
+                href="/contact?type=Custom Software"
+                className="ix-btn ix-btn-light">
                 Start a Project <ArrowRight size={18} />
               </Link>
               <Link
                 href="/services"
                 className="ix-btn"
                 style={{
-                  background: 'rgba(255,255,255,.14)', color: '#fff',
+                  background: 'rgba(255,255,255,.14)',
+                  color: '#fff',
                   border: '1.5px solid rgba(255,255,255,.4)',
                 }}>
                 Explore Services
@@ -122,23 +145,36 @@ export default function Footer() {
               <br />
               <span className="ix-grad">businesses forward.</span>
             </h2>
-            <Link href="/contact?type=Custom Software" className="ix-btn ix-btn-primary">
+            <Link
+              href="/contact?type=Custom Software"
+              className="ix-btn ix-btn-primary">
               Let&apos;s Talk <ArrowUpRight size={18} />
             </Link>
           </div>
 
           <div className="ix-footer-grid">
             <div>
-              <Link href="/" className="ix-footer-logo" aria-label="Orynez home">
-                <img src="/site/logo-header.png" alt="" className="ix-footer-logomark" />
+              <Link
+                href="/"
+                className="ix-footer-logo"
+                aria-label="Orynez home">
+                <img
+                  src="/site/logo-header.png"
+                  alt=""
+                  className="ix-footer-logomark"
+                />
                 <span className="ix-footer-wordmark">Orynez</span>
               </Link>
               <p className="ix-footer-desc">
-                Architecting modern web solutions, scalable digital products, and
-                high-impact technology experiences for forward-thinking brands.
+                Architecting modern web solutions, scalable digital products,
+                and high-impact technology experiences for forward-thinking
+                brands.
               </p>
-              <span className="ix-chip" style={{ '--ix-accent': '#059669' } as React.CSSProperties}>
-                <span className="ix-dot" />Available for new projects
+              <span
+                className="ix-chip"
+                style={{ '--ix-accent': '#059669' } as React.CSSProperties}>
+                <span className="ix-dot" />
+                Available for new projects
               </span>
               <p style={{ margin: '18px 0 0' }}>
                 <a href="mailto:contact@orynez.com" className="ix-footer-mail">
@@ -172,11 +208,12 @@ export default function Footer() {
             <div>
               <h3 className="ix-footer-heading">Stay Connected</h3>
               <p className="ix-footer-desc" style={{ marginBottom: 16 }}>
-                Subscribe to receive insights on modern technology, product growth, and
-                design innovation.
+                Subscribe to receive insights on modern technology, product
+                growth, and design innovation.
               </p>
               <form onSubmit={handleSubscribe} className="ix-footer-newsletter">
-                <div className={`ix-footer-input-wrap${subscribed ? ' is-success' : ''}`}>
+                <div
+                  className={`ix-footer-input-wrap${subscribed ? ' is-success' : ''}`}>
                   <input
                     type="email"
                     value={email}
@@ -200,7 +237,9 @@ export default function Footer() {
                   </button>
                 </div>
                 {subscribeError && (
-                  <p className="ix-footer-msg is-error" role="alert">{subscribeError}</p>
+                  <p className="ix-footer-msg is-error" role="alert">
+                    {subscribeError}
+                  </p>
                 )}
                 {subscribed && (
                   <p className="ix-footer-msg" role="status">
@@ -211,10 +250,16 @@ export default function Footer() {
 
               <span className="ix-footer-learn-label">Learn with us:</span>
               <div className="ix-footer-learn">
-                <Link href="/learn" aria-label="Orynez Learn" className="ix-footer-icon-btn">
+                <Link
+                  href="/learn"
+                  aria-label="Orynez Learn"
+                  className="ix-footer-icon-btn">
                   <BookOpen size={17} />
                 </Link>
-                <Link href={LEARN_LOGIN_URL} aria-label="Login to Orynez Learn" className="ix-footer-icon-btn">
+                <Link
+                  href={LEARN_LOGIN_URL}
+                  aria-label="Login to Orynez Learn"
+                  className="ix-footer-icon-btn">
                   <LogIn size={17} />
                 </Link>
               </div>
@@ -223,8 +268,8 @@ export default function Footer() {
 
           <div className="ix-footer-bottom">
             <p>
-              © {new Date().getFullYear()} Orynez. All rights reserved. Crafted with
-              precision &amp; passion.
+              © {new Date().getFullYear()} Orynez. All rights reserved. Crafted
+              with precision &amp; passion.
             </p>
             <div className="ix-footer-legal">
               <Link href="/privacy">Privacy Policy</Link>
@@ -232,7 +277,10 @@ export default function Footer() {
               <Link href="/terms">Terms &amp; Conditions</Link>
               <span aria-hidden="true">•</span>
               <Link href="/security">Security</Link>
-              <button type="button" onClick={scrollToTop} className="ix-footer-top"
+              <button
+                type="button"
+                onClick={scrollToTop}
+                className="ix-footer-top"
                 aria-label="Scroll back to top">
                 Back to top <ArrowUp size={14} />
               </button>

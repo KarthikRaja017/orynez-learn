@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /* ============================================================
-   ORYNEZ LEARN — Design System
+   ORYNEZ LEARN - Design System
    Sora (display) + Figtree (body) · clean white-based theme
    Violet brand primary; accent hues used sparingly (tiles, chips, charts)
    ============================================================ */
@@ -56,20 +56,49 @@
   --animate-pulse-dot: pulse-dot 2s ease-in-out infinite;
 
   @keyframes fade-up {
-    from { opacity: 0; transform: translateY(14px); }
-    to { opacity: 1; transform: translateY(0); }
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
+
   @keyframes float {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-4px); }
+
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+
+    50% {
+      transform: translateY(-4px);
+    }
   }
+
   @keyframes shimmer {
-    from { background-position: -400px 0; }
-    to { background-position: 400px 0; }
+    from {
+      background-position: -400px 0;
+    }
+
+    to {
+      background-position: 400px 0;
+    }
   }
+
   @keyframes pulse-dot {
-    0%, 100% { box-shadow: 0 0 0 0 rgba(124, 58, 237, 0.45); }
-    50% { box-shadow: 0 0 0 6px rgba(56, 189, 248, 0); }
+
+    0%,
+    100% {
+      box-shadow: 0 0 0 0 rgba(124, 58, 237, 0.45);
+    }
+
+    50% {
+      box-shadow: 0 0 0 6px rgba(56, 189, 248, 0);
+    }
   }
 }
 
@@ -84,10 +113,13 @@ body {
 }
 
 /* Learn application headings (Sora). Excludes the website subtree
-   (.orynez-site), which uses the old orynez.com fonts — Inter +
-   Space Grotesk — scoped in src/site/styles/site-globals.css. */
-h1:not(.orynez-site *), h2:not(.orynez-site *), h3:not(.orynez-site *),
-h4:not(.orynez-site *), .font-display:not(.orynez-site *) {
+   (.orynez-site), which uses the old orynez.com fonts - Inter +
+   Space Grotesk - scoped in src/site/styles/site-globals.css. */
+h1:not(.orynez-site *),
+h2:not(.orynez-site *),
+h3:not(.orynez-site *),
+h4:not(.orynez-site *),
+.font-display:not(.orynez-site *) {
   font-family: var(--font-display);
   letter-spacing: -0.015em;
 }
@@ -105,14 +137,47 @@ h4:not(.orynez-site *), .font-display:not(.orynez-site *) {
 }
 
 /* Scrollbars */
-::-webkit-scrollbar { width: 9px; height: 9px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: #c9cce0; border-radius: 99px; border: 2px solid transparent; background-clip: padding-box; }
-::-webkit-scrollbar-thumb:hover { background: #a5a9c9; background-clip: padding-box; border: 2px solid transparent; }
-.dark-scroll ::-webkit-scrollbar-thumb { background: #c9cce0; border: 2px solid transparent; background-clip: padding-box; }
-.dark-scroll ::-webkit-scrollbar-thumb:hover { background: #a5a9c9; background-clip: padding-box; border: 2px solid transparent; }
-.no-scrollbar::-webkit-scrollbar { display: none; }
-.no-scrollbar { scrollbar-width: none; }
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c9cce0;
+  border-radius: 99px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #a5a9c9;
+  background-clip: padding-box;
+  border: 2px solid transparent;
+}
+
+.dark-scroll ::-webkit-scrollbar-thumb {
+  background: #c9cce0;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+.dark-scroll ::-webkit-scrollbar-thumb:hover {
+  background: #a5a9c9;
+  background-clip: padding-box;
+  border: 2px solid transparent;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
 
 /* ---------- Signature surfaces & effects ---------- */
 
@@ -123,6 +188,7 @@ h4:not(.orynez-site *), .font-display:not(.orynez-site *) {
   background-clip: text;
   color: transparent;
 }
+
 .gradient-text-light {
   background: linear-gradient(92deg, #6d28d9 0%, #5b21b6 100%);
   -webkit-background-clip: text;
@@ -134,19 +200,41 @@ h4:not(.orynez-site *), .font-display:not(.orynez-site *) {
 .bg-brand-gradient {
   background-image: linear-gradient(120deg, #7c3aed 0%, #6d28d9 55%, #4f46e5 100%);
 }
+
 .bg-brand-gradient-soft {
   background-image: linear-gradient(120deg, rgba(124, 58, 237, 0.1), rgba(109, 40, 217, 0.06));
 }
 
-/* Accent gradients for small tiles/chips only — deeper, less neon.
+/* Accent gradients for small tiles/chips only - deeper, less neon.
    Legacy names kept for call sites; violet remains the primary. */
-.bg-rainbow-gradient { background-image: linear-gradient(120deg, #7c3aed 0%, #6d28d9 52%, #5b21b6 100%); }
-.bg-violet-gradient  { background-image: linear-gradient(120deg, #7c3aed, #5b21b6); }
-.bg-blue-gradient    { background-image: linear-gradient(120deg, #0284c7, #2563eb); }
-.bg-teal-gradient    { background-image: linear-gradient(120deg, #0d9488, #0f766e); }
-.bg-green-gradient   { background-image: linear-gradient(120deg, #16a34a, #15803d); }
-.bg-orange-gradient  { background-image: linear-gradient(120deg, #f59e0b, #ea580c); }
-.bg-pink-gradient    { background-image: linear-gradient(120deg, #ec4899, #db2777); }
+.bg-rainbow-gradient {
+  background-image: linear-gradient(120deg, #7c3aed 0%, #6d28d9 52%, #5b21b6 100%);
+}
+
+.bg-violet-gradient {
+  background-image: linear-gradient(120deg, #7c3aed, #5b21b6);
+}
+
+.bg-blue-gradient {
+  background-image: linear-gradient(120deg, #0284c7, #2563eb);
+}
+
+.bg-teal-gradient {
+  background-image: linear-gradient(120deg, #0d9488, #0f766e);
+}
+
+.bg-green-gradient {
+  background-image: linear-gradient(120deg, #16a34a, #15803d);
+}
+
+.bg-orange-gradient {
+  background-image: linear-gradient(120deg, #f59e0b, #ea580c);
+}
+
+.bg-pink-gradient {
+  background-image: linear-gradient(120deg, #ec4899, #db2777);
+}
+
 /* Subtle violet-tinted surface (legacy name kept for call sites) */
 .bg-rainbow-soft {
   background-color: #f7f5ff;
@@ -160,10 +248,12 @@ h4:not(.orynez-site *), .font-display:not(.orynez-site *) {
     radial-gradient(900px 520px at 88% -10%, rgba(167, 139, 250, 0.08), transparent 60%),
     radial-gradient(760px 480px at -10% 12%, rgba(124, 58, 237, 0.05), transparent 55%);
 }
+
 .bg-dotgrid {
   background-image: radial-gradient(rgba(124, 58, 237, 0.07) 1px, transparent 1px);
   background-size: 22px 22px;
 }
+
 .bg-dotgrid-light {
   background-image: radial-gradient(rgba(109, 40, 217, 0.08) 1px, transparent 1px);
   background-size: 22px 22px;
@@ -176,6 +266,7 @@ h4:not(.orynez-site *), .font-display:not(.orynez-site *) {
   box-shadow: 0 8px 32px -16px rgba(76, 29, 149, 0.18);
   backdrop-filter: blur(14px);
 }
+
 .glass-strong {
   background: linear-gradient(160deg, rgba(255, 255, 255, 0.96), rgba(255, 255, 255, 0.86));
   border: 1px solid rgba(226, 232, 240, 0.95);
@@ -190,6 +281,7 @@ h4:not(.orynez-site *), .font-display:not(.orynez-site *) {
   border: 1px solid transparent;
   background-clip: padding-box;
 }
+
 .ring-gradient::before {
   content: "";
   position: absolute;
@@ -207,6 +299,7 @@ h4:not(.orynez-site *), .font-display:not(.orynez-site *) {
 .card-hover {
   transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s, border-color 0.25s;
 }
+
 .card-hover:hover {
   transform: translateY(-2px);
 }
@@ -217,6 +310,7 @@ h4:not(.orynez-site *), .font-display:not(.orynez-site *) {
   background-size: 800px 100%;
   animation: var(--animate-shimmer);
 }
+
 .skeleton-light {
   background: linear-gradient(90deg, #eceef6 25%, #f7f8fc 50%, #eceef6 75%);
   background-size: 800px 100%;
@@ -235,10 +329,17 @@ input[type="number"]::-webkit-inner-spin-button {
   -webkit-appearance: none;
   margin: 0;
 }
-input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;

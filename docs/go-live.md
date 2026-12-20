@@ -1,4 +1,4 @@
-# Go-Live Checklist — Orynez Learn
+# Go-Live Checklist - Orynez Learn
 
 ## Before launch
 
@@ -6,7 +6,7 @@
 - [ ] Strong `JWT_SECRET` / `JWT_REFRESH_SECRET` set; dev defaults removed.
 - [ ] Super admin created via `SEED_ADMIN_PASSWORD`, then the variable removed from the server env.
 - [ ] `FRONTEND_URL` set to the real frontend origin; CORS checked.
-- [ ] Google Drive setup followed: see `docs/google-drive-setup.md` — videos uploaded, shared "Anyone with the link", file IDs extracting, preview playback tested as a student.
+- [ ] Google Drive setup followed: see `docs/google-drive-setup.md` - videos uploaded, shared "Anyone with the link", file IDs extracting, preview playback tested as a student.
 - [ ] At least one published course with chapters/episodes; test student enrolled and able to complete the full flow (watch → complete → quiz → certificate).
 - [ ] Certificate verification page tested (`/verify/{certificate_id}`).
 - [ ] Report exports tested (CSV / Excel / PDF).

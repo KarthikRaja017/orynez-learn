@@ -85,12 +85,12 @@ export function logout() {
 }
 
 export function fmtDuration(sec: number): string {
-  if (!sec) return "—";
+  if (!sec) return "-";
   const m = Math.round(sec / 60);
   if (m < 60) return `${m} min`;
   return `${Math.floor(m / 60)}h ${m % 60}m`;
 }
 export function fmtDate(d: string | null | undefined): string {
-  if (!d) return "—";
+  if (!d) return "-";
   return new Date(d).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 }

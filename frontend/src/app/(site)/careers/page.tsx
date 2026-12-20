@@ -22,13 +22,16 @@ import {
 export const metadata: Metadata = {
   title: 'Careers',
   description:
-    'Join Orynez in Chennai — work on real products across engineering, design and operations. See current openings and how to apply.',
+    'Join Orynez in Chennai - work on real products across engineering, design and operations. See current openings and how to apply.',
 };
 
 const accentVars = (accent: string) =>
-  ({ '--ix-accent': accent, '--ix-soft': `${accent}14` }) as React.CSSProperties;
+  ({
+    '--ix-accent': accent,
+    '--ix-soft': `${accent}14`,
+  }) as React.CSSProperties;
 
-/* Openings — carried over exactly from the previous careers page. */
+/* Openings - carried over exactly from the previous careers page. */
 const POSITIONS = [
   {
     title: 'Senior Full Stack Engineer',
@@ -105,24 +108,33 @@ export default function CareersPage() {
     <div className="ix-wrap">
       <IxMotion />
 
-      <IxHero num="06" ghost="Careers"
+      <IxHero
+        num="06"
+        ghost="Careers"
         eyebrow="Careers at Orynez"
         title={
           <>
-            Help us build the{' '}
-            <span className="ix-grad">next generation</span> of{' '}
-            <span className="ix-outline">software.</span>
+            Help us build the <span className="ix-grad">next generation</span>{' '}
+            of <span className="ix-outline">software.</span>
           </>
         }
-        sub="Join the team building Orynez products and client software from Chennai — engineering, design and operations roles, working on real products used by real businesses."
+        sub="Join the team building Orynez products and client software from Chennai - engineering, design and operations roles, working on real products used by real businesses."
         visual={
           <IxFrame
             src="/site/we.webp"
             alt="The Orynez team at work"
             label="orynez.com/careers"
             chips={[
-              { title: 'Chennai-based', sub: 'Remote-friendly roles', style: { left: -18, top: 64 } },
-              { title: 'Real products', sub: 'Not throwaway projects', style: { right: -14, bottom: 56 } },
+              {
+                title: 'Chennai-based',
+                sub: 'Remote-friendly roles',
+                style: { left: -18, top: 64 },
+              },
+              {
+                title: 'Real products',
+                sub: 'Not throwaway projects',
+                style: { right: -14, bottom: 56 },
+              },
             ]}
           />
         }>
@@ -139,7 +151,9 @@ export default function CareersPage() {
             <span
               key={benefit}
               className="ix-chip"
-              style={accentVars(['#7c3aed', '#f97316', '#0d9488', '#db2777'][i])}>
+              style={accentVars(
+                ['#7c3aed', '#f97316', '#0d9488', '#db2777'][i],
+              )}>
               <span className="ix-dot" />
               {benefit}
             </span>
@@ -167,7 +181,7 @@ export default function CareersPage() {
                 <span className="ix-outline">not just deadlines.</span>
               </>
             }
-            sub="A small team, direct access to the founders, and work that ships — here is how we work, and what working here looks like."
+            sub="A small team, direct access to the founders, and work that ships - here is how we work, and what working here looks like."
           />
           <div className="ix-grid-3">
             {VALUES.map((value, i) => (
@@ -189,7 +203,9 @@ export default function CareersPage() {
             <article
               className="ix-card ix-reveal ix-d1"
               style={accentVars('#7c3aed')}>
-              <span className="ix-tag" style={{ alignSelf: 'flex-start', marginBottom: 16 }}>
+              <span
+                className="ix-tag"
+                style={{ alignSelf: 'flex-start', marginBottom: 16 }}>
                 Benefits
               </span>
               <h3 className="ix-h3" style={{ fontSize: 26 }}>
@@ -207,7 +223,9 @@ export default function CareersPage() {
             <article
               className="ix-card ix-reveal ix-d2"
               style={accentVars('#f97316')}>
-              <span className="ix-tag" style={{ alignSelf: 'flex-start', marginBottom: 16 }}>
+              <span
+                className="ix-tag"
+                style={{ alignSelf: 'flex-start', marginBottom: 16 }}>
                 How Applying Works
               </span>
               <h3 className="ix-h3" style={{ fontSize: 26 }}>
@@ -216,7 +234,7 @@ export default function CareersPage() {
               <p>
                 Pick a role below and the contact form opens with that position
                 pre-selected. Tell us who you are, what you have built, and link
-                your work — we read every application ourselves and reply by
+                your work - we read every application ourselves and reply by
                 email.
               </p>
               <p style={{ margin: 0 }}>
@@ -242,7 +260,7 @@ export default function CareersPage() {
                 Open <span className="ix-grad">positions.</span>
               </>
             }
-            sub="The roles we are currently hiring for. Select one to apply through the contact form — the position is pre-filled for you."
+            sub="The roles we are currently hiring for. Select one to apply through the contact form - the position is pre-filled for you."
           />
           <div className="ix-rows ix-reveal">
             {POSITIONS.map((job, i) => (
@@ -251,7 +269,9 @@ export default function CareersPage() {
                 href={job.link}
                 className="ix-row"
                 style={accentVars(job.accent)}>
-                <span className="ix-row-num">{String(i + 1).padStart(2, '0')}</span>
+                <span className="ix-row-num">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
                 <span>
                   <h3>{job.title}</h3>
                   <p>
@@ -277,7 +297,9 @@ export default function CareersPage() {
           <article
             className="ix-card ix-reveal"
             style={{ ...accentVars('#db2777'), marginTop: 36 }}>
-            <span className="ix-tag" style={{ alignSelf: 'flex-start', marginBottom: 14 }}>
+            <span
+              className="ix-tag"
+              style={{ alignSelf: 'flex-start', marginBottom: 14 }}>
               Open Enquiry
             </span>
             <h3 className="ix-h3" style={{ fontSize: 26 }}>
@@ -285,12 +307,15 @@ export default function CareersPage() {
             </h3>
             <p style={{ maxWidth: 640 }}>
               If you believe you can bring value to Orynez in a role that
-              isn&rsquo;t listed, tell us why — send an open application and we
+              isn&rsquo;t listed, tell us why - send an open application and we
               will keep it on file for the next opening.
             </p>
             <div>
-              <Link href="/contact?type=Job Application" className="ix-btn ix-btn-primary">
-                Send an Open Application <ArrowRight size={16} strokeWidth={2.6} />
+              <Link
+                href="/contact?type=Job Application"
+                className="ix-btn ix-btn-primary">
+                Send an Open Application{' '}
+                <ArrowRight size={16} strokeWidth={2.6} />
               </Link>
             </div>
           </article>
@@ -300,7 +325,8 @@ export default function CareersPage() {
       <IxCTA
         title={
           <>
-            Build your career <span style={{ color: '#fdba74' }}>with Orynez.</span>
+            Build your career{' '}
+            <span style={{ color: '#fdba74' }}>with Orynez.</span>
           </>
         }
         sub="Questions about a role, an internship, or working with us? Send us a message and we will get back to you by email."

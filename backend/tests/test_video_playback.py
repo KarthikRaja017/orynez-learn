@@ -254,7 +254,7 @@ def test_auto_complete_at_ninety_percent(client, video_course):
     h = video_course["sauth"]
     r = client.post("/api/student/progress", headers=h, json={
         "episode_id": ep, "position_seconds": 539, "duration_seconds": 600})
-    assert r.json()["data"]["is_completed"] is False  # 89.8% — not yet
+    assert r.json()["data"]["is_completed"] is False  # 89.8% - not yet
     r = client.post("/api/student/progress", headers=h, json={
         "episode_id": ep, "position_seconds": 540, "duration_seconds": 600})
     data = r.json()["data"]

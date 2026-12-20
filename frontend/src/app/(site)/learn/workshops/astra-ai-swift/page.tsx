@@ -24,23 +24,47 @@ import {
 } from '@/site/components/industrial';
 
 export const metadata: Metadata = {
-  title: 'Astra: The AI Swift — Past Workshop',
+  title: 'Astra: The AI Swift - Past Workshop',
   description:
-    'Astra: The AI Swift was a hands-on AI workshop by Orynez Learn held on 11 October 2026. Registration is closed — explore Orynez Learn or enquire about upcoming workshops.',
+    'Astra: The AI Swift was a hands-on AI workshop by Orynez Learn held on 11 October 2026. Registration is closed - explore Orynez Learn or enquire about upcoming workshops.',
 };
 
-/* Past workshop (held 11 October 2026) — registration is closed. */
+/* Past workshop (held 11 October 2026) - registration is closed. */
 const LEARN_URL = '/learn';
-const ENQUIRE_URL = '/contact?type=Consulting&subject=Upcoming+Workshop+Enquiry';
+const ENQUIRE_URL =
+  '/contact?type=Consulting&subject=Upcoming+Workshop+Enquiry';
 
 const accentVars = (accent: string) =>
-  ({ '--ix-accent': accent, '--ix-soft': `${accent}14` }) as React.CSSProperties;
+  ({
+    '--ix-accent': accent,
+    '--ix-soft': `${accent}14`,
+  }) as React.CSSProperties;
 
 const INFO = [
-  { icon: CalendarDays, label: 'Date', value: '11 October 2026', sub: 'Sunday · Past workshop' },
-  { icon: Clock, label: 'Time', value: '11:00 AM – 2:00 PM', sub: 'IST · 3 hours' },
-  { icon: Monitor, label: 'Mode', value: 'Live Online', sub: 'Hands-on session' },
-  { icon: Users, label: 'Who It Was For', value: 'Students & Professionals', sub: 'Beginner friendly · Fee was ₹349' },
+  {
+    icon: CalendarDays,
+    label: 'Date',
+    value: '11 October 2026',
+    sub: 'Sunday · Past workshop',
+  },
+  {
+    icon: Clock,
+    label: 'Time',
+    value: '11:00 AM – 2:00 PM',
+    sub: 'IST · 3 hours',
+  },
+  {
+    icon: Monitor,
+    label: 'Mode',
+    value: 'Live Online',
+    sub: 'Hands-on session',
+  },
+  {
+    icon: Users,
+    label: 'Who It Was For',
+    value: 'Students & Professionals',
+    sub: 'Beginner friendly · Fee was ₹349',
+  },
 ];
 
 const WHY = [
@@ -50,7 +74,7 @@ const WHY = [
     desc: 'Understand how AI is changing real-world roles, workflows and industries.',
   },
   {
-    title: 'Work With AI — Not Just Chat With AI',
+    title: 'Work With AI - Not Just Chat With AI',
     accent: '#ea580c',
     desc: 'Learn how to use prompting, modern AI tools and practical AI workflows.',
   },
@@ -143,7 +167,7 @@ const AUDIENCES = [
 const FAQS = [
   {
     q: 'Can I still join this workshop?',
-    a: 'No — Astra: The AI Swift was held on 11 October 2026 and registration is closed. Explore Orynez Learn courses, or contact us to be notified about upcoming workshops.',
+    a: 'No - Astra: The AI Swift was held on 11 October 2026 and registration is closed. Explore Orynez Learn courses, or contact us to be notified about upcoming workshops.',
   },
   {
     q: 'Who was the workshop for?',
@@ -159,7 +183,7 @@ const FAQS = [
   },
   {
     q: 'How long did the workshop run?',
-    a: 'Three hours — 11:00 AM to 2:00 PM IST on Sunday, 11 October 2026 — including practical exercises and live Q&A, held live online.',
+    a: 'Three hours - 11:00 AM to 2:00 PM IST on Sunday, 11 October 2026 - including practical exercises and live Q&A, held live online.',
   },
   {
     q: 'Did participants receive a certificate?',
@@ -172,22 +196,28 @@ export default function AstraWorkshopPage() {
     <div className="ix-wrap">
       <IxMotion />
 
-      <IxHero num="04" ghost="Astra"
-        eyebrow="Orynez Learn · Past Workshop — 11 October 2026"
+      <IxHero
+        num="04"
+        ghost="Astra"
+        eyebrow="Orynez Learn · Past Workshop - 11 October 2026"
         title={
           <>
             Astra: <span className="ix-outline">The AI</span>{' '}
             <span className="ix-grad">Swift.</span>
           </>
         }
-        sub="“AI won’t replace you. Someone using AI might.” A practical, hands-on AI workshop for students and working professionals — held live online on 11 October 2026. Registration is closed."
+        sub="“AI won’t replace you. Someone using AI might.” A practical, hands-on AI workshop for students and working professionals - held live online on 11 October 2026. Registration is closed."
         visual={
           <IxFrame
             src="/site/workshop.webp"
-            alt="Astra: The AI Swift workshop artwork — AI tools, prompting and practical skills"
+            alt="Astra: The AI Swift workshop artwork - AI tools, prompting and practical skills"
             label="Orynez Learn · Astra Workshop"
             chips={[
-              { title: 'Past Workshop', sub: 'Held 11 October 2026', style: { left: -18, top: 44 } },
+              {
+                title: 'Past Workshop',
+                sub: 'Held 11 October 2026',
+                style: { left: -18, top: 44 },
+              },
               {
                 title: 'Registration Closed',
                 sub: 'Explore Orynez Learn',
@@ -239,9 +269,16 @@ export default function AstraWorkshopPage() {
               <article
                 key={item.label}
                 className={`ix-card ix-reveal ix-d${i + 1}`}
-                style={{ ...accentVars(['#7c3aed', '#ea580c', '#0f766e', '#db2777'][i]), padding: 24 }}
+                style={{
+                  ...accentVars(
+                    ['#7c3aed', '#ea580c', '#0f766e', '#db2777'][i],
+                  ),
+                  padding: 24,
+                }}
                 data-tilt>
-                <div className="ix-icon" style={{ width: 46, height: 46, marginBottom: 14 }}>
+                <div
+                  className="ix-icon"
+                  style={{ width: 46, height: 46, marginBottom: 14 }}>
                   <item.icon size={22} strokeWidth={2} />
                 </div>
                 <span
@@ -320,7 +357,9 @@ export default function AstraWorkshopPage() {
                 className={`ix-card ix-reveal ix-d${i + 1}`}
                 style={accentVars(aud.accent)}
                 data-tilt>
-                <span className="ix-tag" style={{ alignSelf: 'flex-start', marginBottom: 14 }}>
+                <span
+                  className="ix-tag"
+                  style={{ alignSelf: 'flex-start', marginBottom: 14 }}>
                   {aud.badge}
                 </span>
                 <h3 className="ix-h3" style={{ fontSize: 26 }}>
@@ -344,15 +383,26 @@ export default function AstraWorkshopPage() {
                 How the session <span className="ix-outline">ran.</span>
               </>
             }
-            sub="A structured, step-by-step agenda designed for maximum hands-on engagement — all times IST."
+            sub="A structured, step-by-step agenda designed for maximum hands-on engagement - all times IST."
           />
           <div className="ix-rows ix-reveal">
             {AGENDA.map((item, i) => (
               <div
                 key={item.topic}
                 className="ix-row"
-                style={accentVars(['#7c3aed', '#ea580c', '#0f766e', '#2563eb', '#db2777', '#ca8a04'][i])}>
-                <span className="ix-row-num">({String(i + 1).padStart(2, '0')})</span>
+                style={accentVars(
+                  [
+                    '#7c3aed',
+                    '#ea580c',
+                    '#0f766e',
+                    '#2563eb',
+                    '#db2777',
+                    '#ca8a04',
+                  ][i],
+                )}>
+                <span className="ix-row-num">
+                  ({String(i + 1).padStart(2, '0')})
+                </span>
                 <div>
                   <h3>{item.topic}</h3>
                 </div>
@@ -377,10 +427,11 @@ export default function AstraWorkshopPage() {
             label="Workshop Highlights"
             title={
               <>
-                One workshop. <span className="ix-grad">Practical AI skills.</span>
+                One workshop.{' '}
+                <span className="ix-grad">Practical AI skills.</span>
               </>
             }
-            sub="What participants experienced — and the outcomes the session was designed to deliver."
+            sub="What participants experienced - and the outcomes the session was designed to deliver."
           />
           <div className="ix-grid-3">
             {HIGHLIGHTS.map((item, i) => (
@@ -421,7 +472,8 @@ export default function AstraWorkshopPage() {
                   fontWeight: 700,
                   color: '#57536e',
                 }}>
-                <Award size={16} color="#db2777" /> Certificate of Participation for attendees
+                <Award size={16} color="#db2777" /> Certificate of Participation
+                for attendees
               </span>
             </div>
             <ul
@@ -459,7 +511,8 @@ export default function AstraWorkshopPage() {
       <IxCTA
         title={
           <>
-            This workshop has ended. <span style={{ color: '#fde68a' }}>Keep learning.</span>
+            This workshop has ended.{' '}
+            <span style={{ color: '#fde68a' }}>Keep learning.</span>
           </>
         }
         sub="Explore guided courses on Orynez Learn, or enquire to hear about upcoming workshops."

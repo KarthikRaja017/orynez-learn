@@ -1,6 +1,6 @@
-/* Orynez website footer — industrial design language (light premium).
+/* Orynez website footer - industrial design language (light premium).
    Scoped under .orynez-site; shares .ix-* tokens from Industrial.css.
-   Logo lockup sits untouched on the light surface — no dark tile. */
+   Logo lockup sits untouched on the light surface - no dark tile. */
 
 .orynez-site .ix-footer-wrap {
   background:
@@ -24,6 +24,7 @@
   color: #e9e2ff;
   margin-bottom: 18px;
 }
+
 .orynez-site .ix-footer-cta-eyebrow::before {
   content: "";
   width: 7px;
@@ -32,7 +33,10 @@
   background: #f97316;
 }
 
-.orynez-site .ix-footer { padding: 76px 0 40px; position: relative; }
+.orynez-site .ix-footer {
+  padding: 76px 0 40px;
+  position: relative;
+}
 
 .orynez-site .ix-footer-headline {
   display: flex;
@@ -44,6 +48,7 @@
   margin-bottom: 52px;
   border-bottom: 1px solid #ece7fa;
 }
+
 .orynez-site .ix-footer-headline h2 {
   font-family: var(--font-space-grotesk), sans-serif;
   font-size: clamp(34px, 4.6vw, 56px);
@@ -61,7 +66,7 @@
   margin-bottom: 56px;
 }
 
-/* Brand — untouched logo on light surface, live wordmark beside it */
+/* Brand - untouched logo on light surface, live wordmark beside it */
 .orynez-site .ix-footer-logo {
   display: inline-flex;
   align-items: center;
@@ -69,12 +74,14 @@
   text-decoration: none;
   margin-bottom: 16px;
 }
+
 .orynez-site .ix-footer-logomark {
   width: 58px;
   height: 58px;
   object-fit: contain;
   display: block;
 }
+
 .orynez-site .ix-footer-wordmark {
   font-family: var(--font-space-grotesk), sans-serif;
   font-size: 27px;
@@ -102,7 +109,10 @@
   text-decoration: none;
   transition: color .2s ease;
 }
-.orynez-site .ix-footer-mail:hover { color: #f97316; }
+
+.orynez-site .ix-footer-mail:hover {
+  color: #f97316;
+}
 
 .orynez-site .ix-footer-heading {
   font-family: var(--font-space-grotesk), sans-serif;
@@ -115,6 +125,7 @@
   position: relative;
   display: inline-block;
 }
+
 .orynez-site .ix-footer-heading::after {
   content: "";
   position: absolute;
@@ -133,6 +144,7 @@
   display: grid;
   gap: 12px;
 }
+
 .orynez-site .ix-footer-links a {
   color: #57536e;
   font-size: 15px;
@@ -141,10 +153,17 @@
   display: inline-block;
   transition: color .2s ease, transform .2s ease;
 }
-.orynez-site .ix-footer-links a:hover { color: #6d28d9; transform: translateX(4px); }
+
+.orynez-site .ix-footer-links a:hover {
+  color: #6d28d9;
+  transform: translateX(4px);
+}
 
 /* Newsletter */
-.orynez-site .ix-footer-newsletter { margin-bottom: 24px; }
+.orynez-site .ix-footer-newsletter {
+  margin-bottom: 24px;
+}
+
 .orynez-site .ix-footer-input-wrap {
   display: flex;
   align-items: center;
@@ -155,11 +174,16 @@
   padding: 5px 5px 5px 16px;
   transition: border-color .2s ease, box-shadow .2s ease;
 }
+
 .orynez-site .ix-footer-input-wrap:focus-within {
   border-color: #7c3aed;
   box-shadow: 0 0 0 4px rgba(124, 58, 237, .14);
 }
-.orynez-site .ix-footer-input-wrap.is-success { border-color: #34d399; }
+
+.orynez-site .ix-footer-input-wrap.is-success {
+  border-color: #34d399;
+}
+
 .orynez-site .ix-footer-input-wrap input {
   flex: 1;
   min-width: 0;
@@ -170,7 +194,11 @@
   font-size: 14.5px;
   color: #17132b;
 }
-.orynez-site .ix-footer-input-wrap input::placeholder { color: #8a86a3; }
+
+.orynez-site .ix-footer-input-wrap input::placeholder {
+  color: #8a86a3;
+}
+
 .orynez-site .ix-footer-input-wrap button {
   flex: none;
   width: 42px;
@@ -186,8 +214,16 @@
   box-shadow: 0 10px 22px -10px rgba(109, 40, 217, .55);
   transition: transform .2s ease;
 }
-.orynez-site .ix-footer-input-wrap button:hover:not(:disabled) { transform: translateY(-2px); }
-.orynez-site .ix-footer-input-wrap button:disabled { opacity: .75; cursor: default; }
+
+.orynez-site .ix-footer-input-wrap button:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+.orynez-site .ix-footer-input-wrap button:disabled {
+  opacity: .75;
+  cursor: default;
+}
+
 .orynez-site .ix-footer-spinner {
   width: 16px;
   height: 16px;
@@ -196,14 +232,23 @@
   border-radius: 50%;
   animation: ix-footer-spin .8s linear infinite;
 }
-@keyframes ix-footer-spin { to { transform: rotate(360deg); } }
+
+@keyframes ix-footer-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .orynez-site .ix-footer-msg {
   font-size: 13px;
   font-weight: 600;
   color: #059669;
   margin: 10px 0 0;
 }
-.orynez-site .ix-footer-msg.is-error { color: #dc2626; }
+
+.orynez-site .ix-footer-msg.is-error {
+  color: #dc2626;
+}
 
 .orynez-site .ix-footer-learn-label {
   display: block;
@@ -212,7 +257,12 @@
   color: #7a7694;
   margin-bottom: 10px;
 }
-.orynez-site .ix-footer-learn { display: flex; gap: 12px; }
+
+.orynez-site .ix-footer-learn {
+  display: flex;
+  gap: 12px;
+}
+
 .orynez-site .ix-footer-icon-btn {
   width: 42px;
   height: 42px;
@@ -225,6 +275,7 @@
   text-decoration: none;
   transition: transform .2s ease, background .2s ease, color .2s ease, border-color .2s ease;
 }
+
 .orynez-site .ix-footer-icon-btn:hover {
   transform: translateY(-3px);
   background: linear-gradient(120deg, #6d28d9, #9333ea);
@@ -242,12 +293,14 @@
   gap: 20px;
   flex-wrap: wrap;
 }
+
 .orynez-site .ix-footer-bottom p {
   margin: 0;
   font-size: 14px;
   font-weight: 500;
   color: #7a7694;
 }
+
 .orynez-site .ix-footer-legal {
   display: flex;
   align-items: center;
@@ -256,6 +309,7 @@
   color: #c4b5fd;
   font-size: 13px;
 }
+
 .orynez-site .ix-footer-legal a {
   color: #57536e;
   font-size: 14px;
@@ -263,7 +317,11 @@
   text-decoration: none;
   transition: color .2s ease;
 }
-.orynez-site .ix-footer-legal a:hover { color: #6d28d9; }
+
+.orynez-site .ix-footer-legal a:hover {
+  color: #6d28d9;
+}
+
 .orynez-site .ix-footer-top {
   display: inline-flex;
   align-items: center;
@@ -279,6 +337,7 @@
   cursor: pointer;
   transition: transform .2s ease, border-color .2s ease, color .2s ease;
 }
+
 .orynez-site .ix-footer-top:hover {
   transform: translateY(-2px);
   border-color: #c4b5fd;
@@ -287,19 +346,47 @@
 
 /* Responsive */
 @media (max-width: 1024px) {
-  .orynez-site .ix-footer-grid { grid-template-columns: 1fr 1fr; gap: 40px; }
+  .orynez-site .ix-footer-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+  }
 }
+
 @media (max-width: 680px) {
-  .orynez-site .ix-footer { padding: 56px 0 36px; }
-  .orynez-site .ix-footer-headline { flex-direction: column; align-items: flex-start; }
-  .orynez-site .ix-footer-grid { grid-template-columns: 1fr; gap: 38px; }
-  .orynez-site .ix-footer-desc { max-width: 100%; }
-  .orynez-site .ix-footer-bottom { flex-direction: column; align-items: flex-start; }
+  .orynez-site .ix-footer {
+    padding: 56px 0 36px;
+  }
+
+  .orynez-site .ix-footer-headline {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .orynez-site .ix-footer-grid {
+    grid-template-columns: 1fr;
+    gap: 38px;
+  }
+
+  .orynez-site .ix-footer-desc {
+    max-width: 100%;
+  }
+
+  .orynez-site .ix-footer-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 }
+
 @media (prefers-reduced-motion: reduce) {
+
   .orynez-site .ix-footer-links a,
   .orynez-site .ix-footer-icon-btn,
   .orynez-site .ix-footer-top,
-  .orynez-site .ix-footer-input-wrap button { transition: none; }
-  .orynez-site .ix-footer-spinner { animation: none; }
+  .orynez-site .ix-footer-input-wrap button {
+    transition: none;
+  }
+
+  .orynez-site .ix-footer-spinner {
+    animation: none;
+  }
 }

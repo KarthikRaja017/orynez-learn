@@ -22,7 +22,10 @@ import {
 const CONTACT_HREF = '/contact?type=Website Development';
 
 const accentVars = (accent: string) =>
-  ({ '--ix-accent': accent, '--ix-soft': `${accent}14` }) as React.CSSProperties;
+  ({
+    '--ix-accent': accent,
+    '--ix-soft': `${accent}14`,
+  }) as React.CSSProperties;
 
 const CAPABILITIES = [
   {
@@ -122,7 +125,7 @@ const INCLUDED = [
 const FAQS = [
   {
     q: 'How long does it take to build a custom website?',
-    a: 'Timelines depend on scope — a standard corporate website is quicker to deliver than a custom e-commerce or large multi-page project. We agree the timeline with you before work begins.',
+    a: 'Timelines depend on scope - a standard corporate website is quicker to deliver than a custom e-commerce or large multi-page project. We agree the timeline with you before work begins.',
   },
   {
     q: 'Will my website be mobile-responsive and fast?',
@@ -167,21 +170,28 @@ export default function WebsiteDevelopmentPage() {
     <div className="ix-wrap">
       <IxMotion />
 
-      <IxHero num="02" ghost="Websites"
+      <IxHero
+        num="02"
+        ghost="Websites"
         eyebrow="Core Service · Website Development"
         title={
           <>
-            Your website is your <span className="ix-grad">digital first impression.</span>
+            Your website is your{' '}
+            <span className="ix-grad">digital first impression.</span>
           </>
         }
         sub="We design and engineer modern websites that communicate your brand values and help visitors become enquiries. A website needs to load quickly, work well on mobile screens, and make the next step obvious."
         visual={
           <IxFrame
             src="/site/web.webp"
-            alt="Website development by Orynez — responsive website design across laptop and phone"
+            alt="Website development by Orynez - responsive website design across laptop and phone"
             label="Orynez · Website Development"
             chips={[
-              { title: 'Responsive Design', sub: 'Mobile-first', style: { left: -18, top: 44 } },
+              {
+                title: 'Responsive Design',
+                sub: 'Mobile-first',
+                style: { left: -18, top: 44 },
+              },
               {
                 title: 'SEO Foundations',
                 sub: 'Built into the code',
@@ -200,7 +210,10 @@ export default function WebsiteDevelopmentPage() {
         </div>
         <div className="ix-chips ix-reveal ix-d4">
           {CAPABILITIES.map((c) => (
-            <span key={c.title} className="ix-chip" style={accentVars(c.accent)}>
+            <span
+              key={c.title}
+              className="ix-chip"
+              style={accentVars(c.accent)}>
               <span className="ix-dot" />
               {c.title}
             </span>
@@ -238,7 +251,12 @@ export default function WebsiteDevelopmentPage() {
                 className={`ix-card ix-reveal ix-d${(i % 2) + 1}`}
                 style={accentVars(c.accent)}
                 data-tilt>
-                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 14 }}>
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    gap: 14,
+                  }}>
                   <div className="ix-icon">
                     <c.icon size={25} strokeWidth={2.1} />
                   </div>
@@ -253,7 +271,11 @@ export default function WebsiteDevelopmentPage() {
                 <ul className="ix-checks" style={{ marginBottom: 0 }}>
                   {c.points.map((point) => (
                     <li key={point}>
-                      <Check size={16} strokeWidth={3} style={{ color: c.accent }} />
+                      <Check
+                        size={16}
+                        strokeWidth={3}
+                        style={{ color: c.accent }}
+                      />
                       {point}
                     </li>
                   ))}
@@ -272,14 +294,17 @@ export default function WebsiteDevelopmentPage() {
             label="Development Workflow"
             title={
               <>
-                Our 5-step website <span className="ix-grad">building process.</span>
+                Our 5-step website{' '}
+                <span className="ix-grad">building process.</span>
               </>
             }
             sub="A clear, transparent process from strategy to deployment."
           />
           <div className="ix-steps ix-steps-5">
             {PROCESS.map((step, i) => (
-              <div key={step.title} className={`ix-step ix-reveal ix-d${Math.min(i + 1, 4)}`}>
+              <div
+                key={step.title}
+                className={`ix-step ix-reveal ix-d${Math.min(i + 1, 4)}`}>
                 <span className="ix-step-ghost" aria-hidden="true">
                   {String(i + 1).padStart(2, '0')}
                 </span>
@@ -299,14 +324,20 @@ export default function WebsiteDevelopmentPage() {
             label="Tech Stack"
             title={
               <>
-                Powered by modern <span className="ix-grad">web technologies.</span>
+                Powered by modern{' '}
+                <span className="ix-grad">web technologies.</span>
               </>
             }
             sub="We build with established frontend frameworks, and every build includes the essentials below."
           />
           <div className="ix-grid-2">
-            <article className="ix-card ix-reveal ix-d1" style={accentVars('#7c3aed')} data-tilt>
-              <span className="ix-tag" style={{ alignSelf: 'flex-start', marginBottom: 20 }}>
+            <article
+              className="ix-card ix-reveal ix-d1"
+              style={accentVars('#7c3aed')}
+              data-tilt>
+              <span
+                className="ix-tag"
+                style={{ alignSelf: 'flex-start', marginBottom: 20 }}>
                 Frontend Stack
               </span>
               <div style={{ display: 'grid', gap: 14 }}>
@@ -341,19 +372,31 @@ export default function WebsiteDevelopmentPage() {
                 ))}
               </div>
             </article>
-            <article className="ix-card ix-reveal ix-d2" style={accentVars('#ea580c')} data-tilt>
-              <span className="ix-tag" style={{ alignSelf: 'flex-start', marginBottom: 20 }}>
+            <article
+              className="ix-card ix-reveal ix-d2"
+              style={accentVars('#ea580c')}
+              data-tilt>
+              <span
+                className="ix-tag"
+                style={{ alignSelf: 'flex-start', marginBottom: 20 }}>
                 Included In Every Build
               </span>
               <ul className="ix-checks" style={{ gap: 14, marginBottom: 26 }}>
                 {INCLUDED.map((item) => (
                   <li key={item} style={{ fontSize: 15 }}>
-                    <Check size={17} strokeWidth={3} style={{ color: '#ea580c' }} />
+                    <Check
+                      size={17}
+                      strokeWidth={3}
+                      style={{ color: '#ea580c' }}
+                    />
                     {item}
                   </li>
                 ))}
               </ul>
-              <Link href={CONTACT_HREF} className="ix-link" style={{ marginTop: 'auto' }}>
+              <Link
+                href={CONTACT_HREF}
+                className="ix-link"
+                style={{ marginTop: 'auto' }}>
                 Inquire Now <ArrowRight size={15} strokeWidth={2.6} />
               </Link>
             </article>
@@ -370,7 +413,8 @@ export default function WebsiteDevelopmentPage() {
             center
             title={
               <>
-                Questions about <span className="ix-grad">website development</span>
+                Questions about{' '}
+                <span className="ix-grad">website development</span>
               </>
             }
           />
@@ -390,7 +434,9 @@ export default function WebsiteDevelopmentPage() {
                 className={`ix-card ix-reveal ix-d${i + 1}`}
                 style={accentVars(r.accent)}
                 data-tilt>
-                <span className="ix-tag" style={{ alignSelf: 'flex-start', marginBottom: 16 }}>
+                <span
+                  className="ix-tag"
+                  style={{ alignSelf: 'flex-start', marginBottom: 16 }}>
                   {r.tag}
                 </span>
                 <h3 className="ix-h3" style={{ fontSize: 24 }}>
@@ -409,10 +455,11 @@ export default function WebsiteDevelopmentPage() {
       <IxCTA
         title={
           <>
-            Ready for a website that <span style={{ color: '#fdba74' }}>works as good as it looks?</span>
+            Ready for a website that{' '}
+            <span style={{ color: '#fdba74' }}>works as good as it looks?</span>
           </>
         }
-        sub="Tell us about your business and the website you have in mind — we will come back with scope, approach, and a clear quote."
+        sub="Tell us about your business and the website you have in mind - we will come back with scope, approach, and a clear quote."
         primaryLabel="Get a Quote"
         primaryHref={CONTACT_HREF}
         secondaryLabel="All Services"
