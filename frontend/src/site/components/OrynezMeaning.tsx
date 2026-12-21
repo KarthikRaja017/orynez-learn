@@ -6,7 +6,9 @@ interface OrynezMeaningProps {
   showPillars?: boolean;
 }
 
-export default function OrynezMeaning({ showPillars = true }: OrynezMeaningProps) {
+export default function OrynezMeaning({
+  showPillars = true,
+}: OrynezMeaningProps) {
   const stages = [
     {
       num: '01',
@@ -14,7 +16,7 @@ export default function OrynezMeaning({ showPillars = true }: OrynezMeaningProps
       name: 'ORIGIN',
       tagline: '“Every journey starts with an idea.”',
       description:
-        'Origin represents where everything begins — an idea, a business, a problem to solve, or a vision for something better.',
+        'Origin represents where everything begins - an idea, a business, a problem to solve, or a vision for something better.',
       isZenith: false,
     },
     {
@@ -127,9 +129,9 @@ export default function OrynezMeaning({ showPillars = true }: OrynezMeaningProps
           <span className="meaning-eyebrow">THE MEANING BEHIND ORYNEZ</span>
           <h2 className="meaning-title">What does Orynez stand for?</h2>
           <p className="meaning-subtitle">
-            Orynez represents a journey — from where an idea begins to how far it
-            can reach, the people and connections around it, the power to grow,
-            and the ambition to reach new heights.
+            Orynez represents a journey - from where an idea begins to how far
+            it can reach, the people and connections around it, the power to
+            grow, and the ambition to reach new heights.
           </p>
 
           <div className="meaning-flow-pill reveal-up stagger-1">
@@ -223,7 +225,9 @@ export default function OrynezMeaning({ showPillars = true }: OrynezMeaningProps
               <br />
               to where you can go.”
             </h3>
-            <p className="central-subtext">That is the journey behind Orynez.</p>
+            <p className="central-subtext">
+              That is the journey behind Orynez.
+            </p>
           </div>
         </div>
 
@@ -233,9 +237,9 @@ export default function OrynezMeaning({ showPillars = true }: OrynezMeaningProps
             <div className="pillars-header text-center">
               <h3 className="pillars-title">Built around the journey.</h3>
               <p className="pillars-desc">
-                At Orynez, we build digital solutions, help businesses grow their
-                digital presence, and create practical opportunities to learn
-                technology.
+                At Orynez, we build digital solutions, help businesses grow
+                their digital presence, and create practical opportunities to
+                learn technology.
               </p>
             </div>
 

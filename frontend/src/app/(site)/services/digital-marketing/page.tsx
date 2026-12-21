@@ -23,7 +23,10 @@ import {
 const CONTACT_HREF = '/contact?type=Digital Marketing';
 
 const accentVars = (accent: string) =>
-  ({ '--ix-accent': accent, '--ix-soft': `${accent}14` }) as React.CSSProperties;
+  ({
+    '--ix-accent': accent,
+    '--ix-soft': `${accent}14`,
+  }) as React.CSSProperties;
 
 const CAPABILITIES = [
   {
@@ -99,7 +102,7 @@ const PROCESS = [
   },
   {
     title: 'Monthly Reporting & Scaling',
-    desc: 'Clear performance reports covering traffic, leads, and acquisition costs — with next steps for scaling what works.',
+    desc: 'Clear performance reports covering traffic, leads, and acquisition costs - with next steps for scaling what works.',
   },
 ];
 
@@ -130,7 +133,7 @@ const FAQS = [
   },
   {
     q: 'Do you manage social media accounts end-to-end?',
-    a: 'Yes. We can handle strategy, graphic creation, captions, hashtag research, posting schedules, and community interaction — scoped to the channels you need.',
+    a: 'Yes. We can handle strategy, graphic creation, captions, hashtag research, posting schedules, and community interaction - scoped to the channels you need.',
   },
   {
     q: 'How do you measure marketing campaign success?',
@@ -171,21 +174,28 @@ export default function DigitalMarketingPage() {
     <div className="ix-wrap">
       <IxMotion />
 
-      <IxHero num="02" ghost="Growth"
+      <IxHero
+        num="02"
+        ghost="Growth"
         eyebrow="Core Service · Digital Marketing"
         title={
           <>
-            Reach the right audience at <span className="ix-grad">the right time.</span>
+            Reach the right audience at{' '}
+            <span className="ix-grad">the right time.</span>
           </>
         }
-        sub="Digital marketing is not just about impressions — it is about connecting your business with customers actively looking for what you offer, through SEO, targeted advertising, and clear creative content."
+        sub="Digital marketing is not just about impressions - it is about connecting your business with customers actively looking for what you offer, through SEO, targeted advertising, and clear creative content."
         visual={
           <IxFrame
             src="/site/hero.webp"
-            alt="Digital marketing by Orynez — reaching customers across social and search channels"
+            alt="Digital marketing by Orynez - reaching customers across social and search channels"
             label="Orynez · Digital Marketing"
             chips={[
-              { title: 'SEO & Content', sub: 'Found on search', style: { left: -18, top: 44 } },
+              {
+                title: 'SEO & Content',
+                sub: 'Found on search',
+                style: { left: -18, top: 44 },
+              },
               {
                 title: 'Campaigns & Social',
                 sub: 'Tracked and reported',
@@ -204,7 +214,10 @@ export default function DigitalMarketingPage() {
         </div>
         <div className="ix-chips ix-reveal ix-d4">
           {CAPABILITIES.map((c) => (
-            <span key={c.title} className="ix-chip" style={accentVars(c.accent)}>
+            <span
+              key={c.title}
+              className="ix-chip"
+              style={accentVars(c.accent)}>
               <span className="ix-dot" />
               {c.title}
             </span>
@@ -217,7 +230,9 @@ export default function DigitalMarketingPage() {
         </p>
       </IxHero>
 
-      <IxMarquee items={CAPABILITIES.map((c) => ({ label: c.title, accent: c.accent }))} />
+      <IxMarquee
+        items={CAPABILITIES.map((c) => ({ label: c.title, accent: c.accent }))}
+      />
 
       {/* ---------- (01) Capabilities ---------- */}
       <section className="ix-section" id="capabilities">
@@ -227,7 +242,8 @@ export default function DigitalMarketingPage() {
             label="Marketing Capabilities"
             title={
               <>
-                Growth capabilities, <span className="ix-outline">measured</span>{' '}
+                Growth capabilities,{' '}
+                <span className="ix-outline">measured</span>{' '}
                 <span className="ix-grad">properly.</span>
               </>
             }
@@ -240,7 +256,12 @@ export default function DigitalMarketingPage() {
                 className={`ix-card ix-reveal ix-d${(i % 2) + 1}`}
                 style={accentVars(c.accent)}
                 data-tilt>
-                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 14 }}>
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    gap: 14,
+                  }}>
                   <div className="ix-icon">
                     <c.icon size={25} strokeWidth={2.1} />
                   </div>
@@ -255,7 +276,11 @@ export default function DigitalMarketingPage() {
                 <ul className="ix-checks" style={{ marginBottom: 0 }}>
                   {c.points.map((point) => (
                     <li key={point}>
-                      <Check size={16} strokeWidth={3} style={{ color: c.accent }} />
+                      <Check
+                        size={16}
+                        strokeWidth={3}
+                        style={{ color: c.accent }}
+                      />
                       {point}
                     </li>
                   ))}
@@ -274,14 +299,17 @@ export default function DigitalMarketingPage() {
             label="Strategy Framework"
             title={
               <>
-                Our 5-step marketing <span className="ix-grad">growth blueprint.</span>
+                Our 5-step marketing{' '}
+                <span className="ix-grad">growth blueprint.</span>
               </>
             }
             sub="A structured roadmap so your marketing budget is spent deliberately, with reporting at every stage."
           />
           <div className="ix-steps ix-steps-5">
             {PROCESS.map((step, i) => (
-              <div key={step.title} className={`ix-step ix-reveal ix-d${Math.min(i + 1, 4)}`}>
+              <div
+                key={step.title}
+                className={`ix-step ix-reveal ix-d${Math.min(i + 1, 4)}`}>
                 <span className="ix-step-ghost" aria-hidden="true">
                   {String(i + 1).padStart(2, '0')}
                 </span>
@@ -301,32 +329,51 @@ export default function DigitalMarketingPage() {
             label="Channels & Measurement"
             title={
               <>
-                Where we work, and <span className="ix-grad">what we report.</span>
+                Where we work, and{' '}
+                <span className="ix-grad">what we report.</span>
               </>
             }
-            sub="Channels are chosen around your audience and budget — and every engagement is tracked against business metrics, not vanity numbers."
+            sub="Channels are chosen around your audience and budget - and every engagement is tracked against business metrics, not vanity numbers."
           />
           <div className="ix-grid-2">
-            <article className="ix-card ix-reveal ix-d1" style={accentVars('#ea580c')} data-tilt>
-              <span className="ix-tag" style={{ alignSelf: 'flex-start', marginBottom: 20 }}>
+            <article
+              className="ix-card ix-reveal ix-d1"
+              style={accentVars('#ea580c')}
+              data-tilt>
+              <span
+                className="ix-tag"
+                style={{ alignSelf: 'flex-start', marginBottom: 20 }}>
                 Channels We Work Across
               </span>
               <div className="ix-chips" style={{ marginTop: 0 }}>
                 {CHANNELS.map((channel) => (
-                  <span key={channel.name} className="ix-chip" style={accentVars(channel.accent)}>
+                  <span
+                    key={channel.name}
+                    className="ix-chip"
+                    style={accentVars(channel.accent)}>
                     <span className="ix-dot" />
                     {channel.name}
                   </span>
                 ))}
               </div>
               <p style={{ margin: '24px 0 0' }}>
-                Not every channel fits every business. The audit decides where your audience
-                actually is, and we focus there first.
+                Not every channel fits every business. The audit decides where
+                your audience actually is, and we focus there first.
               </p>
             </article>
-            <article className="ix-card ix-reveal ix-d2" style={accentVars('#7c3aed')} data-tilt>
-              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 14 }}>
-                <span className="ix-tag" style={{ alignSelf: 'flex-start', marginBottom: 20 }}>
+            <article
+              className="ix-card ix-reveal ix-d2"
+              style={accentVars('#7c3aed')}
+              data-tilt>
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  gap: 14,
+                }}>
+                <span
+                  className="ix-tag"
+                  style={{ alignSelf: 'flex-start', marginBottom: 20 }}>
                   What We Measure
                 </span>
                 <span className="ix-icon" style={{ marginBottom: 0 }}>
@@ -336,12 +383,19 @@ export default function DigitalMarketingPage() {
               <ul className="ix-checks" style={{ gap: 14, marginBottom: 26 }}>
                 {MEASURED.map((item) => (
                   <li key={item} style={{ fontSize: 15 }}>
-                    <Check size={17} strokeWidth={3} style={{ color: '#7c3aed' }} />
+                    <Check
+                      size={17}
+                      strokeWidth={3}
+                      style={{ color: '#7c3aed' }}
+                    />
                     {item}
                   </li>
                 ))}
               </ul>
-              <Link href={CONTACT_HREF} className="ix-link" style={{ marginTop: 'auto' }}>
+              <Link
+                href={CONTACT_HREF}
+                className="ix-link"
+                style={{ marginTop: 'auto' }}>
                 Start Campaign <ArrowRight size={15} strokeWidth={2.6} />
               </Link>
             </article>
@@ -358,7 +412,8 @@ export default function DigitalMarketingPage() {
             center
             title={
               <>
-                Questions about <span className="ix-grad">digital marketing</span>
+                Questions about{' '}
+                <span className="ix-grad">digital marketing</span>
               </>
             }
           />
@@ -378,7 +433,9 @@ export default function DigitalMarketingPage() {
                 className={`ix-card ix-reveal ix-d${i + 1}`}
                 style={accentVars(r.accent)}
                 data-tilt>
-                <span className="ix-tag" style={{ alignSelf: 'flex-start', marginBottom: 16 }}>
+                <span
+                  className="ix-tag"
+                  style={{ alignSelf: 'flex-start', marginBottom: 16 }}>
                   {r.tag}
                 </span>
                 <h3 className="ix-h3" style={{ fontSize: 24 }}>
@@ -397,10 +454,11 @@ export default function DigitalMarketingPage() {
       <IxCTA
         title={
           <>
-            Ready to be found by <span style={{ color: '#fdba74' }}>the right customers?</span>
+            Ready to be found by{' '}
+            <span style={{ color: '#fdba74' }}>the right customers?</span>
           </>
         }
-        sub="Tell us about your business, your audience, and where you want to grow — we will start with an audit and a clear plan."
+        sub="Tell us about your business, your audience, and where you want to grow - we will start with an audit and a clear plan."
         primaryLabel="Get a Growth Audit"
         primaryHref={CONTACT_HREF}
         secondaryLabel="All Services"

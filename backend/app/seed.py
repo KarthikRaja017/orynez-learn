@@ -49,7 +49,7 @@ def seed(db_url=None):
             "('tagline','Learn. Grow. Achieve.','Platform tagline'),"
             "('support_email','support@orynez.com','Support contact') ON CONFLICT (key) DO NOTHING")
         if not password:
-            print("SEED_ADMIN_PASSWORD not set — super admin NOT created. Set it in .env and re-run seed.")
+            print("SEED_ADMIN_PASSWORD not set - super admin NOT created. Set it in .env and re-run seed.")
             return
         row = conn.execute("SELECT id FROM users WHERE email=%s", (email,)).fetchone()
         if row:

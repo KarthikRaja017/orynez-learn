@@ -12,7 +12,10 @@ import {
 } from '@/site/components/industrial';
 
 const accentVars = (accent: string) =>
-  ({ '--ix-accent': accent, '--ix-soft': `${accent}14` }) as React.CSSProperties;
+  ({
+    '--ix-accent': accent,
+    '--ix-soft': `${accent}14`,
+  }) as React.CSSProperties;
 
 const SERVICES = [
   {
@@ -72,7 +75,11 @@ const SERVICES = [
 ];
 
 const BUILD_LEVELS = [
-  { title: 'Website', text: 'A strong digital presence for your business.', accent: '#7c3aed' },
+  {
+    title: 'Website',
+    text: 'A strong digital presence for your business.',
+    accent: '#7c3aed',
+  },
   {
     title: 'Web Application',
     text: 'Interactive software designed around specific workflows.',
@@ -91,13 +98,22 @@ const BUILD_LEVELS = [
 ];
 
 const PROCESS = [
-  { title: 'Understand', desc: 'We understand your business, goals, users, and requirements.' },
+  {
+    title: 'Understand',
+    desc: 'We understand your business, goals, users, and requirements.',
+  },
   {
     title: 'Plan',
     desc: 'We define the right structure, features, technology, and approach.',
   },
-  { title: 'Design', desc: 'We create a clear and intuitive digital experience.' },
-  { title: 'Build', desc: 'We develop, test, refine, and bring the solution to life.' },
+  {
+    title: 'Design',
+    desc: 'We create a clear and intuitive digital experience.',
+  },
+  {
+    title: 'Build',
+    desc: 'We develop, test, refine, and bring the solution to life.',
+  },
   {
     title: 'Launch & Improve',
     desc: 'We help take the solution live and continue improving it as your needs evolve.',
@@ -216,21 +232,28 @@ export default function ServicesPage() {
     <div className="ix-wrap">
       <IxMotion />
 
-      <IxHero num="02" ghost="Services"
+      <IxHero
+        num="02"
+        ghost="Services"
         eyebrow="What We Do · Services"
         title={
           <>
-            Digital solutions built around <span className="ix-grad">your business.</span>
+            Digital solutions built around{' '}
+            <span className="ix-grad">your business.</span>
           </>
         }
         sub="From websites and web applications to digital marketing and technology education, Orynez helps businesses build, grow, and move forward in the digital world."
         visual={
           <IxFrame
             src="/site/service.webp"
-            alt="Orynez digital services — website development, software applications and digital marketing"
+            alt="Orynez digital services - website development, software applications and digital marketing"
             label="Orynez · Services"
             chips={[
-              { title: 'Build', sub: 'Websites & software', style: { left: -18, top: 44 } },
+              {
+                title: 'Build',
+                sub: 'Websites & software',
+                style: { left: -18, top: 44 },
+              },
               {
                 title: 'Grow',
                 sub: 'Marketing & SEO',
@@ -240,7 +263,9 @@ export default function ServicesPage() {
           />
         }>
         <div className="ix-cta-row ix-reveal ix-d3" style={{ marginTop: 34 }}>
-          <Link href="/contact?type=Custom Software" className="ix-btn ix-btn-primary">
+          <Link
+            href="/contact?type=Custom Software"
+            className="ix-btn ix-btn-primary">
             Start a Project <ArrowRight size={16} strokeWidth={2.6} />
           </Link>
           <a href="#services" className="ix-btn ix-btn-ghost">
@@ -249,7 +274,11 @@ export default function ServicesPage() {
         </div>
         <div className="ix-chips ix-reveal ix-d4">
           {SERVICES.map((s) => (
-            <Link key={s.href} href={s.href} className="ix-chip" style={accentVars(s.accent)}>
+            <Link
+              key={s.href}
+              href={s.href}
+              className="ix-chip"
+              style={accentVars(s.accent)}>
               <span className="ix-dot" />
               {s.title}
             </Link>
@@ -259,9 +288,21 @@ export default function ServicesPage() {
 
       <IxMarquee
         items={[
-          { label: 'Website Development', href: '/services/website-development', accent: '#7c3aed' },
-          { label: 'Web & Software Applications', href: '/services/web-applications', accent: '#0f766e' },
-          { label: 'Digital Marketing', href: '/services/digital-marketing', accent: '#ea580c' },
+          {
+            label: 'Website Development',
+            href: '/services/website-development',
+            accent: '#7c3aed',
+          },
+          {
+            label: 'Web & Software Applications',
+            href: '/services/web-applications',
+            accent: '#0f766e',
+          },
+          {
+            label: 'Digital Marketing',
+            href: '/services/digital-marketing',
+            accent: '#ea580c',
+          },
           { label: 'Orynez Learn', href: '/learn', accent: '#db2777' },
           { label: 'Build. Grow. Learn.', accent: '#2563eb' },
         ]}
@@ -275,21 +316,31 @@ export default function ServicesPage() {
             label="Our Core Capabilities"
             title={
               <>
-                Everything you need to <span className="ix-outline">build</span> and{' '}
-                <span className="ix-grad">grow digitally.</span>
+                Everything you need to <span className="ix-outline">build</span>{' '}
+                and <span className="ix-grad">grow digitally.</span>
               </>
             }
-            sub="From responsive corporate websites to custom web applications and targeted digital growth — end-to-end capabilities under one team."
+            sub="From responsive corporate websites to custom web applications and targeted digital growth - end-to-end capabilities under one team."
           />
 
           <div className="ix-rows ix-reveal">
             {SERVICES.map((s) => (
-              <Link key={s.href} href={s.href} className="ix-row" style={accentVars(s.accent)}>
+              <Link
+                key={s.href}
+                href={s.href}
+                className="ix-row"
+                style={accentVars(s.accent)}>
                 <span className="ix-row-num">({s.num})</span>
                 <div>
                   <h3>{s.title}</h3>
                   <p>{s.desc}</p>
-                  <span style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 14 }}>
+                  <span
+                    style={{
+                      display: 'flex',
+                      gap: 8,
+                      flexWrap: 'wrap',
+                      marginTop: 14,
+                    }}>
                     {s.capabilities.map((cap) => (
                       <span key={cap} className="ix-tag">
                         {cap}
@@ -298,7 +349,9 @@ export default function ServicesPage() {
                   </span>
                 </div>
                 <span className="ix-row-price">
-                  <strong style={{ fontSize: 15, color: s.accent }}>{s.badge}</strong>
+                  <strong style={{ fontSize: 15, color: s.accent }}>
+                    {s.badge}
+                  </strong>
                   <span>Explore service</span>
                 </span>
                 <span className="ix-row-arrow" aria-hidden="true">
@@ -321,8 +374,8 @@ export default function ServicesPage() {
               From simple websites to complete business systems.
             </h3>
             <p className="ix-sub" style={{ marginBottom: 34 }}>
-              Every business has different digital needs. We build solutions based on your
-              workflow, users, goals, and stage of growth.
+              Every business has different digital needs. We build solutions
+              based on your workflow, users, goals, and stage of growth.
             </p>
           </div>
           <div className="ix-grid-4">
@@ -332,7 +385,9 @@ export default function ServicesPage() {
                 className={`ix-card ix-reveal ix-d${(i % 4) + 1}`}
                 style={accentVars(level.accent)}
                 data-tilt>
-                <span className="ix-tag" style={{ alignSelf: 'flex-start', marginBottom: 16 }}>
+                <span
+                  className="ix-tag"
+                  style={{ alignSelf: 'flex-start', marginBottom: 16 }}>
                   Step {i + 1}
                 </span>
                 <h3 className="ix-h3">{level.title}</h3>
@@ -358,7 +413,9 @@ export default function ServicesPage() {
           />
           <div className="ix-steps ix-steps-5">
             {PROCESS.map((step, i) => (
-              <div key={step.title} className={`ix-step ix-reveal ix-d${Math.min(i + 1, 4)}`}>
+              <div
+                key={step.title}
+                className={`ix-step ix-reveal ix-d${Math.min(i + 1, 4)}`}>
                 <span className="ix-step-ghost" aria-hidden="true">
                   {String(i + 1).padStart(2, '0')}
                 </span>
@@ -381,7 +438,7 @@ export default function ServicesPage() {
                 Technology with <span className="ix-outline">a purpose.</span>
               </>
             }
-            sub="The right technology for the right solution — chosen for your requirements, performance, and maintainability."
+            sub="The right technology for the right solution - chosen for your requirements, performance, and maintainability."
           />
 
           <div className="ix-grid-3">
@@ -417,7 +474,9 @@ export default function ServicesPage() {
                 key={group.category}
                 className={`ix-card ix-reveal ix-d${i + 1}`}
                 style={accentVars(group.accent)}>
-                <span className="ix-tag" style={{ alignSelf: 'flex-start', marginBottom: 18 }}>
+                <span
+                  className="ix-tag"
+                  style={{ alignSelf: 'flex-start', marginBottom: 18 }}>
                   {group.category}
                 </span>
                 <div style={{ display: 'grid', gap: 12 }}>
@@ -510,10 +569,14 @@ export default function ServicesPage() {
             <Check
               size={16}
               strokeWidth={3}
-              style={{ color: '#7c3aed', verticalAlign: '-3px', marginRight: 7 }}
+              style={{
+                color: '#7c3aed',
+                verticalAlign: '-3px',
+                marginRight: 7,
+              }}
             />
-            Still unsure where to start? Tell us about your project and we will suggest the right
-            service.
+            Still unsure where to start? Tell us about your project and we will
+            suggest the right service.
           </p>
         </div>
       </section>
@@ -521,10 +584,11 @@ export default function ServicesPage() {
       <IxCTA
         title={
           <>
-            Ready to build, grow, <span style={{ color: '#fdba74' }}>or learn?</span>
+            Ready to build, grow,{' '}
+            <span style={{ color: '#fdba74' }}>or learn?</span>
           </>
         }
-        sub="Tell us about your business and what you want to achieve — we will come back with the right approach, scope, and next steps."
+        sub="Tell us about your business and what you want to achieve - we will come back with the right approach, scope, and next steps."
         primaryLabel="Start a Project"
         primaryHref="/contact?type=Custom Software"
         secondaryLabel="Explore Our Products"

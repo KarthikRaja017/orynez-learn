@@ -73,7 +73,7 @@ def _scrub_drive_links(obj):
     """Recursively null/drop any Drive link in a student-facing payload.
 
     Students must never receive a Drive URL (preview, download or share
-    link) anywhere — episode rows carry drive_url, resources JSON may
+    link) anywhere - episode rows carry drive_url, resources JSON may
     embed links, thumbnails/descriptions could too. Dict values that
     contain a Drive link become None; list items that are Drive links
     are dropped. Everything else is returned unchanged."""
@@ -129,7 +129,7 @@ def _playback_fields(user, ep):
 # Named in-player bookmarks, persisted per user in video_bookmarks.
 # Defensive like the rest of the schema handling: before migration 008 /
 # the sync SQL has run, reads return [] and writes return 503 with
-# instructions — never a 500.
+# instructions - never a 500.
 
 _BOOKMARKS_MISSING = {
     "code": "BOOKMARKS_NOT_READY",
@@ -488,7 +488,7 @@ def save_progress_beacon(body: ProgressIn):
 
 @router.post("/episodes/{episode_id}/complete")
 def mark_complete(episode_id: str, user=Depends(require_student)):
-    """Explicit manual completion — opening a video never marks it complete."""
+    """Explicit manual completion - opening a video never marks it complete."""
     with conn_ctx() as conn:
         ep = conn.execute("SELECT course_id, title FROM course_episodes WHERE id=%s", (episode_id,)).fetchone()
         if not ep:
@@ -810,7 +810,7 @@ def _stream_episode(request: Request, episode_id: str, token: Optional[str]):
     Source is a local file under MEDIA_DIR for ``local:`` episodes, else
     Google Drive via the service account. Enrolled students and admins
     only (preview episodes: any signed-in user). When no streaming
-    credential is configured for a Drive file this returns 503 — there
+    credential is configured for a Drive file this returns 503 - there
     is no Drive preview/embed fallback. Responses are inline and
     no-store, and never carry the Drive file id or URL."""
     user = _stream_user(request, episode_id, token)
@@ -870,7 +870,7 @@ def _stream_episode(request: Request, episode_id: str, token: Optional[str]):
     except DriveStreamError as exc:
         raise HTTPException(status_code=exc.status, detail={
             "code": exc.code, "message": exc.message})
-    # Only content-type/length/range are forwarded from upstream — never
+    # Only content-type/length/range are forwarded from upstream - never
     # Drive's disposition, filename or any identifying header.
     headers = {**base_headers,
                "Content-Type": upstream.get("content-type", "video/mp4")}

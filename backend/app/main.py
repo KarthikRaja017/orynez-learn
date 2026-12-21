@@ -8,7 +8,7 @@ from .config import settings
 from .routers import auth, admin, student, public
 
 app = FastAPI(title="Orynez Learn API", version="1.0.0",
-              description="Learning Management System API — Orynez Learn. Learn. Grow. Achieve.")
+              description="Learning Management System API - Orynez Learn. Learn. Grow. Achieve.")
 limiter = Limiter(key_func=get_remote_address)
 app.state.limiter = limiter
 

@@ -23,18 +23,21 @@ import { LEARN_LOGIN_URL } from '@/site/config';
 export const metadata: Metadata = {
   title: 'Orynez Learn',
   description:
-    'Practical tech education by Orynez — guided video courses with chapters, quizzes, exercises and certificates, starting with Python Programming for complete beginners.',
+    'Practical tech education by Orynez - guided video courses with chapters, quizzes, exercises and certificates, starting with Python Programming for complete beginners.',
 };
 
 const accentVars = (accent: string) =>
-  ({ '--ix-accent': accent, '--ix-soft': `${accent}14` }) as React.CSSProperties;
+  ({
+    '--ix-accent': accent,
+    '--ix-soft': `${accent}14`,
+  }) as React.CSSProperties;
 
 const CHAPTERS = [
   'Course Introduction',
   'Installing Python & Getting Started',
   'Variables',
   'Numbers in Python',
-  'Strings — Handling Text',
+  'Strings - Handling Text',
   'Logic & Conditional Flow',
   'Data Structures',
   'Loops',
@@ -66,7 +69,7 @@ const FEATURES = [
     title: 'Resume & Continue Watching',
     accent: '#7c3aed',
     icon: RotateCcw,
-    text: 'Pick up exactly where you left off — your progress in every lesson is remembered.',
+    text: 'Pick up exactly where you left off - your progress in every lesson is remembered.',
   },
   {
     title: 'Bookmarks',
@@ -99,7 +102,7 @@ const FAQS = [
   },
   {
     q: 'What makes Orynez Learn different from video tutorials?',
-    a: 'Courses are structured into guided chapters with quizzes, exercise resources, progress tracking and verified certificates — so learning is measured, not just watched.',
+    a: 'Courses are structured into guided chapters with quizzes, exercise resources, progress tracking and verified certificates - so learning is measured, not just watched.',
   },
   {
     q: 'How do I access a course?',
@@ -107,7 +110,7 @@ const FAQS = [
   },
 ];
 
-/* Course visual — video-player style card (no stock imagery, no invented stats) */
+/* Course visual - video-player style card (no stock imagery, no invented stats) */
 function CourseVisual() {
   return (
     <div style={{ position: 'relative' }} data-plx="0.02">
@@ -125,7 +128,13 @@ function CourseVisual() {
             background:
               'radial-gradient(420px 220px at 90% -10%,rgba(249,115,22,.16),transparent 60%),radial-gradient(420px 240px at -10% 110%,rgba(20,184,166,.14),transparent 60%),linear-gradient(160deg,#f7f3ff,#ffffff)',
           }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 22 }}>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 16,
+              marginBottom: 22,
+            }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/site/python.webp"
@@ -146,7 +155,13 @@ function CourseVisual() {
                   lineHeight: 1.25,
                 }}>
                 Python Programming
-                <span style={{ display: 'block', fontSize: 14, color: '#7a7694', fontWeight: 600 }}>
+                <span
+                  style={{
+                    display: 'block',
+                    fontSize: 14,
+                    color: '#7a7694',
+                    fontWeight: 600,
+                  }}>
                   Complete Beginner Course
                 </span>
               </div>
@@ -180,7 +195,8 @@ function CourseVisual() {
               <Play size={18} fill="currentColor" />
             </span>
             <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontWeight: 800, fontSize: 14.5, color: '#2c2747' }}>
+              <div
+                style={{ fontWeight: 800, fontSize: 14.5, color: '#2c2747' }}>
                 Chapter 01 · Course Introduction
               </div>
               <div
@@ -202,7 +218,13 @@ function CourseVisual() {
                 />
               </div>
             </div>
-            <span style={{ fontSize: 12, fontWeight: 800, color: '#7c3aed', whiteSpace: 'nowrap' }}>
+            <span
+              style={{
+                fontSize: 12,
+                fontWeight: 800,
+                color: '#7c3aed',
+                whiteSpace: 'nowrap',
+              }}>
               Resume
             </span>
           </div>
@@ -227,7 +249,9 @@ function CourseVisual() {
           Beginner friendly<small>Start from zero</small>
         </span>
       </div>
-      <div className="ix-float-chip" style={{ left: -18, bottom: 34, animationDelay: '1.4s' }}>
+      <div
+        className="ix-float-chip"
+        style={{ left: -18, bottom: 34, animationDelay: '1.4s' }}>
         <span>
           Continue Watching<small>Resume anytime</small>
         </span>
@@ -241,14 +265,17 @@ export default function OrynezLearnPage() {
     <div className="ix-wrap">
       <IxMotion />
 
-      <IxHero num="04" ghost="Learn"
+      <IxHero
+        num="04"
+        ghost="Learn"
         eyebrow="Practical Tech Education · Orynez Learn"
         title={
           <>
-            Learn technology by <span className="ix-grad">building real things.</span>
+            Learn technology by{' '}
+            <span className="ix-grad">building real things.</span>
           </>
         }
-        sub="Guided video courses organised into chapters, with exercises, quizzes and certificates — so your learning is measured, not just watched."
+        sub="Guided video courses organised into chapters, with exercises, quizzes and certificates - so your learning is measured, not just watched."
         visual={<CourseVisual />}>
         <div className="ix-cta-row ix-reveal ix-d3" style={{ marginTop: 34 }}>
           <Link href={LEARN_LOGIN_URL} className="ix-btn ix-btn-primary">
@@ -282,7 +309,11 @@ export default function OrynezLearnPage() {
           { label: 'Quizzes & Exercises', accent: '#0f766e' },
           { label: 'Bookmarks & Up Next', accent: '#2563eb' },
           { label: 'Verified Certificates', accent: '#db2777' },
-          { label: 'Hands-on Workshops', href: '/learn/workshops/astra-ai-swift', accent: '#ca8a04' },
+          {
+            label: 'Hands-on Workshops',
+            href: '/learn/workshops/astra-ai-swift',
+            accent: '#ca8a04',
+          },
         ]}
       />
 
@@ -294,7 +325,7 @@ export default function OrynezLearnPage() {
             label="Featured Course"
             title={
               <>
-                Python Programming —{' '}
+                Python Programming -{' '}
                 <span className="ix-grad">complete beginner course.</span>
               </>
             }
@@ -310,9 +341,18 @@ export default function OrynezLearnPage() {
               <article
                 key={chapter}
                 className={`ix-card ix-reveal ix-d${(i % 4) + 1}`}
-                style={{ ...accentVars(['#7c3aed', '#ea580c', '#0f766e', '#db2777', '#2563eb'][i % 5]), padding: 24 }}
+                style={{
+                  ...accentVars(
+                    ['#7c3aed', '#ea580c', '#0f766e', '#db2777', '#2563eb'][
+                      i % 5
+                    ],
+                  ),
+                  padding: 24,
+                }}
                 data-tilt>
-                <span className="ix-tag" style={{ alignSelf: 'flex-start', marginBottom: 12 }}>
+                <span
+                  className="ix-tag"
+                  style={{ alignSelf: 'flex-start', marginBottom: 12 }}>
                   Chapter {String(i + 1).padStart(2, '0')}
                 </span>
                 <h3 className="ix-h3" style={{ fontSize: 18, margin: 0 }}>
@@ -321,9 +361,12 @@ export default function OrynezLearnPage() {
               </article>
             ))}
           </div>
-          <div className="ix-reveal" style={{ textAlign: 'center', marginTop: 44 }}>
+          <div
+            className="ix-reveal"
+            style={{ textAlign: 'center', marginTop: 44 }}>
             <Link href={LEARN_LOGIN_URL} className="ix-btn ix-btn-primary">
-              Login to Access the Course <ArrowRight size={16} strokeWidth={2.6} />
+              Login to Access the Course{' '}
+              <ArrowRight size={16} strokeWidth={2.6} />
             </Link>
           </div>
         </div>
@@ -337,14 +380,17 @@ export default function OrynezLearnPage() {
             label="How Learning Works"
             title={
               <>
-                From login to <span className="ix-outline">certificate,</span> in four steps.
+                From login to <span className="ix-outline">certificate,</span>{' '}
+                in four steps.
               </>
             }
-            sub="A structured path that builds confidence lesson by lesson — no guesswork about what comes next."
+            sub="A structured path that builds confidence lesson by lesson - no guesswork about what comes next."
           />
           <div className="ix-steps">
             {STEPS.map((step, i) => (
-              <div key={step.title} className={`ix-step ix-reveal ix-d${i + 1}`}>
+              <div
+                key={step.title}
+                className={`ix-step ix-reveal ix-d${i + 1}`}>
                 <span className="ix-step-ghost" aria-hidden="true">
                   {String(i + 1).padStart(2, '0')}
                 </span>
@@ -367,7 +413,7 @@ export default function OrynezLearnPage() {
                 Built for <span className="ix-grad">steady progress.</span>
               </>
             }
-            sub="The player and course tools are designed to keep you moving — and to prove what you have learned."
+            sub="The player and course tools are designed to keep you moving - and to prove what you have learned."
           />
           <div className="ix-grid-4">
             {FEATURES.map((feature, i) => (
@@ -403,13 +449,15 @@ export default function OrynezLearnPage() {
                 </span>
                 <h3 className="ix-h3">Hands-on Workshops</h3>
                 <p style={{ margin: 0 }}>
-                  Alongside courses, Orynez Learn runs hands-on workshops on specialised
-                  topics. Our Astra: The AI Swift workshop was held on 11 October 2026 —
-                  enquire for upcoming sessions.
+                  Alongside courses, Orynez Learn runs hands-on workshops on
+                  specialised topics. Our Astra: The AI Swift workshop was held
+                  on 11 October 2026 - enquire for upcoming sessions.
                 </p>
               </div>
               <div className="ix-cta-row">
-                <Link href="/learn/workshops/astra-ai-swift" className="ix-btn ix-btn-ghost">
+                <Link
+                  href="/learn/workshops/astra-ai-swift"
+                  className="ix-btn ix-btn-ghost">
                   View Past Workshop
                 </Link>
                 <Link
@@ -440,7 +488,8 @@ export default function OrynezLearnPage() {
       <IxCTA
         title={
           <>
-            Ready to start learning? <span style={{ color: '#fde68a' }}>Login and begin.</span>
+            Ready to start learning?{' '}
+            <span style={{ color: '#fde68a' }}>Login and begin.</span>
           </>
         }
         sub="Open Orynez Learn, pick up the Python course from chapter one, and learn at your own pace."

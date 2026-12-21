@@ -24,7 +24,10 @@ const INQUIRY_OPTIONS = [
 ];
 
 const accentVars = (accent: string) =>
-  ({ '--ix-accent': accent, '--ix-soft': `${accent}14` }) as React.CSSProperties;
+  ({
+    '--ix-accent': accent,
+    '--ix-soft': `${accent}14`,
+  }) as React.CSSProperties;
 
 function ContactFormContent() {
   const searchParams = useSearchParams();
@@ -89,7 +92,9 @@ function ContactFormContent() {
       return;
     }
     if (formData.message.trim().length < 10) {
-      setSubmitError('Please add a few details (at least 10 characters) so we can help.');
+      setSubmitError(
+        'Please add a few details (at least 10 characters) so we can help.',
+      );
       return;
     }
     setIsSubmitting(true);
@@ -103,7 +108,9 @@ function ContactFormContent() {
     } else if (inquiryType === 'Job Application') {
       detailValue = selectedJob || 'General Application';
     } else {
-      const budgetSelect = (e.target as HTMLFormElement).elements.namedItem('budgetSelect') as HTMLSelectElement | null;
+      const budgetSelect = (e.target as HTMLFormElement).elements.namedItem(
+        'budgetSelect',
+      ) as HTMLSelectElement | null;
       detailValue = budgetSelect?.value || '₹50,000 - ₹1,00,000';
     }
 
@@ -124,7 +131,6 @@ function ContactFormContent() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(newLead),
       });
-
 
       setFormData({ name: '', email: '', message: '', detail: '' });
       setIsSubmitting(false);
@@ -157,7 +163,7 @@ function ContactFormContent() {
     },
     {
       q: 'Do you provide post-launch support and maintenance?',
-      a: 'Yes. We offer post-launch maintenance and support packages scoped to your product — ask us what fits your deployment.',
+      a: 'Yes. We offer post-launch maintenance and support packages scoped to your product - ask us what fits your deployment.',
     },
     {
       q: 'Can I request a custom demo or free technical consultation?',
@@ -166,10 +172,30 @@ function ContactFormContent() {
   ];
 
   const quickLinks = [
-    { label: 'Our Products', sub: 'NahiQ, Trivon, Rivaa & more', href: '/products', accent: '#7c3aed' },
-    { label: 'Our Services', sub: 'Software, web & marketing', href: '/services', accent: '#f97316' },
-    { label: 'Orynez Learn', sub: 'Practical tech education', href: '/learn', accent: '#0d9488' },
-    { label: 'Careers', sub: 'Open positions & internships', href: '/careers', accent: '#db2777' },
+    {
+      label: 'Our Products',
+      sub: 'NahiQ, Trivon, Rivaa & more',
+      href: '/products',
+      accent: '#7c3aed',
+    },
+    {
+      label: 'Our Services',
+      sub: 'Software, web & marketing',
+      href: '/services',
+      accent: '#f97316',
+    },
+    {
+      label: 'Orynez Learn',
+      sub: 'Practical tech education',
+      href: '/learn',
+      accent: '#0d9488',
+    },
+    {
+      label: 'Careers',
+      sub: 'Open positions & internships',
+      href: '/careers',
+      accent: '#db2777',
+    },
   ];
 
   return (
@@ -177,8 +203,14 @@ function ContactFormContent() {
       <IxMotion />
 
       <IxHero
-        center num="07" ghost="Hello"
-        image={{ src: '/site/we.webp', alt: 'The Orynez team', label: 'Chennai, India · contact@orynez.com' }}
+        center
+        num="07"
+        ghost="Hello"
+        image={{
+          src: '/site/we.webp',
+          alt: 'The Orynez team',
+          label: 'Chennai, India · contact@orynez.com',
+        }}
         eyebrow="Get in Touch · Let's Talk"
         title={
           <>
@@ -187,7 +219,7 @@ function ContactFormContent() {
             <span className="ix-outline">together.</span>
           </>
         }
-        sub="Have a project in mind? Whether you need custom web applications, SaaS tools, digital marketing, or technical consulting — tell us about it below and we will reply by email.">
+        sub="Have a project in mind? Whether you need custom web applications, SaaS tools, digital marketing, or technical consulting - tell us about it below and we will reply by email.">
         <div className="ix-chips ix-reveal ix-d3">
           {inquiryOptions.map((opt, i) => (
             <button
@@ -195,11 +227,24 @@ function ContactFormContent() {
               type="button"
               className="ix-chip"
               style={{
-                ...accentVars(['#7c3aed', '#f97316', '#0d9488', '#db2777', '#2563eb', '#9333ea'][i]),
+                ...accentVars(
+                  [
+                    '#7c3aed',
+                    '#f97316',
+                    '#0d9488',
+                    '#db2777',
+                    '#2563eb',
+                    '#9333ea',
+                  ][i],
+                ),
                 cursor: 'pointer',
                 fontFamily: 'inherit',
                 ...(inquiryType === opt
-                  ? { borderColor: '#7c3aed', background: '#f1eaff', color: '#4c1d95' }
+                  ? {
+                      borderColor: '#7c3aed',
+                      background: '#f1eaff',
+                      color: '#4c1d95',
+                    }
                   : {}),
               }}
               onClick={() => setInquiryType(opt)}>
@@ -218,7 +263,8 @@ function ContactFormContent() {
             label="Send a Message"
             title={
               <>
-                Tell us what you&rsquo;re <span className="ix-outline">working on.</span>
+                Tell us what you&rsquo;re{' '}
+                <span className="ix-outline">working on.</span>
               </>
             }
             sub="Fill out the form and we'll get back to you. Prefer email? Write to contact@orynez.com directly."
@@ -226,7 +272,9 @@ function ContactFormContent() {
 
           <div className="ix-grid-2" style={{ alignItems: 'start' }}>
             {/* FORM CARD */}
-            <article className="ix-card ix-reveal ix-d1" style={accentVars('#7c3aed')}>
+            <article
+              className="ix-card ix-reveal ix-d1"
+              style={accentVars('#7c3aed')}>
               <h3 className="ix-h3" style={{ fontSize: 26 }}>
                 Send Us a Message
               </h3>
@@ -251,10 +299,14 @@ function ContactFormContent() {
                     alignItems: 'center',
                     gap: 10,
                   }}>
-                  <CheckCircle2 size={19} strokeWidth={2.4} style={{ flex: 'none' }} />
+                  <CheckCircle2
+                    size={19}
+                    strokeWidth={2.4}
+                    style={{ flex: 'none' }}
+                  />
                   <span>
-                    Thank you! Your message has been sent successfully. We
-                    will contact you shortly.
+                    Thank you! Your message has been sent successfully. We will
+                    contact you shortly.
                   </span>
                 </div>
               )}
@@ -273,7 +325,9 @@ function ContactFormContent() {
                     fontWeight: 600,
                   }}>
                   {submitError}{' '}
-                  <a href="mailto:contact@orynez.com" style={{ color: '#7c3aed', fontWeight: 700 }}>
+                  <a
+                    href="mailto:contact@orynez.com"
+                    style={{ color: '#7c3aed', fontWeight: 700 }}>
                     Email contact@orynez.com
                   </a>
                 </div>
@@ -282,7 +336,9 @@ function ContactFormContent() {
               <form onSubmit={handleSubmit} noValidate className="ix-form">
                 {/* INQUIRY TYPE SELECT DROPDOWN */}
                 <div className="ix-field">
-                  <label htmlFor="contact-inquiry">What can we help you with?</label>
+                  <label htmlFor="contact-inquiry">
+                    What can we help you with?
+                  </label>
                   <select
                     name="inquirySelect"
                     id="contact-inquiry"
@@ -374,7 +430,9 @@ function ContactFormContent() {
                     </>
                   ) : (
                     <>
-                      <label htmlFor="contact-budget">Estimated Budget Range</label>
+                      <label htmlFor="contact-budget">
+                        Estimated Budget Range
+                      </label>
                       <select name="budgetSelect" id="contact-budget">
                         <option>₹50,000 - ₹1,00,000</option>
                         <option>₹1,00,000 - ₹5,00,000</option>
@@ -385,7 +443,9 @@ function ContactFormContent() {
                 </div>
 
                 <div className="ix-field">
-                  <label htmlFor="contact-message">Project Details & Goals</label>
+                  <label htmlFor="contact-message">
+                    Project Details & Goals
+                  </label>
                   <textarea
                     id="contact-message"
                     placeholder="Tell us about your project requirements, target goals, or key questions..."
@@ -417,7 +477,13 @@ function ContactFormContent() {
                     </>
                   )}
                 </button>
-                <p style={{ margin: 0, fontSize: 13.5, color: '#7a7694', textAlign: 'center' }}>
+                <p
+                  style={{
+                    margin: 0,
+                    fontSize: 13.5,
+                    color: '#7a7694',
+                    textAlign: 'center',
+                  }}>
                   Prefer email? Write to{' '}
                   <a href="mailto:contact@orynez.com" className="ix-link">
                     contact@orynez.com
@@ -428,14 +494,20 @@ function ContactFormContent() {
 
             {/* INFO CARDS */}
             <div style={{ display: 'grid', gap: 24 }}>
-              <article className="ix-card ix-reveal ix-d2" style={accentVars('#7c3aed')}>
+              <article
+                className="ix-card ix-reveal ix-d2"
+                style={accentVars('#7c3aed')}>
                 <div className="ix-icon">
                   <Mail size={24} strokeWidth={2.2} />
                 </div>
-                <span className="ix-tag" style={{ alignSelf: 'flex-start', marginBottom: 12 }}>
+                <span
+                  className="ix-tag"
+                  style={{ alignSelf: 'flex-start', marginBottom: 12 }}>
                   Direct Email
                 </span>
-                <h3 className="ix-h3" style={{ fontSize: 24, wordBreak: 'break-all' }}>
+                <h3
+                  className="ix-h3"
+                  style={{ fontSize: 24, wordBreak: 'break-all' }}>
                   contact@orynez.com
                 </h3>
                 <p>
@@ -443,7 +515,10 @@ function ContactFormContent() {
                   strategic partnerships.
                 </p>
                 <div className="ix-cta-row">
-                  <a href="mailto:contact@orynez.com" className="ix-btn ix-btn-primary" style={{ padding: '12px 22px' }}>
+                  <a
+                    href="mailto:contact@orynez.com"
+                    className="ix-btn ix-btn-primary"
+                    style={{ padding: '12px 22px' }}>
                     Email Us <ArrowUpRight size={15} strokeWidth={2.6} />
                   </a>
                   <button
@@ -454,7 +529,11 @@ function ContactFormContent() {
                       padding: '12px 22px',
                       fontFamily: 'inherit',
                       ...(copiedEmail
-                        ? { background: '#ecfdf5', borderColor: '#a7f3d0', color: '#065f46' }
+                        ? {
+                            background: '#ecfdf5',
+                            borderColor: '#a7f3d0',
+                            color: '#065f46',
+                          }
                         : {}),
                     }}>
                     {copiedEmail ? (
@@ -470,11 +549,15 @@ function ContactFormContent() {
                 </div>
               </article>
 
-              <article className="ix-card ix-reveal ix-d3" style={accentVars('#f97316')}>
+              <article
+                className="ix-card ix-reveal ix-d3"
+                style={accentVars('#f97316')}>
                 <div className="ix-icon">
                   <MapPin size={24} strokeWidth={2.2} />
                 </div>
-                <span className="ix-tag" style={{ alignSelf: 'flex-start', marginBottom: 12 }}>
+                <span
+                  className="ix-tag"
+                  style={{ alignSelf: 'flex-start', marginBottom: 12 }}>
                   Headquarters
                 </span>
                 <h3 className="ix-h3" style={{ fontSize: 24 }}>
@@ -486,8 +569,12 @@ function ContactFormContent() {
                 </p>
               </article>
 
-              <article className="ix-card ix-reveal ix-d4" style={accentVars('#0d9488')}>
-                <span className="ix-tag" style={{ alignSelf: 'flex-start', marginBottom: 16 }}>
+              <article
+                className="ix-card ix-reveal ix-d4"
+                style={accentVars('#0d9488')}>
+                <span
+                  className="ix-tag"
+                  style={{ alignSelf: 'flex-start', marginBottom: 16 }}>
                   Quick Links
                 </span>
                 <div style={{ display: 'grid', gap: 6 }}>
@@ -514,11 +601,21 @@ function ContactFormContent() {
                           }}>
                           {link.label}
                         </strong>
-                        <span style={{ fontSize: 13, color: '#7a7694', fontWeight: 600 }}>
+                        <span
+                          style={{
+                            fontSize: 13,
+                            color: '#7a7694',
+                            fontWeight: 600,
+                          }}>
                           {link.sub}
                         </span>
                       </span>
-                      <ArrowUpRight size={18} strokeWidth={2.4} color={link.accent} style={{ flex: 'none' }} />
+                      <ArrowUpRight
+                        size={18}
+                        strokeWidth={2.4}
+                        color={link.accent}
+                        style={{ flex: 'none' }}
+                      />
                     </Link>
                   ))}
                 </div>

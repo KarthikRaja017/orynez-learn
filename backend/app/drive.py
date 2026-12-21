@@ -7,9 +7,9 @@ byte ranges from Google Drive using a service-account credential
 (server-side only), so the Drive file can stay Restricted and students
 never see a Drive link, file id, preview embed or download URL. When no
 streaming credential is configured the episode simply reports
-``stream.available = false`` — there is no Drive-embed fallback.
+``stream.available = false`` - there is no Drive-embed fallback.
 Episodes whose ``drive_file_id`` starts with ``local:`` are streamed
-from ``MEDIA_DIR`` instead — that is the dev/testing source and needs
+from ``MEDIA_DIR`` instead - that is the dev/testing source and needs
 no Google credentials.
 
 The service-account OAuth flow (RS256 JWT -> access token -> Drive

@@ -268,7 +268,7 @@ def test_bookmark_crud_and_cross_user_isolation(client, course2):
 
 def test_bookmarks_missing_table_fallback(client, course2):
     """Pre-008 database: reads empty, writes 503 with instructions,
-    episode payload bookmarks=[] — never a 500. Migration 008 then
+    episode payload bookmarks=[] - never a 500. Migration 008 then
     recreates the table and copies legacy episode_bookmarks over."""
     ep = course2["episodes"]["first"]
     a = course2["a"]

@@ -101,7 +101,7 @@ def change_password(body: ChangePwIn, user=Depends(get_current_user)):
 # (settings.UPLOAD_DIR/avatars, override with the UPLOAD_DIR env var) and
 # the file is served by GET /api/auth/avatars/{filename} below, with the
 # relative path stored in users.profile_image_url. See docs/avatar-storage.md.
-AVATAR_MAX_BYTES = 2 * 1024 * 1024  # 2 MB — the client crops/resizes to 512px first
+AVATAR_MAX_BYTES = 2 * 1024 * 1024  # 2 MB - the client crops/resizes to 512px first
 _AVATAR_TYPES = {  # sniffed magic bytes -> (extension, content type)
     "png": ("png", "image/png"),
     "jpeg": ("jpg", "image/jpeg"),

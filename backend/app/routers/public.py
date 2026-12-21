@@ -5,7 +5,7 @@ router = APIRouter(prefix="/api/public", tags=["public"])
 
 @router.get("/certificates/verify/{certificate_id}")
 def verify_certificate(certificate_id: str):
-    """Public certificate verification — exposes only the certificate facts,
+    """Public certificate verification - exposes only the certificate facts,
     never student account information (no email, no user id, no login data).
     Revoked certificates verify as invalid with status='revoked'."""
     with get_conn() as conn:

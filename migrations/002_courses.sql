@@ -1,4 +1,4 @@
--- 002: course catalogue — categories, courses, chapters, episodes
+-- 002: course catalogue - categories, courses, chapters, episodes
 CREATE TABLE course_categories (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   name VARCHAR(150) NOT NULL UNIQUE,

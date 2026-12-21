@@ -1,4 +1,4 @@
-"""Seed the "Python Programming — Complete Beginner Course" into Orynez Learn.
+"""Seed the "Python Programming - Complete Beginner Course" into Orynez Learn.
 
 The course structure (10 chapters, 69 lesson videos and 11 Exercise/Quiz
 text files, each with its Google Drive file ID) is embedded in
@@ -41,13 +41,13 @@ from .config import settings
 
 DATA_FILE = Path(__file__).resolve().parent / "data" / "python_course.json"
 
-COURSE_TITLE = "Python Programming — Complete Beginner Course"
+COURSE_TITLE = "Python Programming - Complete Beginner Course"
 CATEGORY_NAME = "Programming"
 THUMBNAIL_URL = "/course_covers/python-programming.svg"
 
 COURSE = {
     "title": COURSE_TITLE,
-    "subtitle": "Learn Python from zero — variables, loops, functions and OOP, "
+    "subtitle": "Learn Python from zero - variables, loops, functions and OOP, "
                 "with hands-on projects in every chapter.",
     "description": (
         "A complete beginner-friendly Python course inside Orynez Learn. "
@@ -55,8 +55,8 @@ COURSE = {
         "build real foundations step by step: variables, numbers, strings, "
         "logic and conditional flow, data structures, loops, functions and "
         "object-oriented programming. Every chapter mixes short concept "
-        "lessons with guided mini-projects — a health potion, an email "
-        "slicer, a cinema simulator, a Tic-Tac-Toe game and your own bank — "
+        "lessons with guided mini-projects - a health potion, an email "
+        "slicer, a cinema simulator, a Tic-Tac-Toe game and your own bank - "
         "plus exercise and quiz files to practise what you have learned. "
         "No prior programming experience is needed."
     ),
@@ -67,7 +67,7 @@ COURSE = {
                       "for beginners, by Orynez (orynez.com).",
     "difficulty": "Beginner",
     # Lesson durations are not part of the supplied structure; 0 = unknown
-    # (the UI renders it as "—") rather than an invented total.
+    # (the UI renders it as "-") rather than an invented total.
     "estimated_duration_minutes": 0,
     "learning_objectives": [
         "Install Python and write/run scripts in IDLE",
@@ -108,14 +108,14 @@ CHAPTERS = [
      "Python interactive development environment.",
      ["Install Python", "Run code in IDLE"]),
     ("Variables",
-     "Variables are simple little boxes for storing data — create, name "
+     "Variables are simple little boxes for storing data - create, name "
      "and update them in your scripts.",
      ["Create and update variables"]),
     ("Numbers in Python",
      "Arithmetic, floats, modulo and operator ordering, applied in a "
      "health-potion project.",
      ["Do arithmetic in Python", "Use the math module"]),
-    ("Strings — Handling Text",
+    ("Strings - Handling Text",
      "Create, format, slice and transform text with string methods, "
      "building a greeting app and an email slicer.",
      ["Format and slice strings", "Use common string methods"]),
@@ -136,7 +136,7 @@ CHAPTERS = [
      "*args/**kwargs, and build a Tic-Tac-Toe game.",
      ["Define and call functions", "Manage scope and arguments"]),
     ("Object-Oriented Programming",
-     "Objects and classes from first principles — mint coins and build "
+     "Objects and classes from first principles - mint coins and build "
      "your own bank with OOP.",
      ["Create classes and objects", "Design simple OOP programs"]),
 ]
@@ -146,16 +146,16 @@ _ACRONYMS = {"ide": "IDE", "oop": "OOP", "idle": "IDLE", "args": "*args", "kwarg
 _TITLE_OVERRIDES = {
     "01-course-structure.mxf.mp4": "Course Structure",
     "04-Meeting-Idle-Take-A-Tour-Of-The-Python-Interactive-Developer-Environment-Ide-1.m4v":
-        "Meeting IDLE — Take a Tour of the Python Interactive Developer Environment (IDE)",
+        "Meeting IDLE - Take a Tour of the Python Interactive Developer Environment (IDE)",
     "10-Basic-Arithmetic-Floats-And-Modulo-1-1.m4v": "Basic Arithmetic, Floats and Modulo",
     "28-Booleans-Comparison-Operators-1-1.m4v": "Booleans & Comparison Operators",
     "30-Python-Logical-Operators-Part-1-Not-And-1-1.m4v":
-        "Python Logical Operators — Part 1: NOT & AND",
+        "Python Logical Operators - Part 1: NOT & AND",
     "31-Python-Logical-Operators-Part-2-Or-Operator-1-1.m4v":
-        "Python Logical Operators — Part 2: OR Operator",
+        "Python Logical Operators - Part 2: OR Operator",
     "58-Packing-Unpacking-Using-Args-And-Kwargs-1-1.m4v":
         "Packing & Unpacking Using *args and **kwargs",
-    "63-Objects-And-Classes-What-Are-They-1-1.m4v": "Objects and Classes — What Are They?",
+    "63-Objects-And-Classes-What-Are-They-1-1.m4v": "Objects and Classes - What Are They?",
 }
 
 
@@ -198,11 +198,11 @@ def clean_title(filename: str) -> str:
     title = " ".join(words)
     m = re.match(r"^Project (\d+) (.+?) Part (\d+) (.+)$", title)
     if m:
-        title = f"Project {m.group(1)}: {m.group(2)} — Part {m.group(3)}: {m.group(4)}"
+        title = f"Project {m.group(1)}: {m.group(2)} - Part {m.group(3)}: {m.group(4)}"
     else:
         m = re.match(r"^Project (\d+) (.+?) Part (\d+)$", title)
         if m:
-            title = f"Project {m.group(1)}: {m.group(2)} — Part {m.group(3)}"
+            title = f"Project {m.group(1)}: {m.group(2)} - Part {m.group(3)}"
         else:
             m = re.match(r"^Project (\d+) (.+)$", title)
             if m:
@@ -210,7 +210,7 @@ def clean_title(filename: str) -> str:
             else:
                 m = re.match(r"^(.+?) Part (\d+) (.+)$", title)
                 if m:
-                    title = f"{m.group(1)} — Part {m.group(2)}: {m.group(3)}"
+                    title = f"{m.group(1)} - Part {m.group(2)}: {m.group(3)}"
     title = title.replace("Tic Tac Toe", "Tic-Tac-Toe")
     if title.endswith(" Optional"):
         title = title[: -len(" Optional")] + " (Optional)"
@@ -467,7 +467,7 @@ def main(argv=None):
                           if ep["resources"] else "")
                 print(f"     {ep['episode_number']:>2}. {ep['title']}{suffix}")
         print(f"\n{len(plan)} chapters, {total_eps} lessons, {total_res} resources "
-              f"(dry run — nothing written)")
+              f"(dry run - nothing written)")
         return
     db_url = next((a for a in argv if not a.startswith("--")), None)
     summary = seed_python_course(db_url)

@@ -22,7 +22,10 @@ import {
 const CONTACT_HREF = '/contact?type=Custom Software';
 
 const accentVars = (accent: string) =>
-  ({ '--ix-accent': accent, '--ix-soft': `${accent}14` }) as React.CSSProperties;
+  ({
+    '--ix-accent': accent,
+    '--ix-soft': `${accent}14`,
+  }) as React.CSSProperties;
 
 const CAPABILITIES = [
   {
@@ -136,7 +139,7 @@ const TECH_GROUPS = [
 const FAQS = [
   {
     q: 'What technologies do you use for web applications?',
-    a: 'We use Next.js, React, and TypeScript for responsive frontends, Python (FastAPI, Flask) or Node.js for backend services, and PostgreSQL, Supabase, or MongoDB for data management — chosen to fit the project.',
+    a: 'We use Next.js, React, and TypeScript for responsive frontends, Python (FastAPI, Flask) or Node.js for backend services, and PostgreSQL, Supabase, or MongoDB for data management - chosen to fit the project.',
   },
   {
     q: 'Can you migrate legacy software to modern cloud infrastructure?',
@@ -181,21 +184,28 @@ export default function WebApplicationsPage() {
     <div className="ix-wrap">
       <IxMotion />
 
-      <IxHero num="02" ghost="Software"
+      <IxHero
+        num="02"
+        ghost="Software"
         eyebrow="Core Service · Web & Software Applications"
         title={
           <>
-            Software built around <span className="ix-grad">your business workflows.</span>
+            Software built around{' '}
+            <span className="ix-grad">your business workflows.</span>
           </>
         }
-        sub="Off-the-shelf software often forces you to compromise your processes. We build custom web applications around your operational logic — for team automation, clearer data, and room to grow."
+        sub="Off-the-shelf software often forces you to compromise your processes. We build custom web applications around your operational logic - for team automation, clearer data, and room to grow."
         visual={
           <IxFrame
             src="/site/webapp.webp"
-            alt="Web and software applications by Orynez — business dashboard on a laptop"
+            alt="Web and software applications by Orynez - business dashboard on a laptop"
             label="Orynez · Web Applications"
             chips={[
-              { title: 'Dashboards & ERP', sub: 'One clear view', style: { left: -18, top: 44 } },
+              {
+                title: 'Dashboards & ERP',
+                sub: 'One clear view',
+                style: { left: -18, top: 44 },
+              },
               {
                 title: 'Role-Based Access',
                 sub: 'Right people, right data',
@@ -214,7 +224,10 @@ export default function WebApplicationsPage() {
         </div>
         <div className="ix-chips ix-reveal ix-d4">
           {CAPABILITIES.map((c) => (
-            <span key={c.title} className="ix-chip" style={accentVars(c.accent)}>
+            <span
+              key={c.title}
+              className="ix-chip"
+              style={accentVars(c.accent)}>
               <span className="ix-dot" />
               {c.title}
             </span>
@@ -227,7 +240,9 @@ export default function WebApplicationsPage() {
         </p>
       </IxHero>
 
-      <IxMarquee items={CAPABILITIES.map((c) => ({ label: c.title, accent: c.accent }))} />
+      <IxMarquee
+        items={CAPABILITIES.map((c) => ({ label: c.title, accent: c.accent }))}
+      />
 
       {/* ---------- (01) Capabilities ---------- */}
       <section className="ix-section" id="capabilities">
@@ -237,7 +252,8 @@ export default function WebApplicationsPage() {
             label="What We Build"
             title={
               <>
-                Custom software <span className="ix-outline">capabilities.</span>
+                Custom software{' '}
+                <span className="ix-outline">capabilities.</span>
               </>
             }
             sub="From internal portals to SaaS products, we turn complex operations into simple digital tools."
@@ -249,7 +265,12 @@ export default function WebApplicationsPage() {
                 className={`ix-card ix-reveal ix-d${(i % 2) + 1}`}
                 style={accentVars(c.accent)}
                 data-tilt>
-                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 14 }}>
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    gap: 14,
+                  }}>
                   <div className="ix-icon">
                     <c.icon size={25} strokeWidth={2.1} />
                   </div>
@@ -264,7 +285,11 @@ export default function WebApplicationsPage() {
                 <ul className="ix-checks" style={{ marginBottom: 0 }}>
                   {c.points.map((point) => (
                     <li key={point}>
-                      <Check size={16} strokeWidth={3} style={{ color: c.accent }} />
+                      <Check
+                        size={16}
+                        strokeWidth={3}
+                        style={{ color: c.accent }}
+                      />
                       {point}
                     </li>
                   ))}
@@ -283,14 +308,17 @@ export default function WebApplicationsPage() {
             label="Development Workflow"
             title={
               <>
-                Our software <span className="ix-grad">engineering process.</span>
+                Our software{' '}
+                <span className="ix-grad">engineering process.</span>
               </>
             }
             sub="A disciplined approach that keeps data integrity, performance, and deployment in view from day one."
           />
           <div className="ix-steps ix-steps-5">
             {PROCESS.map((step, i) => (
-              <div key={step.title} className={`ix-step ix-reveal ix-d${Math.min(i + 1, 4)}`}>
+              <div
+                key={step.title}
+                className={`ix-step ix-reveal ix-d${Math.min(i + 1, 4)}`}>
                 <span className="ix-step-ghost" aria-hidden="true">
                   {String(i + 1).padStart(2, '0')}
                 </span>
@@ -310,7 +338,8 @@ export default function WebApplicationsPage() {
             label="Tech Stack"
             title={
               <>
-                A proven stack for <span className="ix-grad">business applications.</span>
+                A proven stack for{' '}
+                <span className="ix-grad">business applications.</span>
               </>
             }
             sub="Modern frameworks and resilient databases, selected for reliability and performance on each project."
@@ -322,7 +351,9 @@ export default function WebApplicationsPage() {
                 className={`ix-card ix-reveal ix-d${i + 1}`}
                 style={accentVars(group.accent)}
                 data-tilt>
-                <span className="ix-tag" style={{ alignSelf: 'flex-start', marginBottom: 20 }}>
+                <span
+                  className="ix-tag"
+                  style={{ alignSelf: 'flex-start', marginBottom: 20 }}>
                   {group.category}
                 </span>
                 <div style={{ display: 'grid', gap: 14 }}>
@@ -361,7 +392,8 @@ export default function WebApplicationsPage() {
           </div>
           <p className="ix-reveal" style={{ marginTop: 34 }}>
             <Link href={CONTACT_HREF} className="ix-btn ix-btn-primary">
-              Start Application Project <ArrowRight size={16} strokeWidth={2.6} />
+              Start Application Project{' '}
+              <ArrowRight size={16} strokeWidth={2.6} />
             </Link>
           </p>
         </div>
@@ -376,7 +408,8 @@ export default function WebApplicationsPage() {
             center
             title={
               <>
-                Questions about <span className="ix-grad">web applications</span>
+                Questions about{' '}
+                <span className="ix-grad">web applications</span>
               </>
             }
           />
@@ -396,7 +429,9 @@ export default function WebApplicationsPage() {
                 className={`ix-card ix-reveal ix-d${i + 1}`}
                 style={accentVars(r.accent)}
                 data-tilt>
-                <span className="ix-tag" style={{ alignSelf: 'flex-start', marginBottom: 16 }}>
+                <span
+                  className="ix-tag"
+                  style={{ alignSelf: 'flex-start', marginBottom: 16 }}>
                   {r.tag}
                 </span>
                 <h3 className="ix-h3" style={{ fontSize: 24 }}>
@@ -415,10 +450,11 @@ export default function WebApplicationsPage() {
       <IxCTA
         title={
           <>
-            Ready to build software around <span style={{ color: '#fdba74' }}>how you work?</span>
+            Ready to build software around{' '}
+            <span style={{ color: '#fdba74' }}>how you work?</span>
           </>
         }
-        sub="Tell us about your workflows and where off-the-shelf tools fall short — we will map the right application and a clear plan to build it."
+        sub="Tell us about your workflows and where off-the-shelf tools fall short - we will map the right application and a clear plan to build it."
         primaryLabel="Start Building"
         primaryHref={CONTACT_HREF}
         secondaryLabel="All Services"

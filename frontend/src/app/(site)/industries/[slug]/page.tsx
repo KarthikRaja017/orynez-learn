@@ -11,7 +11,10 @@ import {
 } from '@/site/components/industrial';
 
 const accentVars = (accent: string) =>
-  ({ '--ix-accent': accent, '--ix-soft': `${accent}14` }) as React.CSSProperties;
+  ({
+    '--ix-accent': accent,
+    '--ix-soft': `${accent}14`,
+  }) as React.CSSProperties;
 
 const ACCENTS: Record<string, string> = {
   healthcare: '#0f766e',
@@ -58,7 +61,14 @@ const industriesDb: Record<string, IndustryData> = {
         desc: 'Custom middleware connecting distributed clinical repositories, laboratory databases, and operational management systems.',
       },
     ],
-    tech: ['Next.js', 'TypeScript', 'PostgreSQL', 'WebRTC', 'Node.js', 'Docker'],
+    tech: [
+      'Next.js',
+      'TypeScript',
+      'PostgreSQL',
+      'WebRTC',
+      'Node.js',
+      'Docker',
+    ],
   },
   finance: {
     name: 'Finance & FinTech',
@@ -81,7 +91,14 @@ const industriesDb: Record<string, IndustryData> = {
         desc: 'Streamlined client verification and document capture workflows designed to reduce onboarding friction while safeguarding compliance.',
       },
     ],
-    tech: ['Next.js', 'PostgreSQL', 'Node.js', 'TypeScript', 'Tailwind CSS', 'Redis'],
+    tech: [
+      'Next.js',
+      'PostgreSQL',
+      'Node.js',
+      'TypeScript',
+      'Tailwind CSS',
+      'Redis',
+    ],
   },
   logistics: {
     name: 'Logistics & Supply Chain',
@@ -104,7 +121,14 @@ const industriesDb: Record<string, IndustryData> = {
         desc: 'Customer-facing tracking portals providing live milestone updates, delivery estimates, and delivery confirmation records.',
       },
     ],
-    tech: ['React', 'Next.js', 'Node.js', 'PostgreSQL', 'REST APIs', 'Cloud Architecture'],
+    tech: [
+      'React',
+      'Next.js',
+      'Node.js',
+      'PostgreSQL',
+      'REST APIs',
+      'Cloud Architecture',
+    ],
   },
   retail: {
     name: 'Retail & E-Commerce',
@@ -127,7 +151,14 @@ const industriesDb: Record<string, IndustryData> = {
         desc: 'Operational management consoles for order processing, dispatch generation, customer communication, and refund management.',
       },
     ],
-    tech: ['Next.js', 'React', 'TypeScript', 'PostgreSQL', 'Stripe / Razorpay', 'Tailwind CSS'],
+    tech: [
+      'Next.js',
+      'React',
+      'TypeScript',
+      'PostgreSQL',
+      'Stripe / Razorpay',
+      'Tailwind CSS',
+    ],
   },
   proptech: {
     name: 'Real Estate & PropTech',
@@ -150,7 +181,14 @@ const industriesDb: Record<string, IndustryData> = {
         desc: 'Automated inquiry capture pipelines connecting prospective buyers and tenants with designated property agents.',
       },
     ],
-    tech: ['Next.js', 'React', 'TypeScript', 'Node.js', 'PostgreSQL', 'Map APIs'],
+    tech: [
+      'Next.js',
+      'React',
+      'TypeScript',
+      'Node.js',
+      'PostgreSQL',
+      'Map APIs',
+    ],
   },
   edtech: {
     name: 'Education & EdTech',
@@ -173,7 +211,14 @@ const industriesDb: Record<string, IndustryData> = {
         desc: 'Quiz modules, project submission portals, and automated digital certificate generation upon course completion.',
       },
     ],
-    tech: ['Next.js', 'React', 'TypeScript', 'PostgreSQL', 'Node.js', 'Video Integrations'],
+    tech: [
+      'Next.js',
+      'React',
+      'TypeScript',
+      'PostgreSQL',
+      'Node.js',
+      'Video Integrations',
+    ],
   },
   manufacturing: {
     name: 'Manufacturing & Industry 4.0',
@@ -196,7 +241,14 @@ const industriesDb: Record<string, IndustryData> = {
         desc: 'Digital inspection checklists, defect logging, and batch verification records for compliance and quality control.',
       },
     ],
-    tech: ['React', 'Next.js', 'Node.js', 'PostgreSQL', 'IoT Webhooks', 'Docker'],
+    tech: [
+      'React',
+      'Next.js',
+      'Node.js',
+      'PostgreSQL',
+      'IoT Webhooks',
+      'Docker',
+    ],
   },
   energy: {
     name: 'Energy & Utilities',
@@ -219,7 +271,14 @@ const industriesDb: Record<string, IndustryData> = {
         desc: 'Automated data aggregation for carbon footprint estimation, renewable energy credits, and compliance audits.',
       },
     ],
-    tech: ['Next.js', 'TypeScript', 'Node.js', 'PostgreSQL', 'Data Visualization', 'Cloud APIs'],
+    tech: [
+      'Next.js',
+      'TypeScript',
+      'Node.js',
+      'PostgreSQL',
+      'Data Visualization',
+      'Cloud APIs',
+    ],
   },
   legal: {
     name: 'Legal & Professional Services',
@@ -242,7 +301,14 @@ const industriesDb: Record<string, IndustryData> = {
         desc: 'Billing consoles supporting hourly tracking, retainer disbursements, and itemized invoice delivery.',
       },
     ],
-    tech: ['Next.js', 'TypeScript', 'PostgreSQL', 'RBAC Security', 'Encryption', 'Node.js'],
+    tech: [
+      'Next.js',
+      'TypeScript',
+      'PostgreSQL',
+      'RBAC Security',
+      'Encryption',
+      'Node.js',
+    ],
   },
   agtech: {
     name: 'Smart Agriculture & AgTech',
@@ -265,7 +331,14 @@ const industriesDb: Record<string, IndustryData> = {
         desc: 'Localized meteorological alerts, crop advisory feeds, and seasonal guidance delivered through mobile-friendly web portals.',
       },
     ],
-    tech: ['React', 'Next.js', 'Node.js', 'PostgreSQL', 'Mobile-First UI', 'Weather APIs'],
+    tech: [
+      'React',
+      'Next.js',
+      'Node.js',
+      'PostgreSQL',
+      'Mobile-First UI',
+      'Weather APIs',
+    ],
   },
 };
 
@@ -315,8 +388,15 @@ export default async function IndustryDetailPage({
       <IxMotion />
 
       <IxHero
-        center num="03" ghost="Sectors" accent={accent}
-        image={{ src: '/site/industries.webp', alt: 'Orynez solutions across industries', label: industry.badge }}
+        center
+        num="03"
+        ghost="Sectors"
+        accent={accent}
+        image={{
+          src: '/site/industries.webp',
+          alt: 'Orynez solutions across industries',
+          label: industry.badge,
+        }}
         eyebrow={`Industries · ${industry.badge}`}
         title={
           <>
@@ -333,7 +413,8 @@ export default async function IndustryDetailPage({
         sub={industry.problem}>
         <div className="ix-cta-row ix-reveal ix-d3" style={{ marginTop: 34 }}>
           <Link href={enquireHref} className="ix-btn ix-btn-primary">
-            Enquire about {industry.name} <ArrowRight size={16} strokeWidth={2.6} />
+            Enquire about {industry.name}{' '}
+            <ArrowRight size={16} strokeWidth={2.6} />
           </Link>
           <Link href="/industries" className="ix-btn ix-btn-ghost">
             <ArrowLeft size={16} strokeWidth={2.6} /> All Industries
@@ -364,25 +445,42 @@ export default async function IndustryDetailPage({
             label="Engineering Strategy"
             title={
               <>
-                The challenge, and <span className="ix-grad">our approach.</span>
+                The challenge, and{' '}
+                <span className="ix-grad">our approach.</span>
               </>
             }
           />
           <div className="ix-grid-2">
-            <article className="ix-card ix-reveal ix-d1" style={accentVars('#ea580c')} data-tilt>
-              <span className="ix-tag" style={{ alignSelf: 'flex-start', marginBottom: 16 }}>
+            <article
+              className="ix-card ix-reveal ix-d1"
+              style={accentVars('#ea580c')}
+              data-tilt>
+              <span
+                className="ix-tag"
+                style={{ alignSelf: 'flex-start', marginBottom: 16 }}>
                 The Challenge
               </span>
               <h3 className="ix-h3">What {industry.name} teams face</h3>
               <p style={{ margin: 0, fontSize: 15.5 }}>{industry.problem}</p>
             </article>
-            <article className="ix-card ix-reveal ix-d2" style={accentVars(accent)} data-tilt>
-              <span className="ix-tag" style={{ alignSelf: 'flex-start', marginBottom: 16 }}>
+            <article
+              className="ix-card ix-reveal ix-d2"
+              style={accentVars(accent)}
+              data-tilt>
+              <span
+                className="ix-tag"
+                style={{ alignSelf: 'flex-start', marginBottom: 16 }}>
                 Our Technical Approach
               </span>
               <h3 className="ix-h3">How we build for it</h3>
               <p style={{ margin: 0, fontSize: 15.5 }}>{industry.approach}</p>
-              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 20 }}>
+              <div
+                style={{
+                  display: 'flex',
+                  gap: 8,
+                  flexWrap: 'wrap',
+                  marginTop: 20,
+                }}>
                 {industry.tech.map((techItem) => (
                   <span key={techItem} className="ix-tag">
                     {techItem}
@@ -402,10 +500,11 @@ export default async function IndustryDetailPage({
             label="Capabilities"
             title={
               <>
-                Core solutions for <span className="ix-grad">{industry.name}.</span>
+                Core solutions for{' '}
+                <span className="ix-grad">{industry.name}.</span>
               </>
             }
-            sub="Every domain has unique constraints and user expectations — these are the building blocks we shape around yours."
+            sub="Every domain has unique constraints and user expectations - these are the building blocks we shape around yours."
           />
           <div className="ix-grid-3">
             {industry.solutions.map((item, i) => (
@@ -455,13 +554,19 @@ export default async function IndustryDetailPage({
                 href={`/industries/${item.slug}`}
                 className="ix-row"
                 style={accentVars(ACCENTS[item.slug] ?? '#7c3aed')}>
-                <span className="ix-row-num">({String(i + 1).padStart(2, '0')})</span>
+                <span className="ix-row-num">
+                  ({String(i + 1).padStart(2, '0')})
+                </span>
                 <div>
                   <h3>{item.name}</h3>
                   <p>{item.badge}</p>
                 </div>
                 <span className="ix-row-price">
-                  <strong style={{ fontSize: 15, color: ACCENTS[item.slug] ?? '#7c3aed' }}>
+                  <strong
+                    style={{
+                      fontSize: 15,
+                      color: ACCENTS[item.slug] ?? '#7c3aed',
+                    }}>
                     View Sector
                   </strong>
                   <span>Solutions &amp; approach</span>

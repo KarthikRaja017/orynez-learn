@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 import { LEARN_LOGIN_URL } from '@/site/config';
 
 /**
- * Website header — deliberately quiet: logo, four primary links, then
+ * Website header - deliberately quiet: logo, four primary links, then
  * Login + Let's Talk grouped on the right. Home is the logo; Orynez Learn
  * is a plain link like the rest (no pill/glow competing for attention).
  * Industries lives in the footer only (owner decision 2026-12-19).
@@ -59,9 +59,9 @@ export default function Navbar() {
       const y = window.scrollY;
       const hero = document.querySelector<HTMLElement>('[data-hero]');
       if (hero) {
-        setScrolled(hero.getBoundingClientRect().bottom <= 72);
+        setScrolled(hero.getBoundingClientRect().bottom <= 108);
       } else {
-        setScrolled(y > 80);
+        setScrolled(y > 108);
       }
       const delta = y - lastY.current;
       lastY.current = y;
@@ -71,7 +71,10 @@ export default function Navbar() {
         return;
       }
       // Reset accumulation when direction flips.
-      if ((delta > 0 && accum.current < 0) || (delta < 0 && accum.current > 0)) {
+      if (
+        (delta > 0 && accum.current < 0) ||
+        (delta < 0 && accum.current > 0)
+      ) {
         accum.current = 0;
       }
       accum.current += delta;
@@ -102,9 +105,10 @@ export default function Navbar() {
     };
   }, [mobileMenuOpen]);
 
-
   const isLinkActive = (path: string) =>
-    path === '/about' ? pathname === path : pathname === path || pathname?.startsWith(`${path}/`);
+    path === '/about'
+      ? pathname === path
+      : pathname === path || pathname?.startsWith(`${path}/`);
 
   const headerClass = `navbar ${scrolled || mobileMenuOpen ? 'scrolled' : 'nav-transparent'}${
     hidden && !mobileMenuOpen ? ' nav-hidden' : ''
@@ -121,7 +125,7 @@ export default function Navbar() {
     <>
       <header className={headerClass}>
         <div className="nav-container container">
-          <Link href="/" className="logo-link" aria-label="Orynez — home">
+          <Link href="/" className="logo-link" aria-label="Orynez - home">
             {logo('logo')}
           </Link>
 
@@ -212,7 +216,9 @@ export default function Navbar() {
         aria-hidden="true"
       />
 
-      <aside className={`nav-sidebar ${mobileMenuOpen ? 'active' : ''}`} aria-hidden={!mobileMenuOpen}>
+      <aside
+        className={`nav-sidebar ${mobileMenuOpen ? 'active' : ''}`}
+        aria-hidden={!mobileMenuOpen}>
         <div className="sidebar-header">
           {logo('sidebar-logo')}
           <button
@@ -243,7 +249,9 @@ export default function Navbar() {
                 className={`sidebar-link ${isLinkActive(link.path) ? 'active' : ''}`}
                 onClick={() => setMobileMenuOpen(false)}>
                 {link.name}
-                <span className="sidebar-link-arrow" aria-hidden="true">&rarr;</span>
+                <span className="sidebar-link-arrow" aria-hidden="true">
+                  &rarr;
+                </span>
               </Link>
               {link.name === 'Services' && (
                 <div className="mobile-sublinks">

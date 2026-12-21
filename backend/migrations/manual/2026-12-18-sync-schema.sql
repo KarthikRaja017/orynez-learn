@@ -1,5 +1,5 @@
 -- =====================================================================
--- ORYNEZ LEARN — ONE-FILE SCHEMA SYNC (migrations 001-008 combined)
+-- ORYNEZ LEARN - ONE-FILE SCHEMA SYNC (migrations 001-008 combined)
 -- Generated 2026-12-18. Fixes errors like:
 --   psycopg.errors.UndefinedColumn: column p.progress_seconds does not exist
 --

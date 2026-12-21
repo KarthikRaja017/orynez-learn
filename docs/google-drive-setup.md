@@ -1,9 +1,9 @@
-# Google Drive Setup Guide — Orynez Learn
+# Google Drive Setup Guide - Orynez Learn
 
 This guide covers everything needed to host course videos on Google Drive
 for Orynez Learn, what is and is not protected, and how private-video
 streaming works. **For the current playback/resume behaviour and the
-owner setup checklist, see `docs/video-playback.md`** — it supersedes
+owner setup checklist, see `docs/video-playback.md`** - it supersedes
 the v1 notes below where they differ.
 
 ## 1. What playback does
@@ -27,7 +27,7 @@ the v1 notes below where they differ.
 2. Create a new project, e.g. `orynez-learn`.
 3. In **APIs & Services → Library**, enable **Google Drive API**.
 4. Enable **Google Drive API**
-   quotas review — the default quota is enough for a small LMS.
+   quotas review - the default quota is enough for a small LMS.
 
 ## 3. Create a service account (for private streaming)
 
@@ -59,10 +59,10 @@ the v1 notes below where they differ.
 The v1 embedded player needs the video to be viewable by the person watching
 it in their browser. Two options:
 
-| Option | How | Who can watch |
-|---|---|---|
-| **A. Anyone with the link (v1 default)** | File → Share → General access → "Anyone with the link", role Viewer | Anyone who has the link (including a student who shares it). Simple, works today. |
-| **B. Restricted (with streaming)** | File shared only with the service account (see §7) | Only via the authenticated backend stream, enrolled students only. **Live** — see `docs/video-playback.md`. |
+| Option                                   | How                                                                 | Who can watch                                                                                               |
+| ---------------------------------------- | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| **A. Anyone with the link (v1 default)** | File → Share → General access → "Anyone with the link", role Viewer | Anyone who has the link (including a student who shares it). Simple, works today.                           |
+| **B. Restricted (with streaming)**       | File shared only with the service account (see §7)                  | Only via the authenticated backend stream, enrolled students only. **Live** - see `docs/video-playback.md`. |
 
 **Recommended v1 setup:** use option A for launch, keep the course itself
 gated by enrollment in Orynez Learn (students only see episodes for courses
@@ -81,7 +81,7 @@ streaming endpoint is implemented.
 Anything else is rejected with `INVALID_DRIVE_URL` when saving the episode.
 Extraction is unit-tested (`backend/tests/test_api.py::test_drive_extraction`).
 
-## 7. Private-video streaming (Range requests) — live
+## 7. Private-video streaming (Range requests) - live
 
 Implemented at `GET /api/drive/stream/{episode_id}` (alias:
 `/api/student/drive/stream/{episode_id}`). It enforces enrollment before
@@ -116,14 +116,14 @@ Implementation notes:
 
 ## 8. Common errors and fixes
 
-| Symptom | Cause | Fix |
-|---|---|---|
-| Player shows "You need access" / "Request access" | File is Restricted and the viewer's Google account lacks access | Use option A sharing, or share the file with the student's Google account |
-| Player shows a blank/grey box | File still processing (large upload) or unsupported format | Wait for Drive processing; use MP4 (H.264) |
-| `INVALID_DRIVE_URL` when saving an episode | Link is not a standard Drive file link (e.g. a folder link or a Docs link) | Open the video in Drive → Share → Copy link; use the `/file/d/…` link |
-| "Download quota exceeded" | Too many downloads of the same file in 24 h | Avoid the `uc?export=download` URL for playback; use the preview embed only |
-| 403 from Drive API (streaming) | Service account not shared on the file/folder | Share the folder with the service-account email (§4) |
-| Video plays but no speed control | Drive preview player limits controls | Expected in v1; the native player with the streaming endpoint (§7) restores full controls |
+| Symptom                                           | Cause                                                                      | Fix                                                                                       |
+| ------------------------------------------------- | -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Player shows "You need access" / "Request access" | File is Restricted and the viewer's Google account lacks access            | Use option A sharing, or share the file with the student's Google account                 |
+| Player shows a blank/grey box                     | File still processing (large upload) or unsupported format                 | Wait for Drive processing; use MP4 (H.264)                                                |
+| `INVALID_DRIVE_URL` when saving an episode        | Link is not a standard Drive file link (e.g. a folder link or a Docs link) | Open the video in Drive → Share → Copy link; use the `/file/d/…` link                     |
+| "Download quota exceeded"                         | Too many downloads of the same file in 24 h                                | Avoid the `uc?export=download` URL for playback; use the preview embed only               |
+| 403 from Drive API (streaming)                    | Service account not shared on the file/folder                              | Share the folder with the service-account email (§4)                                      |
+| Video plays but no speed control                  | Drive preview player limits controls                                       | Expected in v1; the native player with the streaming endpoint (§7) restores full controls |
 
 ## 9. What is NOT protected in v1
 
@@ -132,7 +132,7 @@ Implementation notes:
 - **Links can be shared** by a student outside the platform.
 - **The Drive preview player** (fallback mode) does not report playback
   position to Orynez Learn, so exact second-level resume needs the
-  streaming player (§7) — configure the service account to get it.
+  streaming player (§7) - configure the service account to get it.
 - Completion is manual ("Mark as completed") **or automatic at 90%
   watched** in stream mode.
 

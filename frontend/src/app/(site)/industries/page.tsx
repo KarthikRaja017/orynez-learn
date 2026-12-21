@@ -33,7 +33,10 @@ export const metadata: Metadata = {
 };
 
 const accentVars = (accent: string) =>
-  ({ '--ix-accent': accent, '--ix-soft': `${accent}14` }) as React.CSSProperties;
+  ({
+    '--ix-accent': accent,
+    '--ix-soft': `${accent}14`,
+  }) as React.CSSProperties;
 
 const FEATURED = [
   {
@@ -111,28 +114,32 @@ const MORE = [
     name: 'Education & EdTech',
     accent: '#db2777',
     icon: GraduationCap,
-    description: 'Interactive learning portals, LMS platforms & student analytics.',
+    description:
+      'Interactive learning portals, LMS platforms & student analytics.',
   },
   {
     id: 'manufacturing',
     name: 'Manufacturing & Industry 4.0',
     accent: '#ea580c',
     icon: Factory,
-    description: 'IoT sensor monitoring, maintenance tracking & plant automation.',
+    description:
+      'IoT sensor monitoring, maintenance tracking & plant automation.',
   },
   {
     id: 'energy',
     name: 'Energy & Utilities',
     accent: '#ca8a04',
     icon: Zap,
-    description: 'Smart grid data pipelines, usage dashboards & sustainability metrics.',
+    description:
+      'Smart grid data pipelines, usage dashboards & sustainability metrics.',
   },
   {
     id: 'legal',
     name: 'Legal & Professional Services',
     accent: '#2563eb',
     icon: Scale,
-    description: 'Secure document management, contract workflows & portal security.',
+    description:
+      'Secure document management, contract workflows & portal security.',
   },
   {
     id: 'agtech',
@@ -185,11 +192,14 @@ export default function IndustriesPage() {
     <div className="ix-wrap">
       <IxMotion />
 
-      <IxHero num="03" ghost="Sectors"
+      <IxHero
+        num="03"
+        ghost="Sectors"
         eyebrow="Domains & Sectors · Industries"
         title={
           <>
-            Software engineered for <span className="ix-grad">every sector.</span>
+            Software engineered for{' '}
+            <span className="ix-grad">every sector.</span>
           </>
         }
         sub="Every industry runs on distinct workflows, user expectations and requirements. We combine domain understanding with modern full-stack engineering to build software shaped around your sector's operational logic."
@@ -199,7 +209,11 @@ export default function IndustriesPage() {
             alt="Orynez digital solutions across industries"
             label="Orynez · Industries"
             chips={[
-              { title: 'Healthcare to Retail', sub: 'Sector-shaped software', style: { left: -18, top: 44 } },
+              {
+                title: 'Healthcare to Retail',
+                sub: 'Sector-shaped software',
+                style: { left: -18, top: 44 },
+              },
               {
                 title: 'Your workflow first',
                 sub: 'Not generic templates',
@@ -209,7 +223,9 @@ export default function IndustriesPage() {
           />
         }>
         <div className="ix-cta-row ix-reveal ix-d3" style={{ marginTop: 34 }}>
-          <Link href="/contact?type=Custom Software" className="ix-btn ix-btn-primary">
+          <Link
+            href="/contact?type=Custom Software"
+            className="ix-btn ix-btn-primary">
             Start a Project <ArrowRight size={16} strokeWidth={2.6} />
           </Link>
           <a href="#sectors" className="ix-btn ix-btn-ghost">
@@ -218,7 +234,11 @@ export default function IndustriesPage() {
         </div>
         <div className="ix-chips ix-reveal ix-d4">
           {FEATURED.map((s) => (
-            <Link key={s.id} href={`/industries/${s.id}`} className="ix-chip" style={accentVars(s.accent)}>
+            <Link
+              key={s.id}
+              href={`/industries/${s.id}`}
+              className="ix-chip"
+              style={accentVars(s.accent)}>
               <span className="ix-dot" />
               {s.name}
             </Link>
@@ -259,7 +279,9 @@ export default function IndustriesPage() {
                 <div className="ix-icon">
                   <sector.icon size={26} strokeWidth={2} />
                 </div>
-                <span className="ix-tag" style={{ alignSelf: 'flex-start', marginBottom: 14 }}>
+                <span
+                  className="ix-tag"
+                  style={{ alignSelf: 'flex-start', marginBottom: 14 }}>
                   {sector.badge}
                 </span>
                 <h3 className="ix-h3">{sector.name}</h3>
@@ -282,7 +304,8 @@ export default function IndustriesPage() {
                     gap: 12,
                   }}>
                   <Link href={`/industries/${sector.id}`} className="ix-link">
-                    View Sector Details <ArrowRight size={15} strokeWidth={2.6} />
+                    View Sector Details{' '}
+                    <ArrowRight size={15} strokeWidth={2.6} />
                   </Link>
                   <Link
                     href={`/contact?type=Custom Software&industry=${encodeURIComponent(sector.name)}`}
@@ -302,13 +325,17 @@ export default function IndustriesPage() {
                 href={`/industries/${sector.id}`}
                 className="ix-row"
                 style={accentVars(sector.accent)}>
-                <span className="ix-row-num">({String(i + 5).padStart(2, '0')})</span>
+                <span className="ix-row-num">
+                  ({String(i + 5).padStart(2, '0')})
+                </span>
                 <div>
                   <h3>{sector.name}</h3>
                   <p>{sector.description}</p>
                 </div>
                 <span className="ix-row-price">
-                  <strong style={{ fontSize: 15, color: sector.accent }}>View Sector</strong>
+                  <strong style={{ fontSize: 15, color: sector.accent }}>
+                    View Sector
+                  </strong>
                   <span>Solutions &amp; approach</span>
                 </span>
                 <span className="ix-row-arrow" aria-hidden="true">
@@ -331,7 +358,7 @@ export default function IndustriesPage() {
                 How we help your <span className="ix-grad">sector move.</span>
               </>
             }
-            sub="Domain understanding first, then engineering — so the software fits how your industry actually works."
+            sub="Domain understanding first, then engineering - so the software fits how your industry actually works."
           />
           <div className="ix-grid-3">
             {WHY.map((card, i) => (
@@ -383,7 +410,7 @@ export default function IndustriesPage() {
             <span style={{ color: '#fde68a' }}>Let&apos;s talk.</span>
           </>
         }
-        sub="Tell us about your industry and workflow — we will map the right software approach for it."
+        sub="Tell us about your industry and workflow - we will map the right software approach for it."
         primaryLabel="Start a Project"
         primaryHref="/contact?type=Custom Software"
         secondaryLabel="Explore Services"

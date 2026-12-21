@@ -2,17 +2,28 @@ import React from 'react';
 import Link from 'next/link';
 import { ArrowRight, Check } from 'lucide-react';
 import { PRODUCTS, type ProductInfo } from '@/site/products-data';
-import { IxCTA, IxHead, IxHero, IxMarquee, IxMotion } from '@/site/components/industrial';
+import {
+  IxCTA,
+  IxHead,
+  IxHero,
+  IxMarquee,
+  IxMotion,
+} from '@/site/components/industrial';
 
 const accentVars = (p: ProductInfo) =>
-  ({ '--ix-accent': p.accent, '--ix-soft': `${p.accent}14` }) as React.CSSProperties;
+  ({
+    '--ix-accent': p.accent,
+    '--ix-soft': `${p.accent}14`,
+  }) as React.CSSProperties;
 
 const enquireHref = (p: ProductInfo) =>
   `/contact?type=Product Inquiry&product=${encodeURIComponent(p.name)}`;
 
 /** Images cleared for the industrial pages (learn.webp / digital.webp excluded). */
 const productImage = (p: ProductInfo) =>
-  p.image && !p.image.includes('learn.webp') && !p.image.includes('digital.webp')
+  p.image &&
+  !p.image.includes('learn.webp') &&
+  !p.image.includes('digital.webp')
     ? p.image
     : undefined;
 
@@ -22,8 +33,14 @@ export default function ProductsPage() {
       <IxMotion />
 
       <IxHero
-        center num="01" ghost="Products"
-        image={{ src: '/site/apps.webp', alt: 'Orynez product suite', label: '6 products · one ecosystem' }}
+        center
+        num="01"
+        ghost="Products"
+        image={{
+          src: '/site/apps.webp',
+          alt: 'Orynez product suite',
+          label: '6 products · one ecosystem',
+        }}
         eyebrow="Our Products"
         title={
           <>
@@ -32,7 +49,7 @@ export default function ProductsPage() {
             <span className="ix-grad">Products you&rsquo;ll love.</span>
           </>
         }
-        sub="Beyond client work, Orynez builds its own suite of products — designed to solve real problems for restaurants, learners, PGs, salons and teams.">
+        sub="Beyond client work, Orynez builds its own suite of products - designed to solve real problems for restaurants, learners, PGs, salons and teams.">
         <div className="ix-cta-row ix-reveal ix-d3" style={{ marginTop: 34 }}>
           <a href="#suite" className="ix-btn ix-btn-primary">
             Explore the Suite <ArrowRight size={16} strokeWidth={2.6} />
@@ -43,7 +60,11 @@ export default function ProductsPage() {
         </div>
         <div className="ix-chips ix-reveal ix-d4">
           {PRODUCTS.map((p) => (
-            <Link key={p.slug} href={`/products/${p.slug}`} className="ix-chip" style={accentVars(p)}>
+            <Link
+              key={p.slug}
+              href={`/products/${p.slug}`}
+              className="ix-chip"
+              style={accentVars(p)}>
               <span className="ix-dot" />
               {p.name}
             </Link>
@@ -53,7 +74,7 @@ export default function ProductsPage() {
 
       <IxMarquee
         items={PRODUCTS.map((p) => ({
-          label: `${p.name} — ${p.tag}`,
+          label: `${p.name} - ${p.tag}`,
           href: `/products/${p.slug}`,
           accent: p.accent,
         }))}
@@ -66,10 +87,11 @@ export default function ProductsPage() {
             label="The Suite"
             title={
               <>
-                Six products. <span className="ix-outline">One team</span> behind them.
+                Six products. <span className="ix-outline">One team</span>{' '}
+                behind them.
               </>
             }
-            sub="Published pricing where it exists, honest status labels everywhere — and a clear enquiry path for early-access products."
+            sub="Published pricing where it exists, honest status labels everywhere - and a clear enquiry path for early-access products."
           />
 
           <div className="ix-grid-3">
@@ -84,7 +106,11 @@ export default function ProductsPage() {
                   data-tilt>
                   <div className="ix-card-media" data-plx-img>
                     {image ? (
-                      <img src={image} alt={`${p.name} — ${p.tag}`} loading="lazy" />
+                      <img
+                        src={image}
+                        alt={`${p.name} - ${p.tag}`}
+                        loading="lazy"
+                      />
                     ) : (
                       <div
                         aria-hidden="true"
@@ -135,19 +161,34 @@ export default function ProductsPage() {
                     </span>
                   </div>
 
-                  <span className="ix-tag" style={{ alignSelf: 'flex-start', marginBottom: 14 }}>
+                  <span
+                    className="ix-tag"
+                    style={{ alignSelf: 'flex-start', marginBottom: 14 }}>
                     {p.tag}
                   </span>
-                  <h2 className="ix-h3" style={{ fontSize: 27, marginBottom: 6 }}>
+                  <h2
+                    className="ix-h3"
+                    style={{ fontSize: 27, marginBottom: 6 }}>
                     {p.name}
                   </h2>
-                  <p style={{ fontWeight: 700, color: p.accent, marginBottom: 10 }}>{p.headline}</p>
+                  <p
+                    style={{
+                      fontWeight: 700,
+                      color: p.accent,
+                      marginBottom: 10,
+                    }}>
+                    {p.headline}
+                  </p>
                   <p>{p.overview}</p>
 
                   <ul className="ix-checks">
                     {p.cardPoints.map((point) => (
                       <li key={point}>
-                        <Check size={16} strokeWidth={3} style={{ color: p.accent }} />
+                        <Check
+                          size={16}
+                          strokeWidth={3}
+                          style={{ color: p.accent }}
+                        />
                         {point}
                       </li>
                     ))}
@@ -164,13 +205,17 @@ export default function ProductsPage() {
                       </>
                     ) : (
                       <>
-                        <strong style={{ fontSize: 18 }}>Pricing on enquiry</strong>
+                        <strong style={{ fontSize: 18 }}>
+                          Pricing on enquiry
+                        </strong>
                         <span>scoped to your setup</span>
                       </>
                     )}
                   </div>
 
-                  <div className="ix-cta-row" style={{ marginTop: 22, gap: 10 }}>
+                  <div
+                    className="ix-cta-row"
+                    style={{ marginTop: 22, gap: 10 }}>
                     <Link
                       href={`/products/${p.slug}`}
                       className="ix-btn ix-btn-primary"
@@ -194,10 +239,11 @@ export default function ProductsPage() {
       <IxCTA
         title={
           <>
-            Not sure which product <span style={{ color: '#fdba74' }}>fits you?</span>
+            Not sure which product{' '}
+            <span style={{ color: '#fdba74' }}>fits you?</span>
           </>
         }
-        sub="Tell us about your restaurant, PG, salon, store or team — we will point you to the right Orynez product and walk you through pricing and onboarding."
+        sub="Tell us about your restaurant, PG, salon, store or team - we will point you to the right Orynez product and walk you through pricing and onboarding."
         primaryLabel="Talk to the Orynez Team"
         primaryHref="/contact"
         secondaryLabel="See Our Services"

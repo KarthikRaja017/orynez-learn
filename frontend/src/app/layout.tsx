@@ -32,9 +32,6 @@ export const metadata: Metadata = {
     icon: '/brand_assets/favicon.png',
     apple: '/brand_assets/favicon.png',
   },
-  other: {
-    'business-profile-verification': 'zwlOMGzmju--PDTopM9g0U-ncOjijRIJl4ORdnHD7bs',
-  },
 };
 
 export default function RootLayout({
