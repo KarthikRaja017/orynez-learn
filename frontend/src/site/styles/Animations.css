@@ -1,0 +1,41 @@
+/* All-pages animation layer, original Orynez implementation.
+   Masked hero rise, blur reveal, stagger, parallax shards,
+   3D logo mascot, hover lift and shine. */
+.orynez-site .ory-anim-section{position:relative}
+.orynez-site .ix-hero2-title{overflow:hidden}
+.orynez-site .hero2-clip{clip-path:inset(0 0 100% 0);animation:ory-mask-rise 1.05s cubic-bezier(.22,.8,.3,1) .15s both}
+@keyframes ory-mask-rise{from{clip-path:inset(0 0 100% 0);transform:translateY(46px)}to{clip-path:inset(0 0 -12% 0);transform:translateY(0)}}
+.orynez-site .ix-reveal{opacity:0;transform:translateY(34px);filter:blur(7px);transition:opacity .85s ease,transform .85s cubic-bezier(.22,.8,.3,1),filter .85s ease}
+.orynez-site .ix-reveal.ix-visible{opacity:1;transform:none;filter:blur(0)}
+.orynez-site .ory-stagger{opacity:0;transform:translateY(30px) scale(.985);filter:blur(6px);transition:opacity .8s ease var(--ory-delay,0ms),transform .8s cubic-bezier(.22,.8,.3,1) var(--ory-delay,0ms),filter .8s ease var(--ory-delay,0ms),box-shadow .35s ease}
+.orynez-site .ory-stagger.ory-in{opacity:1;transform:none;filter:blur(0)}
+.orynez-site .ory-anim-subtle .ory-stagger{transform:translateY(14px);filter:blur(2px)}
+.orynez-site .ory-shard{position:absolute;top:12%;width:74px;height:74px;pointer-events:none;z-index:0;opacity:.16;background:linear-gradient(135deg,#7c3aed,#f97316);clip-path:polygon(50% 0,100% 78%,18% 100%,0 32%);animation:ory-shard-drift 7s ease-in-out infinite alternate}
+.orynez-site .ory-shard-r{right:2%}
+.orynez-site .ory-shard-l{left:2%;animation-delay:-3s}
+@keyframes ory-shard-drift{from{rotate:-7deg}to{rotate:11deg}}
+/* Mascot: glossy 3D Orynez mark as character */
+.orynez-site .ory-mascot{position:absolute;display:block;pointer-events:none;z-index:3;width:118px;height:118px}
+.orynez-site .ory-mascot img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 18px 24px rgba(124,58,237,.35));animation:ory-mascot-float 4.6s ease-in-out infinite}
+.orynez-site .ory-mascot-peek-right{right:1.5%;top:38px}
+.orynez-site .ory-mascot-peek-left{left:1.5%;top:38px}
+.orynez-site .ory-mascot-peek-left img{animation-name:ory-mascot-float-l}
+.orynez-site .ory-mascot-section{opacity:0;scale:.55;transition:opacity .9s ease,scale .9s cubic-bezier(.2,1.35,.35,1)}
+.orynez-site .ory-mascot-section.ory-in{opacity:1;scale:1}
+.orynez-site .ory-mascot-hero{right:4%;bottom:8%;width:132px;height:132px}
+.orynez-site .ory-mascot-shadow{position:absolute;left:18%;right:18%;bottom:-8px;height:14px;border-radius:50%;background:radial-gradient(ellipse,rgba(30,10,70,.28),transparent 70%);animation:ory-shadow 4.6s ease-in-out infinite}
+.orynez-site .ory-mascot-particles i{position:absolute;left:50%;top:50%;width:6px;height:6px;border-radius:2px;background:#a855f7;opacity:0;animation:ory-particle 3.8s ease-out infinite;animation-delay:calc(var(--p)*.32s)}
+.orynez-site .ory-mascot-particles i:nth-child(even){background:#f97316}
+@keyframes ory-mascot-float{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-17px) rotate(5deg)}}
+@keyframes ory-mascot-float-l{0%,100%{transform:translateY(0) rotate(4deg)}50%{transform:translateY(-17px) rotate(-5deg)}}
+@keyframes ory-shadow{0%,100%{transform:scaleX(1);opacity:.8}50%{transform:scaleX(.72);opacity:.45}}
+@keyframes ory-particle{0%{opacity:0;transform:translate(0,0) rotate(0)}18%{opacity:.95}100%{opacity:0;transform:translate(calc((var(--p) - 4.5)*17px),-72px) rotate(160deg)}}
+/* Hover lift and shine on cards and buttons, all pages */
+.orynez-site main [class*="card"]{transition:transform .35s cubic-bezier(.22,.8,.3,1),box-shadow .35s ease}
+.orynez-site main [class*="card"]:hover{transform:translateY(-6px);box-shadow:0 22px 44px -18px rgba(76,29,149,.35)}
+.orynez-site .ix-btn,.orynez-site main button{position:relative;overflow:hidden}
+.orynez-site .ix-btn::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.45) 50%,transparent 65%);transform:translateX(-130%);transition:transform .65s ease;pointer-events:none}
+.orynez-site .ix-btn:hover::after{transform:translateX(130%)}
+.orynez-site .ix-marquee-track{animation-duration:26s}
+@media(max-width:820px){.orynez-site .ory-mascot{width:76px;height:76px}.orynez-site .ory-mascot-hero{width:84px;height:84px;right:2%}.orynez-site .ory-shard{width:44px;height:44px}}
+@media(prefers-reduced-motion:reduce){.orynez-site .hero2-clip,.orynez-site .ory-mascot img,.orynez-site .ory-mascot-particles i,.orynez-site .ory-shard{animation:none}.orynez-site .ix-reveal,.orynez-site .ory-stagger,.orynez-site .ory-mascot-section{opacity:1;transform:none;filter:none;scale:1;transition:none}}

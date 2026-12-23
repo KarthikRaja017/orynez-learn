@@ -12,7 +12,7 @@ import {
   MapPin,
   Send,
 } from 'lucide-react';
-import { IxFaq, IxHead, IxHero, IxMotion } from '@/site/components/industrial';
+import { IxFaq, IxHead, IxHero, IxMarquee, IxMotion } from '@/site/components/industrial';
 
 const INQUIRY_OPTIONS = [
   'Custom Software',
@@ -228,6 +228,7 @@ function ContactFormContent() {
           ))}
         </div>
       </IxHero>
+      <IxMarquee items={[{label:"Custom Software"},{label:"Websites"},{label:"SaaS Products"},{label:"Orynez Learn"},{label:"Digital Marketing"},{label:"Chennai, India"}]} />
 
       {/* (01) Form + info */}
       <section className="ix-section" style={{ paddingTop: 72 }}>

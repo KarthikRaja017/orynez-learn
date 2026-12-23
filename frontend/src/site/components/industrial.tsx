@@ -9,6 +9,7 @@
 
 import React, { useEffect, useRef } from 'react';
 import Link from 'next/link';
+import OrynezMascot from './OrynezMascot';
 
 /* ---------- Motion engine: reveal + parallax + tilt ---------- */
 export function IxMotion() {
@@ -323,6 +324,7 @@ export function IxHero({
           {ghost}
         </span>
       )}
+      <span className="ory-mascot ory-mascot-hero" aria-hidden="true"><OrynezMascot variant="float" size={132} /></span>
       <div className="ix-container ix-hero2-inner">
         <div className="ix-hero-center">
           <div
