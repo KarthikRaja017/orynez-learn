@@ -40,6 +40,7 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [servicesOpen, setServicesOpen] = useState(false);
   const lastY = useRef(0);
   const accum = useRef(0);
   const pathname = usePathname();
@@ -97,7 +98,7 @@ export default function Navbar() {
   }, [pathname]);
 
   // Close the drawer on route change and lock body scroll while it is open.
-  useEffect(() => setMobileMenuOpen(false), [pathname]);
+  useEffect(() => { setMobileMenuOpen(false); setServicesOpen(false); }, [pathname]);
   useEffect(() => {
     document.body.style.overflow = mobileMenuOpen ? 'hidden' : '';
     return () => {
@@ -132,9 +133,12 @@ export default function Navbar() {
           <nav className="nav-links-desktop" aria-label="Primary">
             {NAV_LINKS.map((link) =>
               link.name === 'Services' ? (
-                <div key={link.name} className="nav-item-dropdown">
-                  <Link
-                    href={link.path}
+                <div key={link.name} className={`nav-item-dropdown${servicesOpen ? ' open' : ''}`} onMouseEnter={() => setServicesOpen(true)} onMouseLeave={() => setServicesOpen(false)}>
+                  <button
+                    type="button"
+                    aria-haspopup="true"
+                    aria-expanded={servicesOpen}
+                    onClick={() => setServicesOpen((v) => !v)}
                     className={`nav-link ${isLinkActive(link.path) ? 'active' : ''}`}>
                     {link.name}
                     <svg
@@ -150,20 +154,18 @@ export default function Navbar() {
                       aria-hidden="true">
                       <polyline points="6 9 12 15 18 9" />
                     </svg>
-                  </Link>
+                  </button>
                   <div className="dropdown-menu">
                     {SERVICE_SUB_LINKS.map((sub) => (
                       <Link
                         key={sub.name}
                         href={sub.path}
-                        className={`dropdown-item ${pathname === sub.path ? 'active' : ''}`}>
+                        className={`dropdown-item ${pathname === sub.path ? 'active' : ''}`}
+                        onClick={() => setServicesOpen(false)}>
                         <span className="dropdown-item-title">{sub.name}</span>
                         <span className="dropdown-item-desc">{sub.desc}</span>
                       </Link>
                     ))}
-                    <Link href="/services" className="dropdown-main-link">
-                      All services &rarr;
-                    </Link>
                   </div>
                 </div>
               ) : (
@@ -244,15 +246,19 @@ export default function Navbar() {
           <span className="sidebar-label">Menu</span>
           {NAV_LINKS.map((link) => (
             <React.Fragment key={link.name}>
-              <Link
-                href={link.path}
-                className={`sidebar-link ${isLinkActive(link.path) ? 'active' : ''}`}
-                onClick={() => setMobileMenuOpen(false)}>
-                {link.name}
-                <span className="sidebar-link-arrow" aria-hidden="true">
-                  &rarr;
-                </span>
-              </Link>
+              {link.name === 'Services' ? (
+                <span className="sidebar-link">{link.name}</span>
+              ) : (
+                <Link
+                  href={link.path}
+                  className={`sidebar-link ${isLinkActive(link.path) ? 'active' : ''}`}
+                  onClick={() => setMobileMenuOpen(false)}>
+                  {link.name}
+                  <span className="sidebar-link-arrow" aria-hidden="true">
+                    &rarr;
+                  </span>
+                </Link>
+              )}
               {link.name === 'Services' && (
                 <div className="mobile-sublinks">
                   {SERVICE_SUB_LINKS.map((sub) => (

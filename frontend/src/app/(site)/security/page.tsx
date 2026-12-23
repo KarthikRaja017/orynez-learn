@@ -109,10 +109,10 @@ const DATA_HANDLING = [
     accent: '#f97316',
   },
   {
-    name: 'GDPR / CCPA',
-    status: 'Rights honoured on request',
+    name: 'DPDP Act, 2023 & IT Act',
+    status: 'Indian law framework',
     scope:
-      'Data subject rights, zero data monetization, and sub-processor handling as described in our Privacy Policy.',
+      'Personal data handling, Data Principal rights, grievance redressal and reasonable security practices as described in our Privacy Policy.',
     accent: '#0d9488',
   },
   {
@@ -131,11 +131,15 @@ const FAQ = [
   },
   {
     q: 'How do I report a security vulnerability?',
-    a: 'Email contact@orynez.com, or use the report form on this page, which opens your email app addressed to us. Please include the affected component, a summary of the finding, and steps to reproduce it.',
+    a: 'Email orynez.team@gmail.com, or use the report form on this page, which opens your email app addressed to us. Please include the affected component, a summary of the finding, and steps to reproduce it.',
   },
   {
     q: 'How are card payments handled?',
     a: 'Payments run through payment gateways such as Razorpay. Card details are handled by the gateway provider; Orynez does not store card numbers.',
+  },
+  {
+    q: 'What happens if there is a data breach?',
+    a: 'We will contain and investigate the incident and notify the Data Protection Board of India, affected individuals, CERT-In and other authorities in the manner and timelines required by applicable Indian law.',
   },
   {
     q: 'Can you answer a vendor security questionnaire?',
@@ -164,7 +168,7 @@ export default function SecurityPage() {
     const body = encodeURIComponent(
       `Researcher: ${form.researcherName}\nEmail: ${form.email}\nSeverity: ${form.severity}\nComponent: ${form.targetComponent}\n\nSummary:\n${form.summary}\n\nSteps to reproduce:\n${form.stepsToReproduce}`,
     );
-    window.location.href = `mailto:contact@orynez.com?subject=${subject}&body=${body}`;
+    window.location.href = `mailto:orynez.team@gmail.com?subject=${subject}&body=${body}`;
     setSubmitted(true);
   };
 
@@ -203,9 +207,9 @@ export default function SecurityPage() {
           <a
             className="ix-chip"
             style={accentVars('#db2777')}
-            href="mailto:contact@orynez.com">
+            href="mailto:orynez.team@gmail.com">
             <span className="ix-dot" />
-            contact@orynez.com
+            orynez.team@gmail.com
           </a>
         </div>
       </IxHero>
@@ -334,16 +338,16 @@ export default function SecurityPage() {
           {/* Responsible disclosure + report form */}
           <div className="ix-prose" style={{ marginTop: 64 }}>
             <div className="ix-prose-card ix-reveal">
-              <span className="ix-secnum">(03) - Responsible Disclosure</span>
+              <span className="ix-secnum">Responsible Disclosure</span>
               <h2 style={{ marginTop: 16 }}>Report a vulnerability</h2>
               <p>
                 If you are a security researcher and believe you have identified
                 a potential vulnerability in any Orynez digital property or
                 application endpoint, we encourage you to report it to us.
                 Submitting this form opens your email app addressed to
-                contact@orynez.com - please press send to deliver your report.
+                orynez.team@gmail.com - please press send to deliver your report.
                 You can also email us directly at{' '}
-                <a href="mailto:contact@orynez.com">contact@orynez.com</a>.
+                <a href="mailto:orynez.team@gmail.com">orynez.team@gmail.com</a>.
               </p>
 
               {submitted && (
@@ -358,7 +362,7 @@ export default function SecurityPage() {
                     fontWeight: 600,
                   }}>
                   Opening your email app… please press send so the report
-                  reaches contact@orynez.com.
+                  reaches orynez.team@gmail.com.
                 </p>
               )}
 
@@ -499,7 +503,7 @@ export default function SecurityPage() {
         }
         sub="Talk to us about the security practices behind our products, vendor questionnaires, and support arrangements for your deployment."
         primaryLabel="Ask About Our Security Practices"
-        primaryHref="mailto:contact@orynez.com"
+        primaryHref="mailto:orynez.team@gmail.com"
         secondaryLabel="Talk to Our Team"
         secondaryHref="/contact?type=Custom Software"
       />

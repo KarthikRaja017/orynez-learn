@@ -4687,3 +4687,39 @@
     transition: none;
   }
 }
+/* Section animation layer: scroll reveal, masked heads, marquee, hover.
+   Original Orynez implementation. */
+.orynez-site .ih-reveal { transform: translateY(44px) scale(.985); filter: blur(6px); transition: opacity .85s ease, transform .95s cubic-bezier(.16,.84,.3,1), filter .85s ease; will-change: opacity, transform; }
+.orynez-site .ih-reveal.ih-visible { transform: none; filter: blur(0); }
+.orynez-site .v3-head .v3-h2 { clip-path: inset(0 0 100% 0); transform: translateY(34px); transition: clip-path 1s cubic-bezier(.16,.84,.3,1) .12s, transform 1s cubic-bezier(.16,.84,.3,1) .12s; }
+.orynez-site .v3-head.ih-visible .v3-h2 { clip-path: inset(0 0 -12% 0); transform: none; }
+.orynez-site .v3-head .v3-sub { opacity: 0; transform: translateY(18px); transition: opacity .7s ease .45s, transform .7s ease .45s; }
+.orynez-site .v3-head.ih-visible .v3-sub { opacity: 1; transform: none; }
+.orynez-site .v3-head-line { transform-origin: left; transform: scaleX(0); transition: transform .9s cubic-bezier(.76,0,.24,1); }
+.orynez-site .ih-visible .v3-head-line, .orynez-site .v3-head-meta.ih-visible .v3-head-line { transform: scaleX(1); }
+.orynez-site .v3-section { position: relative; overflow: clip; }
+.orynez-site .v3-section::before, .orynez-site .v3-section::after { content: ""; position: absolute; width: 150px; height: 150px; pointer-events: none; opacity: .5; clip-path: polygon(50% 0, 100% 100%, 0 78%); background: linear-gradient(140deg, rgba(124,58,237,.16), rgba(249,115,22,.10)); animation: px-shard-drift 11s ease-in-out infinite alternate; }
+.orynez-site .v3-section::before { right: -46px; top: 64px; }
+.orynez-site .v3-section::after { left: -58px; bottom: 80px; animation-delay: -5s; transform: rotate(160deg); }
+@keyframes px-shard-drift { from { translate: 0 -14px; rotate: -4deg; } to { translate: 0 20px; rotate: 7deg; } }
+.orynez-site .px-marquee { overflow: hidden; border-block: 1px solid rgba(124,58,237,.16); background: #fff; padding: 16px 0; }
+.orynez-site .px-marquee-track { display: flex; width: max-content; animation: px-marquee 26s linear infinite; }
+.orynez-site .px-marquee:hover .px-marquee-track { animation-play-state: paused; }
+.orynez-site .px-marquee-group { display: flex; }
+.orynez-site .px-marquee-item { display: inline-flex; align-items: center; gap: 26px; padding-right: 26px; font-family: var(--font-space-grotesk), sans-serif; font-size: 19px; font-weight: 700; letter-spacing: .04em; color: #1e1b4b; white-space: nowrap; }
+.orynez-site .px-marquee-item i { width: 9px; height: 9px; background: #7c3aed; transform: rotate(45deg); display: inline-block; }
+@keyframes px-marquee { to { transform: translateX(-50%); } }
+.orynez-site .v3-row-icon { transition: transform .45s cubic-bezier(.16,.84,.3,1); }
+.orynez-site .v3-row:hover .v3-row-icon { transform: rotate(-8deg) scale(1.14); }
+.orynez-site .v3-principle, .orynez-site .v3-journey-step, .orynez-site .ih-course { transition: transform .5s cubic-bezier(.16,.84,.3,1), box-shadow .5s ease, opacity .85s ease, filter .85s ease; }
+.orynez-site .v3-principle:hover, .orynez-site .v3-journey-step:hover, .orynez-site .ih-course:hover { transform: translateY(-8px); box-shadow: 0 26px 54px -24px rgba(76,29,149,.35); }
+.orynez-site .v3-stack-media img { transition: transform 1.1s cubic-bezier(.16,.84,.3,1); }
+.orynez-site .v3-stack-card:hover .v3-stack-media img { transform: scale(1.045); }
+.orynez-site .ih-cta-card { position: relative; overflow: hidden; }
+.orynez-site .ih-cta-card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 32%, rgba(255,255,255,.28) 50%, transparent 68%); transform: translateX(-120%); pointer-events: none; }
+.orynez-site .ih-cta-card.ih-visible::after { animation: px-cta-shine 1.6s ease .5s both; }
+@keyframes px-cta-shine { to { transform: translateX(120%); } }
+@media (prefers-reduced-motion: reduce) {
+  .orynez-site .ih-reveal, .orynez-site .v3-head .v3-h2, .orynez-site .v3-head .v3-sub { opacity: 1; transform: none; filter: none; clip-path: none; transition: none; }
+  .orynez-site .px-marquee-track, .orynez-site .v3-section::before, .orynez-site .v3-section::after { animation: none; }
+}

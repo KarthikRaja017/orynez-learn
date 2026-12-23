@@ -7,7 +7,7 @@
    panorama backdrop, CTA band. Original implementation.
    ============================================================ */
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import Link from 'next/link';
 
 /* ---------- Motion engine: reveal + parallax + tilt ---------- */
@@ -333,7 +333,7 @@ export function IxHero({
             <span
               className="ix-eyebrow ix-hero2-eyebrow hero2-rise"
               style={{ animationDelay: '.05s' }}>
-              {num ? `(${num}) - ${eyebrow}` : eyebrow}
+              {eyebrow}
             </span>
             <h1 className="ix-h1 ix-hero2-title hero2-clip">{title}</h1>
             {sub && (
@@ -366,9 +366,7 @@ export function IxHead({
 }) {
   return (
     <div className={`ix-head${center ? ' ix-center' : ''} ix-reveal`}>
-      <span className="ix-secnum">
-        ({num}) - {label}
-      </span>
+      <span className="ix-secnum">{label}</span>
       <h2 className="ix-h2">{title}</h2>
       {sub && <p className="ix-sub">{sub}</p>}
     </div>
@@ -468,10 +466,18 @@ export function IxCTA({
 
 /* ---------- FAQ ---------- */
 export function IxFaq({ items }: { items: { q: string; a: string }[] }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const onToggle = (e: React.SyntheticEvent<HTMLDetailsElement>) => {
+    const current = e.currentTarget;
+    if (!current.open || !ref.current) return;
+    ref.current.querySelectorAll('details[open]').forEach((d) => {
+      if (d !== current) (d as HTMLDetailsElement).open = false;
+    });
+  };
   return (
-    <div className="ix-faq ix-reveal">
+    <div className="ix-faq ix-reveal" ref={ref}>
       {items.map((f) => (
-        <details key={f.q}>
+        <details key={f.q} onToggle={onToggle}>
           <summary>{f.q}</summary>
           <p>{f.a}</p>
         </details>

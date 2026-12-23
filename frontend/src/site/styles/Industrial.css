@@ -1689,3 +1689,28 @@
     font-size: clamp(40px, 12vw, 56px);
   }
 }
+/* Products showcase: alternating professional rows */
+.orynez-site .ix-showcase { display:grid; gap:56px; margin-top:8px; }
+.orynez-site .ix-showcase-row { display:grid; grid-template-columns:1.05fr .95fr; gap:48px; align-items:center; scroll-margin-top:120px; }
+.orynez-site .ix-showcase-row.ix-flip .ix-showcase-media { order:2; }
+.orynez-site .ix-showcase-media { position:relative; border-radius:24px; overflow:hidden; border:1px solid #ece7fa; box-shadow:0 32px 56px -36px rgba(23,19,43,.45); background:#fff; }
+.orynez-site .ix-showcase-media img { display:block; width:100%; aspect-ratio:16/10; object-fit:cover; transition:transform .6s cubic-bezier(.22,.8,.3,1); }
+.orynez-site .ix-showcase-row:hover .ix-showcase-media img { transform:scale(1.04); }
+.orynez-site .ix-showcase-fallback { aspect-ratio:16/10; display:grid; place-items:center; color:#fff; font-size:34px; font-weight:700; }
+.orynez-site .ix-showcase-status { position:absolute; top:16px; left:16px; background:rgba(255,255,255,.94); border-radius:999px; padding:7px 14px; font-size:12px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:#35314f; box-shadow:0 10px 22px -14px rgba(23,19,43,.5); }
+.orynez-site .ix-showcase-body .ix-tag { align-self:flex-start; }
+.orynez-site .ix-showcase-name { font-size:36px; margin:14px 0 6px; }
+.orynez-site .ix-showcase-headline { font-weight:700; font-size:17px; margin:0 0 12px; }
+.orynez-site .ix-showcase-overview { line-height:1.72; color:#57536e; margin:0 0 18px; }
+@media (max-width:900px){ .orynez-site .ix-showcase-row{grid-template-columns:1fr;gap:26px} .orynez-site .ix-showcase-row.ix-flip .ix-showcase-media{order:0} .orynez-site .ix-showcase{gap:44px} .orynez-site .ix-showcase-name{font-size:29px} }
+
+/* Contact page alignment */
+.orynez-site .ix-contact-grid { display:grid; grid-template-columns:1.12fr .88fr; gap:28px; align-items:start; }
+.orynez-site .ix-contact-form-card { padding:36px; }
+.orynez-site .ix-contact-form-card .ix-form { margin-top:24px; }
+.orynez-site .ix-contact-form-card .ix-field input,
+.orynez-site .ix-contact-form-card .ix-field select { height:54px; padding:0 16px; }
+.orynez-site .ix-contact-form-card .ix-field textarea { min-height:148px; }
+.orynez-site .ix-contact-side { display:grid; gap:24px; }
+.orynez-site .ix-contact-side .ix-card { padding:30px; }
+@media (max-width:900px){ .orynez-site .ix-contact-grid{grid-template-columns:1fr} .orynez-site .ix-contact-form-card{padding:26px 22px} }

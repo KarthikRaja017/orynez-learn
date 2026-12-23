@@ -36,82 +36,89 @@ const SECTIONS = [
     accent: '#7c3aed',
   },
   { id: 'cookies-prefs', label: '7. Cookies & Preferences', accent: '#f97316' },
-  { id: 'your-rights', label: '8. Your Rights', accent: '#0d9488' },
-  { id: 'updates-contact', label: '9. Updates & Contact', accent: '#db2777' },
+  { id: 'your-rights', label: '8. Your Rights under DPDP Act', accent: '#0d9488' },
+  { id: 'updates-contact', label: '9. Grievance & Contact', accent: '#db2777' },
 ];
 
 const LEGAL_BASIS = [
   [
-    'Custom Software Delivery',
-    'Performance of Contract (SOW / MSA)',
-    'Project specs, client contact details, repository code',
+    'Responding to Enquiries',
+    'Consent and Legitimate Use',
+    'Name, email, company, enquiry and project details you share',
     '#7c3aed',
   ],
   [
-    'Invoicing & Milestone Accounting',
-    'Legal Obligation & Contractual Duty',
-    'Billing address, tax ID, transaction logs',
+    'Delivering Services and Products',
+    'Consent, Contract and Legitimate Use',
+    'Account, project and support information needed for the service',
     '#f97316',
   ],
   [
-    'Infrastructure Defense & WAF Security',
-    'Legitimate Interest (Cybersecurity)',
-    'IP address, request logs, firewall telemetry',
+    'Invoicing and Legal Compliance',
+    'Legal Obligation',
+    'Billing details and transaction records required by Indian law',
     '#0d9488',
   ],
   [
-    'Tech Insights & Newsletters',
-    'Explicit User Consent (Opt-in)',
-    'Email address, subscriber preferences',
+    'Security and Fraud Prevention',
+    'Legitimate Use',
+    'IP address, device and log data needed to protect our systems',
     '#db2777',
   ],
 ];
 
 const SUB_PROCESSORS = [
   [
-    'Amazon Web Services (AWS)',
-    'Cloud Computing, Encrypted DB Storage',
-    'US-East / EU-West',
-    'SOC 1/2/3, ISO 27001',
-    '#f97316',
-  ],
-  [
-    'Google Cloud Platform (GCP)',
-    'AI Infrastructure & Enterprise Analytics',
-    'Global Regions',
-    'SOC 2, ISO 27017',
-    '#2563eb',
-  ],
-  [
-    'Vercel Inc.',
-    'Edge Application Hosting & Serverless CDN',
-    'Global Edge Network',
-    'SOC 2 Type II',
+    'Vercel',
+    'Website and frontend hosting',
+    'Provider regions',
+    'Hosting provider',
     '#7c3aed',
   ],
   [
-    'Stripe Inc.',
-    'Payment Gateway & Invoicing Processing',
-    'United States / EU',
-    'PCI-DSS Level 1',
+    'Render',
+    'Backend application hosting where deployed',
+    'Provider regions',
+    'Hosting provider',
+    '#f97316',
+  ],
+  [
+    'Supabase',
+    'Database and storage where deployed',
+    'Provider regions',
+    'Database provider',
     '#0d9488',
+  ],
+  [
+    'Google',
+    'Email, forms, sheets and file services where used',
+    'Provider regions',
+    'Productivity provider',
+    '#db2777',
+  ],
+  [
+    'Razorpay',
+    'Payment processing where enabled',
+    'India and provider regions',
+    'Payment gateway',
+    '#2563eb',
   ],
 ];
 
 const COOKIES = [
   [
     'Essential Cookies',
-    'Required for session state, SSL security, and navigation. Cannot be disabled.',
+    'Required for session state, security and navigation where you sign in.',
     '#7c3aed',
   ],
   [
-    'Performance & Vitals Analytics',
-    'Helps us measure site speed, page performance, and error stack traces.',
+    'Preference Storage',
+    'Remembers basic choices such as dismissing a notice, where used.',
     '#f97316',
   ],
   [
-    'Marketing & Advisory Communication',
-    'Allows us to present relevant tech insights and workshop invitations.',
+    'Analytics',
+    'We will update this policy and seek consent where required before using non-essential analytics or marketing cookies.',
     '#db2777',
   ],
 ];
@@ -174,11 +181,11 @@ export default function PrivacyPage() {
             Privacy <span className="ix-grad">Policy</span>
           </>
         }
-        sub="We protect enterprise codebases, client identities, and personal data with radical transparency, zero data monetization, and strict compliance controls.">
+        sub="How Orynez, based in Chennai, India, collects, uses, shares and protects personal data under the Digital Personal Data Protection Act, 2023 and applicable Indian law.">
         <div className="ix-chips ix-reveal ix-d3">
           <span className="ix-chip" style={accentVars('#7c3aed')}>
             <span className="ix-dot" />
-            Effective Date: October 2026
+            Last Updated: 23 December 2026
           </span>
           <span className="ix-chip" style={accentVars('#f97316')}>
             <span className="ix-dot" />
@@ -187,9 +194,9 @@ export default function PrivacyPage() {
           <a
             className="ix-chip"
             style={accentVars('#0d9488')}
-            href="mailto:contact@orynez.com">
+            href="mailto:orynez.team@gmail.com">
             <span className="ix-dot" />
-            contact@orynez.com
+            orynez.team@gmail.com
           </a>
         </div>
       </IxHero>
@@ -210,19 +217,29 @@ export default function PrivacyPage() {
               <section id="introduction" style={anchor}>
                 <h2 style={{ marginTop: 0 }}>1. Introduction &amp; Scope</h2>
                 <p>
-                  Welcome to Orynez (&quot;Company&quot;, &quot;we&quot;,
-                  &quot;our&quot;, or &quot;us&quot;). We specialize in
-                  enterprise custom web application development, software
-                  engineering, cloud architecture, digital growth strategies,
-                  and technology education programs (&quot;Services&quot;). This
-                  Privacy Policy governs all interactions across{' '}
-                  <Link href="/">orynez.com</Link>, client portals, APIs, and
-                  subdomains.
+                  Orynez (&quot;Orynez&quot;, &quot;we&quot;, &quot;us&quot;) is a
+                  technology services and products business based in Chennai,
+                  Tamil Nadu, India. For personal data covered by this policy,
+                  Orynez acts as the Data Fiduciary under the Digital Personal
+                  Data Protection Act, 2023 (&quot;DPDP Act&quot;). This policy
+                  also reflects the Information Technology Act, 2000 and the
+                  SPDI Rules, 2011 where they apply.
                 </p>
                 <p>
-                  By accessing our platforms or engaging Orynez for software
-                  engineering services, you consent to the data collection and
-                  processing practices set forth in this policy.
+                  This policy covers <Link href="/">orynez.com</Link>, our
+                  enquiry and contact forms, and Orynez products and services
+                  where this policy is linked. A product or client engagement
+                  may have its own privacy notice or contract terms, which will
+                  apply in addition to, or instead of, this policy for that
+                  service.
+                </p>
+                <p>
+                  We process personal data only for the purposes described
+                  here, with your consent or for a legitimate use permitted by
+                  the DPDP Act. Our services are not directed at children
+                  under 18. Where a service is offered to a child, we will
+                  obtain verifiable consent of a parent or lawful guardian as
+                  required by law.
                 </p>
               </section>
 
@@ -249,51 +266,33 @@ export default function PrivacyPage() {
 
               <section id="collection" style={anchor}>
                 <h2>2. Information We Collect</h2>
-                <p>
-                  We collect information to deliver tailored software
-                  development, respond to project inquiries, and manage secure
-                  user sessions.
-                </p>
-                <h3>A. Direct Client &amp; Inquiry Submissions</h3>
+                <h3>A. Information you give us</h3>
                 <ul>
-                  <li>
-                    <strong>Account &amp; Contact Info:</strong> Full name,
-                    corporate email address, business phone number, job title,
-                    and company name when submitting intake questionnaires or
-                    booking consultations.
-                  </li>
-                  <li>
-                    <strong>Project Architecture Specs:</strong> Design assets,
-                    code repositories, API credentials, wireframes, and budget
-                    scope provided under formal Statement of Work agreements.
-                  </li>
-                  <li>
-                    <strong>Billing &amp; Financial Data:</strong> Invoicing
-                    details, tax identification numbers, and payment tokens
-                    handled exclusively via PCI-DSS Level 1 payment processors
-                    (e.g. Stripe).
-                  </li>
+                  <li><strong>Contact and enquiry details:</strong> name, email address, phone number if shared, company name and the message or project details you submit.</li>
+                  <li><strong>Account and service details:</strong> login identifiers, role, course, order or project information needed to provide a product or service you use.</li>
+                  <li><strong>Billing details:</strong> invoice name, address and tax details where required. Card and bank credentials are entered with the payment gateway, not stored by Orynez.</li>
                 </ul>
-                <h3>B. Automated Technical Telemetry</h3>
+                <p>
+                  Please do not send passwords, API keys or other secrets
+                  through website forms or ordinary email. Where access is
+                  needed for a project, we will agree a secure method.
+                </p>
+                <h3>B. Information collected automatically</h3>
                 <ul>
-                  <li>
-                    <strong>Network Telemetry:</strong> Anonymized IP address,
-                    user-agent string, geolocation (country level), browser
-                    type, and operating system.
-                  </li>
-                  <li>
-                    <strong>Performance Vitals:</strong> Page render metrics,
-                    web vital latency, error trace logs, and navigation flow
-                    across our digital properties.
-                  </li>
+                  <li><strong>Technical logs:</strong> IP address, browser and device type, pages visited, timestamps and error logs, used for security, debugging and service operation.</li>
+                  <li><strong>Cookies and similar storage:</strong> as described in Section 7.</li>
                 </ul>
               </section>
 
               <section id="use-cases" style={anchor}>
-                <h2>3. How We Use Data &amp; Legal Basis</h2>
+                <h2>3. How We Use Data</h2>
                 <p>
-                  We process data under the following legal bases recognized
-                  under GDPR Article 6:
+                  We use personal data to respond to enquiries, provide and
+                  support our products and services, manage accounts and
+                  billing, secure our systems, and meet legal obligations.
+                  Where processing is based on consent, you may withdraw that
+                  consent at any time by writing to us; withdrawal does not
+                  affect processing already carried out lawfully.
                 </p>
                 <div className="ix-grid-2" style={{ marginTop: 22 }}>
                   {LEGAL_BASIS.map(([purpose, basis, data, accent]) => (
@@ -320,11 +319,13 @@ export default function PrivacyPage() {
               </section>
 
               <section id="sub-processors" style={anchor}>
-                <h2>4. Enterprise Hosting &amp; Sub-Processors</h2>
+                <h2>4. Service Providers &amp; Sharing</h2>
                 <p>
-                  Orynez partners with leading cloud providers bound by strict
-                  Data Processing Addendums (DPAs) and SOC 2 Type II
-                  certifications:
+                  We share personal data only with service providers who help
+                  us run our website, products and business operations, under
+                  contractual confidentiality and security obligations, and
+                  where disclosure is required by law or a lawful authority.
+                  Providers we may use include:
                 </p>
                 <div className="ix-grid-2" style={{ marginTop: 22 }}>
                   {SUB_PROCESSORS.map(
@@ -352,57 +353,55 @@ export default function PrivacyPage() {
                     ),
                   )}
                 </div>
+                <p>
+                  Some providers may process data outside India. Where that
+                  happens, we take reasonable steps to ensure the transfer is
+                  permitted under the DPDP Act and applicable Indian law.
+                </p>
               </section>
 
               <section id="retention" style={anchor}>
-                <h2>5. Data Retention Schedule</h2>
+                <h2>5. Data Retention</h2>
                 <p>
-                  We store personal and project data only as long as necessary
-                  to fulfill contractual obligations or comply with statutory
-                  requirements:
+                  We retain personal data only for as long as needed for the
+                  purpose for which it was collected, to provide the service,
+                  or to meet a legal obligation. When the purpose is served
+                  and retention is no longer required by law, we erase or
+                  anonymise the data within a reasonable period.
                 </p>
                 <ul>
-                  <li>
-                    <strong>Active Client Repositories &amp; Assets:</strong>{' '}
-                    Retained for the duration of the engagement + 60 days
-                    post-offboarding for data transfer verification.
-                  </li>
-                  <li>
-                    <strong>Financial &amp; Invoicing Records:</strong> Retained
-                    for 7 years as mandated by tax and corporate auditing laws.
-                  </li>
-                  <li>
-                    <strong>Consultation Inquiry Leads:</strong> Retained for 24
-                    months from last contact, unless deletion is requested.
-                  </li>
-                  <li>
-                    <strong>Server &amp; Web Vital Logs:</strong> Automatically
-                    purged after 90 days.
-                  </li>
+                  <li><strong>Enquiries:</strong> retained while we respond and follow up, then erased or archived as business records where needed.</li>
+                  <li><strong>Accounts and projects:</strong> retained for the duration of the account or engagement and a reasonable period after closure for support, disputes and records.</li>
+                  <li><strong>Billing and tax records:</strong> retained for the period required under Indian tax and accounting law.</li>
+                  <li><strong>Security logs:</strong> retained for a limited period for security and debugging, then deleted or anonymised.</li>
                 </ul>
               </section>
 
               <section id="security-measures" style={anchor}>
-                <h2>6. Security &amp; Multi-Layer Encryption</h2>
+                <h2>6. Security &amp; Breach Notification</h2>
                 <p>
-                  We apply access controls and least-privilege practices across
-                  our development environments. Data in transit is encrypted
-                  using TLS, and data at rest is protected by the encryption
-                  provided by our hosting and database platforms where enabled.
+                  We apply reasonable security practices and procedures,
+                  including access control, least-privilege access, encryption
+                  in transit using TLS, and the security features of our
+                  hosting and database providers where enabled.
                 </p>
                 <p>
-                  For more detail on our security practices, vulnerability
-                  reporting, and hosting protections, visit our dedicated{' '}
-                  <Link href="/security">Security page</Link>.
+                  If a personal data breach occurs, we will notify the Data
+                  Protection Board of India and affected Data Principals, and
+                  report to CERT-In or other authorities, in the manner and
+                  timelines required by applicable Indian law.
+                </p>
+                <p>
+                  For more detail, visit our <Link href="/security">Security page</Link>.
                 </p>
               </section>
 
               <section id="cookies-prefs" style={anchor}>
-                <h2>7. Cookies &amp; Interactive Preferences</h2>
+                <h2>7. Cookies &amp; Preferences</h2>
                 <p>
-                  Essential cookies are required for security and core
-                  navigation, while performance cookies help us optimize load
-                  speeds. The cookie categories we use are:
+                  You can control cookies through your browser settings.
+                  Blocking essential cookies may affect sign-in and core
+                  features. The categories relevant to this website are:
                 </p>
                 <div style={{ display: 'grid', gap: 14, marginTop: 20 }}>
                   {COOKIES.map(([name, desc, accent]) => (
@@ -422,60 +421,46 @@ export default function PrivacyPage() {
               </section>
 
               <section id="your-rights" style={anchor}>
-                <h2>8. Your Rights (GDPR, CCPA &amp; Global Laws)</h2>
-                <p>
-                  Depending on your jurisdiction, you hold the following
-                  explicit rights regarding your personal information:
-                </p>
+                <h2>8. Your Rights under the DPDP Act</h2>
+                <p>As a Data Principal, you have the right to:</p>
                 <ul>
-                  <li>
-                    <strong>Right to Access:</strong> Receive a complete copy of
-                    personal data stored by Orynez.
-                  </li>
-                  <li>
-                    <strong>
-                      Right to Erasure (&quot;Right to be Forgotten&quot;):
-                    </strong>{' '}
-                    Request permanent purging of your personal records.
-                  </li>
-                  <li>
-                    <strong>Right to Rectification:</strong> Correct inaccurate
-                    or outdated business contact records.
-                  </li>
-                  <li>
-                    <strong>Right to Data Portability:</strong> Obtain your data
-                    in a structured, machine-readable JSON/CSV format.
-                  </li>
-                  <li>
-                    <strong>Non-Discrimination Guarantee:</strong> We will never
-                    discriminate against you for exercising your privacy rights.
-                  </li>
+                  <li><strong>Access:</strong> obtain a summary of your personal data being processed and the processing activities.</li>
+                  <li><strong>Correction and erasure:</strong> request correction, completion, updating or erasure of your personal data, subject to legal retention duties.</li>
+                  <li><strong>Withdraw consent:</strong> withdraw consent for processing based on consent, with the consequences explained at the time.</li>
+                  <li><strong>Grievance redressal:</strong> raise a grievance with us first, and approach the Data Protection Board of India if it is not resolved.</li>
+                  <li><strong>Nominate:</strong> nominate another individual to exercise your rights in the event of death or incapacity, as provided by the DPDP Act.</li>
                 </ul>
                 <p>
-                  To exercise these rights - export, deletion, opt-out of direct
-                  communication, or correction of an inaccurate record - email
-                  us at{' '}
-                  <a href="mailto:contact@orynez.com?subject=Privacy%20request">
-                    contact@orynez.com
-                  </a>{' '}
-                  with your name, email address, request type, and any project
-                  name or email accounts associated with your data.
+                  To exercise a right, email{' '}
+                  <a href="mailto:orynez.team@gmail.com?subject=Privacy%20request">orynez.team@gmail.com</a>{' '}
+                  from your registered email where possible, with enough detail
+                  for us to verify your identity and locate your data. We will
+                  respond within the timelines required by applicable law.
                 </p>
               </section>
 
               <section id="updates-contact" style={anchor}>
-                <h2>9. Policy Updates &amp; Legal Contact</h2>
+                <h2>9. Grievance, Updates &amp; Contact</h2>
                 <p>
-                  Orynez reviews this policy annually. Significant modifications
-                  will be announced via website notice or direct email to
-                  registered clients.
+                  For privacy questions or grievances, contact our Grievance
+                  Officer at{' '}
+                  <a href="mailto:orynez.team@gmail.com?subject=Privacy%20grievance">orynez.team@gmail.com</a>.
+                  Orynez, Chennai, Tamil Nadu, India. We aim to acknowledge a
+                  grievance within 48 hours and resolve it within 30 days,
+                  or sooner where law requires.
                 </p>
                 <p>
-                  Data controller: <strong>Orynez</strong> -{' '}
-                  <a href="mailto:contact@orynez.com">contact@orynez.com</a>.
-                  For formal data privacy inquiries, GDPR subject access
-                  requests, or vendor DPA execution, contact our team at that
-                  address.
+                  We may update this policy when our services or the law
+                  change. The updated version will be posted on this page with
+                  a revised date, and material changes will be communicated
+                  where required.
+                </p>
+                <p>
+                  Note for final publication: our registered office address,
+                  GST and CIN details, if applicable, are to be confirmed and
+                  added after review by Indian legal counsel. This policy
+                  should receive final legal review before being relied on as
+                  a complete compliance statement.
                 </p>
               </section>
             </div>
@@ -489,9 +474,9 @@ export default function PrivacyPage() {
             Questions about your <span className="ix-grad">data?</span>
           </>
         }
-        sub="For privacy inquiries, data export or deletion requests, or vendor DPA questions, write to contact@orynez.com and our team will respond."
-        primaryLabel="Email contact@orynez.com"
-        primaryHref="mailto:contact@orynez.com?subject=Privacy%20request"
+        sub="For privacy inquiries, data export or deletion requests, or vendor DPA questions, write to orynez.team@gmail.com and our team will respond."
+        primaryLabel="Email orynez.team@gmail.com"
+        primaryHref="mailto:orynez.team@gmail.com?subject=Privacy%20request"
         secondaryLabel="Read our Security page"
         secondaryHref="/security"
       />

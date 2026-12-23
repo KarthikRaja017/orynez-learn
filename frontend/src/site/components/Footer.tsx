@@ -15,7 +15,6 @@ import { LEARN_LOGIN_URL } from '@/site/config';
 const NAV_LINKS = [
   ['Home', '/'],
   ['About Us', '/about'],
-  ['Services', '/services'],
   ['Products', '/products'],
   ['Industries', '/industries'],
   ['Orynez Learn', '/learn'],
@@ -75,7 +74,7 @@ export default function Footer() {
       console.error('Failed to submit subscription:', err);
       setIsSubmitting(false);
       setSubscribeError(
-        'Could not subscribe right now. Please email contact@orynez.com instead.',
+        'Could not subscribe right now. Please email orynez.team@gmail.com instead.',
       );
     }
   };
@@ -123,14 +122,14 @@ export default function Footer() {
                 Start a Project <ArrowRight size={18} />
               </Link>
               <Link
-                href="/services"
+                href="/products"
                 className="ix-btn"
                 style={{
                   background: 'rgba(255,255,255,.14)',
                   color: '#fff',
                   border: '1.5px solid rgba(255,255,255,.4)',
                 }}>
-                Explore Services
+                Explore Products
               </Link>
             </div>
           </div>
@@ -177,8 +176,8 @@ export default function Footer() {
                 Available for new projects
               </span>
               <p style={{ margin: '18px 0 0' }}>
-                <a href="mailto:contact@orynez.com" className="ix-footer-mail">
-                  <Mail size={16} /> contact@orynez.com
+                <a href="mailto:orynez.team@gmail.com" className="ix-footer-mail">
+                  <Mail size={16} /> orynez.team@gmail.com
                 </a>
               </p>
             </div>

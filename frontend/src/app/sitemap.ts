@@ -11,7 +11,6 @@ const ROUTES = [
   "/products/rivaa",
   "/products/orynez-daily",
   "/products/unifloq",
-  "/services",
   "/services/website-development",
   "/services/web-applications",
   "/services/digital-marketing",

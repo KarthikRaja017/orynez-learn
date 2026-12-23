@@ -63,7 +63,7 @@ const INFO = [
     icon: Users,
     label: 'Who It Was For',
     value: 'Students & Professionals',
-    sub: 'Beginner friendly · Fee was ₹349',
+    sub: 'Beginner friendly',
   },
 ];
 
