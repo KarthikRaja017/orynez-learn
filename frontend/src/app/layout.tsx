@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Sora, Figtree } from 'next/font/google';
 import './globals.css';
 import { ToastProvider } from '@/components/toast';
+import LmsAnimations from '@/components/lms-animations';
 
 const display = Sora({
   subsets: ['latin'],
@@ -42,6 +43,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${display.variable} ${body.variable}`}>
       <body className="font-sans antialiased">
+        <LmsAnimations />
         <ToastProvider>{children}</ToastProvider>
       </body>
     </html>

@@ -5,6 +5,7 @@ import Footer from '@/site/components/Footer';
 import GlobalBackground from '@/site/components/GlobalBackground';
 import ScrollObserver from '@/site/components/ScrollObserver';
 import PageLoader from '@/site/components/PageLoader';
+import SiteAnimations from '@/site/components/SiteAnimations';
 // Original Orynez website styles, scoped under .orynez-site (see src/site/styles).
 // Imported only here so they never reach the Learn app routes.
 import '@/site/styles/site-globals.css';
@@ -18,6 +19,7 @@ import '@/site/styles/Footer.css';
 import '@/site/styles/OrynezMeaning.css';
 import '@/site/styles/PageLoader.css';
 import '@/site/styles/Industrial.css';
+import '@/site/styles/Animations.css';
 
 // Website fonts - exactly as the old orynez.com (src/app/layout.tsx @ e34537b):
 // Inter for body text, Space Grotesk 400–700 for headings. Loaded here and
@@ -62,6 +64,7 @@ export default function SiteLayout({
       <PageLoader />
       <GlobalBackground />
       <ScrollObserver />
+      <SiteAnimations />
       <Navbar />
       <main>{children}</main>
       <Footer />
