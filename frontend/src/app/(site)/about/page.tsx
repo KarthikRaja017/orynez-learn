@@ -8,12 +8,11 @@ import {
   IxMarquee,
   IxMotion,
 } from '@/site/components/industrial';
-import { JOE_PHOTO, KARTHIK_PHOTO } from '@/site/team-photos-data';
 
 export const metadata: Metadata = {
   title: 'About Us',
   description:
-    'Orynez is a Chennai-based tech products, services and education company founded by Karthik Raja (Co-Founder & CTO) and Joe Lawrance (Co-Founder & CEO).',
+    'Orynez is a Chennai-based tech products, services and education company founded by Karthik Raja (Founder) and Joe Lawrance (Co-founder).',
 };
 
 const accentVars = (accent: string) =>
@@ -52,9 +51,7 @@ const TIMELINE = [
 const FOUNDERS = [
   {
     name: 'Karthik Raja',
-    photo: KARTHIK_PHOTO,
-    role: 'Co-Founder & Chief Technology Officer',
-    tagline: 'The Engineering Mind',
+    role: 'Founder',
     bio: 'A full-stack developer who leads engineering at Orynez - product architecture, backend systems and the build quality behind everything the company ships. He cares about clean architecture, fast pages and software that stays maintainable as it grows.',
     skills: [
       'Full-Stack Architecture',
@@ -68,9 +65,7 @@ const FOUNDERS = [
   },
   {
     name: 'Joe Lawrance',
-    photo: JOE_PHOTO,
-    role: 'Co-Founder & Chief Executive Officer',
-    tagline: 'The Business & Operations Mind',
+    role: 'Co-founder',
     bio: 'Leads strategy, operations and client relationships at Orynez - translating what clients actually need into product direction, brand and growth plans the engineering team can build against.',
     skills: [
       'Brand & Product Strategy',
@@ -266,9 +261,6 @@ export default function AboutPage() {
                 className={`ix-card ix-person ix-reveal ix-d${i + 1}`}
                 data-tilt
                 style={accentVars(founder.accent)}>
-                <span className="ix-tag" style={{ alignSelf: 'flex-start' }}>
-                  {founder.tagline}
-                </span>
                 <h3
                   className="ix-h3"
                   style={{ fontSize: 28, margin: '14px 0 4px' }}>
@@ -334,71 +326,6 @@ export default function AboutPage() {
                 </span>
                 <h3 className="ix-h3">{value.title}</h3>
                 <p style={{ margin: 0 }}>{value.desc}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* (04) Meet the Team */}
-      <section className="ix-section ix-white" id="team">
-        <div className="ix-container">
-          <IxHead
-            num="04"
-            label="Meet the Team"
-            title={
-              <>
-                The people behind <span className="ix-grad">Orynez.</span>
-              </>
-            }
-            sub="A founder-led team in Chennai - engineering and business leadership working directly on every product and client project."
-          />
-          <div className="ix-grid-2">
-            {FOUNDERS.map((founder, i) => (
-              <article
-                key={founder.name}
-                className={`ix-card ix-person ix-reveal ix-d${i + 1}`}
-                data-tilt
-                style={accentVars(founder.accent)}>
-                <div className="ix-person-media ix-team-photo">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={founder.photo}
-                    alt={`${founder.name}, ${founder.role} at Orynez`}
-                    width={600}
-                    height={750}
-                    loading="lazy"
-                  />
-                </div>
-                <span className="ix-tag" style={{ alignSelf: 'flex-start' }}>
-                  {founder.tagline}
-                </span>
-                <h3
-                  className="ix-h3"
-                  style={{ fontSize: 28, margin: '14px 0 4px' }}>
-                  {founder.name}
-                </h3>
-                <p
-                  style={{
-                    fontWeight: 700,
-                    color: founder.accent,
-                    margin: '0 0 14px',
-                    fontSize: 14.5,
-                  }}>
-                  {founder.role}
-                </p>
-                <p>{founder.bio}</p>
-                <div className="ix-chips" style={{ marginTop: 4 }}>
-                  {founder.skills.map((skill) => (
-                    <span
-                      key={skill}
-                      className="ix-chip"
-                      style={accentVars(founder.accent)}>
-                      <span className="ix-dot" />
-                      {skill}
-                    </span>
-                  ))}
-                </div>
               </article>
             ))}
           </div>

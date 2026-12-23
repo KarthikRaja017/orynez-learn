@@ -143,7 +143,7 @@ export default function CareersPage() {
             See Open Positions <ArrowRight size={16} strokeWidth={2.6} />
           </a>
           <Link href="/about" className="ix-btn ix-btn-ghost">
-            Meet the Founders
+            About Orynez
           </Link>
         </div>
         <div className="ix-chips ix-reveal ix-d4">
