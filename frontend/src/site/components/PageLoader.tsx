@@ -3,29 +3,18 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { ORYNEZ_LOGO_3D } from "@/site/logo3d-data";
 
-// Original Orynez opening curtain. Once per session, skipped on reload
-// within the session, skipped for reduced motion, and never blocks the
-// page if JavaScript fails because the hero is only hidden after this
-// component adds the curtain class.
+// Original Orynez opening curtain. Plays on every page load and every
+// reload, skipped for reduced motion, and never blocks the page if
+// JavaScript fails because the hero is only hidden after this component
+// adds the curtain class.
 export default function PageLoader() {
   const [phase, setPhase] = useState<"idle" | "hold" | "exit" | "done">("idle");
 
   useEffect(() => {
-    let seen = false;
-    try {
-      seen = sessionStorage.getItem("orynez-opening-seen") === "1";
-    } catch {
-      seen = false;
-    }
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (seen || reduced) {
+    if (reduced) {
       setPhase("done");
       return;
-    }
-    try {
-      sessionStorage.setItem("orynez-opening-seen", "1");
-    } catch {
-      // Storage blocked: still play once for this page view.
     }
     const root = document.documentElement;
     root.classList.add("orynez-curtain-active");
