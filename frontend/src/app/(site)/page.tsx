@@ -14,6 +14,7 @@ import Link from 'next/link';
 import '@/site/styles/HomeIndustrial.css';
 import { IxMotion } from '@/site/components/industrial';
 import { ORYNEZ_LOGO_3D } from '@/site/logo3d-data';
+import { NAHIQ_IMAGE, ORYNEZ_LEARN_IMAGE, TRIVON_IMAGE, RIVAA_IMAGE, UNIFLOQ_IMAGE } from '@/site/product-images-data';
 
 /* ---------- Original SVG icon system (consistent 2px stroke) ---------- */
 type IconProps = { color: string; size?: number };
@@ -147,7 +148,7 @@ const IconArrowUpRight = () => (
 const PRODUCTS = [
   {
     name: 'NahiQ',
-    img: '/site/nahiq.webp',
+    img: NAHIQ_IMAGE,
     tag: 'Restaurants',
     href: '/products/nahiq',
     accent: '#ea580c',
@@ -157,7 +158,7 @@ const PRODUCTS = [
   },
   {
     name: 'Orynez Learn',
-    img: '/site/orynez-learn.webp',
+    img: ORYNEZ_LEARN_IMAGE,
     tag: 'Education',
     href: '/learn',
     accent: '#7c3aed',
@@ -167,7 +168,7 @@ const PRODUCTS = [
   },
   {
     name: 'Trivon',
-    img: '/site/trivon.webp',
+    img: TRIVON_IMAGE,
     tag: 'PG Management',
     href: '/products/trivon',
     accent: '#d97706',
@@ -177,7 +178,7 @@ const PRODUCTS = [
   },
   {
     name: 'Rivaa',
-    img: '/site/rivaa.webp',
+    img: RIVAA_IMAGE,
     tag: 'Salons & Beauty',
     href: '/products/rivaa',
     accent: '#db2777',
@@ -187,7 +188,7 @@ const PRODUCTS = [
   },
   {
     name: 'Unifloq',
-    img: '/site/unifloq.webp',
+    img: UNIFLOQ_IMAGE,
     tag: 'Workforce',
     href: '/products/unifloq',
     accent: '#2563eb',

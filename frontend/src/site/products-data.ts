@@ -1,3 +1,4 @@
+import { NAHIQ_IMAGE, ORYNEZ_LEARN_IMAGE, TRIVON_IMAGE, RIVAA_IMAGE, UNIFLOQ_IMAGE } from './product-images-data';
 import {
   AlarmClockCheck,
   Award,
@@ -84,7 +85,7 @@ export const PRODUCTS: ProductInfo[] = [
     audience: 'For restaurants, cafés and food outlets that want orders without delivery overhead.',
     accent: '#7C3AED',
     accent2: '#F97316',
-    image: '/site/nahiq.webp',
+    image: NAHIQ_IMAGE,
     highlights: ['Free for customers', 'No per-order commission at launch', 'Pickup-first ordering'],
     cardPoints: [
       'Customer app, restaurant app & super-admin on one platform',
@@ -166,7 +167,7 @@ export const PRODUCTS: ProductInfo[] = [
     audience: 'For learners building real tech skills, and teams that teach them.',
     accent: '#7C3AED',
     accent2: '#6366F1',
-    image: '/site/orynez-learn.webp',
+    image: ORYNEZ_LEARN_IMAGE,
     highlights: ['Guided chapters & episodes', 'Quizzes & verified certificates', 'Python course live now'],
     cardPoints: [
       'Video courses with guided chapters and episode progress',
@@ -245,7 +246,7 @@ export const PRODUCTS: ProductInfo[] = [
     audience: 'For PG owners and operators running one property or many.',
     accent: '#EA580C',
     accent2: '#F59E0B',
-    image: '/site/trivon.webp',
+    image: TRIVON_IMAGE,
     highlights: ['QR meal tokens', 'Automated billing & dues', 'Multi-PG operations'],
     cardPoints: [
       'QR meal tokens and smart food management',
@@ -323,7 +324,7 @@ export const PRODUCTS: ProductInfo[] = [
     audience: 'For salons and beauty businesses that want operations without the register book.',
     accent: '#DB2777',
     accent2: '#F59E0B',
-    image: '/site/rivaa.webp',
+    image: RIVAA_IMAGE,
     highlights: ['In active development', 'Early access on enquiry', 'Built by the Orynez product team'],
     cardPoints: [
       'Appointments, clients, staff and billing in one system',
@@ -401,7 +402,7 @@ export const PRODUCTS: ProductInfo[] = [
     audience: 'For teams that want HR, payroll, projects and chat under one roof.',
     accent: '#2563EB',
     accent2: '#7C3AED',
-    image: '/site/unifloq.webp',
+    image: UNIFLOQ_IMAGE,
     highlights: ['HR, payroll & projects together', 'Team chat built in', 'One login for operations'],
     cardPoints: [
       'Employee Management - HR records, onboarding, attendance, leave',
