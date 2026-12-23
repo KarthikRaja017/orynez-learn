@@ -111,7 +111,7 @@ function ContactFormContent() {
       const budgetSelect = (e.target as HTMLFormElement).elements.namedItem(
         'budgetSelect',
       ) as HTMLSelectElement | null;
-      detailValue = budgetSelect?.value || '₹50,000 - ₹1,00,000';
+      detailValue = budgetSelect?.value || 'Flexible timeline';
     }
 
     const newLead = {
@@ -138,14 +138,14 @@ function ContactFormContent() {
     } catch (error) {
       console.error('Google Sheets Error:', error);
       setSubmitError(
-        'Your message could not be sent. Please email us directly at contact@orynez.com.',
+        'Your message could not be sent. Please email us directly at orynez.team@gmail.com.',
       );
       setIsSubmitting(false);
     }
   };
 
   const copyToClipboard = () => {
-    navigator.clipboard.writeText('contact@orynez.com');
+    navigator.clipboard.writeText('orynez.team@gmail.com');
     setCopiedEmail(true);
     setTimeout(() => setCopiedEmail(false), 2500);
   };
@@ -159,7 +159,7 @@ function ContactFormContent() {
     },
     {
       q: 'How fast do you respond to project inquiries?',
-      a: 'We read every inquiry and reply as soon as we can during business hours. For anything urgent, email contact@orynez.com directly.',
+      a: 'We read every inquiry and reply as soon as we can during business hours. For anything urgent, email orynez.team@gmail.com directly.',
     },
     {
       q: 'Do you provide post-launch support and maintenance?',
@@ -171,32 +171,6 @@ function ContactFormContent() {
     },
   ];
 
-  const quickLinks = [
-    {
-      label: 'Our Products',
-      sub: 'NahiQ, Trivon, Rivaa & more',
-      href: '/products',
-      accent: '#7c3aed',
-    },
-    {
-      label: 'Our Services',
-      sub: 'Software, web & marketing',
-      href: '/services',
-      accent: '#f97316',
-    },
-    {
-      label: 'Orynez Learn',
-      sub: 'Practical tech education',
-      href: '/learn',
-      accent: '#0d9488',
-    },
-    {
-      label: 'Careers',
-      sub: 'Open positions & internships',
-      href: '/careers',
-      accent: '#db2777',
-    },
-  ];
 
   return (
     <div className="ix-wrap">
@@ -209,7 +183,7 @@ function ContactFormContent() {
         image={{
           src: '/site/we.webp',
           alt: 'The Orynez team',
-          label: 'Chennai, India · contact@orynez.com',
+          label: 'Chennai, India · orynez.team@gmail.com',
         }}
         eyebrow="Get in Touch · Let's Talk"
         title={
@@ -267,13 +241,13 @@ function ContactFormContent() {
                 <span className="ix-outline">working on.</span>
               </>
             }
-            sub="Fill out the form and we'll get back to you. Prefer email? Write to contact@orynez.com directly."
+            sub="Fill out the form and we'll get back to you. Prefer email? Write to orynez.team@gmail.com directly."
           />
 
-          <div className="ix-grid-2" style={{ alignItems: 'start' }}>
+          <div className="ix-contact-grid">
             {/* FORM CARD */}
             <article
-              className="ix-card ix-reveal ix-d1"
+              className="ix-card ix-contact-form-card ix-reveal ix-d1"
               style={accentVars('#7c3aed')}>
               <h3 className="ix-h3" style={{ fontSize: 26 }}>
                 Send Us a Message
@@ -326,9 +300,9 @@ function ContactFormContent() {
                   }}>
                   {submitError}{' '}
                   <a
-                    href="mailto:contact@orynez.com"
+                    href="mailto:orynez.team@gmail.com"
                     style={{ color: '#7c3aed', fontWeight: 700 }}>
-                    Email contact@orynez.com
+                    Email orynez.team@gmail.com
                   </a>
                 </div>
               )}
@@ -358,7 +332,7 @@ function ContactFormContent() {
                     <input
                       type="text"
                       id="contact-name"
-                      placeholder="e.g. Sarah Jenkins"
+                      placeholder="Your name"
                       required
                       value={formData.name}
                       onChange={(e) =>
@@ -372,7 +346,7 @@ function ContactFormContent() {
                     <input
                       type="email"
                       id="contact-email"
-                      placeholder="sarah@company.com"
+                      placeholder="you@company.com"
                       required
                       value={formData.email}
                       onChange={(e) =>
@@ -431,12 +405,12 @@ function ContactFormContent() {
                   ) : (
                     <>
                       <label htmlFor="contact-budget">
-                        Estimated Budget Range
+                        Preferred Timeline
                       </label>
                       <select name="budgetSelect" id="contact-budget">
-                        <option>₹50,000 - ₹1,00,000</option>
-                        <option>₹1,00,000 - ₹5,00,000</option>
-                        <option>₹5,00,000+</option>
+                        <option>Start within 2 weeks</option>
+                        <option>Start within 1 to 2 months</option>
+                        <option>Flexible timeline</option>
                       </select>
                     </>
                   )}
@@ -485,15 +459,15 @@ function ContactFormContent() {
                     textAlign: 'center',
                   }}>
                   Prefer email? Write to{' '}
-                  <a href="mailto:contact@orynez.com" className="ix-link">
-                    contact@orynez.com
+                  <a href="mailto:orynez.team@gmail.com" className="ix-link">
+                    orynez.team@gmail.com
                   </a>
                 </p>
               </form>
             </article>
 
             {/* INFO CARDS */}
-            <div style={{ display: 'grid', gap: 24 }}>
+            <div className="ix-contact-side">
               <article
                 className="ix-card ix-reveal ix-d2"
                 style={accentVars('#7c3aed')}>
@@ -508,7 +482,7 @@ function ContactFormContent() {
                 <h3
                   className="ix-h3"
                   style={{ fontSize: 24, wordBreak: 'break-all' }}>
-                  contact@orynez.com
+                  orynez.team@gmail.com
                 </h3>
                 <p>
                   Reach our technical leads directly for urgent RFPs or
@@ -516,7 +490,7 @@ function ContactFormContent() {
                 </p>
                 <div className="ix-cta-row">
                   <a
-                    href="mailto:contact@orynez.com"
+                    href="mailto:orynez.team@gmail.com"
                     className="ix-btn ix-btn-primary"
                     style={{ padding: '12px 22px' }}>
                     Email Us <ArrowUpRight size={15} strokeWidth={2.6} />
@@ -564,62 +538,10 @@ function ContactFormContent() {
                   Chennai, India
                 </h3>
                 <p style={{ margin: 0 }}>
-                  Pine 1203, Krishnaveni Nagar, Vengavasal, Tamil Nadu 600126.
-                  (Remote-first team operating globally).
+                  Chennai, Tamil Nadu, India. Remote-first team operating globally.
                 </p>
               </article>
 
-              <article
-                className="ix-card ix-reveal ix-d4"
-                style={accentVars('#0d9488')}>
-                <span
-                  className="ix-tag"
-                  style={{ alignSelf: 'flex-start', marginBottom: 16 }}>
-                  Quick Links
-                </span>
-                <div style={{ display: 'grid', gap: 6 }}>
-                  {quickLinks.map((link) => (
-                    <Link
-                      key={link.href}
-                      href={link.href}
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        gap: 16,
-                        padding: '12px 14px',
-                        borderRadius: 14,
-                        textDecoration: 'none',
-                        border: '1px solid #f0ebfb',
-                      }}>
-                      <span>
-                        <strong
-                          style={{
-                            display: 'block',
-                            fontSize: 15,
-                            color: '#17132b',
-                          }}>
-                          {link.label}
-                        </strong>
-                        <span
-                          style={{
-                            fontSize: 13,
-                            color: '#7a7694',
-                            fontWeight: 600,
-                          }}>
-                          {link.sub}
-                        </span>
-                      </span>
-                      <ArrowUpRight
-                        size={18}
-                        strokeWidth={2.4}
-                        color={link.accent}
-                        style={{ flex: 'none' }}
-                      />
-                    </Link>
-                  ))}
-                </div>
-              </article>
             </div>
           </div>
         </div>

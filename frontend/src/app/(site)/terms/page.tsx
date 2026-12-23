@@ -17,12 +17,12 @@ const SECTIONS = [
   { id: 'services-scope', label: '2. Scope of Services & SOW', accent: '#f97316' },
   { id: 'intellectual-property', label: '3. Intellectual Property', accent: '#0d9488' },
   { id: 'client-responsibilities', label: '4. Client Obligations & UAT', accent: '#db2777' },
-  { id: 'payment-milestones', label: '5. Fees & Net-15 Terms', accent: '#2563eb' },
+  { id: 'payment-milestones', label: '5. Fees, Taxes & Refunds', accent: '#2563eb' },
   { id: 'confidentiality', label: '6. Confidentiality & NDAs', accent: '#7c3aed' },
-  { id: 'warranties-disclaimers', label: '7. SLA & Bug Warranty', accent: '#f97316' },
+  { id: 'warranties-disclaimers', label: '7. Warranty & Support', accent: '#f97316' },
   { id: 'limitation-liability', label: '8. Limitation of Liability', accent: '#0d9488' },
   { id: 'termination', label: '9. Contract Termination', accent: '#db2777' },
-  { id: 'governing-law', label: '10. Governing Law', accent: '#2563eb' },
+  { id: 'governing-law', label: '10. Governing Law & Grievance', accent: '#2563eb' },
 ];
 
 const SERVICE_SPECS = [
@@ -31,7 +31,7 @@ const SERVICE_SPECS = [
     accent: '#7c3aed',
     rows: [
       ['Warranty Period', 'Warranty period as agreed in your statement of work'],
-      ['IP Transfer', '100% Exclusive IP Transfer upon final payment'],
+      ['IP Transfer', 'Custom deliverables assigned on final payment, as agreed in the SOW'],
       ['Target Availability', 'Uptime target as agreed in your statement of work'],
       ['P1 Critical Response', 'Response times as agreed in your support plan'],
     ],
@@ -51,7 +51,7 @@ const SERVICE_SPECS = [
     accent: '#0d9488',
     rows: [
       ['Warranty Period', 'Warranty period as agreed in your statement of work'],
-      ['IP Transfer', '100% Dedicated Infrastructure code & Terraform scripts transferred'],
+      ['IP Transfer', 'Dedicated infrastructure code transferred as agreed in the SOW'],
       ['Target Availability', 'Uptime target as agreed in your statement of work'],
       ['P1 Critical Response', 'Response times as agreed in your support plan'],
     ],
@@ -67,18 +67,18 @@ export default function TermsPage() {
       <IxHero
         center num="08" ghost="Terms"
         image={{ src: '/site/service.webp', alt: 'Orynez terms of service', label: 'Master Services Agreement' }}
-        eyebrow="Master Services Agreement"
+        eyebrow="Orynez, Chennai, India"
         title={<>Terms &amp; <span className="ix-grad">Conditions</span></>}
-        sub="The formal legal contract governing technical deliverables, intellectual property rights, milestone schedules, and service level commitments across Orynez.">
+        sub="The terms for using orynez.com and engaging Orynez for software, products and services. A signed proposal, statement of work or product terms may add to these terms for a specific engagement.">
         <div className="ix-chips ix-reveal ix-d3">
           <span className="ix-chip" style={accentVars('#7c3aed')}>
-            <span className="ix-dot" />Effective Date: October 2026
+            <span className="ix-dot" />Last Updated: 23 December 2026
           </span>
           <span className="ix-chip" style={accentVars('#f97316')}>
             <span className="ix-dot" />IP transfer on final payment
           </span>
-          <a className="ix-chip" style={accentVars('#0d9488')} href="mailto:contact@orynez.com">
-            <span className="ix-dot" />contact@orynez.com
+          <a className="ix-chip" style={accentVars('#0d9488')} href="mailto:orynez.team@gmail.com">
+            <span className="ix-dot" />orynez.team@gmail.com
           </a>
         </div>
       </IxHero>
@@ -117,8 +117,14 @@ export default function TermsPage() {
                   SaaS platforms, and advisory services.
                 </p>
                 <p>
-                  Execution of a Statement of Work (SOW), Master Services Agreement (MSA), or
-                  digital invoice authorization constitutes binding acceptance of these Terms.
+                  Using this website means you accept the website terms here.
+                  Engaging Orynez for paid work is governed by the accepted
+                  proposal, Statement of Work (SOW), Master Services Agreement
+                  (MSA) or product terms for that engagement, together with
+                  these Terms. If there is a conflict, the signed engagement
+                  document prevails for that engagement. Nothing in these
+                  Terms limits rights that cannot be excluded under Indian
+                  law, including consumer rights where they apply.
                 </p>
               </section>
 
@@ -158,22 +164,25 @@ export default function TermsPage() {
               </section>
 
               <section id="intellectual-property" style={anchor}>
-                <h2>3. Intellectual Property Rights &amp; 100% Transfer</h2>
+                <h2>3. Intellectual Property Rights</h2>
                 <p>We uphold unambiguous, client-first IP ownership terms:</p>
                 <div style={{
                   background: 'linear-gradient(135deg,#f7f3ff,#ecfdf5)',
                   border: '1px solid #e9defc', borderLeft: '4px solid #0d9488',
                   borderRadius: 18, padding: '24px 26px', margin: '24px 0',
                 }}>
-                  <h3 style={{ marginTop: 0 }}>Client Code &amp; Asset Transfer Guarantee</h3>
+                  <h3 style={{ marginTop: 0 }}>Client Code &amp; Asset Transfer</h3>
                   <p style={{ margin: 0 }}>
-                    Upon complete settlement of milestone invoices, 100% of custom application
-                    source code, databases, design files, and technical documentation created
-                    specifically for the Client transfer fully and exclusively to the Client.
+                    On complete settlement of the agreed invoices, custom
+                    application source code, design files and documentation
+                    created specifically for the Client under an SOW are
+                    assigned to the Client, except Orynez background IP,
+                    third-party and open-source components, which remain under
+                    their own licences.
                   </p>
                 </div>
                 <ul>
-                  <li><strong>Custom Deliverables:</strong> All work product engineered for the Client is considered work-for-hire and assigned completely to the Client upon final payment.</li>
+                  <li><strong>Custom Deliverables:</strong> Custom deliverables identified in the SOW are assigned to the Client on final payment for those deliverables.</li>
                   <li><strong>Orynez Pre-Existing Background IP:</strong> Orynez retains title to pre-existing internal frameworks, utility modules, and SaaS libraries. The Client receives a perpetual, worldwide, non-exclusive, royalty-free license to use incorporated background IP.</li>
                 </ul>
               </section>
@@ -182,19 +191,20 @@ export default function TermsPage() {
                 <h2>4. Client Obligations &amp; User Acceptance Testing (UAT)</h2>
                 <p>Timely software execution depends on active client participation:</p>
                 <ul>
-                  <li><strong>Asset &amp; Credential Provision:</strong> Providing necessary API keys, brand guidelines, content assets, and domain DNS access within scheduled timelines.</li>
+                  <li><strong>Assets &amp; Access:</strong> Providing brand guidelines, content assets and required access through a secure method agreed with us. Do not send passwords or secret keys through ordinary email or chat.</li>
                   <li><strong>Designated Product Owner:</strong> Appointing an authorized Product Owner to conduct sprint demos and sign off on milestone acceptances.</li>
                   <li><strong>UAT Acceptance Window:</strong> Client has 10 business days post-milestone handover to complete User Acceptance Testing (UAT) and submit unified feedback.</li>
                 </ul>
               </section>
 
               <section id="payment-milestones" style={anchor}>
-                <h2>5. Fees, Invoicing &amp; Net-15 Terms</h2>
-                <p>Financial terms are specified in the applicable Statement of Work or invoice:</p>
+                <h2>5. Fees, Taxes, Invoicing &amp; Refunds</h2>
+                <p>Fees, milestones and payment schedules are specified in the applicable proposal, SOW, invoice or product checkout:</p>
                 <ul>
-                  <li><strong>Payment Due Dates:</strong> Invoices are payable Net 15 days from issuance date unless otherwise agreed in writing.</li>
-                  <li><strong>Late Payment Charges:</strong> Overdue invoices accrue interest at 1.5% per month or the statutory maximum permissible under applicable law.</li>
-                  <li><strong>Work Suspension Rights:</strong> Orynez reserves the right to pause active sprint development or cloud deployment if invoices remain unpaid past 30 days.</li>
+                  <li><strong>Taxes:</strong> Fees are exclusive of GST and other applicable taxes unless stated otherwise. Tax invoices will be issued as required by Indian law.</li>
+                  <li><strong>Payment due dates:</strong> Invoices are payable by the due date stated on the invoice or SOW.</li>
+                  <li><strong>Late payment:</strong> Overdue amounts may attract interest as agreed in the SOW or permitted by law. After reasonable written notice, Orynez may pause work or suspend services for materially overdue invoices.</li>
+                  <li><strong>Refunds:</strong> Fees for work already performed and accepted milestones are not refundable. Prepaid amounts for work not yet performed will be refunded or adjusted on a pro-rata basis, subject to the SOW and applicable law. Where a product is sold online, the price, taxes, delivery or access terms and refund or cancellation terms shown at checkout apply, consistent with the Consumer Protection Act, 2019 and the Consumer Protection (E-Commerce) Rules, 2020 where applicable.</li>
                 </ul>
               </section>
 
@@ -209,45 +219,65 @@ export default function TermsPage() {
               </section>
 
               <section id="warranties-disclaimers" style={anchor}>
-                <h2>7. Service SLA &amp; 30-Day Bug Warranty</h2>
+                <h2>7. Warranty, Support &amp; Availability</h2>
                 <p>We stand behind our software engineering craftsmanship:</p>
                 <ul>
-                  <li><strong>30-Day Post-Launch Bug Guarantee:</strong> Orynez provides a 30-day complementary bug-fix warranty post production launch to resolve functional deviations from approved SOW specs.</li>
-                  <li><strong>SLA Commitments:</strong> Maintained systems carry a uptime target agreed in the applicable statement of work, backed by monitoring.</li>
+                  <li><strong>Bug-fix warranty:</strong> The warranty period and scope are as agreed in the SOW, covering functional deviations from the approved specifications. New features and changes outside scope are handled through change requests.</li>
+                  <li><strong>Availability:</strong> Any uptime or response-time commitment applies only where expressly agreed in the SOW or support plan. Third-party hosting and services are subject to their providers terms and availability.</li>
                 </ul>
               </section>
 
               <section id="limitation-liability" style={anchor}>
                 <h2>8. Limitation of Liability</h2>
                 <p>
-                  To the maximum extent permitted by law, neither party shall be liable for
-                  indirect, incidental, special, or consequential damages. Orynez&apos;s
-                  aggregate liability under any contract shall not exceed the total fees paid by
-                  the Client to Orynez in the preceding 6 months.
+                  To the maximum extent permitted by law, neither party is
+                  liable for indirect or consequential loss. Subject to the
+                  SOW, Orynez&apos;s aggregate liability under an engagement is
+                  limited to the fees paid for that engagement in the preceding
+                  6 months. This limit does not apply to fraud, wilful
+                  misconduct, death or personal injury caused by negligence,
+                  infringement of the other party&apos;s intellectual property,
+                  or liability that cannot be limited under Indian law.
                 </p>
               </section>
 
               <section id="termination" style={anchor}>
                 <h2>9. Contract Termination</h2>
                 <p>
-                  Either party may terminate an active MSA with 30 days written notice. Upon
-                  termination, the Client shall settle payment for all completed milestone
-                  deliverables and incurred pro-rated expenses up to the termination date.
+                  Termination rights and notice periods are as stated in the
+                  MSA or SOW. On termination, the Client pays for completed
+                  and accepted work and approved expenses up to the termination
+                  date, and prepaid unused amounts are dealt with under
+                  Section 5. Confidentiality, intellectual property, payment
+                  for completed work and governing law survive termination.
                 </p>
               </section>
 
               <section id="governing-law" style={anchor}>
-                <h2>10. Governing Law &amp; Dispute Resolution</h2>
+                <h2>10. Governing Law, Disputes &amp; Grievance</h2>
                 <p>
-                  These Terms are governed by and construed under applicable corporate and
-                  commercial contract laws. Any disputes shall first undergo good-faith
-                  executive negotiation before formal arbitration.
+                  These Terms are governed by the laws of India. The parties
+                  will first attempt good-faith negotiation for 30 days. If a
+                  dispute is not resolved, it will be subject to the exclusive
+                  jurisdiction of the competent courts at Chennai, Tamil Nadu,
+                  unless the signed engagement document provides for
+                  arbitration seated in Chennai under the Arbitration and
+                  Conciliation Act, 1996.
                 </p>
                 <p>
-                  Need custom enterprise MSA terms? Talk to us about tailored Master Services
-                  Agreements, custom SLAs, and enterprise vendor terms at{' '}
-                  <a href="mailto:contact@orynez.com">contact@orynez.com</a>, or through our{' '}
-                  <Link href="/contact">contact page</Link>.
+                  For questions or grievances about these Terms or an Orynez
+                  product or service, contact our Grievance Officer at{' '}
+                  <a href="mailto:orynez.team@gmail.com?subject=Grievance">orynez.team@gmail.com</a>.
+                  Orynez, Chennai, Tamil Nadu, India. We aim to acknowledge a
+                  grievance within 48 hours and resolve it within 30 days, or
+                  sooner where law requires.
+                </p>
+                <p>
+                  Note for final publication: our registered office address,
+                  GST and CIN details, if applicable, are to be confirmed and
+                  added after review by Indian legal counsel. These Terms
+                  should receive final legal review before being relied on as
+                  a complete contract template.
                 </p>
               </section>
             </div>
@@ -258,8 +288,8 @@ export default function TermsPage() {
       <IxCTA
         title={<>Need custom enterprise <span className="ix-grad">MSA terms?</span></>}
         sub="Talk to us about tailored Master Services Agreements, custom SLAs, and enterprise vendor terms for your engagement."
-        primaryLabel="Email contact@orynez.com"
-        primaryHref="mailto:contact@orynez.com"
+        primaryLabel="Email orynez.team@gmail.com"
+        primaryHref="mailto:orynez.team@gmail.com"
         secondaryLabel="Talk to Our Team"
         secondaryHref="/contact"
       />

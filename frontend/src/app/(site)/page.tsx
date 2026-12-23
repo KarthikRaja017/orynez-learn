@@ -5,7 +5,7 @@
    Editorial studio style language: oversized typography,
    numbered sections, sticky stacking showcase, parallax
    throughout. Original Orynez implementation and copy.
-   Light premium base, violet primary, real pricing only,
+   Light premium base, violet primary,
    no invented stats or testimonials.
    ============================================================ */
 
@@ -143,7 +143,7 @@ const IconArrowUpRight = () => (
   </svg>
 );
 
-/* ---------- Data (real products & pricing only) ---------- */
+/* ---------- Data (real products only) ---------- */
 const PRODUCTS = [
   {
     name: 'NahiQ',
@@ -153,8 +153,6 @@ const PRODUCTS = [
     accent: '#ea580c',
     soft: '#fff1e6',
     Icon: IconQueue,
-    price: 'Enquiry',
-    priceNote: '/month onwards',
     desc: 'Pickup-first restaurant discovery and advance ordering for India. Cravings On. Queues Gone. - no delivery logistics, no per-order commission at launch.',
   },
   {
@@ -165,8 +163,6 @@ const PRODUCTS = [
     accent: '#7c3aed',
     soft: '#f1eaff',
     Icon: IconLearn,
-    price: 'Enquiry',
-    priceNote: 'pricing on enquiry',
     desc: 'Practical tech education with guided video chapters, quizzes, progress tracking, bookmarks and verified certificates. Learn by building.',
   },
   {
@@ -177,8 +173,6 @@ const PRODUCTS = [
     accent: '#d97706',
     soft: '#fef3e2',
     Icon: IconBuilding,
-    price: 'Enquiry',
-    priceNote: '/month onwards',
     desc: 'Smart PG management for India - QR meal tokens, billing and dues, resident experience, staff, inventory and multi-PG operations in one system.',
   },
   {
@@ -189,8 +183,6 @@ const PRODUCTS = [
     accent: '#db2777',
     soft: '#fdeef6',
     Icon: IconSalon,
-    price: 'Enquiry',
-    priceNote: 'pricing on enquiry',
     desc: 'A dedicated management platform being built for salons and beauty businesses - appointments, billing, staff and customer care in one place.',
   },
   {
@@ -201,8 +193,6 @@ const PRODUCTS = [
     accent: '#2563eb',
     soft: '#e9f0fe',
     Icon: IconTeam,
-    price: 'Enquiry',
-    priceNote: 'pricing on enquiry',
     desc: 'Employees, payroll, attendance, projects and team communication in one unified workforce platform for growing teams.',
   },
 ];
@@ -223,8 +213,8 @@ const PRINCIPLES = [
   {
     n: '03',
     accent: '#0d9488',
-    title: 'Honest, simple pricing',
-    desc: 'Clear monthly subscriptions in rupees, priced for Indian small business. NahiQ starts at ₹299/month with no per-order commission at launch - no surprise cuts, ever.',
+    title: 'Support after launch',
+    desc: 'Onboarding, training and support continue after go-live, from the same team that built the product.',
   },
 ];
 
@@ -367,7 +357,6 @@ function SectionHead({
   return (
     <div className="v3-head ih-reveal">
       <div className="v3-head-meta">
-        <span className="v3-head-num">({num})</span>
         <span className="v3-head-line" aria-hidden="true" />
         <span className="v3-head-label">{label}</span>
       </div>
@@ -472,7 +461,7 @@ const WHY_STEPS = [
     n: '05',
     accent: '#0d9488',
     title: 'Zenith',
-    desc: 'Launch is not the finish line. Support continues after go-live - with honest rupee pricing and no surprise cuts.',
+    desc: 'Launch is not the finish line. Support, training and improvements continue after go-live.',
   },
 ];
 const ORBIT_NODES = [
@@ -868,10 +857,15 @@ export default function Home() {
               Origin • Reach • Your Network • Empower • Zenith
             </span>
             <h1 className="v8-h1 v6-rise" style={{ animationDelay: '.16s' }}>
-              We Turn Ideas
-              <br />
-              Into <span className="v8-grad">Digital</span> Reality
-              <span className="v8-dot">.</span>
+              <span className="v8-line">
+                <span>We Turn Ideas</span>
+              </span>
+              <span className="v8-line">
+                <span>
+                  Into <span className="v8-grad">Digital</span> Reality
+                  <span className="v8-dot">.</span>
+                </span>
+              </span>
             </h1>
             <p className="v8-sub v6-rise" style={{ animationDelay: '.3s' }}>
               Complete IT Solutions for a Smarter, Stronger{' '}
@@ -1042,13 +1036,30 @@ export default function Home() {
         </div>
       </section>
 
+      <div className="px-marquee" aria-hidden="true">
+        <div className="px-marquee-track">
+          {[0, 1].map((copy) => (
+            <span key={copy} className="px-marquee-group">
+              {PRODUCTS.map((pr) => (
+                <span key={pr.name} className="px-marquee-item">
+                  {pr.name} <i style={{ background: pr.accent }} />
+                </span>
+              ))}
+              <span className="px-marquee-item">Websites <i /></span>
+              <span className="px-marquee-item">Software <i /></span>
+              <span className="px-marquee-item">Orynez Learn <i /></span>
+            </span>
+          ))}
+        </div>
+      </div>
+
       {/* ================= (01) WHAT WE BUILD ================= */}
       <section className="v3-section">
         <div className="ih-container">
           <SectionHead
             num="01"
             label="What we build"
-            sub="One family of products, each solving one industry deeply - with subscriptions priced for Indian small and growing businesses.">
+            sub="One family of products, each solving one industry deeply for Indian small and growing businesses.">
             Software for the businesses
             <br />
             that <span className="v3-grad">run India.</span>
@@ -1056,7 +1067,7 @@ export default function Home() {
           <div className="v3-rows">
             {PRODUCTS.map(
               (
-                { name, tag, href, accent, soft, Icon, price, priceNote },
+                { name, tag, href, accent, soft, Icon },
                 i,
               ) => (
                 <Link
@@ -1067,6 +1078,7 @@ export default function Home() {
                     {
                       '--ih-accent': accent,
                       '--ih-soft': soft,
+                      transitionDelay: `${i * 0.09}s`,
                     } as React.CSSProperties
                   }>
                   <span className="v3-row-num">
@@ -1077,10 +1089,6 @@ export default function Home() {
                   </span>
                   <span className="v3-row-name">{name}</span>
                   <span className="v3-row-tag">{tag}</span>
-                  <span className="v3-row-price">
-                    <strong>{price}</strong>
-                    <small>{priceNote}</small>
-                  </span>
                   <span className="v3-row-arrow">
                     <IconArrowUpRight />
                   </span>
@@ -1095,14 +1103,13 @@ export default function Home() {
       <section className="v3-section v3-why">
         <div className="ih-container">
           <div className="v3-head-meta ih-reveal">
-            <span className="v3-head-num">(02)</span>
             <span className="v3-head-line" aria-hidden="true" />
             <span className="v3-head-label">Why Orynez</span>
           </div>
           <WhyOrynez />
           <p className="wo-principles-head ih-reveal">
             Built like a product company,{' '}
-            <span className="v3-grad">priced for small business.</span>
+            <span className="v3-grad">built for small business.</span>
           </p>
           <div className="v3-principles">
             {PRINCIPLES.map(({ n, accent, title, desc }, i) => (
@@ -1146,8 +1153,6 @@ export default function Home() {
                   Icon,
                   img,
                   desc,
-                  price,
-                  priceNote,
                 },
                 i,
               ) => (
@@ -1168,7 +1173,8 @@ export default function Home() {
                       src={img}
                       alt={`${name} - ${tag}`}
                       loading="lazy"
-                      data-plx-img=""
+                      width={1200}
+                      height={750}
                     />
                     <span className="v3-stack-index">
                       {String(i + 1).padStart(2, '0')} / 04
@@ -1183,12 +1189,10 @@ export default function Home() {
                       {name}
                     </h3>
                     <p>{desc}</p>
-                    <div className="ih-price">
-                      <strong>{price}</strong>
-                      <span>{priceNote}</span>
-                    </div>
-                    <Link href={href} className="ih-product-link">
-                      View product <IconArrow />
+                    <Link
+                      href={`/contact?type=Product Inquiry&product=${encodeURIComponent(name)}`}
+                      className="ih-product-link">
+                      Enquire <IconArrow />
                     </Link>
                   </div>
                 </article>
@@ -1359,11 +1363,11 @@ export default function Home() {
         <div className="ih-container">
           <div className="ih-cta-card ih-reveal">
             <div>
-              <span className="v3-cta-meta">(06) - Start here</span>
+              <span className="v3-cta-meta">Start here</span>
               <h2>Ready to build, grow or learn with Orynez?</h2>
               <p>
                 Tell us about your business or your learning goal - we will
-                recommend the right product or service, with honest pricing and
+                recommend the right product or service, with clear next steps and
                 no pressure.
               </p>
             </div>

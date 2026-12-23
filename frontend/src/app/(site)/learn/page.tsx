@@ -32,19 +32,6 @@ const accentVars = (accent: string) =>
     '--ix-soft': `${accent}14`,
   }) as React.CSSProperties;
 
-const CHAPTERS = [
-  'Course Introduction',
-  'Installing Python & Getting Started',
-  'Variables',
-  'Numbers in Python',
-  'Strings - Handling Text',
-  'Logic & Conditional Flow',
-  'Data Structures',
-  'Loops',
-  'Functions',
-  'Object-Oriented Programming',
-];
-
 const STEPS = [
   {
     title: 'Login to Learn',
@@ -106,7 +93,7 @@ const FAQS = [
   },
   {
     q: 'How do I access a course?',
-    a: 'Login to Orynez Learn with the account provided to you. If you do not have an account yet, contact us at contact@orynez.com and we will help you get enrolled.',
+    a: 'Login to Orynez Learn with the account provided to you. If you do not have an account yet, contact us at orynez.team@gmail.com and we will help you get enrolled.',
   },
 ];
 
@@ -332,38 +319,8 @@ export default function OrynezLearnPage() {
             sub="10 chapters and 69 video lessons, from installing Python to object-oriented programming, with exercise and quiz resources along the way."
           />
           <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))',
-              gap: 20,
-            }}>
-            {CHAPTERS.map((chapter, i) => (
-              <article
-                key={chapter}
-                className={`ix-card ix-reveal ix-d${(i % 4) + 1}`}
-                style={{
-                  ...accentVars(
-                    ['#7c3aed', '#ea580c', '#0f766e', '#db2777', '#2563eb'][
-                      i % 5
-                    ],
-                  ),
-                  padding: 24,
-                }}
-                data-tilt>
-                <span
-                  className="ix-tag"
-                  style={{ alignSelf: 'flex-start', marginBottom: 12 }}>
-                  Chapter {String(i + 1).padStart(2, '0')}
-                </span>
-                <h3 className="ix-h3" style={{ fontSize: 18, margin: 0 }}>
-                  {chapter}
-                </h3>
-              </article>
-            ))}
-          </div>
-          <div
             className="ix-reveal"
-            style={{ textAlign: 'center', marginTop: 44 }}>
+            style={{ textAlign: 'center', marginTop: 8 }}>
             <Link href={LEARN_LOGIN_URL} className="ix-btn ix-btn-primary">
               Login to Access the Course{' '}
               <ArrowRight size={16} strokeWidth={2.6} />

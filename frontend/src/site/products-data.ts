@@ -35,22 +35,13 @@ import {
 
 /**
  * Single source of truth for the website Products listing + detail pages.
- * Real content only: published pricing where it exists (NahiQ, Trivon),
- * pricing-on-enquiry elsewhere, no invented stats or testimonials.
+ * Real content only, no invented stats or testimonials. No pricing is
+ * shown on the website; enquiries go through the contact page.
  */
 export interface ProductFeature {
   icon: LucideIcon;
   title: string;
   desc: string;
-}
-
-export interface ProductPricingTier {
-  plan: string;
-  price: string;
-  period?: string;
-  note: string;
-  points: string[];
-  featured?: boolean;
 }
 
 export interface ProductInfo {
@@ -75,8 +66,6 @@ export interface ProductInfo {
   features: ProductFeature[];
   stepsHeading: string;
   steps: { title: string; desc: string }[];
-  pricing?: ProductPricingTier[];
-  pricingNote?: string;
   faqs: { q: string; a: string }[];
   primaryCta?: { label: string; href: string };
 }
@@ -89,25 +78,25 @@ export const PRODUCTS: ProductInfo[] = [
     status: 'Launching Soon',
     headline: 'Cravings On. Queues Gone.',
     tagline:
-      'Pickup-first restaurant discovery and advance ordering for India — order ahead, walk in, pick up.',
+      'Pickup-first restaurant discovery and advance ordering for India - order ahead, walk in, pick up.',
     overview:
-      'NahiQ is a pickup-first restaurant discovery and advance-ordering platform: customers order ahead and pick up — no delivery logistics, no waiting at the counter. One backend powers the customer mobile app, the restaurant management app, the super-admin app and the marketing website. It is free for customers; restaurants subscribe, with no per-order commission at launch.',
+      'NahiQ is a pickup-first restaurant discovery and advance-ordering platform: customers order ahead and pick up - no delivery logistics, no waiting at the counter. One backend powers the customer mobile app, the restaurant management app, the super-admin app and the marketing website. It is free for customers; restaurants subscribe, with no per-order commission at launch.',
     audience: 'For restaurants, cafés and food outlets that want orders without delivery overhead.',
     accent: '#7C3AED',
     accent2: '#F97316',
     image: '/site/nahiq.webp',
-    highlights: ['Free for customers', 'No per-order commission at launch', 'Plans from ₹299/month'],
+    highlights: ['Free for customers', 'No per-order commission at launch', 'Pickup-first ordering'],
     cardPoints: [
       'Customer app, restaurant app & super-admin on one platform',
       'Advance ordering with UPI / online payments',
-      'Starter ₹299/mo · Growth ₹599/mo · Pro ₹999/mo',
+      'Weekly settlement ledger',
     ],
     featuresHeading: 'Everything a pickup-first restaurant needs',
     features: [
       {
         icon: Timer,
         title: 'Advance Ordering, Zero Queue',
-        desc: 'Customers browse nearby restaurants, order in advance and pick up when ready — restaurants receive structured orders instead of phone chaos.',
+        desc: 'Customers browse nearby restaurants, order in advance and pick up when ready - restaurants receive structured orders instead of phone chaos.',
       },
       {
         icon: UtensilsCrossed,
@@ -117,7 +106,7 @@ export const PRODUCTS: ProductInfo[] = [
       {
         icon: CreditCard,
         title: 'UPI & Online Payments',
-        desc: 'Customers pay online via UPI and cards at checkout, so pickup is a simple hand-over — no cash handling at the counter.',
+        desc: 'Customers pay online via UPI and cards at checkout, so pickup is a simple hand-over - no cash handling at the counter.',
       },
       {
         icon: Wallet,
@@ -140,46 +129,20 @@ export const PRODUCTS: ProductInfo[] = [
       { title: 'Customer discovers', desc: 'Customers find nearby restaurants and browse the live menu in the app.' },
       { title: 'Orders & pays ahead', desc: 'They place an advance order and pay online via UPI or card.' },
       { title: 'Restaurant prepares', desc: 'The order lands in the restaurant app with everything needed to prepare it on time.' },
-      { title: 'Pickup, no queue', desc: 'The customer walks in and picks up — settlement follows weekly with a clear ledger.' },
+      { title: 'Pickup, no queue', desc: 'The customer walks in and picks up - settlement follows weekly with a clear ledger.' },
     ],
-    pricing: [
-      {
-        plan: 'Starter',
-        price: '₹299',
-        period: '/month',
-        note: 'Annual ₹2,990',
-        points: ['For outlets starting advance ordering', 'Restaurant partner app', 'UPI / online payments'],
-      },
-      {
-        plan: 'Growth',
-        price: '₹599',
-        period: '/month',
-        note: 'Annual ₹5,990',
-        points: ['For growing order volumes', 'Restaurant partner app', 'Weekly settlement ledger'],
-        featured: true,
-      },
-      {
-        plan: 'Pro',
-        price: '₹999',
-        period: '/month',
-        note: 'Annual ₹9,990',
-        points: ['For high-volume outlets', 'Restaurant partner app', 'Priority onboarding support'],
-      },
-    ],
-    pricingNote:
-      'Founding 50 restaurants get launch founding terms — enquire to reserve a founding slot. No per-order commission at launch; customers always use NahiQ free.',
     faqs: [
       {
         q: 'Does NahiQ deliver food?',
-        a: 'No — NahiQ is pickup-first by design. Customers order in advance and pick up from the restaurant, so there are no delivery logistics or rider costs for anyone.',
+        a: 'No - NahiQ is pickup-first by design. Customers order in advance and pick up from the restaurant, so there are no delivery logistics or rider costs for anyone.',
       },
       {
-        q: 'What does it cost customers?',
+        q: 'How do I get started?',
         a: 'Nothing. NahiQ is free for customers; restaurants pay a simple monthly subscription.',
       },
       {
         q: 'Is there a per-order commission?',
-        a: 'No per-order commission at launch. Restaurants pay only their plan — Starter ₹299/month, Growth ₹599/month or Pro ₹999/month, with annual options.',
+        a: 'No per-order commission at launch. Enquire through the contact page and our team will walk you through onboarding.',
       },
       {
         q: 'How do restaurants receive online payments?',
@@ -197,7 +160,7 @@ export const PRODUCTS: ProductInfo[] = [
     tag: 'Learning Management System',
     status: 'Live Platform',
     headline: 'Learn. Grow. Achieve.',
-    tagline: 'Practical, expert-led tech education — guided video courses with quizzes and certificates.',
+    tagline: 'Practical, expert-led tech education - guided video courses with quizzes and certificates.',
     overview:
       'Orynez Learn is our learning management system: expert-led video courses organised into guided chapters, with quizzes, progress tracking, notes, notifications and verified certificates. The Python Programming complete beginner course is in the catalogue now, with student, admin and super-admin portals on one platform.',
     audience: 'For learners building real tech skills, and teams that teach them.',
@@ -245,7 +208,7 @@ export const PRODUCTS: ProductInfo[] = [
     ],
     stepsHeading: 'How learning works',
     steps: [
-      { title: 'Enrol in a course', desc: 'Pick a course from the catalogue — Python Programming for complete beginners is live now.' },
+      { title: 'Enrol in a course', desc: 'Pick a course from the catalogue - Python Programming for complete beginners is live now.' },
       { title: 'Learn chapter by chapter', desc: 'Watch guided video lessons in order, with progress saved episode by episode.' },
       { title: 'Check with quizzes', desc: 'Short quizzes confirm each chapter before you move to the next.' },
       { title: 'Earn your certificate', desc: 'Finish the course and receive a verified certificate of completion.' },
@@ -253,7 +216,7 @@ export const PRODUCTS: ProductInfo[] = [
     faqs: [
       {
         q: 'What courses are available?',
-        a: 'Python Programming — a complete beginner course organised into 10 chapters — is live in the catalogue now, with more courses being added.',
+        a: 'Python Programming - a complete beginner course organised into 10 chapters - is live in the catalogue now, with more courses being added.',
       },
       {
         q: 'How is a course structured?',
@@ -265,7 +228,7 @@ export const PRODUCTS: ProductInfo[] = [
       },
       {
         q: 'How do I start learning?',
-        a: 'Explore Orynez Learn from this site, create your account, and enrol — your dashboard keeps courses, notes and progress in one place.',
+        a: 'Explore Orynez Learn from this site, create your account, and enrol - your dashboard keeps courses, notes and progress in one place.',
       },
     ],
     primaryCta: { label: 'Explore Orynez Learn', href: '/learn' },
@@ -276,25 +239,25 @@ export const PRODUCTS: ProductInfo[] = [
     tag: 'Smart PG Management',
     status: 'Launching Soon',
     headline: 'Digital management for modern living.',
-    tagline: 'Smart PG management for India — meals, billing, residents and staff in one system.',
+    tagline: 'Smart PG management for India - meals, billing, residents and staff in one system.',
     overview:
-      'Trivon is a smart PG management platform for India: QR meal tokens, automated billing and dues tracking, maintenance tickets, resident experience, staff and payroll, and multi-PG operations — owner, staff and resident views in one system instead of registers and spreadsheets.',
+      'Trivon is a smart PG management platform for India: QR meal tokens, automated billing and dues tracking, maintenance tickets, resident experience, staff and payroll, and multi-PG operations - owner, staff and resident views in one system instead of registers and spreadsheets.',
     audience: 'For PG owners and operators running one property or many.',
     accent: '#EA580C',
     accent2: '#F59E0B',
     image: '/site/trivon.webp',
-    highlights: ['QR meal tokens', 'Automated billing & dues', 'Plans from ₹1,499/month'],
+    highlights: ['QR meal tokens', 'Automated billing & dues', 'Multi-PG operations'],
     cardPoints: [
       'QR meal tokens and smart food management',
       'Automated billing, dues ageing and payroll',
-      'Starter ₹1,499/mo · Professional ₹3,499/mo',
+      'Billing, meals and residents in one system',
     ],
     featuresHeading: 'Run the whole PG from one place',
     features: [
       {
         icon: QrCode,
         title: 'QR Meal Tokens',
-        desc: 'Residents scan for meals with QR tokens — food counts stay accurate without paper coupons or guesswork.',
+        desc: 'Residents scan for meals with QR tokens - food counts stay accurate without paper coupons or guesswork.',
       },
       {
         icon: ReceiptText,
@@ -324,39 +287,15 @@ export const PRODUCTS: ProductInfo[] = [
     ],
     stepsHeading: 'How Trivon works',
     steps: [
-      { title: 'Set up your PG', desc: 'Add rooms, beds and residents — the bed map becomes your live occupancy view.' },
+      { title: 'Set up your PG', desc: 'Add rooms, beds and residents - the bed map becomes your live occupancy view.' },
       { title: 'Residents move in digital', desc: 'Residents get their own view for meals, dues, notices and maintenance requests.' },
       { title: 'Bill every month, automatically', desc: 'Run monthly billing in a few clicks and track payments and dues ageing in real time.' },
       { title: 'Operate with full visibility', desc: 'Meals, tickets, staff and payroll stay visible to owners across every property.' },
     ],
-    pricing: [
-      {
-        plan: 'Starter',
-        price: '₹1,499',
-        period: '/month',
-        note: 'For single PGs getting started',
-        points: ['Resident & bed management', 'QR meal tokens', 'Billing & dues tracking'],
-      },
-      {
-        plan: 'Professional',
-        price: '₹3,499',
-        period: '/month',
-        note: 'For growing and multi-PG operations',
-        points: ['Everything in Starter', 'Multi-PG operations', 'Staff & payroll'],
-        featured: true,
-      },
-      {
-        plan: 'Enterprise',
-        price: 'Custom',
-        note: 'Tailored deployment and support',
-        points: ['Custom scope & deployment', 'Tailored onboarding', 'Dedicated support'],
-      },
-    ],
-    pricingNote: 'SOS alerts and resident notices are part of the platform — enquire for a walkthrough of the full flow.',
     faqs: [
       {
         q: 'Who is Trivon for?',
-        a: 'PG owners and operators in India — from a single property on Starter (₹1,499/month) to multi-PG operations on Professional (₹3,499/month) or a custom Enterprise setup.',
+        a: 'PG owners and operators in India, from a single property to multi-PG operations. Enquire through the contact page for a walkthrough.',
       },
       {
         q: 'How do meal tokens work?',
@@ -364,7 +303,7 @@ export const PRODUCTS: ProductInfo[] = [
       },
       {
         q: 'Does Trivon handle billing and dues?',
-        a: 'Yes — monthly billing runs, payment status and dues ageing are built in, along with staff and payroll on higher plans.',
+        a: 'Yes - monthly billing runs, payment status and dues ageing are built in, along with staff and payroll on higher plans.',
       },
       {
         q: 'Can residents raise maintenance issues?',
@@ -380,7 +319,7 @@ export const PRODUCTS: ProductInfo[] = [
     headline: 'Salon & beauty business management, reimagined.',
     tagline: 'A management platform being built for salons and beauty businesses.',
     overview:
-      'Rivaa is a management platform for salons and beauty businesses, in active development at Orynez. It is being built around the daily reality of salon operations — appointments, clients, staff and billing in one place. Detailed specifications, early-access availability and roadmap details are shared on enquiry.',
+      'Rivaa is a management platform for salons and beauty businesses, in active development at Orynez. It is being built around the daily reality of salon operations - appointments, clients, staff and billing in one place. Detailed specifications, early-access availability and roadmap details are shared on enquiry.',
     audience: 'For salons and beauty businesses that want operations without the register book.',
     accent: '#DB2777',
     accent2: '#F59E0B',
@@ -396,7 +335,7 @@ export const PRODUCTS: ProductInfo[] = [
       {
         icon: CalendarCheck2,
         title: 'Appointments & Scheduling',
-        desc: 'A clear day view of bookings across chairs, services and staff — no double-bookings, no phone-tag.',
+        desc: 'A clear day view of bookings across chairs, services and staff - no double-bookings, no phone-tag.',
       },
       {
         icon: HeartHandshake,
@@ -416,7 +355,7 @@ export const PRODUCTS: ProductInfo[] = [
       {
         icon: Sparkles,
         title: 'Premium, Calm Interface',
-        desc: 'Designed to match the feel of a premium salon — clean, quick and easy for front-desk staff.',
+        desc: 'Designed to match the feel of a premium salon - clean, quick and easy for front-desk staff.',
       },
       {
         icon: BarChart3,
@@ -438,15 +377,15 @@ export const PRODUCTS: ProductInfo[] = [
       },
       {
         q: 'Who is Rivaa being built for?',
-        a: 'Salons and beauty businesses that manage appointments, clients, staff and billing — and want them in one system instead of registers and chats.',
+        a: 'Salons and beauty businesses that manage appointments, clients, staff and billing - and want them in one system instead of registers and chats.',
       },
       {
-        q: 'How much will Rivaa cost?',
-        a: 'Pricing is shared on enquiry, based on your salon size and deployment needs.',
+        q: 'How do I get started?',
+        a: 'Enquire through the contact page and our team will walk you through the right setup for your salon.',
       },
       {
         q: 'Can my salon influence the product?',
-        a: 'Yes — early-access salons give feedback while Rivaa is being built, so workflows match how salons actually run.',
+        a: 'Yes - early-access salons give feedback while Rivaa is being built, so workflows match how salons actually run.',
       },
     ],
   },
@@ -458,15 +397,15 @@ export const PRODUCTS: ProductInfo[] = [
     headline: 'Consolidate your business operations.',
     tagline: 'Employees, payroll, projects and team communication in one unified platform.',
     overview:
-      'Unifloq consolidates core business operations into a single environment — employee records and HR, payslips and salary processing, project timelines and boards, and team chat with channels and direct messages — instead of scattering them across disconnected tools.',
+      'Unifloq consolidates core business operations into a single environment - employee records and HR, payslips and salary processing, project timelines and boards, and team chat with channels and direct messages - instead of scattering them across disconnected tools.',
     audience: 'For teams that want HR, payroll, projects and chat under one roof.',
     accent: '#2563EB',
     accent2: '#7C3AED',
     image: '/site/unifloq.webp',
     highlights: ['HR, payroll & projects together', 'Team chat built in', 'One login for operations'],
     cardPoints: [
-      'Employee Management — HR records, onboarding, attendance, leave',
-      'Payslip Management — salary processing, payslips, reports',
+      'Employee Management - HR records, onboarding, attendance, leave',
+      'Payslip Management - salary processing, payslips, reports',
       'Project Management & Team Chat in the same platform',
     ],
     featuresHeading: 'Four tools, one platform',
@@ -474,7 +413,7 @@ export const PRODUCTS: ProductInfo[] = [
       {
         icon: UserRoundCheck,
         title: 'Employee Management',
-        desc: 'Centralised HR records, onboarding, attendance and leave — one directory for the whole team.',
+        desc: 'Centralised HR records, onboarding, attendance and leave - one directory for the whole team.',
       },
       {
         icon: ReceiptText,
@@ -489,7 +428,7 @@ export const PRODUCTS: ProductInfo[] = [
       {
         icon: MessagesSquare,
         title: 'Team Chat',
-        desc: 'Channels, direct messages and file sharing next to the work — not in a separate app.',
+        desc: 'Channels, direct messages and file sharing next to the work - not in a separate app.',
       },
       {
         icon: BellRing,
@@ -504,7 +443,7 @@ export const PRODUCTS: ProductInfo[] = [
     ],
     stepsHeading: 'How Unifloq fits your team',
     steps: [
-      { title: 'Set up your organisation', desc: 'Add departments and employees — records, roles and access in one place.' },
+      { title: 'Set up your organisation', desc: 'Add departments and employees - records, roles and access in one place.' },
       { title: 'Run people operations', desc: 'Attendance, leave and onboarding flow through the same system every day.' },
       { title: 'Process payroll in place', desc: 'Salary runs and payslips generated from the records you already maintain.' },
       { title: 'Deliver projects together', desc: 'Boards, timelines and team chat keep work and conversation connected.' },
@@ -512,19 +451,19 @@ export const PRODUCTS: ProductInfo[] = [
     faqs: [
       {
         q: 'What does Unifloq replace?',
-        a: 'The usual scatter of separate tools for HR records, payslips, project boards and team chat — Unifloq consolidates them into one platform.',
+        a: 'The usual scatter of separate tools for HR records, payslips, project boards and team chat - Unifloq consolidates them into one platform.',
       },
       {
         q: 'Who is Unifloq for?',
         a: 'Teams that want employee management, payroll, projects and communication under one roof, with one login for operations.',
       },
       {
-        q: 'How much does Unifloq cost?',
-        a: 'Pricing is shared on enquiry, based on team size, modules and deployment needs.',
+        q: 'How do I get started?',
+        a: 'Enquire through the contact page and our team will walk you through the right setup for your team.',
       },
       {
         q: 'Can it be tailored to our workflow?',
-        a: 'Yes — deployment and configuration are scoped to your organisation during enquiry.',
+        a: 'Yes - deployment and configuration are scoped to your organisation during enquiry.',
       },
     ],
   },

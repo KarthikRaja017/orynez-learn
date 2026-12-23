@@ -1,7 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
 import {
-  ArrowLeft,
   ArrowRight,
   Check,
   Monitor,
@@ -156,13 +155,6 @@ const RELATED = [
     href: '/services/digital-marketing',
     desc: 'SEO, social media and campaigns that help the right audience find you.',
   },
-  {
-    title: 'All Services',
-    tag: 'Build. Grow. Learn.',
-    accent: '#7c3aed',
-    href: '/services',
-    desc: 'See everything Orynez offers, from websites to tech education.',
-  },
 ];
 
 export default function WebsiteDevelopmentPage() {
@@ -219,11 +211,6 @@ export default function WebsiteDevelopmentPage() {
             </span>
           ))}
         </div>
-        <p className="ix-reveal ix-d4" style={{ marginTop: 26 }}>
-          <Link href="/services" className="ix-link">
-            <ArrowLeft size={15} strokeWidth={2.6} /> All Services
-          </Link>
-        </p>
       </IxHero>
 
       <IxMarquee
@@ -462,8 +449,6 @@ export default function WebsiteDevelopmentPage() {
         sub="Tell us about your business and the website you have in mind - we will come back with scope, approach, and a clear quote."
         primaryLabel="Get a Quote"
         primaryHref={CONTACT_HREF}
-        secondaryLabel="All Services"
-        secondaryHref="/services"
       />
     </div>
   );

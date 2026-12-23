@@ -413,8 +413,6 @@ export default function IndustriesPage() {
         sub="Tell us about your industry and workflow - we will map the right software approach for it."
         primaryLabel="Start a Project"
         primaryHref="/contact?type=Custom Software"
-        secondaryLabel="Explore Services"
-        secondaryHref="/services"
       />
     </div>
   );

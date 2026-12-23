@@ -239,8 +239,8 @@ export default function CareersPage() {
               </p>
               <p style={{ margin: 0 }}>
                 Prefer email? Write to{' '}
-                <a className="ix-link" href="mailto:contact@orynez.com">
-                  contact@orynez.com
+                <a className="ix-link" href="mailto:orynez.team@gmail.com">
+                  orynez.team@gmail.com
                 </a>{' '}
                 with the role in the subject line.
               </p>

@@ -193,7 +193,7 @@
   transition: transform 0.25s ease;
 }
 
-.orynez-site .nav-item-dropdown:hover .dropdown-chevron {
+.orynez-site .nav-item-dropdown.open .dropdown-chevron {
   transform: rotate(180deg);
 }
 
@@ -224,8 +224,7 @@
   height: 14px;
 }
 
-.orynez-site .nav-item-dropdown:hover .dropdown-menu,
-.orynez-site .nav-item-dropdown:focus-within .dropdown-menu {
+.orynez-site .nav-item-dropdown.open .dropdown-menu {
   opacity: 1;
   visibility: visible;
   transform: translate(-50%, 0);
@@ -618,3 +617,4 @@
     grid-template-columns: 1fr auto;
   }
 }
+.orynez-site .nav-item-dropdown > button.nav-link { background:none; border:0; font:inherit; cursor:pointer; }
