@@ -13,8 +13,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import '@/site/styles/HomeIndustrial.css';
 import { IxMotion } from '@/site/components/industrial';
-import RoamingMascot from '@/components/RoamingMascot';
 import { ORYNEZ_LOGO_3D } from '@/site/logo3d-data';
+import { ORYNEZ_MASCOT } from '@/site/mascot-data';
 import { NAHIQ_IMAGE, ORYNEZ_LEARN_IMAGE, TRIVON_IMAGE, RIVAA_IMAGE, UNIFLOQ_IMAGE } from '@/site/product-images-data';
 
 /* ---------- Original SVG icon system (consistent 2px stroke) ---------- */
@@ -525,6 +525,7 @@ const ORBIT_NODES = [
 function WhyOrynez() {
   const [beat, setBeat] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [jump, setJump] = useState(0);
   const sectionRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const activeStep = beat % WHY_STEPS.length;
@@ -627,105 +628,39 @@ function WhyOrynez() {
         style={
           { '--wo-glow': WHY_STEPS[activeStep].accent } as React.CSSProperties
         }>
-        <div
-          className="wo-stage"
-          ref={stageRef}
-          onMouseMove={onMouseMove}
-          onMouseLeave={() => {
-            stageRef.current?.style.setProperty('--wx', '0');
-            stageRef.current?.style.setProperty('--wy', '0');
-          }}>
+        <div className="wo-ride-stage" ref={stageRef} onMouseMove={onMouseMove}>
           <div className="wo-glow" aria-hidden="true" />
-          <div className="wo-rays" aria-hidden="true">
-            <i />
-          </div>
-          <div className="wo-parallax">
-            <div className="wo-orbit" aria-hidden="true">
-              {/* Connecting light lines centre → chips, rotating
-                  with the constellation; no ring is drawn. */}
-              <svg className="wo-links" viewBox="0 0 100 100" fill="none">
-                <defs>
-                  <linearGradient id="wo-link-grad" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stopColor="#c4b5fd" stopOpacity=".18" />
-                    <stop offset="55%" stopColor="#a78bfa" stopOpacity=".85" />
-                    <stop offset="100%" stopColor="#7c3aed" stopOpacity=".9" />
-                  </linearGradient>
-                </defs>
-                <line
-                  x1="50"
-                  y1="50"
-                  x2="50"
-                  y2="1"
-                  stroke="url(#wo-link-grad)"
-                  strokeWidth=".45"
-                />
-                <line
-                  x1="50"
-                  y1="50"
-                  x2="99"
-                  y2="50"
-                  stroke="url(#wo-link-grad)"
-                  strokeWidth=".45"
-                />
-                <line
-                  x1="50"
-                  y1="50"
-                  x2="50"
-                  y2="99"
-                  stroke="url(#wo-link-grad)"
-                  strokeWidth=".45"
-                />
-                <line
-                  x1="50"
-                  y1="50"
-                  x2="1"
-                  y2="50"
-                  stroke="url(#wo-link-grad)"
-                  strokeWidth=".45"
-                />
-              </svg>
-              {ORBIT_NODES.map(
-                ({ name, tag, accent, soft, Icon, angle }, i) => (
-                  <div
-                    key={name}
-                    className="wo-node"
-                    style={
-                      {
-                        '--wo-angle': `${angle}deg`,
-                        '--ih-accent': accent,
-                        '--ih-soft': soft,
-                      } as React.CSSProperties
-                    }>
-                    <div className="wo-chip">
-                      <div
-                        className={`wo-chip-inner${i === activeNode ? ' wo-chip-active' : ''}`}>
-                        <span className="wo-chip-icon">
-                          <Icon color={accent} size={20} />
-                        </span>
-                        <span className="wo-chip-text">
-                          <strong>{name}</strong>
-                          <small>{tag}</small>
-                        </span>
-                        <i className="wo-chip-dot" aria-hidden="true" />
-                      </div>
-                    </div>
-                  </div>
-                ),
-              )}
+          <svg className="wo-ride-path" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M50 90 C82 82 84 66 50 54 C16 42 18 26 50 12" fill="none" stroke="#e9e1fb" strokeWidth="1.6" strokeLinecap="round" />
+            <path className="wo-ride-trail" d="M50 90 C82 82 84 66 50 54 C16 42 18 26 50 12" fill="none" stroke="var(--wo-glow)" strokeWidth="1.6" strokeLinecap="round" pathLength={100} strokeDasharray={100} strokeDashoffset={100 - activeStep * 25} />
+          </svg>
+          {WHY_STEPS.map((step, i) => {
+            const pos = [[50,90],[76,70],[50,54],[24,34],[50,12]][i];
+            return (
+              <button key={step.n} type="button" aria-label={step.title} onClick={() => setBeat(i)}
+                className={`wo-stop${i === activeStep ? ' wo-stop-active' : ''}`}
+                style={{ left: `${pos[0]}%`, top: `${pos[1]}%`, '--ih-accent': step.accent } as React.CSSProperties}>
+                {step.n}
+              </button>
+            );
+          })}
+          {activeStep === 2 && (
+            <div className="wo-ride-chips" aria-hidden="true">
+              {['NahiQ','Learn','Trivon','Rivaa','Unifloq'].map((name,i)=>(
+                <span key={name} style={{'--i':i} as React.CSSProperties}>{name}</span>
+              ))}
             </div>
-            <div className="wo-mark-shadow" aria-hidden="true" />
-            <div className="wo-mark">
-              <div className="v8-mark-sway">
-                <div className="v8-mark-spin">
-                  <OrynezMark />
-                  <OrynezMark sweep />
-                </div>
-              </div>
-            </div>
-            <div className="wo-particles" aria-hidden="true">
-              <Particles from={0} to={8} />
-            </div>
-          </div>
+          )}
+          <button type="button" aria-label="Orynez character ride" onClick={() => setJump(j=>j+1)}
+            className={`wo-rider wo-rider-${activeStep}`}
+            key={jump}>
+            <span className="wo-rider-bob">
+              <img className="wo-rider-char" src={ORYNEZ_MASCOT} alt="" draggable={false} />
+              <img className="wo-rider-logo" src={ORYNEZ_LOGO_3D} alt="" draggable={false} />
+              <i className="wo-rider-spark" aria-hidden="true" />
+            </span>
+          </button>
+          <div className="wo-particles" aria-hidden="true"><Particles from={0} to={8} /></div>
         </div>
       </div>
     </div>
@@ -1093,7 +1028,6 @@ export default function Home() {
             <br />
             that <span className="v3-grad">run India.</span>
           </SectionHead>
-          <div className="v3-build-grid">
           <div className="v3-rows">
             {PRODUCTS.map(
               (
@@ -1127,11 +1061,6 @@ export default function Home() {
                 </Link>
               ),
             )}
-          </div>
-          {/* Character in this one place only: right side of the
-              What We Build section, on his own 3D platform scene.
-              Hero stays clean with the 3D logo only. */}
-          <RoamingMascot />
           </div>
         </div>
       </section>
