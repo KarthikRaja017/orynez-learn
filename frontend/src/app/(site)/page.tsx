@@ -13,6 +13,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import '@/site/styles/HomeIndustrial.css';
 import { IxMotion } from '@/site/components/industrial';
+import OrynezMascot from '@/site/components/OrynezMascot';
 import { ORYNEZ_LOGO_3D } from '@/site/logo3d-data';
 import { NAHIQ_IMAGE, ORYNEZ_LEARN_IMAGE, TRIVON_IMAGE, RIVAA_IMAGE, UNIFLOQ_IMAGE } from '@/site/product-images-data';
 
@@ -794,6 +795,7 @@ export default function Home() {
           glass cards, violet wave bottom, strong parallax. */}
       <IxMotion />
       <section className="v8-hero" data-hero>
+        <OrynezMascot variant="run" size={150} className="ory-mascot-home" />
         <div
           className="v8-hero-bg"
           aria-hidden="true"
