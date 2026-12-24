@@ -1,10 +1,11 @@
 "use client";
 import React, { useEffect, useRef, useState } from "react";
 import { CHARACTER } from "./character-data";
+import { SCENE_BG } from "./scene-bg-data";
 
 /* Approved 3D Orynez character, kept in ONE place only: the right
-   side of the What We Build section, standing on a small 3D platform scene
-   (glass cubes, floor, contact shadow) built into that visual.
+   side of the What We Build section, standing inside a photorealistic cinematic
+   scene built into that visual, with matched lighting and shadow.
    He never roams the site and never overlays other content.
    In that place he presses his own chest logo with his full palm
    and transforms automatically about every 12 seconds (base,
@@ -103,9 +104,17 @@ export default function RoamingMascot() {
       {/* cinematic background scene, mood changes with his form:
           base violet fog, web city rain, astro stars and space fog,
           ninja mist wind leaves, cape clouds and wind */}
-      <span className="char-scene-glow" />
-      <span className="char-city" />
-      <span className="char-scene-grid" />
+      {FORMS.map((f) => (
+        /* eslint-disable-next-line @next/next/no-img-element */
+        <img
+          key={f}
+          className={`char-bg ${f === form ? "char-bg-on" : ""}`}
+          src={SCENE_BG[f]}
+          alt=""
+          draggable={false}
+        />
+      ))}
+      <span className="char-grade" />
       <span className="char-stars">
         {stars.map((i) => (
           <i
@@ -186,13 +195,6 @@ export default function RoamingMascot() {
       <span className="char-fog char-fog-c" />
       <span className="char-intro-flash" key={form} />
       <div className={`char-stage ${ready ? "char-in" : ""}`}>
-        <span className="char-cube char-cube-a" />
-        <span className="char-cube char-cube-b" />
-        <span className="char-cube char-cube-c" />
-        <span className="char-panel char-panel-a" />
-        <span className="char-panel char-panel-b" />
-        <span className="char-floor" />
-        <span className="char-platform" />
         {phase === "action" && form === "web" && (
           <span className="char-webline" />
         )}
@@ -206,6 +208,10 @@ export default function RoamingMascot() {
             alt=""
             draggable={false}
           />
+          <span className="char-reflection">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={CHARACTER[form][pose]} alt="" draggable={false} />
+          </span>
           <span className="char-glow" />
           <span className="char-spark">
             {Array.from({ length: 10 }).map((_, i) => (
@@ -215,6 +221,8 @@ export default function RoamingMascot() {
         </div>
       </div>
       <span className="char-fog char-fog-front" />
+      <span className="char-vignette" />
+      <span className="char-grain" />
     </aside>
   );
 }
