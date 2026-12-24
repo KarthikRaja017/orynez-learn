@@ -865,10 +865,6 @@ export default function Home() {
           </svg>
         </div>
 
-        {/* Character scene stage: floor lane between the waves and
-            the copy/visual grid, so he lives inside the hero. */}
-        <RoamingMascot variant="hero" />
-
         <div className="ih-container v8-grid">
           <div
             className="v8-copy"
@@ -1087,8 +1083,7 @@ export default function Home() {
       </div>
 
       {/* ================= (01) WHAT WE BUILD ================= */}
-      <section className="v3-section roam-host">
-        <RoamingMascot variant="peek" form="ninja" className="roam-place-build" />
+      <section className="v3-section" id="what-we-build">
         <div className="ih-container">
           <SectionHead
             num="01"
@@ -1098,6 +1093,7 @@ export default function Home() {
             <br />
             that <span className="v3-grad">run India.</span>
           </SectionHead>
+          <div className="v3-build-grid">
           <div className="v3-rows">
             {PRODUCTS.map(
               (
@@ -1131,6 +1127,11 @@ export default function Home() {
                 </Link>
               ),
             )}
+          </div>
+          {/* Character in this one place only: right side of the
+              What We Build section, on his own 3D platform scene.
+              Hero stays clean with the 3D logo only. */}
+          <RoamingMascot />
           </div>
         </div>
       </section>
@@ -1404,8 +1405,7 @@ export default function Home() {
       </section>
 
       {/* ================= CTA ================= */}
-      <section className="ih-cta v3-cta roam-host">
-        <RoamingMascot variant="peek" form="cape" className="roam-place-cta" />
+      <section className="ih-cta v3-cta">
         <div className="ih-container">
           <div className="ih-cta-card ih-reveal">
             <div>
