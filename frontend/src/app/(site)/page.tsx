@@ -955,9 +955,6 @@ export default function Home() {
                 data-hmouse="40">
                 <Particles from={8} to={16} />
               </div>
-              {/* Character in this one place only: right side of the
-                  hero visual, on his own 3D platform scene. */}
-              <RoamingMascot />
             </div>
 
             <div
@@ -1086,7 +1083,7 @@ export default function Home() {
       </div>
 
       {/* ================= (01) WHAT WE BUILD ================= */}
-      <section className="v3-section">
+      <section className="v3-section" id="what-we-build">
         <div className="ih-container">
           <SectionHead
             num="01"
@@ -1096,6 +1093,7 @@ export default function Home() {
             <br />
             that <span className="v3-grad">run India.</span>
           </SectionHead>
+          <div className="v3-build-grid">
           <div className="v3-rows">
             {PRODUCTS.map(
               (
@@ -1129,6 +1127,11 @@ export default function Home() {
                 </Link>
               ),
             )}
+          </div>
+          {/* Character in this one place only: right side of the
+              What We Build section, on his own 3D platform scene.
+              Hero stays clean with the 3D logo only. */}
+          <RoamingMascot />
           </div>
         </div>
       </section>
