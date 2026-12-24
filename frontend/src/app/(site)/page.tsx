@@ -524,7 +524,6 @@ const ORBIT_NODES = [
 function WhyOrynez() {
   const [beat, setBeat] = useState(0);
   const [paused, setPaused] = useState(false);
-  const [jump, setJump] = useState(0);
   const sectionRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const activeStep = beat % WHY_STEPS.length;
@@ -627,25 +626,40 @@ function WhyOrynez() {
         style={
           { '--wo-glow': WHY_STEPS[activeStep].accent } as React.CSSProperties
         }>
-        <div className="wo-rail-stage" ref={stageRef} onMouseMove={onMouseMove}>
-          <svg className="wo-rail-path" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M2 70 C18 62 22 84 38 82 C50 80 52 88 64 82 C78 75 84 60 98 62" fill="none" stroke="#ddd0f7" strokeWidth="0.45" />
-            <path d="M2 74 C18 66 22 88 38 86 C50 84 52 92 64 86 C78 79 84 64 98 66" fill="none" stroke="#e9e1fb" strokeWidth="0.45" />
-          </svg>
-          {WHY_STEPS.map((step, i) => {
-            const pos = [[8,71],[29,82],[50,86],[71,78],[92,64]][i];
-            return (
-              <button key={step.n} type="button" aria-label={step.title} onClick={() => setBeat(i)}
-                className={`wo-stop${i === activeStep ? ' wo-stop-active' : ''}`}
-                style={{ left: `${pos[0]}%`, top: `${pos[1]}%`, '--ih-accent': step.accent } as React.CSSProperties}>
-              </button>
-            );
-          })}
-          <button type="button" aria-label="Orynez logo on precision rail" onClick={() => setJump(j=>j+1)}
-            className={`wo-rail-logo-btn wo-rail-logo-${activeStep}${activeStep === 4 ? ' wo-rail-zenith' : ''}`}
-            key={jump}>
-            <span className="wo-rail-logo-bob">
-              <img className="wo-rail-logo" src={ORYNEZ_LOGO_3D} alt="" draggable={false} />
+        <div className="wo-fill-stage" ref={stageRef} onMouseMove={onMouseMove}>
+          <button
+            type="button"
+            aria-label={`Orynez logo liquid fill, ${WHY_STEPS[activeStep].title}. Activate for next step`}
+            className="wo-fill-logo-btn"
+            style={{ '--wo-fill': `${(activeStep + 1) * 20}%` } as React.CSSProperties}
+            onClick={() => setBeat((activeStep + 1) % WHY_STEPS.length)}>
+            <span className="wo-fill-logo">
+              <img className="wo-fill-ghost" src={ORYNEZ_LOGO_3D} alt="" draggable={false} />
+              <span className="wo-fill-clip" aria-hidden="true">
+                <img className="wo-fill-full" src={ORYNEZ_LOGO_3D} alt="" draggable={false} />
+              </span>
+              <span
+                className="wo-fill-wave-mask"
+                aria-hidden="true"
+                style={{
+                  WebkitMaskImage: `url(${ORYNEZ_LOGO_3D})`,
+                  maskImage: `url(${ORYNEZ_LOGO_3D})`,
+                }}>
+                <svg className="wo-fill-wave" viewBox="0 0 1200 24" preserveAspectRatio="none">
+                  <path d="M0 12 Q75 2 150 12 T300 12 T450 12 T600 12 T750 12 T900 12 T1050 12 T1200 12 V24 H0 Z" fill="rgba(255,255,255,.55)" />
+                </svg>
+              </span>
+              {activeStep === 4 && (
+                <span
+                  key={beat}
+                  className="wo-fill-sheen"
+                  aria-hidden="true"
+                  style={{
+                    WebkitMaskImage: `url(${ORYNEZ_LOGO_3D})`,
+                    maskImage: `url(${ORYNEZ_LOGO_3D})`,
+                  }}
+                />
+              )}
             </span>
           </button>
         </div>
