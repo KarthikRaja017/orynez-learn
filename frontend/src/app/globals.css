@@ -366,3 +366,84 @@ body.lms-anim button:hover{transform:translateY(-1px)}
 @media(prefers-reduced-motion:reduce){.lms-mask-rise,.lms-mascot img,.lms-mascot-particles i{animation:none}.lms-stagger{opacity:1;transform:none;filter:none;transition:none}}
 
 @keyframes lms-bounce{0%,100%{transform:translateY(0) rotate(-4deg) scale(1.03,.97)}50%{transform:translateY(-18px) rotate(5deg) scale(.98,1.03)}}
+
+/* Roaming 3D Orynez character: one character, whole site + Learn */
+.roam{position:fixed;bottom:14px;z-index:70;width:118px;height:138px;pointer-events:none;transition:left 2.4s cubic-bezier(.45,.05,.35,1),right 2.4s cubic-bezier(.45,.05,.35,1);perspective:700px}
+.roam-right{right:18px;left:auto}.roam-left{left:18px;right:auto}
+.roam-act{width:100%;height:100%}
+.roam-char{position:relative;width:100%;height:100%;transform-style:preserve-3d;animation:roam-bob 2.2s ease-in-out infinite}
+@keyframes roam-bob{0%,100%{transform:translateY(0) rotateY(-14deg)}50%{transform:translateY(-9px) rotateY(14deg)}}
+.roam-body{position:absolute;left:50%;top:16px;width:84px;height:92px;margin-left:-42px;border-radius:46% 46% 48% 48%/52% 52% 44% 44%;background:radial-gradient(circle at 32% 24%,#e9d5ff 0,#a855f7 34%,#7c3aed 62%,#4c1d95 100%);box-shadow:inset -14px -16px 26px rgba(46,16,101,.55),inset 10px 12px 20px rgba(255,255,255,.45),0 18px 28px rgba(76,29,149,.35);transform:translateZ(24px);transition:background .5s}
+.roam-face{position:absolute;left:50%;top:20px;width:56px;height:40px;margin-left:-28px;border-radius:50%;background:radial-gradient(circle at 40% 30%,#fff,#ede9fe 70%,#ddd6fe);box-shadow:inset 0 -6px 10px rgba(124,58,237,.25)}
+.roam-eye{position:absolute;top:15px;width:9px;height:13px;border-radius:50%;background:#1e1b4b;animation:roam-blink 4s infinite}
+.roam-eye-l{left:13px}.roam-eye-r{right:13px}
+@keyframes roam-blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.12)}}
+.roam-mouth{position:absolute;left:50%;top:27px;width:16px;height:8px;margin-left:-8px;border-bottom:3px solid #7c3aed;border-radius:50%}
+.roam-chest{position:absolute;left:50%;top:58px;width:34px;height:34px;margin-left:-17px;border-radius:50%;border:2px solid rgba(255,255,255,.85);background:radial-gradient(circle at 35% 30%,#fff,#ddd6fe);box-shadow:0 4px 10px rgba(0,0,0,.35),inset 0 -3px 6px rgba(124,58,237,.4);cursor:pointer;pointer-events:auto;padding:3px;animation:roam-pulse 2s ease-in-out infinite;z-index:3}
+.roam-chest img{width:100%;height:100%;object-fit:contain;pointer-events:none}
+.roam-chest:hover{transform:scale(1.14)}
+@keyframes roam-pulse{0%,100%{box-shadow:0 4px 10px rgba(0,0,0,.35),0 0 0 0 rgba(249,115,22,.55)}50%{box-shadow:0 4px 10px rgba(0,0,0,.35),0 0 0 9px rgba(249,115,22,0)}}
+.roam-belt{position:absolute;left:8px;right:8px;bottom:7px;height:9px;border-radius:6px;background:linear-gradient(90deg,#f97316,#fbbf24,#f97316)}
+.roam-antenna{position:absolute;left:50%;top:-17px;width:4px;height:18px;margin-left:-2px;background:#6d28d9;border-radius:3px}
+.roam-antenna i{position:absolute;left:50%;top:-9px;width:11px;height:11px;margin-left:-5.5px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fed7aa,#f97316);box-shadow:0 0 10px #f97316}
+.roam-arm{position:absolute;top:58px;width:20px;height:46px;border-radius:12px;background:linear-gradient(160deg,#c084fc,#7c3aed 70%);box-shadow:inset -5px -6px 10px rgba(46,16,101,.5);transform-origin:top center;z-index:-1}
+.roam-arm-l{left:6px;transform:rotate(24deg) translateZ(-8px)}
+.roam-arm-r{right:6px;transform:rotate(-24deg) translateZ(-8px)}
+.roam-leg{position:absolute;bottom:8px;width:22px;height:34px;border-radius:10px 10px 12px 12px;background:linear-gradient(180deg,#7c3aed,#4c1d95);box-shadow:inset -5px -6px 9px rgba(0,0,0,.4);transform-origin:top center}
+.roam-leg-l{left:34px}.roam-leg-r{right:34px}
+.roam-leg::after{content:"";position:absolute;bottom:-4px;left:-3px;width:28px;height:11px;border-radius:8px;background:linear-gradient(180deg,#fb923c,#ea580c)}
+.roam-shadow{position:absolute;left:50%;bottom:-2px;width:78px;height:15px;margin-left:-39px;border-radius:50%;background:radial-gradient(ellipse,rgba(30,27,75,.4),transparent 70%);animation:roam-sh 2.2s ease-in-out infinite}
+@keyframes roam-sh{0%,100%{transform:scaleX(1);opacity:.8}50%{transform:scaleX(.72);opacity:.45}}
+.roam-cape,.roam-jet,.roam-webline,.roam-helmet,.roam-band{opacity:0;transition:opacity .4s}
+.roam-cape{position:absolute;left:50%;top:34px;width:96px;height:104px;margin-left:-48px;background:linear-gradient(180deg,#dc2626,#7f1d1d);clip-path:polygon(18% 0,82% 0,100% 100%,50% 86%,0 100%);transform:translateZ(-26px);transform-origin:top;animation:roam-cape 1.1s ease-in-out infinite alternate}
+@keyframes roam-cape{from{transform:translateZ(-26px) rotate(-4deg)}to{transform:translateZ(-26px) rotate(5deg) scaleX(1.06)}}
+.roam-jet{position:absolute;left:50%;top:52px;width:66px;height:56px;margin-left:-33px;background:linear-gradient(180deg,#e2e8f0,#94a3b8);border-radius:14px;transform:translateZ(-30px)}
+.roam-jet i{position:absolute;bottom:-26px;width:16px;height:28px;background:linear-gradient(180deg,#fde68a,#f97316,transparent);clip-path:polygon(50% 100%,0 0,100% 0);animation:roam-flame .18s infinite alternate}
+.roam-jet i:first-child{left:9px}.roam-jet i:last-child{right:9px}
+@keyframes roam-flame{from{transform:scaleY(.75)}to{transform:scaleY(1.25)}}
+.roam-helmet{position:absolute;left:50%;top:-8px;width:74px;height:66px;margin-left:-37px;border:5px solid rgba(186,230,253,.9);border-radius:50%;background:radial-gradient(circle at 32% 24%,rgba(255,255,255,.65),rgba(125,211,252,.12) 55%);box-shadow:inset 0 0 18px rgba(125,211,252,.5)}
+.roam-band{position:absolute;left:-4px;right:-4px;top:14px;height:17px;background:linear-gradient(90deg,#111827,#374151);border-radius:8px}
+.roam-band::after{content:"";position:absolute;right:-22px;top:3px;width:26px;height:8px;background:#dc2626;border-radius:5px;transform:rotate(24deg);transform-origin:left;animation:roam-cape .7s ease-in-out infinite alternate}
+.roam-webline{position:absolute;left:50%;bottom:96px;width:3px;height:0;margin-left:-1px;background:repeating-linear-gradient(180deg,#f8fafc 0 7px,#cbd5e1 7px 10px);transform-origin:bottom;box-shadow:0 0 6px rgba(255,255,255,.8)}
+.roam-spark i{position:absolute;left:50%;top:52%;width:6px;height:6px;border-radius:2px;background:#a855f7;opacity:0}
+.roam-spark i:nth-child(even){background:#f97316}
+/* costume forms */
+.roam-form-web .roam-body{background:radial-gradient(circle at 32% 24%,#fecaca,#ef4444 36%,#b91c1c 66%,#1d4ed8 115%)}
+.roam-form-web .roam-face{background:radial-gradient(circle at 40% 30%,#fff,#fee2e2)}
+.roam-form-web .roam-arm{background:linear-gradient(160deg,#f87171,#b91c1c)}
+.roam-form-web .roam-leg{background:linear-gradient(180deg,#2563eb,#1e3a8a)}
+.roam-form-astro .roam-body{background:radial-gradient(circle at 32% 24%,#fff,#e2e8f0 45%,#94a3b8 90%)}
+.roam-form-astro .roam-helmet,.roam-form-astro .roam-jet{opacity:1}
+.roam-form-ninja .roam-body{background:radial-gradient(circle at 32% 24%,#4b5563,#111827 62%,#030712)}
+.roam-form-ninja .roam-band{opacity:1}
+.roam-form-ninja .roam-arm,.roam-form-ninja .roam-leg{background:linear-gradient(180deg,#374151,#111827)}
+.roam-form-cape .roam-body{background:radial-gradient(circle at 32% 24%,#bfdbfe,#2563eb 45%,#1e3a8a)}
+.roam-form-cape .roam-cape{opacity:1}
+/* actions */
+.roam-act-run .roam-leg-l,.roam-moving .roam-leg-l{animation:roam-run .34s ease-in-out infinite alternate}
+.roam-act-run .roam-leg-r,.roam-moving .roam-leg-r{animation:roam-run .34s ease-in-out infinite alternate-reverse}
+.roam-act-run .roam-arm-l{animation:roam-swing .34s ease-in-out infinite alternate}
+.roam-act-run .roam-arm-r{animation:roam-swing .34s ease-in-out infinite alternate-reverse}
+@keyframes roam-run{from{transform:rotate(34deg)}to{transform:rotate(-34deg)}}
+@keyframes roam-swing{from{transform:rotate(48deg)}to{transform:rotate(-16deg)}}
+.roam-act-jump{animation:roam-jump .85s cubic-bezier(.3,.7,.4,1)}
+@keyframes roam-jump{0%{transform:translateY(0) scale(1.06,.92)}42%{transform:translateY(-92px) rotate(-7deg)}72%{transform:translateY(0) scale(1.08,.9)}100%{transform:none}}
+.roam-act-transform .roam-char{animation:roam-spin .65s cubic-bezier(.3,.7,.3,1)}
+@keyframes roam-spin{0%{transform:rotateY(0) scale(1)}55%{transform:rotateY(540deg) scale(1.22)}100%{transform:rotateY(720deg) scale(1)}}
+.roam-act-transform .roam-spark i{animation:roam-burst .65s ease-out}
+@keyframes roam-burst{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(calc((var(--p) - 3.5)*17px),calc(-46px + var(--p)*7px)) rotate(220deg)}}
+.roam-act-web{animation:roam-swingout 2.6s cubic-bezier(.4,.1,.3,1)}
+.roam-act-web .roam-webline{opacity:1;animation:roam-webgrow 2.6s ease both}
+.roam-act-web .roam-arm-r{transform:rotate(-168deg)}
+@keyframes roam-webgrow{0%{height:0}18%,72%{height:56vh}100%{height:0}}
+@keyframes roam-swingout{0%{transform:none}20%{transform:translateY(-46vh) rotate(-9deg)}52%{transform:translate(38vw,-40vh) rotate(13deg)}78%{transform:translate(52vw,-6vh) rotate(6deg);opacity:1}88%{transform:translate(58vw,8vh);opacity:0}89%{transform:translate(-8vw,0);opacity:0}100%{transform:none;opacity:1}}
+.roam-act-astro{animation:roam-fly 2.6s ease-in-out}
+@keyframes roam-fly{0%{transform:none}30%{transform:translate(-16vw,-34vh) rotate(-13deg)}62%{transform:translate(10vw,-48vh) rotate(11deg)}100%{transform:none}}
+.roam-act-ninja{animation:roam-dash 2.4s cubic-bezier(.3,.8,.3,1)}
+@keyframes roam-dash{0%{transform:none;opacity:1}22%{transform:translate(-34vw,-70px) rotate(-10deg)}45%{transform:translate(-44vw,0);opacity:1}52%{opacity:0}60%{transform:translate(24vw,-120px) rotate(12deg);opacity:0}74%{opacity:1}100%{transform:none;opacity:1}}
+.roam-act-cape{animation:roam-capefly 2.6s ease-in-out}
+.roam-act-cape .roam-arm-l{transform:rotate(130deg)}
+.roam-act-cape .roam-arm-r{transform:rotate(-130deg)}
+@keyframes roam-capefly{0%{transform:none}28%{transform:translate(18vw,-30vh) rotate(16deg)}58%{transform:translate(-22vw,-42vh) rotate(-15deg)}100%{transform:none}}
+@media(max-width:640px){.roam{width:92px;height:110px;bottom:10px}.roam-right{right:8px}.roam-left{left:8px}.roam-body{width:66px;height:74px;margin-left:-33px;top:13px}.roam-face{width:44px;height:32px;margin-left:-22px;top:15px}.roam-chest{width:28px;height:28px;margin-left:-14px;top:46px}.roam-leg-l{left:24px}.roam-leg-r{right:24px}}
+@media(prefers-reduced-motion:reduce){.roam-char,.roam-act,.roam-eye,.roam-chest{animation:none!important}.roam{transition:none}}
