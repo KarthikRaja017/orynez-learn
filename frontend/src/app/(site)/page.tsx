@@ -865,10 +865,6 @@ export default function Home() {
           </svg>
         </div>
 
-        {/* Character scene stage: floor lane between the waves and
-            the copy/visual grid, so he lives inside the hero. */}
-        <RoamingMascot variant="hero" />
-
         <div className="ih-container v8-grid">
           <div
             className="v8-copy"
@@ -959,6 +955,9 @@ export default function Home() {
                 data-hmouse="40">
                 <Particles from={8} to={16} />
               </div>
+              {/* Character in this one place only: right side of the
+                  hero visual, on his own 3D platform scene. */}
+              <RoamingMascot />
             </div>
 
             <div
@@ -1087,8 +1086,7 @@ export default function Home() {
       </div>
 
       {/* ================= (01) WHAT WE BUILD ================= */}
-      <section className="v3-section roam-host">
-        <RoamingMascot variant="peek" form="ninja" className="roam-place-build" />
+      <section className="v3-section">
         <div className="ih-container">
           <SectionHead
             num="01"
@@ -1404,8 +1402,7 @@ export default function Home() {
       </section>
 
       {/* ================= CTA ================= */}
-      <section className="ih-cta v3-cta roam-host">
-        <RoamingMascot variant="peek" form="cape" className="roam-place-cta" />
+      <section className="ih-cta v3-cta">
         <div className="ih-container">
           <div className="ih-cta-card ih-reveal">
             <div>

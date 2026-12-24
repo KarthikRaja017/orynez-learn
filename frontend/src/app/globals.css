@@ -356,68 +356,57 @@ body.lms-anim .card-hover{transition:transform .35s cubic-bezier(.22,.8,.3,1),bo
 body.lms-anim .card-hover:hover{transform:translateY(-6px)}
 body.lms-anim button{transition:transform .2s ease,box-shadow .25s ease,background-color .25s ease}
 body.lms-anim button:hover{transform:translateY(-1px)}
-.lms-mascot{position:fixed;right:16px;bottom:16px;width:132px;height:132px;z-index:40;pointer-events:none}
-.lms-mascot img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 14px 20px rgba(124,58,237,.35));animation:lms-bounce 1.8s ease-in-out infinite}
-.lms-mascot-particles i{position:absolute;left:50%;top:50%;width:5px;height:5px;border-radius:2px;background:#a855f7;opacity:0;animation:lms-particle 3.6s ease-out infinite;animation-delay:calc(var(--p)*.4s)}
-.lms-mascot-particles i:nth-child(even){background:#f97316}
-@keyframes lms-float{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-13px) rotate(5deg)}}
-@keyframes lms-particle{0%{opacity:0;transform:translate(0,0)}18%{opacity:.95}100%{opacity:0;transform:translate(calc((var(--p) - 3.5)*15px),-58px) rotate(150deg)}}
-@media(max-width:640px){.lms-mascot{width:104px;height:104px;right:8px;bottom:8px}}
-@media(prefers-reduced-motion:reduce){.lms-mask-rise,.lms-mascot img,.lms-mascot-particles i{animation:none}.lms-stagger{opacity:1;transform:none;filter:none;transition:none}}
+@media(prefers-reduced-motion:reduce){.lms-mask-rise{animation:none}.lms-stagger{opacity:1;transform:none;filter:none;transition:none}}
 
-@keyframes lms-bounce{0%,100%{transform:translateY(0) rotate(-4deg) scale(1.03,.97)}50%{transform:translateY(-18px) rotate(5deg) scale(.98,1.03)}}
-
-/* Approved 3D Orynez character, living inside the page content.
-   Hero: a scene stage layered between the hero waves and the hero
-   copy/visual grid, so he walks a perspective floor lane behind the
-   copy and glass cards, grounded by contact shadow + reflection.
-   Peek: smaller in-section appearances behind section cards.
-   No fixed overlay anywhere. Pointer-events none throughout. */
-.roam-scene{position:absolute;left:0;right:0;bottom:0;height:min(48%,540px);z-index:1;overflow:hidden;pointer-events:none;perspective:950px;opacity:0;transition:opacity .45s ease}
-.roam-scene.roam-in{opacity:1}
-/* depth layer behind him: blurred ambient violet/orange wash that
-   parallaxes against the actor, so he sits in the hero light */
-.roam-backdrop{position:absolute;inset:-6% -4%;pointer-events:none;filter:blur(38px);opacity:.5;background:radial-gradient(420px 300px at 24% 78%,rgba(249,115,22,.20),transparent 70%),radial-gradient(560px 380px at 68% 72%,rgba(124,58,237,.30),transparent 72%),radial-gradient(300px 220px at 88% 84%,rgba(168,85,247,.22),transparent 70%);will-change:transform}
-/* perspective floor plane pooling into the waves */
-.roam-floor{position:absolute;left:-12%;right:-12%;bottom:-4%;height:38%;transform-origin:50% 100%;transform:rotateX(63deg);pointer-events:none;background:radial-gradient(58% 90% at 50% 88%,rgba(167,139,250,.42),rgba(124,58,237,.14) 58%,transparent 78%),repeating-linear-gradient(90deg,rgba(255,255,255,.20) 0 1px,transparent 1px 72px),repeating-linear-gradient(0deg,rgba(255,255,255,.16) 0 1px,transparent 1px 46px);-webkit-mask-image:linear-gradient(180deg,transparent,#000 34%,#000 82%,transparent);mask-image:linear-gradient(180deg,transparent,#000 34%,#000 82%,transparent);will-change:transform}
-.roam-actor{position:absolute;left:0;bottom:0;width:clamp(150px,16.5vw,230px);aspect-ratio:.82;pointer-events:none;will-change:transform}
-.roam-body{position:relative;width:100%;height:100%;transform-origin:50% 100%;transform-style:preserve-3d;will-change:transform}
-/* ambient rim glow behind the body, hero violet with an orange edge */
-.roam-rim{position:absolute;inset:6% -14% 0;border-radius:50%;background:radial-gradient(46% 52% at 34% 46%,rgba(249,115,22,.34),transparent 70%),radial-gradient(58% 62% at 62% 44%,rgba(147,51,234,.40),transparent 72%);filter:blur(16px);z-index:0}
-.roam-img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:bottom center;user-select:none;z-index:1;filter:saturate(1.28) contrast(1.14) brightness(.99) drop-shadow(0 3px 5px rgba(46,16,101,.42)) drop-shadow(-7px 2px 13px rgba(249,115,22,.30)) drop-shadow(7px 2px 15px rgba(124,58,237,.42))}
-/* soft radial contact shadow, positioned/scaled from JS with height */
-.roam-shadow{position:absolute;left:0;bottom:0;width:152px;height:32px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(38,16,92,.62) 0%,rgba(76,29,149,.34) 46%,transparent 72%);filter:blur(3px);pointer-events:none;will-change:transform,opacity}
-/* floor reflection: flipped, faded, masked into the floor plane */
-.roam-reflect{position:absolute;left:0;bottom:0;width:clamp(150px,16.5vw,230px);aspect-ratio:.82;transform-origin:50% 0;pointer-events:none;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,.85),transparent 52%);mask-image:linear-gradient(180deg,rgba(0,0,0,.85),transparent 52%);will-change:transform,opacity}
-.roam-reflect img{width:100%;height:100%;object-fit:contain;object-position:top center;transform:scaleY(-1);filter:blur(1.6px) saturate(1.15) hue-rotate(-8deg)}
-/* foreground lip: a blurred wave crest in front of his feet */
-.roam-frontlip{position:absolute;left:-6%;right:-6%;bottom:-34px;height:74px;pointer-events:none;background:radial-gradient(52% 130% at 22% 118%,rgba(109,40,217,.50),transparent 70%),radial-gradient(58% 140% at 74% 122%,rgba(124,58,237,.46),transparent 72%);filter:blur(9px);will-change:transform}
-/* chest-logo press glow + transform sparks */
-.roam-glow{position:absolute;left:50%;top:54%;width:46%;aspect-ratio:1;margin:-23% 0 0 -23%;border-radius:50%;opacity:0;z-index:2;background:radial-gradient(circle,rgba(249,115,22,.80),rgba(168,85,247,.38) 55%,transparent 72%)}
-.roam-phase-press .roam-glow{animation:roam-glowp 1.15s ease-in-out}
-@keyframes roam-glowp{0%,100%{opacity:0;transform:scale(.55)}45%{opacity:1;transform:scale(1.55)}}
-.roam-spark i{position:absolute;left:50%;top:52%;width:6px;height:6px;border-radius:2px;background:#a855f7;opacity:0;z-index:2}
-.roam-spark i:nth-child(even){background:#f97316}
-.roam-phase-transform .roam-spark i{animation:roam-burst .7s ease-out}
-@keyframes roam-burst{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(calc((var(--p) - 4.5)*21px),calc(-58px + var(--p)*10px)) rotate(220deg)}}
-/* web line: anchored at the top of the hero, drawn from JS to his hand */
-.roam-webline{position:absolute;left:0;top:0;width:3px;height:0;margin-left:-1.5px;transform-origin:50% 0;opacity:0;pointer-events:none;background:repeating-linear-gradient(180deg,rgba(248,250,252,.95) 0 7px,rgba(196,181,253,.9) 7px 10px);box-shadow:0 0 7px rgba(255,255,255,.85);will-change:transform,height,opacity}
-/* in-section appearances: anchored inside a section, behind its cards */
-.roam-host{position:relative}
-.roam-host>.ih-container{position:relative;z-index:1}
-.roam-peek{position:absolute;z-index:0;width:clamp(112px,12vw,164px);aspect-ratio:.82;pointer-events:none;opacity:0;transition:opacity .9s ease}
-.roam-peek.roam-in{opacity:1}
-.roam-peek-img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:bottom center;user-select:none;z-index:1;filter:saturate(1.28) contrast(1.14) brightness(.99) drop-shadow(0 3px 5px rgba(46,16,101,.40)) drop-shadow(-6px 2px 12px rgba(249,115,22,.26)) drop-shadow(6px 2px 14px rgba(124,58,237,.36));animation:roam-peek-bob 3.4s ease-in-out infinite;transform-origin:50% 100%}
-@keyframes roam-peek-bob{0%,100%{transform:translateY(0) rotate(-1.6deg) scale(1.015,.985)}50%{transform:translateY(-9px) rotate(1.8deg) scale(.99,1.015)}}
-.roam-peek-glow{position:absolute;inset:4% -16% -2%;border-radius:50%;background:radial-gradient(48% 54% at 36% 46%,rgba(249,115,22,.30),transparent 70%),radial-gradient(60% 64% at 62% 44%,rgba(147,51,234,.36),transparent 72%);filter:blur(15px)}
-.roam-peek-shadow{position:absolute;left:50%;bottom:-7px;width:74%;height:17px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse at center,rgba(38,16,92,.52),rgba(76,29,149,.26) 50%,transparent 72%);filter:blur(3px);animation:roam-peek-sh 3.4s ease-in-out infinite}
-@keyframes roam-peek-sh{0%,100%{transform:translateX(-50%) scaleX(1);opacity:.9}50%{transform:translateX(-50%) scaleX(.74);opacity:.55}}
-.roam-peek-reflect{display:none;position:absolute;left:0;top:calc(100% - 3px);width:100%;height:44%;overflow:hidden;opacity:.16;-webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,.85),transparent 78%);mask-image:linear-gradient(180deg,rgba(0,0,0,.85),transparent 78%)}
-.roam-peek-reflect img{width:100%;height:227%;object-fit:contain;object-position:top center;transform:scaleY(-1);filter:blur(1.6px) saturate(1.15) hue-rotate(-8deg)}
-/* beside the (01) heading, behind the product rows */
-.roam-place-build{top:88px;right:max(10px,calc(50% - 768px))}
-/* standing behind the CTA card, peeking over its top edge */
-.roam-place-cta{top:-62px;right:max(18px,calc(50% - 612px));width:clamp(118px,13vw,176px)}
-@media(max-width:1020px){.roam-actor,.roam-reflect{width:clamp(104px,26vw,150px)}.roam-place-build{display:none}}
-@media(max-width:640px){.roam-place-cta{top:-40px;right:10px;width:104px}}
-@media(prefers-reduced-motion:reduce){.roam-peek-img,.roam-peek-shadow,.roam-phase-press .roam-glow,.roam-phase-transform .roam-spark i{animation:none!important}.roam-scene,.roam-peek{transition:none}}
+/* Approved 3D Orynez character: ONE place only, right side of the
+   home hero visual, standing on a small 3D platform scene built
+   into that section (glass cubes, panels, floor). He stays there,
+   presses his chest logo with his full palm and transforms in
+   place. No roaming, no overlay, no site-wide depth effects. */
+.char-stage{position:absolute;right:17%;bottom:-5%;width:min(42%,235px);aspect-ratio:.92;z-index:4;pointer-events:none;opacity:0;transition:opacity .5s ease}
+.char-stage.char-in{opacity:1}
+/* floor + platform he stands on */
+.char-floor{position:absolute;left:-16%;right:-16%;bottom:-2%;height:34%;transform:rotateX(64deg);transform-origin:50% 100%;border-radius:50%;background:radial-gradient(58% 88% at 50% 86%,rgba(167,139,250,.5),rgba(124,58,237,.16) 58%,transparent 78%),repeating-linear-gradient(90deg,rgba(255,255,255,.22) 0 1px,transparent 1px 34px),repeating-linear-gradient(0deg,rgba(255,255,255,.18) 0 1px,transparent 1px 24px);-webkit-mask-image:radial-gradient(72% 92% at 50% 50%,#000 55%,transparent 96%);mask-image:radial-gradient(72% 92% at 50% 50%,#000 55%,transparent 96%)}
+.char-platform{position:absolute;left:50%;bottom:1.5%;width:78%;height:13%;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse at 50% 32%,rgba(255,255,255,.95),rgba(196,181,253,.75) 42%,rgba(124,58,237,.55) 72%,rgba(76,29,149,.35));box-shadow:0 14px 26px -8px rgba(76,29,149,.5),inset 0 -7px 14px rgba(76,29,149,.35),inset 0 3px 6px rgba(255,255,255,.9)}
+/* 3D objects behind him in this scene */
+.char-cube{position:absolute;border-radius:18%;background:linear-gradient(135deg,rgba(255,255,255,.85),rgba(167,139,250,.45) 55%,rgba(124,58,237,.5));box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset -8px -10px 18px rgba(76,29,149,.35),0 16px 26px -12px rgba(76,29,149,.55);animation:char-float 5.5s ease-in-out infinite}
+.char-cube-a{left:2%;bottom:26%;width:15%;aspect-ratio:1;transform:rotate(-14deg)}
+.char-cube-b{right:0;bottom:44%;width:11%;aspect-ratio:1;transform:rotate(18deg);animation-delay:-2s;background:linear-gradient(135deg,rgba(255,255,255,.9),rgba(253,186,116,.55) 55%,rgba(249,115,22,.5))}
+.char-cube-c{left:14%;bottom:58%;width:8%;aspect-ratio:1;transform:rotate(24deg);animation-delay:-3.6s}
+.char-panel{position:absolute;border-radius:14px;background:linear-gradient(160deg,rgba(255,255,255,.55),rgba(196,181,253,.22));border:1px solid rgba(255,255,255,.65);box-shadow:0 18px 32px -18px rgba(76,29,149,.5);backdrop-filter:blur(3px);animation:char-float 7s ease-in-out infinite}
+.char-panel-a{left:-4%;bottom:40%;width:26%;height:34%;transform:rotateY(24deg) rotate(-6deg)}
+.char-panel-b{right:-2%;bottom:18%;width:20%;height:26%;transform:rotateY(-26deg) rotate(7deg);animation-delay:-3s}
+@keyframes char-float{0%,100%{translate:0 0}50%{translate:0 -9px}}
+.char-shadow{position:absolute;left:50%;bottom:4.5%;width:58%;height:9%;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse at center,rgba(38,16,92,.55),rgba(76,29,149,.25) 52%,transparent 74%);filter:blur(3px);transition:transform .5s ease,opacity .5s ease}
+.char-shadow-action{transform:translateX(-50%) scale(.72);opacity:.55}
+.char-actor{position:absolute;left:50%;bottom:6%;width:76%;aspect-ratio:.82;transform:translateX(-50%);transform-origin:50% 100%}
+.char-rim{position:absolute;inset:8% -12% 0;border-radius:50%;background:radial-gradient(48% 54% at 36% 46%,rgba(249,115,22,.3),transparent 70%),radial-gradient(60% 64% at 62% 44%,rgba(147,51,234,.38),transparent 72%);filter:blur(14px)}
+.char-img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:bottom center;user-select:none;filter:saturate(1.22) contrast(1.1) drop-shadow(0 4px 6px rgba(46,16,101,.4)) drop-shadow(6px 2px 14px rgba(124,58,237,.35))}
+.char-idle{animation:char-bob 2.4s ease-in-out infinite}
+@keyframes char-bob{0%,100%{transform:translateX(-50%) translateY(0) rotate(-1.6deg) scale(1.015,.985)}50%{transform:translateX(-50%) translateY(-8px) rotate(1.6deg) scale(.99,1.015)}}
+.char-press{animation:char-press 1.15s ease-in-out}
+@keyframes char-press{0%,100%{transform:translateX(-50%)}35%{transform:translateX(-50%) translateY(3px) scale(.95,1.04) rotate(-2deg)}62%{transform:translateX(-50%) translateY(-4px) scale(1.06,.94)}}
+.char-transform{animation:char-spin .7s cubic-bezier(.3,.7,.3,1)}
+@keyframes char-spin{0%{transform:translateX(-50%) rotateY(0) scale(1)}55%{transform:translateX(-50%) translateY(-20px) rotateY(540deg) scale(1.18)}100%{transform:translateX(-50%) rotateY(720deg) scale(1)}}
+/* actions stay inside this stage */
+.char-action.char-form-base{animation:char-jump 1.45s cubic-bezier(.3,.7,.4,1) 2}
+@keyframes char-jump{0%,100%{transform:translateX(-50%) scale(1.05,.94)}42%{transform:translateX(-50%) translateY(-62px) rotate(-7deg)}72%{transform:translateX(-50%) scale(1.07,.92)}}
+.char-action.char-form-web{animation:char-swing 2.9s cubic-bezier(.4,.1,.3,1)}
+@keyframes char-swing{0%,100%{transform:translateX(-50%)}22%{transform:translateX(-88%) translateY(-74px) rotate(-14deg)}52%{transform:translateX(-12%) translateY(-96px) rotate(13deg)}78%{transform:translateX(-72%) translateY(-30px) rotate(-6deg)}}
+.char-webline{position:absolute;left:50%;bottom:78%;width:3px;height:64%;transform-origin:bottom;transform:rotate(12deg);background:repeating-linear-gradient(180deg,rgba(248,250,252,.95) 0 7px,rgba(196,181,253,.9) 7px 10px);box-shadow:0 0 7px rgba(255,255,255,.85);animation:char-webgrow 2.9s ease both;z-index:0}
+@keyframes char-webgrow{0%,100%{opacity:0}16%,78%{opacity:1}}
+.char-action.char-form-astro{animation:char-hover 2.9s ease-in-out}
+@keyframes char-hover{0%,100%{transform:translateX(-50%)}30%{transform:translateX(-78%) translateY(-84px) rotate(-11deg)}62%{transform:translateX(-24%) translateY(-104px) rotate(10deg)}}
+.char-action.char-form-ninja{animation:char-dash 2.9s cubic-bezier(.3,.8,.3,1)}
+@keyframes char-dash{0%,100%{transform:translateX(-50%);opacity:1}24%{transform:translateX(-105%) translateY(-38px) rotate(-10deg)}46%{transform:translateX(-105%);opacity:1}54%{opacity:0}64%{transform:translateX(4%) translateY(-58px) rotate(11deg);opacity:0}78%{opacity:1}}
+.char-action.char-form-cape{animation:char-cape 2.9s ease-in-out}
+@keyframes char-cape{0%,100%{transform:translateX(-50%)}30%{transform:translateX(-14%) translateY(-88px) rotate(15deg)}60%{transform:translateX(-86%) translateY(-72px) rotate(-14deg)}}
+.char-glow{position:absolute;left:50%;top:54%;width:46%;aspect-ratio:1;margin:-23% 0 0 -23%;border-radius:50%;opacity:0;background:radial-gradient(circle,rgba(249,115,22,.8),rgba(168,85,247,.38) 55%,transparent 72%)}
+.char-press .char-glow{animation:char-glowp 1.15s ease-in-out}
+@keyframes char-glowp{0%,100%{opacity:0;transform:scale(.55)}45%{opacity:1;transform:scale(1.55)}}
+.char-spark i{position:absolute;left:50%;top:52%;width:6px;height:6px;border-radius:2px;background:#a855f7;opacity:0}
+.char-spark i:nth-child(even){background:#f97316}
+.char-transform .char-spark i{animation:char-burst .7s ease-out}
+@keyframes char-burst{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(calc((var(--p) - 4.5)*19px),calc(-52px + var(--p)*9px)) rotate(220deg)}}
+@media(max-width:640px){.char-stage{width:min(48%,200px);right:15%;bottom:-3%}}
+@media(prefers-reduced-motion:reduce){.char-actor,.char-cube,.char-panel,.char-press .char-glow,.char-transform .char-spark i{animation:none!important}.char-stage{transition:none}}
