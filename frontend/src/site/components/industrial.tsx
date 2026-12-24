@@ -324,7 +324,7 @@ export function IxHero({
           {ghost}
         </span>
       )}
-      <span className="ory-mascot ory-mascot-hero" aria-hidden="true"><OrynezMascot variant="float" size={132} /></span>
+      <OrynezMascot variant="float" size={88} className="ory-mascot-hero" />
       <div className="ix-container ix-hero2-inner">
         <div className="ix-hero-center">
           <div
@@ -441,6 +441,7 @@ export function IxCTA({
             aria-hidden="true"
             style={{ width: 260, height: 260, left: -90, bottom: -140 }}
           />
+          <OrynezMascot variant="float" size={96} className="ory-mascot-cta" />
           <h2>{title}</h2>
           <p>{sub}</p>
           <div className="ix-cta-row">
@@ -478,6 +479,7 @@ export function IxFaq({ items }: { items: { q: string; a: string }[] }) {
   };
   return (
     <div className="ix-faq ix-reveal" ref={ref}>
+      <OrynezMascot variant="float" size={84} className="ory-mascot-faq" />
       {items.map((f) => (
         <details key={f.q} onToggle={onToggle}>
           <summary>{f.q}</summary>

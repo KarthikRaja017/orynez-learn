@@ -1,7 +1,7 @@
 "use client";
 import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
-import { ORYNEZ_LOGO_3D } from '@/site/logo3d-data';
+import { ORYNEZ_MASCOT } from '@/site/mascot-data';
 
 const SITE = ['/', '/about', '/products', '/contact', '/industries', '/careers', '/privacy', '/terms', '/security', '/services', '/learn/workshops'];
 /* Animation layer for ORYNEZ LEARN app only: entrance stagger,
@@ -38,17 +38,19 @@ export default function LmsAnimations() {
         targets.forEach((el) => io.observe(el));
         cleanups.push(() => io.disconnect());
       }
-      /* mascot */
+      /* mascot: login and empty states only, never every page */
+      const emptyState = /\b(no|nothing|empty)\b[^.]{0,40}\b(courses?|notifications?|notes?|certificates?|results?|lessons?|data|items?)\b/i
+        .test(document.querySelector('main')?.textContent || '');
       const host = pathname === '/login'
         ? document.querySelector('section')
-        : document.querySelector('main');
+        : emptyState ? document.querySelector('main') : null;
       if (host && !host.querySelector('.lms-mascot')) {
         const m = document.createElement('span');
         m.className = 'lms-mascot';
         m.setAttribute('aria-hidden', 'true');
         m.innerHTML = '<span class="lms-mascot-particles">' +
           Array.from({ length: 8 }, (_, k) => `<i style="--p:${k}"></i>`).join('') +
-          `</span><img src="${ORYNEZ_LOGO_3D}" alt="" draggable="false" />`;
+          `</span><img src="${ORYNEZ_MASCOT}" alt="" draggable="false" />`;
         host.appendChild(m);
         cleanups.push(() => m.remove());
       }

@@ -1,12 +1,11 @@
 "use client";
 import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
-import { ORYNEZ_LOGO_3D } from '@/site/logo3d-data';
 
 /* Global Pixelint-style animation layer for every website page.
    Original implementation: masked hero rise is in CSS, this adds
-   scroll reveal with stagger, parallax shards and the Orynez 3D
-   logo mascot peeking and floating in sections. */
+   scroll reveal with stagger and parallax shards. The 3D logo
+   mascot stays minimal: opening intro plus one small hero mark. */
 export default function SiteAnimations() {
   const pathname = usePathname();
   useEffect(() => {
@@ -31,21 +30,6 @@ export default function SiteAnimations() {
           sec.appendChild(shard);
           cleanups.push(() => shard.remove());
         }
-        /* mascot in some sections, alternating sides */
-        const wantMascot = legal ? si === 1 : si > 0 && si % 2 === 1;
-        if (wantMascot && !sec.querySelector('.ory-mascot')) {
-          const m = document.createElement('span');
-          const side = si % 4 === 1 ? 'peek-right' : 'peek-left';
-          m.className = `ory-mascot ory-mascot-${side} ory-mascot-section`;
-          m.setAttribute('aria-hidden', 'true');
-          m.dataset.animPlx = '-22';
-          m.innerHTML =
-            '<span class="ory-mascot-particles">' +
-            Array.from({ length: 10 }, (_, i) => `<i style="--p:${i}"></i>`).join('') +
-            `</span><img src="${ORYNEZ_LOGO_3D}" alt="" draggable="false" /><span class="ory-mascot-shadow"></span>`;
-          sec.appendChild(m);
-          cleanups.push(() => m.remove());
-        }
         /* stagger reveal for cards and blocks */
         const items = sec.querySelectorAll<HTMLElement>(
           ':scope .ix-card, :scope [class*="card"], :scope .ix-faq-item, :scope li',
@@ -63,7 +47,7 @@ export default function SiteAnimations() {
         });
       });
       /* reveal observer */
-      const targets = Array.from(main.querySelectorAll('.ory-stagger, .ory-mascot-section'));
+      const targets = Array.from(main.querySelectorAll('.ory-stagger'));
       if (reduced) {
         targets.forEach((el) => el.classList.add('ory-in'));
       } else {

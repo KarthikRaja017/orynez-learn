@@ -356,11 +356,11 @@ body.lms-anim .card-hover{transition:transform .35s cubic-bezier(.22,.8,.3,1),bo
 body.lms-anim .card-hover:hover{transform:translateY(-6px)}
 body.lms-anim button{transition:transform .2s ease,box-shadow .25s ease,background-color .25s ease}
 body.lms-anim button:hover{transform:translateY(-1px)}
-.lms-mascot{position:fixed;right:18px;bottom:18px;width:82px;height:82px;z-index:40;pointer-events:none}
+.lms-mascot{position:fixed;right:14px;bottom:14px;width:76px;height:76px;z-index:30;pointer-events:none}
 .lms-mascot img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 14px 20px rgba(124,58,237,.35));animation:lms-float 4.6s ease-in-out infinite}
 .lms-mascot-particles i{position:absolute;left:50%;top:50%;width:5px;height:5px;border-radius:2px;background:#a855f7;opacity:0;animation:lms-particle 3.6s ease-out infinite;animation-delay:calc(var(--p)*.4s)}
 .lms-mascot-particles i:nth-child(even){background:#f97316}
 @keyframes lms-float{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-13px) rotate(5deg)}}
 @keyframes lms-particle{0%{opacity:0;transform:translate(0,0)}18%{opacity:.95}100%{opacity:0;transform:translate(calc((var(--p) - 3.5)*15px),-58px) rotate(150deg)}}
-@media(max-width:640px){.lms-mascot{width:58px;height:58px;right:10px;bottom:10px}}
+@media(max-width:640px){.lms-mascot{display:none}}
 @media(prefers-reduced-motion:reduce){.lms-mask-rise,.lms-mascot img,.lms-mascot-particles i{animation:none}.lms-stagger{opacity:1;transform:none;filter:none;transition:none}}

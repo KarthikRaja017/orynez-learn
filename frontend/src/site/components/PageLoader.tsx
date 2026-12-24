@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { ORYNEZ_LOGO_3D } from "@/site/logo3d-data";
+import { ORYNEZ_MASCOT } from "@/site/mascot-data";
 
 // Original Orynez opening curtain. Plays on every page load and every
 // reload, skipped for reduced motion, and never blocks the page if
@@ -60,6 +61,8 @@ export default function PageLoader() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={ORYNEZ_LOGO_3D} alt="" aria-hidden="true" className="orynez-curtain-logo orynez-curtain-sweep" />
           <div className="orynez-curtain-shadow" aria-hidden="true" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={ORYNEZ_MASCOT} alt="" aria-hidden="true" className="orynez-curtain-mascot" />
         </div>
         <div className="orynez-curtain-word">
           {"ORYNEZ".split("").map((letter, index) => (
