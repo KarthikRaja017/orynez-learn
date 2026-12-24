@@ -4723,3 +4723,24 @@
   .orynez-site .ih-reveal, .orynez-site .v3-head .v3-h2, .orynez-site .v3-head .v3-sub { opacity: 1; transform: none; filter: none; clip-path: none; transition: none; }
   .orynez-site .px-marquee-track, .orynez-site .v3-section::before, .orynez-site .v3-section::after { animation: none; }
 }
+
+/* Why Orynez ride: character rides logo along S path, 5 stops. */
+.orynez-site .wo-ride-stage{position:relative;width:min(560px,100%);aspect-ratio:.92;margin:0 auto}
+.orynez-site .wo-ride-path{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 6px rgba(124,58,237,.35))}
+.orynez-site .wo-ride-trail{transition:stroke-dashoffset 1.1s cubic-bezier(.22,.8,.3,1),stroke .5s}
+.orynez-site .wo-stop{position:absolute;z-index:3;translate:-50% -50%;width:52px;height:52px;border-radius:50%;border:2px solid color-mix(in srgb,var(--ih-accent) 45%,white);background:#fff;color:var(--ih-accent);font-weight:800;cursor:pointer;box-shadow:0 10px 28px rgba(23,19,43,.12);transition:.4s}
+.orynez-site .wo-stop-active{scale:1.18;background:var(--ih-accent);color:#fff;box-shadow:0 0 0 10px color-mix(in srgb,var(--ih-accent) 18%,transparent),0 16px 36px rgba(23,19,43,.2)}
+.orynez-site .wo-rider{position:absolute;z-index:5;width:170px;height:190px;translate:-50% -72%;background:none;border:0;cursor:pointer;padding:0;transition:left 1.15s cubic-bezier(.22,.8,.3,1),top 1.15s cubic-bezier(.22,.8,.3,1);animation:wo-jump .7s ease}
+.orynez-site .wo-rider-0{left:50%;top:90%}.orynez-site .wo-rider-1{left:76%;top:70%}.orynez-site .wo-rider-2{left:50%;top:54%}.orynez-site .wo-rider-3{left:24%;top:34%}.orynez-site .wo-rider-4{left:50%;top:12%}
+.orynez-site .wo-rider-bob{position:relative;display:block;width:100%;height:100%;animation:wo-bob 2.2s ease-in-out infinite}
+.orynez-site .wo-rider-char{position:absolute;left:50%;top:0;width:112px;translate:-50% 0;filter:drop-shadow(0 14px 18px rgba(124,58,237,.28))}
+.orynez-site .wo-rider-logo{position:absolute;left:50%;bottom:0;width:132px;translate:-50% 0;filter:drop-shadow(0 18px 24px rgba(124,58,237,.35));animation:wo-logo-tilt 2.2s ease-in-out infinite}
+.orynez-site .wo-rider-spark{position:absolute;inset:18% 8%;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--wo-glow) 28%,transparent),transparent 65%);z-index:-1}
+.orynez-site .wo-ride-chips{position:absolute;inset:0;z-index:4;pointer-events:none}
+.orynez-site .wo-ride-chips span{position:absolute;left:50%;top:48%;padding:7px 12px;border-radius:999px;background:#fff;border:1px solid #e9e1fb;font-size:13px;font-weight:700;box-shadow:0 10px 24px rgba(23,19,43,.12);animation:wo-chip-pop .6s cubic-bezier(.22,.8,.3,1) both;animation-delay:calc(var(--i)*90ms);transform:rotate(calc((var(--i) - 2)*52deg)) translateY(-150px) rotate(calc((2 - var(--i))*52deg))}
+@keyframes wo-bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-10px) rotate(2deg)}}
+@keyframes wo-logo-tilt{0%,100%{transform:translateX(-50%) rotate(-6deg)}50%{transform:translateX(-50%) rotate(6deg)}}
+@keyframes wo-jump{0%{margin-top:0}35%{margin-top:-34px}100%{margin-top:0}}
+@keyframes wo-chip-pop{from{opacity:0;scale:.5}to{opacity:1;scale:1}}
+@media(max-width:760px){.orynez-site .wo-rider{width:132px;height:150px}.orynez-site .wo-rider-char{width:88px}.orynez-site .wo-rider-logo{width:104px}.orynez-site .wo-stop{width:44px;height:44px}.orynez-site .wo-ride-chips span{transform:rotate(calc((var(--i) - 2)*52deg)) translateY(-112px) rotate(calc((2 - var(--i))*52deg))}}
+@media(prefers-reduced-motion:reduce){.orynez-site .wo-rider,.orynez-site .wo-rider-bob,.orynez-site .wo-rider-logo{animation:none;transition:none}}
