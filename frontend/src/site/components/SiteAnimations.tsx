@@ -30,6 +30,19 @@ export default function SiteAnimations() {
           sec.appendChild(shard);
           cleanups.push(() => shard.remove());
         }
+        /* depth orb: blurred backdrop mass drifting at a slower,
+           opposite rate to the shard, so layers separate in 3D.
+           Skipped on legal pages and in sections whose sticky or
+           fixed descendants keep them out of the perspective. */
+        if (!reduced && !legal && si > 0
+          && !sec.querySelector('.v3-stack-card, .legal-sidebar, .mobile-sticky-cta, .legal-modal-overlay')) {
+          const orb = document.createElement('span');
+          orb.className = `ory-depth-orb ${si % 2 ? 'ory-depth-orb-r' : 'ory-depth-orb-l'}`;
+          orb.setAttribute('aria-hidden', 'true');
+          orb.dataset.animPlx = String(si % 2 ? 58 : -58);
+          sec.prepend(orb);
+          cleanups.push(() => orb.remove());
+        }
         /* stagger reveal for cards and blocks */
         const items = sec.querySelectorAll<HTMLElement>(
           ':scope .ix-card, :scope [class*="card"], :scope .ix-faq-item, :scope li',
@@ -59,6 +72,84 @@ export default function SiteAnimations() {
         );
         targets.forEach((el) => io.observe(el));
         cleanups.push(() => io.disconnect());
+      }
+      /* pointer tilt on cards and product media, with glare.
+         Desktop fine pointers only, off for reduced motion and
+         legal pages. Elements already tilted by the industrial
+         motion engine ([data-tilt]) and the sticky showcase
+         stack keep their own behaviour and are excluded, as are
+         nested cards (outermost only) and marquee items. */
+      if (!reduced && !legal && window.matchMedia('(pointer: fine)').matches) {
+        const TILT = '.ix-card, [class*="card"], .ix-showcase-media, .ix-frame';
+        const candidates = Array.from(main.querySelectorAll<HTMLElement>(TILT)).filter((el) => {
+          if (el.hasAttribute('data-tilt')) return false;
+          if (el.classList.contains('v3-stack-card')) return false;
+          if (el.classList.contains('ix-prose-card')) return false;
+          if (el.classList.contains('legal-modal-card')) return false;
+          if (el.closest('.ix-marquee')) return false;
+          const parentCard = el.parentElement?.closest(TILT);
+          if (parentCard && main.contains(parentCard)) return false;
+          const r = el.getBoundingClientRect();
+          return r.width >= 160 && r.height >= 80;
+        });
+        candidates.forEach((el) => {
+          el.classList.add('ory-tilt');
+          const glare = document.createElement('span');
+          glare.className = 'ory-glare';
+          glare.setAttribute('aria-hidden', 'true');
+          el.appendChild(glare);
+          let raf = 0;
+          let lastX = 0;
+          let lastY = 0;
+          const apply = () => {
+            raf = 0;
+            const r = el.getBoundingClientRect();
+            if (!r.width || !r.height) return;
+            const x = (lastX - r.left) / r.width - 0.5;
+            const y = (lastY - r.top) / r.height - 0.5;
+            /* cap the angle by width so wide bands stay subtle
+               and nothing pushes past the viewport edge */
+            const max = r.width > 900 ? 2.5 : r.width > 600 ? 4 : 6;
+            el.style.setProperty('--ory-ry', `${(x * 2 * max).toFixed(2)}deg`);
+            el.style.setProperty('--ory-rx', `${(-y * 2 * max).toFixed(2)}deg`);
+            el.style.setProperty('--ory-gx', `${((x + 0.5) * 100).toFixed(1)}%`);
+            el.style.setProperty('--ory-gy', `${((y + 0.5) * 100).toFixed(1)}%`);
+            el.style.setProperty('--ory-go', '1');
+          };
+          const entered = () => {
+            /* wait out the scroll entrance before taking over
+               the transform, so the reveal is never cut short */
+            if (el.classList.contains('ory-stagger') && !el.classList.contains('ory-in')) return false;
+            if (el.classList.contains('ix-reveal') && !el.classList.contains('ix-visible')) return false;
+            el.classList.add('ory-tilt-live');
+            return true;
+          };
+          const onMove = (ev: PointerEvent) => {
+            if (ev.pointerType === 'touch') return;
+            if (!el.classList.contains('ory-tilt-live') && !entered()) return;
+            lastX = ev.clientX;
+            lastY = ev.clientY;
+            if (!raf) raf = requestAnimationFrame(apply);
+          };
+          const onLeave = () => {
+            if (raf) cancelAnimationFrame(raf);
+            raf = 0;
+            el.style.setProperty('--ory-rx', '0deg');
+            el.style.setProperty('--ory-ry', '0deg');
+            el.style.setProperty('--ory-go', '0');
+          };
+          el.addEventListener('pointermove', onMove, { passive: true });
+          el.addEventListener('pointerleave', onLeave);
+          cleanups.push(() => {
+            el.removeEventListener('pointermove', onMove);
+            el.removeEventListener('pointerleave', onLeave);
+            if (raf) cancelAnimationFrame(raf);
+            glare.remove();
+            el.classList.remove('ory-tilt', 'ory-tilt-live');
+            ['--ory-rx', '--ory-ry', '--ory-gx', '--ory-gy', '--ory-go']
+              .forEach((v) => el.style.removeProperty(v));
+          });
+        });
       }
       /* parallax */
       if (!reduced) {

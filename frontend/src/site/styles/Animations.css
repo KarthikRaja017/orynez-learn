@@ -77,3 +77,59 @@
 .orynez-site .v8-copy{margin-top:104px}
 .orynez-site .ory-mascot-home{top:74px;left:10px}
 }
+
+/* ============================================================
+   3D DEPTH LAYER (motion)
+   RotateX entrances instead of flat fades, pointer tilt with
+   glare on cards and product media (vars set by
+   SiteAnimations.tsx), blurred depth orbs parallaxing at a
+   different rate to the shards, and hover lift on media.
+   Static base (perspective, shadows) is in site-globals.css.
+   Transform and opacity only; will-change only while tilting.
+   ============================================================ */
+/* Entrance: panels tip up into place inside section perspective */
+.orynez-site .ix-reveal{transform:translateY(42px) rotateX(15deg) scale(.98);transform-origin:50% 94%}
+.orynez-site .ory-stagger{transform:translateY(44px) rotateX(17deg) rotateY(-4deg) scale(.975);transform-origin:50% 94%}
+.orynez-site .ory-stagger:nth-child(even){transform:translateY(44px) rotateX(17deg) rotateY(4deg) scale(.975)}
+.orynez-site .ix-reveal.ix-visible,.orynez-site .ory-stagger.ory-in{transform:none;filter:none}
+/* Legal pages: depth kept whisper-quiet */
+.orynez-site .ory-anim-subtle .ix-reveal{transform:translateY(18px) rotateX(6deg)}
+.orynez-site .ory-anim-subtle .ory-stagger{transform:translateY(16px) rotateX(5deg);filter:blur(2px)}
+.orynez-site .ory-anim-subtle .ix-reveal.ix-visible,.orynez-site .ory-anim-subtle .ory-stagger.ory-in{transform:none;filter:none}
+/* Depth orb: blurred colour mass behind content, slow parallax
+   rate set in JS, breathing scale for a living backdrop */
+.orynez-site .ory-depth-orb{position:absolute;top:-46px;width:min(340px,44vw);aspect-ratio:1;border-radius:50%;pointer-events:none;z-index:-1;opacity:.5;filter:blur(30px);background:radial-gradient(circle at 35% 35%,rgba(167,139,250,.6),rgba(249,115,22,.3) 55%,transparent 72%);animation:ory-orb-breathe 9s ease-in-out infinite alternate}
+.orynez-site .ory-depth-orb-l{left:-44px}
+.orynez-site .ory-depth-orb-r{right:-44px;animation-delay:-4s}
+@keyframes ory-orb-breathe{from{transform:scale(.92);opacity:.38}to{transform:scale(1.08);opacity:.58}}
+/* Pointer tilt: JS writes --ory-rx, --ory-ry, --ory-gx, --ory-gy,
+   --ory-go. Angle is capped in JS by element width. The live
+   class arrives on first pointer enter, after the entrance, so
+   the short smoothing transition never shortens the reveal. */
+.orynez-site .ory-tilt{position:relative;transform-style:preserve-3d}
+.orynez-site .ory-tilt.ory-in,.orynez-site .ory-tilt.ix-visible,.orynez-site .ory-tilt:not(.ory-stagger):not(.ix-reveal){transform:perspective(1050px) rotateX(var(--ory-rx,0deg)) rotateY(var(--ory-ry,0deg)) translate3d(0,var(--ory-lift,0px),var(--ory-z,0px))}
+.orynez-site .ory-tilt.ory-tilt-live{transition:transform .18s ease-out,box-shadow .35s ease;will-change:transform}
+.orynez-site .ory-tilt:hover{--ory-lift:-6px;box-shadow:0 2px 4px rgba(30,16,71,.07),0 26px 44px -20px rgba(76,29,149,.4),0 54px 84px -40px rgba(76,29,149,.52)}
+.orynez-site :is(.ix-showcase-media,.ix-frame).ory-tilt{--ory-z:26px}
+.orynez-site .ory-glare{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:3;opacity:var(--ory-go,0);transition:opacity .3s ease;background:radial-gradient(420px circle at var(--ory-gx,50%) var(--ory-gy,50%),rgba(255,255,255,.34),rgba(255,255,255,.08) 42%,transparent 68%)}
+/* Inner layers float above the card face while it tilts */
+.orynez-site .ory-tilt .ix-icon{transform:translateZ(30px)}
+.orynez-site .ory-tilt .ix-tag{transform:translateZ(20px)}
+.orynez-site .ory-tilt .ix-card-media{transform:translateZ(24px)}
+/* Media hover lift for non-tilt pointers and showcase rows */
+@media(hover:hover) and (pointer:fine){
+.orynez-site main .ix-showcase-media{transition:transform .45s cubic-bezier(.22,.8,.3,1),box-shadow .45s ease}
+.orynez-site main .ix-showcase-row:hover .ix-showcase-media:not(.ory-tilt-live){transform:translateY(-5px) translateZ(26px)}
+}
+@media(max-width:820px){
+.orynez-site .ix-reveal{transform:translateY(30px) rotateX(10deg) scale(.985)}
+.orynez-site .ory-stagger,.orynez-site .ory-stagger:nth-child(even){transform:translateY(32px) rotateX(11deg) scale(.98)}
+.orynez-site .ix-reveal.ix-visible,.orynez-site .ory-stagger.ory-in{transform:none}
+.orynez-site .ory-depth-orb{width:min(220px,52vw);opacity:.34}
+}
+@media(prefers-reduced-motion:reduce){
+.orynez-site .ix-reveal,.orynez-site .ory-stagger,.orynez-site .ory-anim-subtle .ix-reveal,.orynez-site .ory-anim-subtle .ory-stagger{opacity:1;transform:none;filter:none;transition:none}
+.orynez-site .ory-depth-orb,.orynez-site .ory-glare{display:none}
+.orynez-site .ory-tilt.ory-in,.orynez-site .ory-tilt.ix-visible,.orynez-site .ory-tilt:not(.ory-stagger):not(.ix-reveal){transform:none}
+.orynez-site main [class*="card"]:hover{transform:none}
+}

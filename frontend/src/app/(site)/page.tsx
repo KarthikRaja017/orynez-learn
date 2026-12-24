@@ -13,6 +13,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import '@/site/styles/HomeIndustrial.css';
 import { IxMotion } from '@/site/components/industrial';
+import RoamingMascot from '@/components/RoamingMascot';
 import { ORYNEZ_LOGO_3D } from '@/site/logo3d-data';
 import { NAHIQ_IMAGE, ORYNEZ_LEARN_IMAGE, TRIVON_IMAGE, RIVAA_IMAGE, UNIFLOQ_IMAGE } from '@/site/product-images-data';
 
@@ -864,6 +865,10 @@ export default function Home() {
           </svg>
         </div>
 
+        {/* Character scene stage: floor lane between the waves and
+            the copy/visual grid, so he lives inside the hero. */}
+        <RoamingMascot variant="hero" />
+
         <div className="ih-container v8-grid">
           <div
             className="v8-copy"
@@ -1082,7 +1087,8 @@ export default function Home() {
       </div>
 
       {/* ================= (01) WHAT WE BUILD ================= */}
-      <section className="v3-section">
+      <section className="v3-section roam-host">
+        <RoamingMascot variant="peek" form="ninja" className="roam-place-build" />
         <div className="ih-container">
           <SectionHead
             num="01"
@@ -1398,7 +1404,8 @@ export default function Home() {
       </section>
 
       {/* ================= CTA ================= */}
-      <section className="ih-cta v3-cta">
+      <section className="ih-cta v3-cta roam-host">
+        <RoamingMascot variant="peek" form="cape" className="roam-place-cta" />
         <div className="ih-container">
           <div className="ih-cta-card ih-reveal">
             <div>
