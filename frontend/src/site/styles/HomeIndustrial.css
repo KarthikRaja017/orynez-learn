@@ -4724,23 +4724,62 @@
   .orynez-site .px-marquee-track, .orynez-site .v3-section::before, .orynez-site .v3-section::after { animation: none; }
 }
 
-/* Why Orynez ride: character rides logo along S path, 5 stops. */
-.orynez-site .wo-ride-stage{position:relative;width:min(560px,100%);aspect-ratio:.92;margin:0 auto}
-.orynez-site .wo-ride-path{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 6px rgba(124,58,237,.35))}
-.orynez-site .wo-ride-trail{transition:stroke-dashoffset 1.1s cubic-bezier(.22,.8,.3,1),stroke .5s}
-.orynez-site .wo-stop{position:absolute;z-index:3;translate:-50% -50%;width:52px;height:52px;border-radius:50%;border:2px solid color-mix(in srgb,var(--ih-accent) 45%,white);background:#fff;color:var(--ih-accent);font-weight:800;cursor:pointer;box-shadow:0 10px 28px rgba(23,19,43,.12);transition:.4s}
-.orynez-site .wo-stop-active{scale:1.18;background:var(--ih-accent);color:#fff;box-shadow:0 0 0 10px color-mix(in srgb,var(--ih-accent) 18%,transparent),0 16px 36px rgba(23,19,43,.2)}
-.orynez-site .wo-rider{position:absolute;z-index:5;width:170px;height:190px;translate:-50% -72%;background:none;border:0;cursor:pointer;padding:0;transition:left 1.15s cubic-bezier(.22,.8,.3,1),top 1.15s cubic-bezier(.22,.8,.3,1);animation:wo-jump .7s ease}
-.orynez-site .wo-rider-0{left:50%;top:90%}.orynez-site .wo-rider-1{left:76%;top:70%}.orynez-site .wo-rider-2{left:50%;top:54%}.orynez-site .wo-rider-3{left:24%;top:34%}.orynez-site .wo-rider-4{left:50%;top:12%}
-.orynez-site .wo-rider-bob{position:relative;display:block;width:100%;height:100%;animation:wo-bob 2.2s ease-in-out infinite}
-.orynez-site .wo-rider-char{position:absolute;left:50%;top:0;width:112px;translate:-50% 0;filter:drop-shadow(0 14px 18px rgba(124,58,237,.28))}
-.orynez-site .wo-rider-logo{position:absolute;left:50%;bottom:0;width:132px;translate:-50% 0;filter:drop-shadow(0 18px 24px rgba(124,58,237,.35));animation:wo-logo-tilt 2.2s ease-in-out infinite}
-.orynez-site .wo-rider-spark{position:absolute;inset:18% 8%;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--wo-glow) 28%,transparent),transparent 65%);z-index:-1}
-.orynez-site .wo-ride-chips{position:absolute;inset:0;z-index:4;pointer-events:none}
-.orynez-site .wo-ride-chips span{position:absolute;left:50%;top:48%;padding:7px 12px;border-radius:999px;background:#fff;border:1px solid #e9e1fb;font-size:13px;font-weight:700;box-shadow:0 10px 24px rgba(23,19,43,.12);animation:wo-chip-pop .6s cubic-bezier(.22,.8,.3,1) both;animation-delay:calc(var(--i)*90ms);transform:rotate(calc((var(--i) - 2)*52deg)) translateY(-150px) rotate(calc((2 - var(--i))*52deg))}
-@keyframes wo-bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-10px) rotate(2deg)}}
-@keyframes wo-logo-tilt{0%,100%{transform:translateX(-50%) rotate(-6deg)}50%{transform:translateX(-50%) rotate(6deg)}}
-@keyframes wo-jump{0%{margin-top:0}35%{margin-top:-34px}100%{margin-top:0}}
-@keyframes wo-chip-pop{from{opacity:0;scale:.5}to{opacity:1;scale:1}}
-@media(max-width:760px){.orynez-site .wo-rider{width:132px;height:150px}.orynez-site .wo-rider-char{width:88px}.orynez-site .wo-rider-logo{width:104px}.orynez-site .wo-stop{width:44px;height:44px}.orynez-site .wo-ride-chips span{transform:rotate(calc((var(--i) - 2)*52deg)) translateY(-112px) rotate(calc((2 - var(--i))*52deg))}}
-@media(prefers-reduced-motion:reduce){.orynez-site .wo-rider,.orynez-site .wo-rider-bob,.orynez-site .wo-rider-logo{animation:none;transition:none}}
+/* Why Orynez Option A: Precision Rail Journey. Logo only, no character.
+   Blueprint grid, double hairline S rail, glowing trail, machined nodes,
+   product chips at Your Network, Zenith rise and spin. */
+.orynez-site .wo-rail-stage{position:relative;width:min(640px,100%);aspect-ratio:1.08;margin:0 auto;border:1px solid #e9e1fb;border-radius:24px;background:linear-gradient(rgba(124,58,237,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(124,58,237,.055) 1px,transparent 1px),radial-gradient(70% 60% at 50% 38%,#f5f0ff 0%,#fff 72%);background-size:44px 44px,44px 44px,100% 100%;overflow:hidden;box-shadow:0 30px 70px -38px rgba(76,29,149,.35)}
+.orynez-site .wo-rail-label{position:absolute;top:16px;right:18px;z-index:6;font-family:ui-monospace,Menlo,monospace;font-size:10.5px;letter-spacing:.18em;color:#8b84a8}
+.orynez-site .wo-rail-corner{position:absolute;width:16px;height:16px;z-index:6;opacity:.55}
+.orynez-site .wo-rail-corner-tl{top:12px;left:12px;border-top:1.5px solid #b7a6e8;border-left:1.5px solid #b7a6e8}
+.orynez-site .wo-rail-corner-tr{top:12px;right:12px;border-top:1.5px solid #b7a6e8;border-right:1.5px solid #b7a6e8}
+.orynez-site .wo-rail-corner-bl{bottom:12px;left:12px;border-bottom:1.5px solid #b7a6e8;border-left:1.5px solid #b7a6e8}
+.orynez-site .wo-rail-corner-br{bottom:12px;right:12px;border-bottom:1.5px solid #b7a6e8;border-right:1.5px solid #b7a6e8}
+.orynez-site .wo-rail-path{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.orynez-site .wo-rail-trail{transition:stroke-dashoffset 1.15s cubic-bezier(.22,.8,.3,1),stroke .5s;filter:drop-shadow(0 0 5px color-mix(in srgb,var(--wo-glow) 65%,transparent))}
+.orynez-site .wo-rail-drop{position:absolute;z-index:1;width:1px;translate:-50% 0;background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--ih-accent) 35%,transparent));opacity:.35;transition:opacity .5s}
+.orynez-site .wo-rail-drop-active{opacity:1;background:linear-gradient(180deg,transparent,var(--ih-accent))}
+.orynez-site .wo-stop{position:absolute;z-index:3;translate:-50% -50%;width:54px;height:54px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--ih-accent) 40%,white);background:#fff;color:#6d6789;font-family:var(--font-space-grotesk),sans-serif;font-size:17px;font-weight:700;cursor:pointer;box-shadow:0 12px 28px rgba(23,19,43,.13),inset 0 0 0 5px #f7f4ff;transition:.45s cubic-bezier(.22,.8,.3,1)}
+.orynez-site .wo-stop:hover{scale:1.08;color:var(--ih-accent)}
+.orynez-site .wo-stop-active{scale:1.22;color:#17132b;border-color:var(--ih-accent);box-shadow:0 0 0 9px color-mix(in srgb,var(--ih-accent) 16%,transparent),0 18px 38px color-mix(in srgb,var(--ih-accent) 35%,transparent),inset 0 0 0 5px #fff}
+.orynez-site .wo-rail-logo-btn{position:absolute;z-index:5;width:196px;height:196px;translate:-50% -50%;background:none;border:0;cursor:pointer;padding:0;transition:left 1.15s cubic-bezier(.22,.8,.3,1),top 1.15s cubic-bezier(.22,.8,.3,1);animation:wo-rail-pulse .7s ease}
+.orynez-site .wo-rail-logo-0{left:14%;top:38%}
+.orynez-site .wo-rail-logo-1{left:32%;top:44%}
+.orynez-site .wo-rail-logo-2{left:50%;top:42%}
+.orynez-site .wo-rail-logo-3{left:68%;top:38%}
+.orynez-site .wo-rail-logo-4{left:84%;top:30%}
+.orynez-site .wo-rail-logo-bob{position:relative;display:block;width:100%;height:100%;animation:wo-bob 2.6s ease-in-out infinite}
+.orynez-site .wo-rail-logo{position:absolute;left:50%;top:50%;width:196px;mix-blend-mode:multiply;transform:translate(-50%,-50%);filter:drop-shadow(0 26px 30px rgba(76,29,149,.38));animation:wo-logo-tilt 2.6s ease-in-out infinite}
+.orynez-site .wo-rail-zenith .wo-rail-logo{animation:wo-rail-spin 1.6s cubic-bezier(.22,.8,.3,1)}
+.orynez-site .wo-rail-sweep{position:absolute;inset:12% 8%;border-radius:50%;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);mix-blend-mode:screen;animation:wo-rail-sweep 2.8s ease-in-out infinite;pointer-events:none}
+.orynez-site .wo-rail-spark{position:absolute;inset:16% 4%;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--wo-glow) 30%,transparent),transparent 65%);z-index:-1;transition:background .5s}
+.orynez-site .wo-rail-shadow{position:absolute;left:50%;bottom:-58px;width:62%;height:18px;translate:-50% 0;border-radius:50%;background:radial-gradient(50% 50% at 50% 50%,rgba(76,29,149,.32),transparent 70%);filter:blur(3px)}
+.orynez-site .wo-rail-chips{position:absolute;inset:0;z-index:6;pointer-events:none}
+.orynez-site .wo-rail-chip{position:absolute;padding:8px 14px;border-radius:12px;background:#fff;border:1px solid #e9e1fb;font-size:13.5px;font-weight:700;color:#241d45;white-space:nowrap;box-shadow:0 14px 30px rgba(23,19,43,.14);animation:wo-chip-pop .55s cubic-bezier(.22,.8,.3,1) both;animation-delay:calc(var(--i)*90ms)}
+.orynez-site .wo-rail-chip-0{left:6%;top:14%}
+.orynez-site .wo-rail-chip-1{left:36%;top:7%}
+.orynez-site .wo-rail-chip-2{right:5%;top:13%}
+.orynez-site .wo-rail-chip-3{left:4%;top:52%}
+.orynez-site .wo-rail-chip-4{right:4%;top:50%}
+.orynez-site .wo-rail-progress{position:absolute;right:20px;bottom:16px;z-index:6;display:flex;align-items:center;gap:12px;font-family:ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:.14em;color:#8b84a8}
+.orynez-site .wo-rail-progress i{display:block;width:92px;height:3px;border-radius:3px;background:#eee8fb;overflow:hidden}
+.orynez-site .wo-rail-progress b{display:block;height:100%;background:linear-gradient(90deg,#7c3aed,#ea580c);border-radius:3px;transition:width 1s cubic-bezier(.22,.8,.3,1)}
+@keyframes wo-bob{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-9px) rotate(1.5deg)}}
+@keyframes wo-logo-tilt{0%,100%{transform:translate(-50%,-50%) rotate(-5deg)}50%{transform:translate(-50%,-50%) rotate(5deg)}}
+@keyframes wo-rail-pulse{0%{scale:1}35%{scale:1.07}100%{scale:1}}
+@keyframes wo-rail-spin{from{transform:translate(-50%,-50%) rotate(0) scale(1)}55%{transform:translate(-50%,-58%) rotate(200deg) scale(1.08)}to{transform:translate(-50%,-50%) rotate(360deg) scale(1)}}
+@keyframes wo-rail-sweep{0%,55%{transform:translateX(-70%);opacity:0}72%{opacity:1}100%{transform:translateX(70%);opacity:0}}
+@keyframes wo-chip-pop{from{opacity:0;scale:.6;translate:0 10px}to{opacity:1;scale:1;translate:0 0}}
+@media(max-width:760px){
+.orynez-site .wo-rail-stage{aspect-ratio:.94}
+.orynez-site .wo-rail-logo-btn{width:132px;height:132px}
+.orynez-site .wo-rail-logo{width:132px}
+.orynez-site .wo-stop{width:42px;height:42px;font-size:14px}
+.orynez-site .wo-rail-chip{font-size:11.5px;padding:6px 10px}
+.orynez-site .wo-rail-chip-1{left:30%}
+.orynez-site .wo-rail-label{font-size:9px;right:12px}
+.orynez-site .wo-rail-shadow{bottom:-34px}
+}
+@media(prefers-reduced-motion:reduce){
+.orynez-site .wo-rail-logo-btn,.orynez-site .wo-rail-logo-bob,.orynez-site .wo-rail-logo,.orynez-site .wo-rail-sweep,.orynez-site .wo-rail-chip{animation:none;transition:none}
+.orynez-site .wo-rail-trail{transition:none}
+}
