@@ -1,18 +1,20 @@
 import React from 'react';
-import { ORYNEZ_LOGO_3D } from '@/site/logo3d-data';
+import { ORYNEZ_MASCOT } from '@/site/mascot-data';
 
-/* Original Orynez mascot: the glossy 3D logo mark as a character.
-   Floats, peeks, rotates and assembles from particles. */
+/* Orynez character mascot. Used minimally: opening intro, one small
+   hero corner, FAQ peek, footer CTA and Learn empty states. */
 export default function OrynezMascot({
-  variant = 'peek-right',
-  size = 120,
+  variant = 'float',
+  size = 88,
+  className = '',
 }: {
-  variant?: 'peek-right' | 'peek-left' | 'float' | 'assemble';
+  variant?: 'float';
   size?: number;
+  className?: string;
 }) {
   return (
     <span
-      className={`ory-mascot ory-mascot-${variant}`}
+      className={`ory-mascot ory-mascot-${variant} ${className}`}
       style={{ width: size, height: size }}
       aria-hidden="true">
       <span className="ory-mascot-particles">
@@ -21,7 +23,7 @@ export default function OrynezMascot({
         ))}
       </span>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={ORYNEZ_LOGO_3D} alt="" draggable={false} />
+      <img src={ORYNEZ_MASCOT} alt="" draggable={false} />
       <span className="ory-mascot-shadow" />
     </span>
   );
