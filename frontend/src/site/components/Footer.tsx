@@ -15,6 +15,7 @@ import { LEARN_LOGIN_URL } from '@/site/config';
 const NAV_LINKS = [
   ['Home', '/'],
   ['About Us', '/about'],
+  ['Our Leadership', '/about#leadership'],
   ['Products', '/products'],
   ['Industries', '/industries'],
   ['Orynez Learn', '/learn'],

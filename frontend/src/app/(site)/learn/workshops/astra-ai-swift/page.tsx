@@ -32,7 +32,7 @@ export const metadata: Metadata = {
 /* Past workshop (held 11 October 2026) - registration is closed. */
 const LEARN_URL = '/learn';
 const ENQUIRE_URL =
-  '/contact?type=Consulting&subject=Upcoming+Workshop+Enquiry';
+  '/contact?type=Learning%20%2F%20Course%20access&subject=Upcoming+Workshop+Interest';
 
 const accentVars = (accent: string) =>
   ({
@@ -167,7 +167,7 @@ const AUDIENCES = [
 const FAQS = [
   {
     q: 'Can I still join this workshop?',
-    a: 'No - Astra: The AI Swift was held on 11 October 2026 and registration is closed. Explore Orynez Learn courses, or contact us to be notified about upcoming workshops.',
+    a: 'No - Astra: The AI Swift was held on 11 October 2026 and registration is closed. This page is kept as a past workshop archive. Register your interest through the contact page and we will let you know about upcoming sessions.',
   },
   {
     q: 'Who was the workshop for?',
@@ -227,11 +227,15 @@ export default function AstraWorkshopPage() {
           />
         }>
         <div className="ix-cta-row ix-reveal ix-d3" style={{ marginTop: 34 }}>
-          <Link href={LEARN_URL} className="ix-btn ix-btn-primary">
-            Explore Orynez Learn <ArrowRight size={16} strokeWidth={2.6} />
+          <Link href={ENQUIRE_URL} className="ix-btn ix-btn-primary">
+            Register Interest for Upcoming Sessions{' '}
+            <ArrowRight size={16} strokeWidth={2.6} />
+          </Link>
+          <Link href={LEARN_URL} className="ix-btn ix-btn-ghost">
+            Explore Orynez Learn
           </Link>
           <a href="#agenda" className="ix-btn ix-btn-ghost">
-            View Workshop Agenda
+            View Past Agenda
           </a>
         </div>
         <div className="ix-chips ix-reveal ix-d4">
@@ -492,6 +496,44 @@ export default function AstraWorkshopPage() {
             </ul>
           </article>
 
+          <article
+            className="ix-card ix-reveal"
+            style={{ ...accentVars('#ca8a04'), marginTop: 24 }}
+            data-tilt>
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                flexWrap: 'wrap',
+                gap: 20,
+              }}>
+              <div style={{ maxWidth: 720 }}>
+                <span className="ix-tag" style={{ marginBottom: 12 }}>
+                  Past Workshop Archive
+                </span>
+                <h3 className="ix-h3">
+                  Interested in an upcoming session?
+                </h3>
+                <p style={{ margin: 0 }}>
+                  Astra: The AI Swift has ended and registration is closed.
+                  This page remains as an archive of what the session covered.
+                  Tell us you are interested and we will contact you when an
+                  upcoming workshop is scheduled.
+                </p>
+              </div>
+              <div className="ix-cta-row">
+                <Link href={ENQUIRE_URL} className="ix-btn ix-btn-primary">
+                  Register Interest{' '}
+                  <ArrowRight size={16} strokeWidth={2.6} />
+                </Link>
+                <Link href={LEARN_URL} className="ix-btn ix-btn-ghost">
+                  Explore Orynez Learn
+                </Link>
+              </div>
+            </div>
+          </article>
+
           <div style={{ marginTop: 72 }}>
             <IxHead
               num="04"
@@ -515,11 +557,11 @@ export default function AstraWorkshopPage() {
             <span style={{ color: '#fde68a' }}>Keep learning.</span>
           </>
         }
-        sub="Explore guided courses on Orynez Learn, or enquire to hear about upcoming workshops."
-        primaryLabel="Explore Orynez Learn"
-        primaryHref={LEARN_URL}
-        secondaryLabel="Enquire About Upcoming Workshops"
-        secondaryHref={ENQUIRE_URL}
+        sub="Register your interest to hear about upcoming workshop sessions, or explore guided courses on Orynez Learn."
+        primaryLabel="Register Interest for Upcoming Sessions"
+        primaryHref={ENQUIRE_URL}
+        secondaryLabel="Explore Orynez Learn"
+        secondaryHref={LEARN_URL}
       />
     </div>
   );

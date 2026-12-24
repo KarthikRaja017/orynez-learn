@@ -68,20 +68,29 @@ export interface ProductInfo {
   stepsHeading: string;
   steps: { title: string; desc: string }[];
   faqs: { q: string; a: string }[];
-  primaryCta?: { label: string; href: string };
+  /** Meaningful alt text for the product banner image. */
+  imageAlt: string;
+  /** Status-specific calls to action. Contact links preselect the
+   *  product and carry the intent as the contact form subject. */
+  ctas: { label: string; href: string }[];
 }
+
+/** Contact link that preselects the product and intent (subject
+ *  prefills the message on the contact form). */
+const contactHref = (product: string, intent: string) =>
+  `/contact?type=Product Inquiry&product=${encodeURIComponent(product)}&subject=${encodeURIComponent(intent)}`;
 
 export const PRODUCTS: ProductInfo[] = [
   {
     slug: 'nahiq',
     name: 'NahiQ',
     tag: 'Restaurant Ordering Platform',
-    status: 'Launching Soon',
+    status: 'Launching soon',
     headline: 'Cravings On. Queues Gone.',
     tagline:
       'Pickup-first restaurant discovery and advance ordering for India - order ahead, walk in, pick up.',
     overview:
-      'NahiQ is a pickup-first restaurant discovery and advance-ordering platform: customers order ahead and pick up - no delivery logistics, no waiting at the counter. One backend powers the customer mobile app, the restaurant management app, the super-admin app and the marketing website. It is free for customers; restaurants subscribe, with no per-order commission at launch.',
+      'NahiQ is a pickup-first restaurant discovery and advance-ordering platform: customers order ahead and pick up, without delivery logistics and with less waiting at the counter. One backend powers the customer mobile app, the restaurant management app, the super-admin app and the marketing website. It is free for customers; restaurants subscribe, with no per-order commission at launch.',
     audience: 'For restaurants, cafés and food outlets that want orders without delivery overhead.',
     accent: '#7C3AED',
     accent2: '#F97316',
@@ -96,7 +105,7 @@ export const PRODUCTS: ProductInfo[] = [
     features: [
       {
         icon: Timer,
-        title: 'Advance Ordering, Zero Queue',
+        title: 'Advance Ordering Ahead of Pickup',
         desc: 'Customers browse nearby restaurants, order in advance and pick up when ready - restaurants receive structured orders instead of phone chaos.',
       },
       {
@@ -129,8 +138,8 @@ export const PRODUCTS: ProductInfo[] = [
     steps: [
       { title: 'Customer discovers', desc: 'Customers find nearby restaurants and browse the live menu in the app.' },
       { title: 'Orders & pays ahead', desc: 'They place an advance order and pay online via UPI or card.' },
-      { title: 'Restaurant prepares', desc: 'The order lands in the restaurant app with everything needed to prepare it on time.' },
-      { title: 'Pickup, no queue', desc: 'The customer walks in and picks up - settlement follows weekly with a clear ledger.' },
+      { title: 'Restaurant prepares', desc: 'The order lands in the restaurant app with The details needed to prepare it for the pickup time.' },
+      { title: 'Pickup at the counter', desc: 'The customer walks in and picks up the ready order - settlement follows weekly with a clear ledger.' },
     ],
     faqs: [
       {
@@ -139,7 +148,7 @@ export const PRODUCTS: ProductInfo[] = [
       },
       {
         q: 'How do I get started?',
-        a: 'Nothing. NahiQ is free for customers; restaurants pay a simple monthly subscription.',
+        a: 'Join the launch list through the contact page, or register as a restaurant partner and our team will walk you through onboarding. NahiQ is free for customers; restaurants subscribe.',
       },
       {
         q: 'Is there a per-order commission?',
@@ -149,17 +158,18 @@ export const PRODUCTS: ProductInfo[] = [
         q: 'How do restaurants receive online payments?',
         a: 'Customers pay online via UPI and cards, and restaurants receive weekly settlements with a transparent ledger of every order.',
       },
-      {
-        q: 'What is the Founding 50?',
-        a: 'The first 50 restaurants to join at launch get founding terms. Enquire through the contact page to reserve a founding slot.',
-      },
+    ],
+    imageAlt: 'NahiQ product banner for pickup-first restaurant discovery and advance ordering',
+    ctas: [
+      { label: 'Join launch list', href: contactHref('NahiQ', 'Join the NahiQ launch list') },
+      { label: 'Become a restaurant partner', href: contactHref('NahiQ', 'Become a NahiQ restaurant partner') },
     ],
   },
   {
     slug: 'orynez-learn',
     name: 'Orynez Learn',
     tag: 'Learning Management System',
-    status: 'Live Platform',
+    status: 'Live platform',
     headline: 'Learn. Grow. Achieve.',
     tagline: 'Practical, expert-led tech education - guided video courses with quizzes and certificates.',
     overview:
@@ -179,7 +189,7 @@ export const PRODUCTS: ProductInfo[] = [
       {
         icon: PlayCircle,
         title: 'Guided Video Courses',
-        desc: 'Courses are organised into chapters and episodes with progress tracking, so learners always know exactly where they are.',
+        desc: 'Courses are organised into chapters and episodes with progress tracking, so learners can see where they are in the course.',
       },
       {
         icon: BookOpenCheck,
@@ -232,18 +242,22 @@ export const PRODUCTS: ProductInfo[] = [
         a: 'Explore Orynez Learn from this site, create your account, and enrol - your dashboard keeps courses, notes and progress in one place.',
       },
     ],
-    primaryCta: { label: 'Explore Orynez Learn', href: '/learn' },
+    imageAlt: 'Orynez Learn product banner for guided video courses with quizzes and certificates',
+    ctas: [
+      { label: 'Explore course', href: '/learn' },
+      { label: 'Request access', href: contactHref('Orynez Learn', 'Request access to Orynez Learn') },
+    ],
   },
   {
     slug: 'trivon',
     name: 'Trivon',
-    tag: 'Smart PG Management',
-    status: 'Launching Soon',
+    tag: 'Smart PG (Paying Guest) Management',
+    status: 'Launching soon',
     headline: 'Digital management for modern living.',
-    tagline: 'Smart PG management for India - meals, billing, residents and staff in one system.',
+    tagline: 'Smart PG (paying guest) management for India - meals, billing, residents and staff in one system.',
     overview:
-      'Trivon is a smart PG management platform for India: QR meal tokens, automated billing and dues tracking, maintenance tickets, resident experience, staff and payroll, and multi-PG operations - owner, staff and resident views in one system instead of registers and spreadsheets.',
-    audience: 'For PG owners and operators running one property or many.',
+      'Trivon is a smart PG (paying guest) management platform for India: QR meal tokens, automated billing and dues tracking, maintenance tickets, resident experience, staff and payroll, and multi-PG operations - owner, staff and resident views in one system instead of registers and spreadsheets.',
+    audience: 'For PG (paying guest) owners and operators running one property or many.',
     accent: '#EA580C',
     accent2: '#F59E0B',
     image: TRIVON_IMAGE,
@@ -263,17 +277,17 @@ export const PRODUCTS: ProductInfo[] = [
       {
         icon: ReceiptText,
         title: 'Billing & Dues Ageing',
-        desc: 'Monthly billing runs, payment tracking and dues ageing show exactly who owes what, and since when.',
+        desc: 'Monthly billing runs, payment tracking and dues ageing show who owes what, and since when.',
       },
       {
         icon: BedDouble,
         title: 'Bed Map & Resident 360',
-        desc: 'See every bed, room and resident at a glance, with a complete resident profile in one view.',
+        desc: 'See beds, rooms and residents at a glance, with the resident profile in one view.',
       },
       {
         icon: ClipboardList,
         title: 'Maintenance Tickets',
-        desc: 'Resident complaints become tracked tickets with clear status, so nothing slips through the cracks.',
+        desc: 'Resident complaints become tracked tickets with clear status, so requests are easier to follow up.',
       },
       {
         icon: Users,
@@ -290,13 +304,13 @@ export const PRODUCTS: ProductInfo[] = [
     steps: [
       { title: 'Set up your PG', desc: 'Add rooms, beds and residents - the bed map becomes your live occupancy view.' },
       { title: 'Residents move in digital', desc: 'Residents get their own view for meals, dues, notices and maintenance requests.' },
-      { title: 'Bill every month, automatically', desc: 'Run monthly billing in a few clicks and track payments and dues ageing in real time.' },
-      { title: 'Operate with full visibility', desc: 'Meals, tickets, staff and payroll stay visible to owners across every property.' },
+      { title: 'Monthly billing runs', desc: 'Run monthly billing in a few clicks and track payments and dues ageing as they update.' },
+      { title: 'Operate with a clear view', desc: 'Meals, tickets, staff and payroll stay visible to owners across their properties.' },
     ],
     faqs: [
       {
         q: 'Who is Trivon for?',
-        a: 'PG owners and operators in India, from a single property to multi-PG operations. Enquire through the contact page for a walkthrough.',
+        a: 'PG (paying guest) owners and operators in India, from a single property to multi-PG operations. Enquire through the contact page for a walkthrough.',
       },
       {
         q: 'How do meal tokens work?',
@@ -311,12 +325,16 @@ export const PRODUCTS: ProductInfo[] = [
         a: 'Yes. Residents raise maintenance tickets from their own view, and staff track them to closure with clear status. SOS is included for emergencies.',
       },
     ],
+    imageAlt: 'Trivon product banner for PG (paying guest) meals, billing and resident management',
+    ctas: [
+      { label: 'Join early access', href: contactHref('Trivon', 'Join Trivon early access') },
+    ],
   },
   {
     slug: 'rivaa',
     name: 'Rivaa',
     tag: 'Salon & Beauty ERP',
-    status: 'In Development · Early Access',
+    status: 'In development / early access',
     headline: 'Salon & beauty business management, reimagined.',
     tagline: 'A management platform being built for salons and beauty businesses.',
     overview:
@@ -336,7 +354,7 @@ export const PRODUCTS: ProductInfo[] = [
       {
         icon: CalendarCheck2,
         title: 'Appointments & Scheduling',
-        desc: 'A clear day view of bookings across chairs, services and staff - no double-bookings, no phone-tag.',
+        desc: 'A clear day view of bookings across chairs, services and staff, designed to help avoid double-bookings.',
       },
       {
         icon: HeartHandshake,
@@ -389,12 +407,16 @@ export const PRODUCTS: ProductInfo[] = [
         a: 'Yes - early-access salons give feedback while Rivaa is being built, so workflows match how salons actually run.',
       },
     ],
+    imageAlt: 'Rivaa product banner for salon appointments, clients, staff and billing',
+    ctas: [
+      { label: 'Register interest', href: contactHref('Rivaa', 'Register interest in Rivaa') },
+    ],
   },
   {
     slug: 'unifloq',
     name: 'Unifloq',
     tag: 'All-in-One Operations Platform',
-    status: 'Active Platform',
+    status: 'Active platform',
     headline: 'Consolidate your business operations.',
     tagline: 'Employees, payroll, projects and team communication in one unified platform.',
     overview:
@@ -424,7 +446,7 @@ export const PRODUCTS: ProductInfo[] = [
       {
         icon: ClipboardList,
         title: 'Project Management',
-        desc: 'Tasks, timelines, boards and deadlines keep delivery visible to everyone involved.',
+        desc: 'Tasks, timelines, boards and deadlines keep delivery visible to the team involved.',
       },
       {
         icon: MessagesSquare,
@@ -434,7 +456,7 @@ export const PRODUCTS: ProductInfo[] = [
       {
         icon: BellRing,
         title: 'Attendance & Leave',
-        desc: 'Attendance and leave requests tracked in the open, with records that stay consistent.',
+        desc: 'Attendance and leave requests tracked in one place, with consistent records.',
       },
       {
         icon: LayoutDashboard,
@@ -466,6 +488,10 @@ export const PRODUCTS: ProductInfo[] = [
         q: 'Can it be tailored to our workflow?',
         a: 'Yes - deployment and configuration are scoped to your organisation during enquiry.',
       },
+    ],
+    imageAlt: 'Unifloq product banner for employee management, payroll, projects and team chat',
+    ctas: [
+      { label: 'Book a demo', href: contactHref('Unifloq', 'Book a Unifloq demo') },
     ],
   },
 ];

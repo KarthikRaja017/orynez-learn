@@ -23,14 +23,10 @@ const accentVars = (p: ProductInfo) =>
     '--ix-soft': `${p.accent}14`,
   }) as React.CSSProperties;
 
-const enquireHref = (p: ProductInfo) =>
-  `/contact?type=Product Inquiry&product=${encodeURIComponent(p.name)}`;
-
-/** Images cleared for the industrial pages (learn.webp / digital.webp excluded). */
+/** Product banners cleared for the website. Exact-path check so that
+ *  orynez-learn.webp is not blocked by the old learn.webp exclusion. */
 const productImage = (p: ProductInfo) =>
-  p.image &&
-  !p.image.includes('learn.webp') &&
-  !p.image.includes('digital.webp')
+  p.image && p.image !== '/site/learn.webp' && p.image !== '/site/digital.webp'
     ? p.image
     : undefined;
 
@@ -104,7 +100,7 @@ export default async function ProductDetailPage({
           image ? (
             <IxFrame
               src={image}
-              alt={`${product.name} - ${product.tag}`}
+              alt={product.imageAlt}
               label={`${product.name} · ${product.tag}`}
               chips={[
                 { title: chipA, style: { left: -18, top: 64 } },
@@ -179,19 +175,16 @@ export default async function ProductDetailPage({
           {product.audience}
         </p>
         <div className="ix-cta-row ix-reveal ix-d3">
-          {product.primaryCta ? (
+          {product.ctas.map((cta, ctaIndex) => (
             <Link
-              href={product.primaryCta.href}
-              className="ix-btn ix-btn-primary">
-              {product.primaryCta.label}{' '}
-              <ArrowRight size={16} strokeWidth={2.6} />
+              key={cta.label}
+              href={cta.href}
+              className={
+                ctaIndex === 0 ? 'ix-btn ix-btn-primary' : 'ix-btn ix-btn-ghost'
+              }>
+              {cta.label} <ArrowRight size={16} strokeWidth={2.6} />
             </Link>
-          ) : (
-            <Link href={enquireHref(product)} className="ix-btn ix-btn-primary">
-              Enquire about {product.name}{' '}
-              <ArrowRight size={16} strokeWidth={2.6} />
-            </Link>
-          )}
+          ))}
         </div>
         <div className="ix-chips ix-reveal ix-d4">
           {product.highlights.map((h) => (
@@ -293,10 +286,21 @@ export default async function ProductDetailPage({
             }
             sub="Tell us about your setup and our team will walk you through the right fit and onboarding."
           />
-          <div style={{ textAlign: 'center' }} className="ix-reveal">
-            <Link href={enquireHref(product)} className="ix-btn ix-btn-primary">
-              Enquire <ArrowRight size={16} strokeWidth={2.6} />
-            </Link>
+          <div
+            className="ix-cta-row ix-reveal"
+            style={{ justifyContent: 'center' }}>
+            {product.ctas.map((cta, ctaIndex) => (
+              <Link
+                key={cta.label}
+                href={cta.href}
+                className={
+                  ctaIndex === 0
+                    ? 'ix-btn ix-btn-primary'
+                    : 'ix-btn ix-btn-ghost'
+                }>
+                {cta.label} <ArrowRight size={16} strokeWidth={2.6} />
+              </Link>
+            ))}
           </div>
         </div>
       </section>
@@ -330,7 +334,7 @@ export default async function ProductDetailPage({
             {related.map((p, i) => (
               <Link
                 key={p.slug}
-                href={enquireHref(p)}
+                href={`/products/${p.slug}`}
                 className={`ix-card ix-reveal ix-d${i + 1}`}
                 style={accentVars(p)}
                 data-tilt>
@@ -343,8 +347,11 @@ export default async function ProductDetailPage({
                   {p.name}
                 </h3>
                 <p className="ix-grow">{p.headline}</p>
+                <span className="ix-tag" style={{ alignSelf: 'flex-start', marginBottom: 12 }}>
+                  {p.status}
+                </span>
                 <span className="ix-link">
-                  Enquire <ArrowRight size={15} strokeWidth={2.6} />
+                  Explore {p.name} <ArrowRight size={15} strokeWidth={2.6} />
                 </span>
               </Link>
             ))}
@@ -354,28 +361,21 @@ export default async function ProductDetailPage({
 
       <IxCTA
         title={
-          product.primaryCta ? (
+          product.slug === 'orynez-learn' ? (
             <>
               Start learning with{' '}
               <span style={{ color: '#fdba74' }}>{product.name}</span>
             </>
           ) : (
             <>
-              Ready to see{' '}
-              <span style={{ color: '#fdba74' }}>{product.name}</span> in
-              action?
+              Interested in{' '}
+              <span style={{ color: '#fdba74' }}>{product.name}</span>?
             </>
           )
         }
-        sub={`${product.audience} Talk to the Orynez team and we will walk you through ${product.name} - features and how to get started.`}
-        primaryLabel={
-          product.primaryCta
-            ? product.primaryCta.label
-            : `Enquire about ${product.name}`
-        }
-        primaryHref={
-          product.primaryCta ? product.primaryCta.href : enquireHref(product)
-        }
+        sub={`${product.audience} Status: ${product.status}. Talk to the Orynez team and we will walk you through ${product.name} and the next steps.`}
+        primaryLabel={product.ctas[0].label}
+        primaryHref={product.ctas[0].href}
         secondaryLabel="Explore All Products"
         secondaryHref="/products"
       />

@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState } from 'react';
-import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import {
   ArrowUpRight,
@@ -15,13 +14,58 @@ import {
 import { IxFaq, IxHead, IxHero, IxMarquee, IxMotion } from '@/site/components/industrial';
 
 const INQUIRY_OPTIONS = [
-  'Custom Software',
-  'Website Development',
-  'Product Inquiry',
-  'Digital Marketing',
-  'Consulting',
-  'Job Application',
+  'Sales / Hire us',
+  'Learning / Course access',
+  'Partnerships',
+  'Support',
+  'Product enquiry',
 ];
+
+/* Only the five approved products. */
+const PRODUCT_OPTIONS = [
+  { value: 'NahiQ', label: 'NahiQ (Restaurant Ordering Platform)' },
+  { value: 'Orynez Learn', label: 'Orynez Learn (Learning Management System)' },
+  { value: 'Rivaa', label: 'Rivaa (Salon & Beauty ERP)' },
+  { value: 'Unifloq', label: 'Unifloq (All-in-One Operations Platform)' },
+  { value: 'Trivon', label: 'Trivon (Smart PG Management)' },
+];
+
+const DETAIL_OPTIONS: Record<string, { label: string; options: string[] }> = {
+  'Sales / Hire us': {
+    label: 'Preferred Timeline',
+    options: [
+      'Start within 2 weeks',
+      'Start within 1 to 2 months',
+      'Flexible timeline',
+    ],
+  },
+  'Learning / Course access': {
+    label: 'Learning Enquiry Type',
+    options: [
+      'Python Programming course access',
+      'Upcoming workshop interest',
+      'General Orynez Learn enquiry',
+    ],
+  },
+  Partnerships: {
+    label: 'Partnership Type',
+    options: [
+      'Business partnership',
+      'Technology partnership',
+      'Education partnership',
+      'Other partnership',
+    ],
+  },
+  Support: {
+    label: 'Support Type',
+    options: [
+      'Product support',
+      'Course access help',
+      'Website or service support',
+      'Other support',
+    ],
+  },
+};
 
 const accentVars = (accent: string) =>
   ({
@@ -39,30 +83,44 @@ function ContactFormContent() {
 
   const initialInquiryType = (() => {
     if (jobParam) return 'Job Application';
-    if (productParam) return 'Product Inquiry';
-    if (!typeParam) return 'Custom Software';
+    if (productParam) return 'Product enquiry';
+    const subject = (subjectParam || '').replace(/\+/g, ' ').toLowerCase();
+    if (
+      subject.includes('learn') ||
+      subject.includes('workshop') ||
+      subject.includes('course')
+    )
+      return 'Learning / Course access';
+    if (!typeParam) return 'Sales / Hire us';
     const raw = typeParam.trim();
     const match = INQUIRY_OPTIONS.find(
       (opt) => opt.toLowerCase() === raw.toLowerCase(),
     );
     if (match) return match;
     const lower = raw.toLowerCase();
-    if (lower.includes('website') || lower.includes('web dev'))
-      return 'Website Development';
-    if (lower.includes('product') || lower.includes('saas'))
-      return 'Product Inquiry';
-    if (lower.includes('marketing') || lower.includes('growth'))
-      return 'Digital Marketing';
-    if (lower.includes('consult')) return 'Consulting';
     if (lower.includes('job') || lower.includes('career'))
       return 'Job Application';
-    return 'Custom Software';
+    if (lower.includes('product') || lower.includes('saas'))
+      return 'Product enquiry';
+    if (
+      lower.includes('learn') ||
+      lower.includes('course') ||
+      lower.includes('workshop')
+    )
+      return 'Learning / Course access';
+    if (lower.includes('partner')) return 'Partnerships';
+    if (lower.includes('support')) return 'Support';
+    /* Legacy service links (Custom Software, Website Development,
+       Digital Marketing, Consulting) route to Sales. */
+    return 'Sales / Hire us';
   })();
 
   const [inquiryType, setInquiryType] = useState<string>(initialInquiryType);
   const [selectedJob, setSelectedJob] = useState<string>(jobParam || '');
   const [selectedProduct, setSelectedProduct] = useState<string>(
-    productParam || 'NahiQ',
+    PRODUCT_OPTIONS.some((opt) => opt.value === productParam)
+      ? (productParam as string)
+      : 'NahiQ',
   );
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [formData, setFormData] = useState({
@@ -76,13 +134,15 @@ function ContactFormContent() {
     detail: '',
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitSuccess, setSubmitSuccess] = useState(false);
+  const [submitSuccess, setSubmitSuccess] = useState('');
   const [submitError, setSubmitError] = useState('');
+  const [showEmailFallback, setShowEmailFallback] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitSuccess(false);
+    setSubmitSuccess('');
     setSubmitError('');
+    setShowEmailFallback(false);
     if (formData.name.trim().length < 2) {
       setSubmitError('Please enter your name.');
       return;
@@ -103,15 +163,18 @@ function ContactFormContent() {
       'https://script.google.com/macros/s/AKfycbykJmM6qBKLJG5CeAgROh48pbLj_Gl2-UQZ8jp3NDB7Dn9KSnIl1KTwif7f2oKSWIF_/exec';
 
     let detailValue = '';
-    if (inquiryType === 'Product Inquiry') {
+    if (inquiryType === 'Product enquiry') {
       detailValue = selectedProduct || 'NahiQ';
     } else if (inquiryType === 'Job Application') {
       detailValue = selectedJob || 'General Application';
     } else {
-      const budgetSelect = (e.target as HTMLFormElement).elements.namedItem(
-        'budgetSelect',
+      const detailSelect = (e.target as HTMLFormElement).elements.namedItem(
+        'detailSelect',
       ) as HTMLSelectElement | null;
-      detailValue = budgetSelect?.value || 'Flexible timeline';
+      detailValue =
+        detailSelect?.value ||
+        DETAIL_OPTIONS[inquiryType]?.options[0] ||
+        inquiryType;
     }
 
     const newLead = {
@@ -134,23 +197,38 @@ function ContactFormContent() {
 
       setFormData({ name: '', email: '', message: '', detail: '' });
       setIsSubmitting(false);
-      setSubmitSuccess(true);
+      setSubmitSuccess(
+        `Thank you. Your ${inquiryType} message has been sent successfully. We will reply to your email address.`,
+      );
     } catch (error) {
       console.error('Google Sheets Error:', error);
       setSubmitError(
-        'Your message could not be sent. Please email us directly at orynez.team@gmail.com.',
+        'Your message could not be sent. Please try again, or email us directly.',
       );
+      setShowEmailFallback(true);
       setIsSubmitting(false);
     }
   };
 
-  const copyToClipboard = () => {
-    navigator.clipboard.writeText('orynez.team@gmail.com');
-    setCopiedEmail(true);
-    setTimeout(() => setCopiedEmail(false), 2500);
+  const copyToClipboard = async () => {
+    try {
+      await navigator.clipboard.writeText('orynez.team@gmail.com');
+      setCopiedEmail(true);
+      setTimeout(() => setCopiedEmail(false), 2500);
+    } catch {
+      setSubmitError(
+        'Copying did not work in this browser. Please email us directly.',
+      );
+      setShowEmailFallback(true);
+    }
   };
 
-  const inquiryOptions = INQUIRY_OPTIONS;
+  /* Job Application only appears when arriving from a careers link, so the
+     public routing categories stay the five listed above. */
+  const inquiryOptions =
+    initialInquiryType === 'Job Application'
+      ? [...INQUIRY_OPTIONS, 'Job Application']
+      : INQUIRY_OPTIONS;
 
   const faqs = [
     {
@@ -167,7 +245,7 @@ function ContactFormContent() {
     },
     {
       q: 'Can I request a custom demo or free technical consultation?',
-      a: "Absolutely. Select 'Consulting' or 'Custom Software' in the form, and our tech team will prepare a tailor-made roadmap session for your product idea.",
+      a: "Yes. Select 'Sales / Hire us' for a project or consultation, 'Product enquiry' for a product demo, or 'Learning / Course access' for courses and workshops, and tell us what you need.",
     },
   ];
 
@@ -193,7 +271,7 @@ function ContactFormContent() {
             <span className="ix-outline">together.</span>
           </>
         }
-        sub="Have a project in mind? Whether you need custom web applications, SaaS tools, digital marketing, or technical consulting - tell us about it below and we will reply by email.">
+        sub="Choose the right route below: Sales / Hire us, Learning / Course access, Partnerships, Support, or Product enquiry. Tell us what you need and we will reply by email.">
         <div className="ix-chips ix-reveal ix-d3">
           {inquiryOptions.map((opt, i) => (
             <button
@@ -228,7 +306,7 @@ function ContactFormContent() {
           ))}
         </div>
       </IxHero>
-      <IxMarquee items={[{label:"Custom Software"},{label:"Websites"},{label:"SaaS Products"},{label:"Orynez Learn"},{label:"Digital Marketing"},{label:"Chennai, India"}]} />
+      <IxMarquee items={[{label:"Sales / Hire us"},{label:"Learning / Course access"},{label:"Partnerships"},{label:"Support"},{label:"Product enquiry"},{label:"Chennai, India"}]} />
 
       {/* (01) Form + info */}
       <section className="ix-section" style={{ paddingTop: 72 }}>
@@ -254,8 +332,8 @@ function ContactFormContent() {
                 Send Us a Message
               </h3>
               <p>
-                Fill out the form below and we&rsquo;ll get back to you with a
-                detailed proposal.
+                Fill out the form below and we&rsquo;ll reply by email. For
+                course access, tell us which course or workshop you mean.
               </p>
 
               {submitSuccess && (
@@ -279,10 +357,7 @@ function ContactFormContent() {
                     strokeWidth={2.4}
                     style={{ flex: 'none' }}
                   />
-                  <span>
-                    Thank you! Your message has been sent successfully. We will
-                    contact you shortly.
-                  </span>
+                  <span>{submitSuccess}</span>
                 </div>
               )}
 
@@ -299,12 +374,17 @@ function ContactFormContent() {
                     fontSize: 14,
                     fontWeight: 600,
                   }}>
-                  {submitError}{' '}
-                  <a
-                    href="mailto:orynez.team@gmail.com"
-                    style={{ color: '#7c3aed', fontWeight: 700 }}>
-                    Email orynez.team@gmail.com
-                  </a>
+                  {submitError}
+                  {showEmailFallback && (
+                    <>
+                      {' '}
+                      <a
+                        href="mailto:orynez.team@gmail.com"
+                        style={{ color: '#7c3aed', fontWeight: 700 }}>
+                        Email orynez.team@gmail.com
+                      </a>
+                    </>
+                  )}
                 </div>
               )}
 
@@ -359,7 +439,7 @@ function ContactFormContent() {
 
                 {/* DYNAMIC FIELD BASED ON INQUIRY TYPE */}
                 <div className="ix-field">
-                  {inquiryType === 'Product Inquiry' ? (
+                  {inquiryType === 'Product enquiry' ? (
                     <>
                       <label htmlFor="contact-product">Select Product</label>
                       <select
@@ -367,24 +447,11 @@ function ContactFormContent() {
                         id="contact-product"
                         value={selectedProduct}
                         onChange={(e) => setSelectedProduct(e.target.value)}>
-                        <option value="NahiQ">
-                          NahiQ (Restaurant Ordering)
-                        </option>
-                        <option value="Orynez Learn">
-                          Orynez Learn (Learning Platform)
-                        </option>
-                        <option value="Rivaa">
-                          Rivaa (Salon & Beauty ERP)
-                        </option>
-                        <option value="Orynez Daily">
-                          Orynez Daily (Subscription Ordering)
-                        </option>
-                        <option value="Unifloq">
-                          Unifloq (Business Operations)
-                        </option>
-                        <option value="Trivon">
-                          Trivon (Smart PG Management)
-                        </option>
+                        {PRODUCT_OPTIONS.map((opt) => (
+                          <option key={opt.value} value={opt.value}>
+                            {opt.label}
+                          </option>
+                        ))}
                       </select>
                     </>
                   ) : inquiryType === 'Job Application' ? (
@@ -405,13 +472,29 @@ function ContactFormContent() {
                     </>
                   ) : (
                     <>
-                      <label htmlFor="contact-budget">
-                        Preferred Timeline
+                      <label htmlFor="contact-detail">
+                        {DETAIL_OPTIONS[inquiryType]?.label || 'Details'}
                       </label>
-                      <select name="budgetSelect" id="contact-budget">
-                        <option>Start within 2 weeks</option>
-                        <option>Start within 1 to 2 months</option>
-                        <option>Flexible timeline</option>
+                      <select
+                        name="detailSelect"
+                        id="contact-detail"
+                        key={inquiryType}
+                        defaultValue={
+                          inquiryType === 'Learning / Course access' &&
+                          (subjectParam || '')
+                            .replace(/\+/g, ' ')
+                            .toLowerCase()
+                            .includes('workshop')
+                            ? 'Upcoming workshop interest'
+                            : undefined
+                        }>
+                        {(DETAIL_OPTIONS[inquiryType]?.options || []).map(
+                          (opt) => (
+                            <option key={opt} value={opt}>
+                              {opt}
+                            </option>
+                          ),
+                        )}
                       </select>
                     </>
                   )}
@@ -423,7 +506,7 @@ function ContactFormContent() {
                   </label>
                   <textarea
                     id="contact-message"
-                    placeholder="Tell us about your project requirements, target goals, or key questions..."
+                    placeholder="Tell us what you need: your project, course access request, partnership, support issue, or product question..."
                     required
                     rows={5}
                     value={formData.message}
@@ -445,7 +528,7 @@ function ContactFormContent() {
                   }}
                   disabled={isSubmitting}>
                   {isSubmitting ? (
-                    'Sending Proposal Request...'
+                    'Sending your message...'
                   ) : (
                     <>
                       Send Message <Send size={16} strokeWidth={2.6} />
@@ -486,8 +569,8 @@ function ContactFormContent() {
                   orynez.team@gmail.com
                 </h3>
                 <p>
-                  Reach our technical leads directly for urgent RFPs or
-                  strategic partnerships.
+                  Reach us directly for sales, learning, partnerships, support
+                  or product enquiries.
                 </p>
                 <div className="ix-cta-row">
                   <a

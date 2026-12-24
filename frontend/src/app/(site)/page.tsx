@@ -101,17 +101,6 @@ const IconTeam = ({ color, size = 26 }: IconProps) => (
     <path d="M16 5.4a3.2 3.2 0 0 1 0 5.9M17.8 15.3c1.7.7 2.9 2.3 3.2 4.7" />
   </svg>
 );
-const IconReceipt = ({ color, size = 26 }: IconProps) => (
-  <svg
-    width={size}
-    height={size}
-    viewBox="0 0 24 24"
-    {...stroke(color)}
-    aria-hidden="true">
-    <path d="M6 3h12v18l-2-1.6L14 21l-2-1.6L10 21l-2-1.6L6 21V3Z" />
-    <path d="M9.5 8h5M9.5 12h5" />
-  </svg>
-);
 const IconCheck = ({ color = '#16a34a', size = 19 }: Partial<IconProps>) => (
   <svg
     width={size}
@@ -145,6 +134,11 @@ const IconArrowUpRight = () => (
 );
 
 /* ---------- Data (real products only) ---------- */
+/** Contact link that preselects the product and intent (subject
+ *  prefills the message on the contact form). */
+const contactHref = (product: string, intent: string) =>
+  `/contact?type=Product Inquiry&product=${encodeURIComponent(product)}&subject=${encodeURIComponent(intent)}`;
+
 const PRODUCTS = [
   {
     name: 'NahiQ',
@@ -155,6 +149,12 @@ const PRODUCTS = [
     soft: '#fff1e6',
     Icon: IconQueue,
     desc: 'Pickup-first restaurant discovery and advance ordering for India. Cravings On. Queues Gone. - no delivery logistics, no per-order commission at launch.',
+    status: 'Launching soon',
+    alt: 'NahiQ product banner for pickup-first restaurant discovery and advance ordering',
+    ctas: [
+      { label: 'Join launch list', href: contactHref('NahiQ', 'Join the NahiQ launch list') },
+      { label: 'Become a restaurant partner', href: contactHref('NahiQ', 'Become a NahiQ restaurant partner') },
+    ],
   },
   {
     name: 'Orynez Learn',
@@ -165,6 +165,12 @@ const PRODUCTS = [
     soft: '#f1eaff',
     Icon: IconLearn,
     desc: 'Practical tech education with guided video chapters, quizzes, progress tracking, bookmarks and verified certificates. Learn by building.',
+    status: 'Live platform',
+    alt: 'Orynez Learn product banner for guided video courses with quizzes and certificates',
+    ctas: [
+      { label: 'Explore course', href: '/learn' },
+      { label: 'Request access', href: contactHref('Orynez Learn', 'Request access to Orynez Learn') },
+    ],
   },
   {
     name: 'Trivon',
@@ -174,7 +180,12 @@ const PRODUCTS = [
     accent: '#d97706',
     soft: '#fef3e2',
     Icon: IconBuilding,
-    desc: 'Smart PG management for India - QR meal tokens, billing and dues, resident experience, staff, inventory and multi-PG operations in one system.',
+    desc: 'Smart PG (paying guest) management for India - QR meal tokens, billing and dues, resident experience, staff and multi-PG operations in one system.',
+    status: 'Launching soon',
+    alt: 'Trivon product banner for PG (paying guest) meals, billing and resident management',
+    ctas: [
+      { label: 'Join early access', href: contactHref('Trivon', 'Join Trivon early access') },
+    ],
   },
   {
     name: 'Rivaa',
@@ -185,6 +196,11 @@ const PRODUCTS = [
     soft: '#fdeef6',
     Icon: IconSalon,
     desc: 'A dedicated management platform being built for salons and beauty businesses - appointments, billing, staff and customer care in one place.',
+    status: 'In development / early access',
+    alt: 'Rivaa product banner for salon appointments, clients, staff and billing',
+    ctas: [
+      { label: 'Register interest', href: contactHref('Rivaa', 'Register interest in Rivaa') },
+    ],
   },
   {
     name: 'Unifloq',
@@ -195,6 +211,11 @@ const PRODUCTS = [
     soft: '#e9f0fe',
     Icon: IconTeam,
     desc: 'Employees, payroll, attendance, projects and team communication in one unified workforce platform for growing teams.',
+    status: 'Active platform',
+    alt: 'Unifloq product banner for employee management, payroll, projects and team chat',
+    ctas: [
+      { label: 'Book a demo', href: contactHref('Unifloq', 'Book a Unifloq demo') },
+    ],
   },
 ];
 
@@ -202,8 +223,8 @@ const PRINCIPLES = [
   {
     n: '01',
     accent: '#7c3aed',
-    title: 'Products, not projects',
-    desc: 'We build and stand behind our own product family. Every platform is designed as a complete workflow - onboarding, roles, permissions, subscriptions, payments and reports - not a pile of screens.',
+    title: 'Product thinking. Custom execution.',
+    desc: 'We apply product thinking to our own platforms and custom client work alike: complete workflows - onboarding, roles, permissions, subscriptions, payments and reports - scoped to the business, not a pile of screens.',
   },
   {
     n: '02',
@@ -230,7 +251,7 @@ const JOURNEY = [
     n: '02',
     accent: '#a855f7',
     title: 'Design',
-    desc: 'Premium, light, easy interfaces your team can use without training manuals.',
+    desc: 'Premium, light interfaces designed to be easy for your team to learn and use daily.',
   },
   {
     n: '03',
@@ -242,7 +263,7 @@ const JOURNEY = [
     n: '04',
     accent: '#f97316',
     title: 'Verify',
-    desc: 'Tested end to end - permissions, payments, edge cases - before it reaches your business.',
+    desc: 'Checked across key flows - permissions, payments and edge cases - before release to your business.',
   },
   {
     n: '05',
@@ -444,19 +465,19 @@ const WHY_STEPS = [
     n: '02',
     accent: '#ea580c',
     title: 'Reach',
-    desc: 'Products, services and learning connect. A restaurant, a PG, a salon or a student - each gets software shaped to its operation.',
+    desc: 'Products, services and learning connect. A restaurant, a paying guest (PG) property, a salon or a student - each gets software shaped to its operation.',
   },
   {
     n: '03',
     accent: '#2563eb',
     title: 'Your Network',
-    desc: 'Owners, staff, customers and students work in one system - every role sees exactly what it should, nothing more.',
+    desc: 'Owners, staff, customers and students work in one system, with role-based access scoped to what each role needs.',
   },
   {
     n: '04',
     accent: '#db2777',
     title: 'Empower',
-    desc: 'Training, onboarding and clear dashboards give your team control from day one - no dependency, no confusion.',
+    desc: 'Training, onboarding and clear dashboards help your team take control from day one.',
   },
   {
     n: '05',
@@ -491,11 +512,11 @@ const ORBIT_NODES = [
     angle: 90,
   },
   {
-    name: 'EasyBillz',
-    tag: 'Restaurant Billing',
-    accent: '#4f46e5',
-    soft: '#e9eaff',
-    Icon: IconReceipt,
+    name: 'Rivaa',
+    tag: 'Salons & Beauty',
+    accent: '#db2777',
+    soft: '#fdeef6',
+    Icon: IconSalon,
     angle: 180,
   },
 ];
@@ -859,34 +880,36 @@ export default function Home() {
             </span>
             <h1 className="v8-h1 v6-rise" style={{ animationDelay: '.16s' }}>
               <span className="v8-line">
-                <span>We Turn Ideas</span>
+                <span>Software that helps</span>
               </span>
               <span className="v8-line">
                 <span>
-                  Into <span className="v8-grad">Digital</span> Reality
+                  businesses <span className="v8-grad">run better</span>
                   <span className="v8-dot">.</span>
                 </span>
               </span>
             </h1>
             <p className="v8-sub v6-rise" style={{ animationDelay: '.3s' }}>
-              Complete IT Solutions for a Smarter, Stronger{' '}
-              <br className="v8-br" />
-              and More Connected Tomorrow.
+              Chennai-based technology team building custom websites,
+              business software, industry-specific products and practical
+              technology education.
             </p>
             <div
               className="v8-cta-row v6-rise"
               style={{ animationDelay: '.44s' }}>
               <Link href="/products" className="v8-btn v8-btn-primary">
-                Explore Our Work
+                Explore Products
                 <span className="v8-btn-arrow" aria-hidden="true">
                   <IconArrow />
                 </span>
               </Link>
-              <Link href="/contact" className="v8-btn v8-btn-ghost">
-                Let&apos;s Talk{' '}
-                <span className="v8-spark" aria-hidden="true">
-                  ✦
-                </span>
+              <Link
+                href="/contact?type=Custom Software"
+                className="v8-btn v8-btn-ghost">
+                Hire Us for a Project
+              </Link>
+              <Link href="/learn" className="v8-btn v8-btn-ghost">
+                Explore Orynez Learn
               </Link>
             </div>
           </div>
@@ -1025,7 +1048,11 @@ export default function Home() {
             onClick={() =>
               window.scrollBy({
                 top: window.innerHeight * 0.92,
-                behavior: 'smooth',
+                behavior: window.matchMedia(
+                  '(prefers-reduced-motion: reduce)',
+                ).matches
+                  ? 'auto'
+                  : 'smooth',
               })
             }>
             <span className="v8-cue-mouse" aria-hidden="true">
@@ -1068,7 +1095,7 @@ export default function Home() {
           <div className="v3-rows">
             {PRODUCTS.map(
               (
-                { name, tag, href, accent, soft, Icon },
+                { name, tag, href, accent, soft, Icon, status },
                 i,
               ) => (
                 <Link
@@ -1089,7 +1116,9 @@ export default function Home() {
                     <Icon color={accent} size={24} />
                   </span>
                   <span className="v3-row-name">{name}</span>
-                  <span className="v3-row-tag">{tag}</span>
+                  <span className="v3-row-tag">
+                    {tag} · {status}
+                  </span>
                   <span className="v3-row-arrow">
                     <IconArrowUpRight />
                   </span>
@@ -1154,6 +1183,9 @@ export default function Home() {
                   Icon,
                   img,
                   desc,
+                  status,
+                  alt,
+                  ctas,
                 },
                 i,
               ) => (
@@ -1172,29 +1204,35 @@ export default function Home() {
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={img}
-                      alt={`${name} - ${tag}`}
+                      alt={alt}
                       loading="lazy"
                       width={1200}
                       height={750}
                     />
                     <span className="v3-stack-index">
-                      {String(i + 1).padStart(2, '0')} / 04
+                      {String(i + 1).padStart(2, '0')} / 05
                     </span>
                   </div>
                   <div className="v3-stack-body">
-                    <span className="ih-tag">{tag}</span>
+                    <span className="ih-tag">{tag}</span>{' '}
+                    <span className="ih-tag">{status}</span>
                     <h3>
                       <span className="v3-row-icon">
                         <Icon color={accent} size={26} />
                       </span>
-                      {name}
+                      <Link href={href}>{name}</Link>
                     </h3>
                     <p>{desc}</p>
-                    <Link
-                      href={`/contact?type=Product Inquiry&product=${encodeURIComponent(name)}`}
-                      className="ih-product-link">
-                      Enquire <IconArrow />
-                    </Link>
+                    <div className="ih-cta-row">
+                      {ctas.map((cta) => (
+                        <Link
+                          key={cta.label}
+                          href={cta.href}
+                          className="ih-product-link">
+                          {cta.label} <IconArrow />
+                        </Link>
+                      ))}
+                    </div>
                   </div>
                 </article>
               ),
@@ -1327,7 +1365,7 @@ export default function Home() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/site/learn-video-thumbnail.webp"
-                alt="Student learning with Orynez Learn"
+                alt="Orynez Learn Python Programming course video thumbnail"
                 loading="lazy"
                 data-plx-img=""
               />
@@ -1373,11 +1411,10 @@ export default function Home() {
               </p>
             </div>
             <div className="ih-cta-row">
-              <Link href="/contact" className="ih-btn ih-btn-white">
-                Let&apos;s Talk <IconArrow />
-              </Link>
-              <Link href="/products" className="ih-btn ih-btn-outline">
-                See Products
+              <Link
+                href="/contact?type=Custom Software"
+                className="ih-btn ih-btn-white">
+                Hire Us for a Project <IconArrow />
               </Link>
             </div>
           </div>
