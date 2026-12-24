@@ -1,11 +1,11 @@
 "use client";
 import React, { useEffect, useRef, useState } from "react";
 import { CHARACTER } from "./character-data";
-import { SCENE_BG } from "./scene-bg-data";
 
 /* Approved 3D Orynez character, kept in ONE place only: the right
-   side of the What We Build section, standing inside a photorealistic cinematic
-   scene built into that visual, with matched lighting and shadow.
+   side of the What We Build section, on the clean website background
+   with no scene or backdrop, so he reads as a real 3D character
+   standing in the page itself.
    He never roams the site and never overlays other content.
    In that place he presses his own chest logo with his full palm
    and transforms automatically about every 12 seconds (base,
@@ -91,109 +91,12 @@ export default function RoamingMascot() {
   const pose =
     phase === "press" ? "press" : phase === "action" ? "action" : "front";
 
-  const drops = Array.from({ length: 38 }, (_, i) => i);
-  const stars = Array.from({ length: 42 }, (_, i) => i);
-  const leaves = Array.from({ length: 12 }, (_, i) => i);
-  const motes = Array.from({ length: 22 }, (_, i) => i);
-
   return (
     <aside
       ref={stageRef}
       className={`char-scene-wrap char-mood-${form} char-phase-${phase}`}
       aria-hidden="true">
-      {/* cinematic background scene, mood changes with his form:
-          base violet fog, web city rain, astro stars and space fog,
-          ninja mist wind leaves, cape clouds and wind */}
-      {FORMS.map((f) => (
-        /* eslint-disable-next-line @next/next/no-img-element */
-        <img
-          key={f}
-          className={`char-bg ${f === form ? "char-bg-on" : ""}`}
-          src={SCENE_BG[f]}
-          alt=""
-          draggable={false}
-        />
-      ))}
-      <span className="char-grade" />
-      <span className="char-stars">
-        {stars.map((i) => (
-          <i
-            key={i}
-            style={
-              {
-                left: `${(i * 37) % 100}%`,
-                top: `${(i * 23) % 62}%`,
-                animationDelay: `${(i % 7) * 0.45}s`,
-              } as React.CSSProperties
-            }
-          />
-        ))}
-      </span>
-      <span className="char-clouds">
-        <i className="char-cloud char-cloud-a" />
-        <i className="char-cloud char-cloud-b" />
-        <i className="char-cloud char-cloud-c" />
-        <i className="char-cloud char-cloud-d" />
-      </span>
-      <span className="char-rain">
-        {drops.map((i) => (
-          <i
-            key={i}
-            style={
-              {
-                left: `${(i * 29) % 104}%`,
-                animationDelay: `${(i % 13) * 0.14}s`,
-                animationDuration: `${0.62 + (i % 5) * 0.09}s`,
-              } as React.CSSProperties
-            }
-          />
-        ))}
-      </span>
-      <span className="char-leaves">
-        {leaves.map((i) => (
-          <i
-            key={i}
-            style={
-              {
-                left: `${(i * 41) % 96}%`,
-                animationDelay: `${(i % 6) * 0.9}s`,
-                animationDuration: `${4.6 + (i % 4)}s`,
-              } as React.CSSProperties
-            }
-          />
-        ))}
-      </span>
-      <span className="char-motes">
-        {motes.map((i) => (
-          <i
-            key={i}
-            style={
-              {
-                left: `${(i * 47) % 100}%`,
-                bottom: `${(i * 19) % 55}%`,
-                animationDelay: `${(i % 8) * 0.7}s`,
-              } as React.CSSProperties
-            }
-          />
-        ))}
-      </span>
-      <span className="char-wind">
-        {Array.from({ length: 7 }, (_, i) => (
-          <i
-            key={i}
-            style={
-              {
-                top: `${14 + i * 11}%`,
-                animationDelay: `${i * 0.65}s`,
-              } as React.CSSProperties
-            }
-          />
-        ))}
-      </span>
-      <span className="char-fog char-fog-a" />
-      <span className="char-fog char-fog-b" />
-      <span className="char-fog char-fog-c" />
-      <span className="char-intro-flash" key={form} />
+      <span className="char-speed" aria-hidden="true">{Array.from({length:6},(_,i)=>(<i key={i} style={{top:`${18+i*12}%`,animationDelay:`${i*0.09}s`}} />))}</span>
       <div className={`char-stage ${ready ? "char-in" : ""}`}>
         {phase === "action" && form === "web" && (
           <span className="char-webline" />
@@ -201,6 +104,9 @@ export default function RoamingMascot() {
         <span className={`char-shadow char-shadow-${phase}`} />
         <div className={`char-actor char-${phase} char-form-${form}`}>
           <span className="char-rim" />
+          {/* motion-blur ghost trails, visible only mid-action */}
+          <img className="char-ghost char-ghost-1" src={CHARACTER[form][pose]} alt="" draggable={false} />
+          <img className="char-ghost char-ghost-2" src={CHARACTER[form][pose]} alt="" draggable={false} />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             className="char-img"
@@ -208,10 +114,6 @@ export default function RoamingMascot() {
             alt=""
             draggable={false}
           />
-          <span className="char-reflection">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={CHARACTER[form][pose]} alt="" draggable={false} />
-          </span>
           <span className="char-glow" />
           <span className="char-spark">
             {Array.from({ length: 10 }).map((_, i) => (
@@ -220,9 +122,6 @@ export default function RoamingMascot() {
           </span>
         </div>
       </div>
-      <span className="char-fog char-fog-front" />
-      <span className="char-vignette" />
-      <span className="char-grain" />
     </aside>
   );
 }
