@@ -2,18 +2,17 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 
-/* Real Three.js 3D Orynez character for the Learn promo section.
-   Built from geometry with joints: he rotates 360, waves, teaches with
+/* Real Three.js 3D Orynez character, rebuilt to match the approved
+   style sheet exactly: one egg-capsule body (white front, purple side
+   panels), huge black visor face with glowing purple eyes and smile,
+   orange antenna ball, short arms with purple mitten gloves, short
+   legs with purple boots and orange soles, hexagonal Orynez logo on
+   the chest. Same proportions in every costume: web-slinger,
+   astronaut, ninja and cape hero. He rotates 360, waves, teaches with
    a book, runs, jumps, presses his chest logo with his full palm and
    transforms. Real directional-light shadows on a ground plane. */
 
-const FORMS = [
-  { name: 'base', body: 0x7c3aed, limb: 0x5b21b6, accent: 0xf97316, belly: 0xede9fe },
-  { name: 'web', body: 0xdc2626, limb: 0x1d4ed8, accent: 0xffffff, belly: 0x1e40af },
-  { name: 'astronaut', body: 0xf8fafc, limb: 0xe2e8f0, accent: 0xf97316, belly: 0x7c3aed },
-  { name: 'ninja', body: 0x1e293b, limb: 0x0f172a, accent: 0xef4444, belly: 0x334155 },
-  { name: 'cape', body: 0x2563eb, limb: 0x1e3a8a, accent: 0xef4444, belly: 0xfacc15 },
-];
+const FORM_LABELS = ['Orynez Bot', 'Web-Slinger', 'Astronaut', 'Ninja', 'Cape Hero'];
 
 export default function ThreeCharacter({ height = 480 }: { height?: number }) {
   const mountRef = useRef<HTMLDivElement>(null);
@@ -21,17 +20,19 @@ export default function ThreeCharacter({ height = 480 }: { height?: number }) {
   const [formName, setFormName] = useState('Orynez Bot');
   const ctrl = useRef({
     rot: 0, x: 0, z: 0, action: '', actionAt: -99, clockT: 0,
-    transformReq: false, raycast: (_x: number, _y: number): boolean => false,
+    transformReq: false, px: 0, py: 0, pointerAt: -99, bounceAt: -99, raycast: (_x: number, _y: number): boolean => false,
   });
   const drag = useRef<{ x: number; y: number; moved: number } | null>(null);
-  const FORM_LABELS = ['Orynez Bot', 'Web-Slinger', 'Astronaut', 'Ninja', 'Cape Hero'];
   const doAction = (a: string) => { ctrl.current.action = a; ctrl.current.actionAt = ctrl.current.clockT; };
-
 
   useEffect(() => {
     const mount = mountRef.current;
     if (!mount) return;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // ?form=0..4&still=1 pins a costume and pose, for preview screenshots
+    const params = new URLSearchParams(window.location.search);
+    const pinnedForm = params.has('form') ? Math.max(0, Math.min(4, Number(params.get('form')) || 0)) : -1;
+    const still = params.has('still');
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -39,64 +40,107 @@ export default function ThreeCharacter({ height = 480 }: { height?: number }) {
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.05;
+    renderer.toneMappingExposure = 1.12;
     mount.appendChild(renderer.domElement);
     renderer.domElement.style.width = '100%';
     renderer.domElement.style.height = '100%';
     renderer.domElement.style.display = 'block';
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 100);
-    camera.position.set(0, 2.1, 8.2);
-    camera.lookAt(0, 1.55, 0);
+    const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
+    camera.position.set(0, 2.15, 8.6);
+    camera.lookAt(0, 1.72, 0);
 
-    scene.add(new THREE.HemisphereLight(0xffffff, 0xc4b5fd, 1.15));
-    const sun = new THREE.DirectionalLight(0xffffff, 2.6);
-    sun.position.set(3.5, 6, 4);
+    scene.add(new THREE.HemisphereLight(0xffffff, 0xd8ccf5, 1.25));
+    const sun = new THREE.DirectionalLight(0xffffff, 2.7);
+    sun.position.set(3.5, 6.5, 4.5);
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
     sun.shadow.camera.left = -4; sun.shadow.camera.right = 4;
-    sun.shadow.camera.top = 6; sun.shadow.camera.bottom = -2;
-    sun.shadow.radius = 6; sun.shadow.bias = -0.0004;
+    sun.shadow.camera.top = 7; sun.shadow.camera.bottom = -2;
+    sun.shadow.radius = 7; sun.shadow.bias = -0.0004;
     scene.add(sun);
-    const rim = new THREE.DirectionalLight(0xa78bfa, 1.1);
-    rim.position.set(-4, 3, -3);
+    const rim = new THREE.DirectionalLight(0xa78bfa, 1.0);
+    rim.position.set(-4, 3.5, -3);
     scene.add(rim);
-    const glow = new THREE.PointLight(0x8b5cf6, 0, 6);
-    glow.position.set(0, 1.8, 1.2);
+    const fill = new THREE.DirectionalLight(0xffffff, 0.55);
+    fill.position.set(-3, 2, 5);
+    scene.add(fill);
+    const glow = new THREE.PointLight(0x8b5cf6, 0, 7);
+    glow.position.set(0, 1.9, 1.6);
     scene.add(glow);
 
     // Ground: shadow catcher + soft disc he stands on
     const ground = new THREE.Mesh(
-      new THREE.PlaneGeometry(14, 14),
-      new THREE.ShadowMaterial({ opacity: 0.28 }),
+      new THREE.PlaneGeometry(16, 16),
+      new THREE.ShadowMaterial({ opacity: 0.3 }),
     );
     ground.rotation.x = -Math.PI / 2;
     ground.receiveShadow = true;
     scene.add(ground);
     const disc = new THREE.Mesh(
-      new THREE.CircleGeometry(1.55, 48),
-      new THREE.MeshStandardMaterial({ color: 0xede9fe, roughness: 0.9 }),
+      new THREE.CircleGeometry(1.5, 56),
+      new THREE.MeshStandardMaterial({ color: 0xede9fe, roughness: 0.95 }),
     );
     disc.rotation.x = -Math.PI / 2; disc.position.y = 0.005;
     disc.receiveShadow = true;
     scene.add(disc);
     const ring = new THREE.Mesh(
-      new THREE.RingGeometry(1.55, 1.68, 48),
+      new THREE.RingGeometry(1.5, 1.63, 56),
       new THREE.MeshStandardMaterial({ color: 0x7c3aed, roughness: 0.5 }),
     );
     ring.rotation.x = -Math.PI / 2; ring.position.y = 0.008;
     ring.receiveShadow = true;
     scene.add(ring);
 
-    const mat = (color: number, rough = 0.35, metal = 0.08) =>
-      new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal });
-    const bodyMat = mat(FORMS[0].body, 0.28, 0.15);
-    const limbMat = mat(FORMS[0].limb, 0.35, 0.1);
-    const accentMat = mat(FORMS[0].accent, 0.4);
-    const bellyMat = mat(FORMS[0].belly, 0.5);
-    const darkMat = mat(0x111827, 0.25, 0.2);
-    const whiteMat = mat(0xffffff, 0.4);
+    const gloss = (color: number, rough = 0.22) =>
+      new THREE.MeshPhysicalMaterial({ color, roughness: rough, metalness: 0.02, clearcoat: 0.85, clearcoatRoughness: 0.25 });
+    const mat = (color: number, rough = 0.45) =>
+      new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: 0.03 });
+
+    // Web-pattern texture for the web-slinger costume
+    const webCanvas = document.createElement('canvas');
+    webCanvas.width = webCanvas.height = 512;
+    {
+      const c = webCanvas.getContext('2d')!;
+      c.fillStyle = '#d92323'; c.fillRect(0, 0, 512, 512);
+      c.strokeStyle = 'rgba(70,8,18,0.85)'; c.lineWidth = 3;
+      const cx = 256, cy = 256;
+      for (let i = 0; i < 16; i++) {
+        const a = (i / 16) * Math.PI * 2;
+        c.beginPath(); c.moveTo(cx, cy);
+        c.lineTo(cx + Math.cos(a) * 380, cy + Math.sin(a) * 380); c.stroke();
+      }
+      for (let r = 34; r < 400; r += 36) {
+        c.beginPath();
+        for (let i = 0; i <= 16; i++) {
+          const a = (i / 16) * Math.PI * 2;
+          const sag = r - 9;
+          const mx = cx + Math.cos(a - Math.PI / 16) * sag;
+          const my = cy + Math.sin(a - Math.PI / 16) * sag;
+          const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
+          if (i === 0) c.moveTo(x, y); else c.quadraticCurveTo(mx, my, x, y);
+        }
+        c.stroke();
+      }
+    }
+    const webTex = new THREE.CanvasTexture(webCanvas);
+    webTex.colorSpace = THREE.SRGBColorSpace;
+    webTex.wrapS = webTex.wrapT = THREE.RepeatWrapping;
+
+    // Chest logo: real Orynez hexagonal swirl mark as texture
+    const logoTex = new THREE.TextureLoader().load('/site/logo-icon.png');
+    logoTex.colorSpace = THREE.SRGBColorSpace;
+    logoTex.anisotropy = 8;
+
+    const bodyMat = gloss(0xffffff, 0.18);
+    const sideMat = gloss(0x6d28d9, 0.2);
+    const armMat = gloss(0xffffff, 0.2);
+    const gloveMat = gloss(0x6d28d9, 0.2);
+    const legMat = gloss(0x6d28d9, 0.22);
+    const bootMat = gloss(0x6d28d9, 0.18);
+    const soleMat = gloss(0xf97316, 0.3);
+    const whiteMat = gloss(0xffffff, 0.25);
 
     const mesh = (geo: THREE.BufferGeometry, m: THREE.Material, x = 0, y = 0, z = 0) => {
       const o = new THREE.Mesh(geo, m);
@@ -107,89 +151,112 @@ export default function ThreeCharacter({ height = 480 }: { height?: number }) {
 
     const hero = new THREE.Group();
     scene.add(hero);
+    // hips pivot at mid-body so leans look natural; body centre rel +0.5
     const hips = new THREE.Group();
-    hips.position.y = 1.02;
+    hips.position.y = 1.18;
     hero.add(hips);
 
-    // Body: rounded capsule torso + belly
-    const torso = mesh(new THREE.CapsuleGeometry(0.62, 0.55, 12, 32), bodyMat, 0, 0.62, 0);
-    torso.scale.set(1, 1, 0.88);
-    hips.add(torso);
-    const belly = mesh(new THREE.SphereGeometry(0.5, 32, 24), bellyMat, 0, 0.32, 0.3);
-    belly.scale.set(0.72, 0.82, 0.42);
-    hips.add(belly);
+    // Egg body: sphere stretched tall, tapered toward the bottom
+    const eggGeo = new THREE.SphereGeometry(0.95, 56, 44);
+    {
+      const pos = eggGeo.attributes.position as THREE.BufferAttribute;
+      for (let i = 0; i < pos.count; i++) {
+        const y = pos.getY(i);
+        const t = y / 0.95; // -1 bottom .. 1 top
+        const taper = t < 0 ? 1 + t * 0.16 : 1 - t * 0.05;
+        pos.setX(i, pos.getX(i) * taper * 1.1);
+        pos.setZ(i, pos.getZ(i) * taper * 0.95);
+        pos.setY(i, y * 1.14);
+      }
+      eggGeo.computeVertexNormals();
+    }
+    const body = mesh(eggGeo, bodyMat, 0, 0.5, 0);
+    hips.add(body);
 
-    // Chest logo button: white disc + real Orynez mark texture + glow ring
-    const button = new THREE.Group();
-    button.position.set(0, 0.88, 0.56);
-    hips.add(button);
-    const btnBase = mesh(new THREE.CylinderGeometry(0.27, 0.29, 0.1, 40), whiteMat);
-    btnBase.rotation.x = Math.PI / 2;
-    button.add(btnBase);
-    const btnRing = mesh(new THREE.TorusGeometry(0.27, 0.035, 14, 44),
-      new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.3, emissive: 0xf97316, emissiveIntensity: 0.35 }));
-    btnRing.position.z = 0.05;
-    button.add(btnRing);
-    new THREE.TextureLoader().load('/site/logo-icon.png', (tex) => {
-      tex.colorSpace = THREE.SRGBColorSpace;
-      const logo = new THREE.Mesh(
-        new THREE.CircleGeometry(0.23, 40),
-        new THREE.MeshStandardMaterial({ map: tex, transparent: true, roughness: 0.35 }),
-      );
-      logo.position.z = 0.056;
-      button.add(logo);
-    });
+    // Purple side panels sweeping down both sides (same egg, partial shell)
+    const panelGeoL = new THREE.SphereGeometry(0.965, 40, 32, Math.PI * 0.7, Math.PI * 0.36, Math.PI * 0.42, Math.PI * 0.58);
+    const panelGeoR = new THREE.SphereGeometry(0.965, 40, 32, Math.PI * 1.94, Math.PI * 0.36, Math.PI * 0.42, Math.PI * 0.58);
+    for (const g of [panelGeoL, panelGeoR]) {
+      const pos = g.attributes.position as THREE.BufferAttribute;
+      for (let i = 0; i < pos.count; i++) {
+        const y = pos.getY(i);
+        const t = y / 0.965;
+        const taper = t < 0 ? 1 + t * 0.16 : 1 - t * 0.05;
+        pos.setX(i, pos.getX(i) * taper * 1.1);
+        pos.setZ(i, pos.getZ(i) * taper * 0.95);
+        pos.setY(i, y * 1.14);
+      }
+      g.computeVertexNormals();
+    }
+    const panelL = mesh(panelGeoL, sideMat, 0, 0.5, 0);
+    const panelR = mesh(panelGeoR, sideMat, 0, 0.5, 0);
+    hips.add(panelL, panelR);
 
-    // Head with visor face, eyes, antenna
-    const headG = new THREE.Group();
-    headG.position.y = 1.62;
-    hips.add(headG);
-    const head = mesh(new THREE.SphereGeometry(0.56, 40, 32), bodyMat, 0, 0.18, 0);
-    head.scale.set(1, 0.94, 0.94);
-    headG.add(head);
-    const visor = mesh(new THREE.SphereGeometry(0.47, 36, 28),
-      new THREE.MeshStandardMaterial({ color: 0x1e1b4b, roughness: 0.12, metalness: 0.35 }), 0, 0.16, 0.16);
-    visor.scale.set(0.92, 0.72, 0.72);
-    headG.add(visor);
-    const eyeGeo = new THREE.SphereGeometry(0.075, 20, 16);
-    const eyeMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x67e8f9, emissiveIntensity: 1.6 });
-    const eyeL = mesh(eyeGeo, eyeMat, -0.17, 0.22, 0.52);
-    const eyeR = mesh(eyeGeo, eyeMat, 0.17, 0.22, 0.52);
-    eyeL.scale.set(1, 1.35, 0.5); eyeR.scale.copy(eyeL.scale);
-    headG.add(eyeL, eyeR);
-    const smile = mesh(new THREE.TorusGeometry(0.13, 0.028, 10, 24, Math.PI), eyeMat, 0, 0.02, 0.52);
+    // Huge black visor face, glossy bubble on the upper front
+    const visor = mesh(new THREE.SphereGeometry(0.76, 48, 36),
+      new THREE.MeshPhysicalMaterial({ color: 0x05050d, roughness: 0.06, metalness: 0.1, clearcoat: 1, clearcoatRoughness: 0.06 }),
+      0, 0.9, 0.36);
+    visor.scale.set(1.02, 0.98, 0.74);
+    hips.add(visor);
+    // soft highlight streak on the visor
+    const shine = mesh(new THREE.SphereGeometry(0.2, 24, 18),
+      new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.16 }), -0.34, 1.22, 0.88);
+    shine.scale.set(1.5, 0.55, 0.25);
+    shine.rotation.z = -0.5;
+    shine.castShadow = false;
+    hips.add(shine);
+
+    // Glowing purple arched eyes + tiny smile
+    const eyeMat = new THREE.MeshStandardMaterial({ color: 0x7c2ff2, emissive: 0x7c2ff2, emissiveIntensity: 1.5, roughness: 0.3 });
+    const eyeGeo = new THREE.SphereGeometry(0.13, 24, 18);
+    const eyeL = mesh(eyeGeo, eyeMat, -0.3, 1.0, 0.86);
+    const eyeR = mesh(eyeGeo, eyeMat, 0.3, 1.0, 0.86);
+    eyeL.scale.set(1, 1.3, 0.42); eyeR.scale.copy(eyeL.scale);
+    eyeL.castShadow = eyeR.castShadow = false;
+    hips.add(eyeL, eyeR);
+    const smile = mesh(new THREE.TorusGeometry(0.085, 0.032, 12, 28, Math.PI), eyeMat, 0, 0.8, 0.9);
     smile.rotation.z = Math.PI;
-    headG.add(smile);
-    const antenna = mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.34, 12), limbMat, 0, 0.82, 0);
-    const antennaBall = mesh(new THREE.SphereGeometry(0.09, 20, 16),
-      new THREE.MeshStandardMaterial({ color: 0xf97316, emissive: 0xf97316, emissiveIntensity: 0.9 }), 0, 1.02, 0);
-    headG.add(antenna, antennaBall);
-    const earGeo = new THREE.CylinderGeometry(0.13, 0.13, 0.1, 24);
-    const earL = mesh(earGeo, accentMat, -0.56, 0.18, 0); earL.rotation.z = Math.PI / 2;
-    const earR = mesh(earGeo, accentMat, 0.56, 0.18, 0); earR.rotation.z = Math.PI / 2;
-    headG.add(earL, earR);
+    smile.castShadow = false;
+    hips.add(smile);
 
-    // Arms with shoulder + elbow joints, flat palm hands
+    // Orange antenna ball on a short stem, present in every costume
+    const antennaStem = mesh(new THREE.CylinderGeometry(0.035, 0.05, 0.16, 14), whiteMat, 0, 1.62, 0);
+    const antennaBall = mesh(new THREE.SphereGeometry(0.135, 28, 22), gloss(0xf97316, 0.15), 0, 1.8, 0);
+    hips.add(antennaStem, antennaBall);
+
+    // Chest hexagonal Orynez logo button
+    const button = new THREE.Group();
+    button.position.set(0, 0.08, 0.84);
+    button.rotation.x = 0.1;
+    hips.add(button);
+    const logoDisc = new THREE.Mesh(
+      new THREE.CircleGeometry(0.37, 48),
+      new THREE.MeshStandardMaterial({ map: logoTex, transparent: true, roughness: 0.3 }),
+    );
+    logoDisc.position.z = 0.02;
+    button.add(logoDisc);
+    const btnHit = mesh(new THREE.CircleGeometry(0.38, 32),
+      new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
+    button.add(btnHit);
+
+    // Short stubby arms: upper arm + mitten glove hand
     function makeArm(side: 1 | -1) {
       const shoulder = new THREE.Group();
-      shoulder.position.set(0.62 * side, 1.08, 0);
+      shoulder.position.set(0.98 * side, 0.55, 0);
       hips.add(shoulder);
-      shoulder.add(mesh(new THREE.SphereGeometry(0.2, 24, 18), accentMat));
-      const upper = mesh(new THREE.CapsuleGeometry(0.15, 0.34, 8, 20), limbMat, 0, -0.3, 0);
+      const upper = mesh(new THREE.CapsuleGeometry(0.19, 0.28, 10, 24), armMat, 0.06 * side, -0.26, 0);
+      upper.rotation.z = 0.18 * side;
       shoulder.add(upper);
       const elbow = new THREE.Group();
-      elbow.position.y = -0.58;
+      elbow.position.set(0.12 * side, -0.52, 0);
       shoulder.add(elbow);
-      elbow.add(mesh(new THREE.SphereGeometry(0.14, 20, 16), accentMat));
-      elbow.add(mesh(new THREE.CapsuleGeometry(0.13, 0.3, 8, 20), limbMat, 0, -0.26, 0));
-      const hand = mesh(new THREE.SphereGeometry(0.19, 24, 18), whiteMat, 0, -0.56, 0);
-      hand.scale.set(1, 1.15, 0.45); // flat palm
+      const hand = mesh(new THREE.SphereGeometry(0.21, 28, 22), gloveMat, 0, -0.16, 0);
+      hand.scale.set(0.92, 1.12, 0.62); // flat mitten palm
       elbow.add(hand);
-      // fingers hint
-      for (let i = -1; i <= 1; i++) {
-        const f = mesh(new THREE.CapsuleGeometry(0.045, 0.1, 6, 12), whiteMat, i * 0.11, -0.78, 0);
-        elbow.add(f);
-      }
+      const thumb = mesh(new THREE.SphereGeometry(0.085, 18, 14), gloveMat, -0.15 * side, -0.1, 0.06);
+      thumb.scale.set(0.8, 1.25, 0.7);
+      thumb.rotation.z = 0.5 * side;
+      elbow.add(thumb);
       return { shoulder, elbow, hand };
     }
     const armL = makeArm(-1);
@@ -204,71 +271,114 @@ export default function ThreeCharacter({ height = 480 }: { height?: number }) {
     const spine = mesh(new THREE.BoxGeometry(0.05, 0.72, 0.15), mat(0xf97316, 0.45), -0.28, 0, 0);
     const bookmark = mesh(new THREE.BoxGeometry(0.07, 0.3, 0.012), mat(0xef4444, 0.5), 0.14, -0.42, 0.02);
     book.add(pages, coverF, coverB, spine, bookmark);
-    book.position.set(-0.05, -0.7, 0.22);
-    book.rotation.set(-0.25, 0.35, 0.1);
+    book.position.set(-0.08, -0.34, 0.26);
+    book.rotation.set(-0.3, 0.4, 0.12);
     armL.elbow.add(book);
 
-    // Legs with hip + knee joints and shoes
+    // Short legs with chunky boots and orange soles
     function makeLeg(side: 1 | -1) {
       const hip = new THREE.Group();
-      hip.position.set(0.3 * side, 0.05, 0);
+      hip.position.set(0.38 * side, -0.7, 0);
       hips.add(hip);
-      hip.add(mesh(new THREE.CapsuleGeometry(0.18, 0.3, 8, 20), limbMat, 0, -0.28, 0));
+      hip.add(mesh(new THREE.CapsuleGeometry(0.2, 0.2, 10, 24), legMat, 0, -0.16, 0));
       const knee = new THREE.Group();
-      knee.position.y = -0.55;
+      knee.position.y = -0.28;
       hip.add(knee);
-      knee.add(mesh(new THREE.CapsuleGeometry(0.15, 0.26, 8, 20), limbMat, 0, -0.24, 0));
-      const shoe = mesh(new THREE.SphereGeometry(0.22, 24, 18), accentMat, 0, -0.5, 0.09);
-      shoe.scale.set(0.95, 0.55, 1.45);
-      knee.add(shoe);
+      const boot = mesh(new THREE.SphereGeometry(0.26, 28, 22), bootMat, 0, -0.14, 0.07);
+      boot.scale.set(0.95, 0.72, 1.35);
+      knee.add(boot);
+      const sole = mesh(new THREE.SphereGeometry(0.26, 28, 22), soleMat, 0, -0.27, 0.07);
+      sole.scale.set(0.97, 0.34, 1.38);
+      knee.add(sole);
       return { hip, knee };
     }
     const legL = makeLeg(-1);
     const legR = makeLeg(1);
 
-    // Costume geometry, toggled per form
-    const helmet = mesh(new THREE.SphereGeometry(0.72, 40, 32),
-      new THREE.MeshPhysicalMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.28, roughness: 0.05, metalness: 0, clearcoat: 1 }), 0, 0.2, 0);
+    /* ---- Costume extras, toggled per form ---- */
+    // Astronaut: glass dome helmet, collar, backpack with flames, trim
+    const helmet = mesh(new THREE.SphereGeometry(0.86, 48, 36),
+      new THREE.MeshPhysicalMaterial({ color: 0xcfe9ff, transparent: true, opacity: 0.2, roughness: 0.04, metalness: 0, clearcoat: 1 }),
+      0, 1.02, 0.02);
+    helmet.scale.set(1.12, 1.02, 1.0);
     helmet.castShadow = false;
-    headG.add(helmet);
+    hips.add(helmet);
+    const collar = mesh(new THREE.TorusGeometry(0.88, 0.09, 16, 48), gloss(0xe5e7eb, 0.3), 0, 0.5, 0.02);
+    collar.rotation.x = Math.PI / 2 - 0.12;
+    collar.scale.set(1, 0.92, 1);
+    hips.add(collar);
     const jetpack = new THREE.Group();
-    jetpack.position.set(0, 0.72, -0.62);
+    jetpack.position.set(0, 0.55, -0.88);
     hips.add(jetpack);
-    const tankGeo = new THREE.CapsuleGeometry(0.17, 0.5, 8, 20);
-    jetpack.add(mesh(tankGeo, whiteMat, -0.24, 0, 0), mesh(tankGeo, whiteMat, 0.24, 0, 0));
-    jetpack.add(mesh(new THREE.BoxGeometry(0.62, 0.5, 0.18), mat(0x94a3b8, 0.4, 0.4), 0, 0.05, 0.1));
-    const flameMat = new THREE.MeshStandardMaterial({ color: 0xf97316, emissive: 0xea580c, emissiveIntensity: 2.2, transparent: true, opacity: 0.9 });
-    const flameL = mesh(new THREE.ConeGeometry(0.14, 0.55, 20), flameMat, -0.24, -0.68, 0);
-    const flameR = mesh(new THREE.ConeGeometry(0.14, 0.55, 20), flameMat, 0.24, -0.68, 0);
+    const tankGeo = new THREE.CapsuleGeometry(0.2, 0.55, 10, 24);
+    jetpack.add(mesh(tankGeo, whiteMat, -0.28, 0, 0), mesh(tankGeo, whiteMat, 0.28, 0, 0));
+    jetpack.add(mesh(new THREE.BoxGeometry(0.74, 0.62, 0.2), mat(0x9ca3af, 0.4), 0, 0.08, 0.12));
+    const flameMat = new THREE.MeshStandardMaterial({ color: 0xf97316, emissive: 0xea580c, emissiveIntensity: 2.4, transparent: true, opacity: 0.92 });
+    const flameL = mesh(new THREE.ConeGeometry(0.16, 0.65, 22), flameMat, -0.28, -0.82, 0);
+    const flameR = mesh(new THREE.ConeGeometry(0.16, 0.65, 22), flameMat, 0.28, -0.82, 0);
     flameL.rotation.x = Math.PI; flameR.rotation.x = Math.PI;
     flameL.castShadow = flameR.castShadow = false;
     jetpack.add(flameL, flameR);
+    const suitBelt = mesh(new THREE.TorusGeometry(0.92, 0.055, 14, 48), mat(0x9ca3af, 0.4), 0, -0.3, 0);
+    suitBelt.rotation.x = Math.PI / 2;
+    suitBelt.scale.set(1, 0.92, 1);
+    hips.add(suitBelt);
 
-    const headband = new THREE.Group();
-    headband.position.y = 0.42;
-    headG.add(headband);
-    const band = mesh(new THREE.TorusGeometry(0.54, 0.09, 14, 40), mat(0xef4444, 0.55));
-    band.rotation.x = Math.PI / 2 - 0.18;
-    headband.add(band);
-    const tailGeo = new THREE.BoxGeometry(0.13, 0.55, 0.03);
-    const tailL = mesh(tailGeo, mat(0xef4444, 0.55), -0.18, -0.3, -0.52);
-    const tailR = mesh(tailGeo, mat(0xdc2626, 0.55), 0.05, -0.34, -0.54);
-    headband.add(tailL, tailR);
+    // Ninja: purple headband with side tails + purple scarf + belt knot
+    const ninjaGear = new THREE.Group();
+    hips.add(ninjaGear);
+    const bandMat = mat(0x7c3aed, 0.6);
+    const band = mesh(new THREE.TorusGeometry(0.92, 0.12, 16, 52), bandMat, 0, 1.3, 0.02);
+    band.rotation.x = Math.PI / 2 - 0.1;
+    band.scale.set(1, 0.94, 1);
+    ninjaGear.add(band);
+    const tailGeo = new THREE.BoxGeometry(0.62, 0.17, 0.035);
+    const tailL = mesh(tailGeo, bandMat, 1.08, 1.5, -0.1);
+    tailL.rotation.z = 0.28;
+    const tailR = mesh(tailGeo, mat(0x6d28d9, 0.6), 1.04, 1.24, -0.16);
+    tailR.rotation.z = -0.18;
+    ninjaGear.add(tailL, tailR);
+    const scarf = mesh(new THREE.TorusGeometry(0.9, 0.17, 18, 52), bandMat, 0, 0.42, 0.04);
+    scarf.rotation.x = Math.PI / 2 - 0.16;
+    scarf.scale.set(1, 0.92, 1);
+    ninjaGear.add(scarf);
+    const scarfTail = mesh(new THREE.BoxGeometry(0.2, 0.62, 0.04), bandMat, 0.78, 0.28, -0.3);
+    scarfTail.rotation.z = -0.5;
+    ninjaGear.add(scarfTail);
+    const ninjaBelt = mesh(new THREE.TorusGeometry(0.92, 0.06, 14, 48), mat(0x111111, 0.55), 0, -0.32, 0);
+    ninjaBelt.rotation.x = Math.PI / 2;
+    ninjaBelt.scale.set(1, 0.92, 1);
+    ninjaGear.add(ninjaBelt);
+    const knot = mesh(new THREE.SphereGeometry(0.11, 18, 14), bandMat, 0, -0.34, 0.9);
+    ninjaGear.add(knot);
+    const knotTailL = mesh(new THREE.BoxGeometry(0.09, 0.4, 0.03), mat(0x111111, 0.55), -0.09, -0.55, 0.76);
+    knotTailL.rotation.z = 0.22;
+    const knotTailR = mesh(new THREE.BoxGeometry(0.09, 0.44, 0.03), mat(0x111111, 0.55), 0.1, -0.57, 0.76);
+    knotTailR.rotation.z = -0.18;
+    ninjaGear.add(knotTailL, knotTailR);
 
-    // Cape: shaped plane behind body
+    // Cape hero: red cape behind + gold belt
     const capeShape = new THREE.Shape();
-    capeShape.moveTo(-0.55, 0); capeShape.lineTo(0.55, 0);
-    capeShape.quadraticCurveTo(0.85, -1.1, 0.55, -1.75);
-    capeShape.quadraticCurveTo(0, -1.95, -0.55, -1.75);
-    capeShape.quadraticCurveTo(-0.85, -1.1, -0.55, 0);
-    const cape = mesh(new THREE.ShapeGeometry(capeShape, 20),
-      new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.6, side: THREE.DoubleSide }), 0, 1.25, -0.5);
+    capeShape.moveTo(-0.7, 0); capeShape.lineTo(0.7, 0);
+    capeShape.quadraticCurveTo(1.3, -1.2, 0.95, -2.0);
+    capeShape.quadraticCurveTo(0, -2.25, -0.95, -2.0);
+    capeShape.quadraticCurveTo(-1.3, -1.2, -0.7, 0);
+    const cape = mesh(new THREE.ShapeGeometry(capeShape, 24),
+      new THREE.MeshStandardMaterial({ color: 0xd92b1f, roughness: 0.55, side: THREE.DoubleSide }), 0, 0.95, -0.72);
     hips.add(cape);
+    const goldBelt = mesh(new THREE.TorusGeometry(0.93, 0.07, 16, 52),
+      new THREE.MeshStandardMaterial({ color: 0xf2b01e, roughness: 0.3, metalness: 0.55 }), 0, -0.3, 0);
+    goldBelt.rotation.x = Math.PI / 2;
+    goldBelt.scale.set(1, 0.92, 1);
+    hips.add(goldBelt);
+    const buckle = mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.06, 28),
+      new THREE.MeshStandardMaterial({ color: 0xf7c948, roughness: 0.25, metalness: 0.6 }), 0, -0.3, 0.93);
+    buckle.rotation.x = Math.PI / 2;
+    hips.add(buckle);
 
     // Web line from right hand upward
-    const webMat = new THREE.LineBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.95 });
-    const webGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(1.6, 5.2, 0)]);
-    const web = new THREE.Line(webGeo, webMat);
+    const webGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(1.6, 5.6, 0)]);
+    const web = new THREE.Line(webGeo, new THREE.LineBasicMaterial({ color: 0xb6c2d2, transparent: true, opacity: 0.95 }));
     web.visible = false;
     scene.add(web);
 
@@ -277,29 +387,55 @@ export default function ThreeCharacter({ height = 480 }: { height?: number }) {
     const sparkPos = new Float32Array(sparkCount * 3);
     const sparkVel: THREE.Vector3[] = [];
     for (let i = 0; i < sparkCount; i++) {
-      const a = Math.random() * Math.PI * 2, b = Math.acos(2 * Math.random() - 1), s = 1.6 + Math.random() * 2.2;
+      const a = Math.random() * Math.PI * 2, b = Math.acos(2 * Math.random() - 1), s = 1.7 + Math.random() * 2.3;
       sparkVel.push(new THREE.Vector3(Math.sin(b) * Math.cos(a) * s, Math.cos(b) * s, Math.sin(b) * Math.sin(a) * s));
     }
     const sparkGeo = new THREE.BufferGeometry();
     sparkGeo.setAttribute('position', new THREE.BufferAttribute(sparkPos, 3));
-    const sparks = new THREE.Points(sparkGeo, new THREE.PointsMaterial({ color: 0xfbbf24, size: 0.07, transparent: true, opacity: 0 }));
-    sparks.position.y = 1.9;
+    const sparks = new THREE.Points(sparkGeo, new THREE.PointsMaterial({ color: 0xc084fc, size: 0.075, transparent: true, opacity: 0 }));
+    sparks.position.y = 2.0;
     scene.add(sparks);
 
+    type Palette = {
+      body: number; side: number; arm: number; glove: number; leg: number;
+      boot: number; sole: number; web?: boolean;
+    };
+    const PALETTES: Palette[] = [
+      // base: white front, purple panels/gloves/boots, orange soles
+      { body: 0xffffff, side: 0x6d28d9, arm: 0xffffff, glove: 0x6d28d9, leg: 0x6d28d9, boot: 0x6d28d9, sole: 0xf97316 },
+      // web: red web-pattern body, navy sides and legs, red gloves/boots
+      { body: 0xffffff, side: 0x1e2a5a, arm: 0xffffff, glove: 0xc81e1e, leg: 0x1e2a5a, boot: 0xffffff, sole: 0x1e2a5a, web: true },
+      // astronaut: white suit, light grey sides, purple gloves/boots, orange soles
+      { body: 0xf7f8fa, side: 0xdfe3ea, arm: 0xf7f8fa, glove: 0x6d28d9, leg: 0xf7f8fa, boot: 0x6d28d9, sole: 0xf97316 },
+      // ninja: black suit, black gloves/boots, purple soles
+      { body: 0x17171c, side: 0x101014, arm: 0x17171c, glove: 0x101014, leg: 0x17171c, boot: 0x101014, sole: 0x6d28d9 },
+      // cape: blue suit, darker blue sides, purple gloves/boots
+      { body: 0x1d4ed8, side: 0x1e3a8a, arm: 0x1d4ed8, glove: 0x6d28d9, leg: 0x1d4ed8, boot: 0x6d28d9, sole: 0x1e3a8a },
+    ];
+
     function applyForm(idx: number) {
-      const f = FORMS[idx];
-      bodyMat.color.setHex(f.body);
-      limbMat.color.setHex(f.limb);
-      accentMat.color.setHex(f.accent);
-      bellyMat.color.setHex(f.belly);
-      helmet.visible = f.name === 'astronaut';
-      jetpack.visible = f.name === 'astronaut';
-      headband.visible = f.name === 'ninja';
-      cape.visible = f.name === 'cape';
-      antenna.visible = antennaBall.visible = f.name === 'base';
-      book.visible = f.name !== 'web';
+      const p = PALETTES[idx];
+      const set = (m: THREE.MeshPhysicalMaterial, hex: number, useWeb = false) => {
+        m.color.setHex(hex);
+        m.map = useWeb ? webTex : null;
+        m.needsUpdate = true;
+      };
+      set(bodyMat, p.body, p.web);
+      set(sideMat, p.side);
+      set(armMat, p.arm, p.web);
+      set(gloveMat, p.glove);
+      set(legMat, p.leg);
+      set(bootMat, p.boot, p.web);
+      set(soleMat, p.sole);
+      helmet.visible = collar.visible = jetpack.visible = suitBelt.visible = idx === 2;
+      ninjaGear.visible = idx === 3;
+      cape.visible = goldBelt.visible = buckle.visible = idx === 4;
+      book.visible = idx === 0;
     }
-    applyForm(0);
+    let formIdx = pinnedForm >= 0 ? pinnedForm : 0;
+    applyForm(formIdx);
+    setFormName(FORM_LABELS[formIdx]);
+
     const raycaster = new THREE.Raycaster();
     ctrl.current.raycast = (cx: number, cy: number) => {
       const r = renderer.domElement.getBoundingClientRect();
@@ -324,7 +460,6 @@ export default function ThreeCharacter({ height = 480 }: { height?: number }) {
 
     const clock = new THREE.Clock();
     let raf = 0;
-    let formIdx = 0;
     let sparkT = 99;
     let manualPressAt = -99;
     const ease = (t: number) => t * t * (3 - 2 * t);
@@ -334,121 +469,111 @@ export default function ThreeCharacter({ height = 480 }: { height?: number }) {
       raf = requestAnimationFrame(animate);
       if (!visible) { clock.getDelta(); return; }
       const dt = Math.min(clock.getDelta(), 0.05);
-      const t = clock.elapsedTime;
+      const t = still ? 1.2 : clock.elapsedTime;
       ctrl.current.clockT = t;
       if (ctrl.current.transformReq) { ctrl.current.transformReq = false; manualPressAt = t; }
-      if (reduced) { renderer.render(scene, camera); return; }
+      if (reduced && !still) { renderer.render(scene, camera); return; }
 
       // 12s cycle per form: teach/wave, action, 360 rotate, palm press, transform
-      const cycle = t % 12;
-      const idx = Math.floor(t / 12) % FORMS.length;
-      if (idx !== formIdx && cycle > 0.05) { /* form changes at press end below */ }
-      const form = FORMS[formIdx];
-
-      // defaults, eased each frame by direct pose computation
-      let heroY = 0, heroX = 0, rotY = Math.sin(t * 0.7) * 0.22;
+      const cycle = still ? 1.2 : t % 12;
+      let heroY = 0, heroX = 0, rotY = Math.sin(t * 0.7) * 0.2;
       let leanX = 0, leanZ = Math.sin(t * 1.6) * 0.03;
-      const bob = Math.sin(t * 2.4) * 0.035;
-      // teaching pose: left arm holds book up, right arm points/waves
-      let shL = { x: -0.3, z: 0.42 }, elL = -0.5;
-      let shR = { x: -0.4, z: -0.5 }, elR = -0.5;
-      let hipL = 0.06, hipR = -0.06, kneeL = 0.08, kneeR = 0.08;
+      const bob = Math.sin(t * 2.4) * 0.03;
+      let shL = { x: -0.35, z: 0.4 }, elL = -0.55;
+      let shR = { x: -0.4, z: -0.45 }, elR = -0.5;
+      let hipL = 0.05, hipR = -0.05, kneeL = 0.06, kneeR = 0.06;
       web.visible = false;
       glow.intensity = Math.max(0, glow.intensity - dt * 6);
+      headReset();
+
+      function headReset() { /* visor/eyes are part of the egg body, nothing to reset */ }
 
       if (cycle < 3.6) {
-        // wave + teach: right hand waves, head nods, book presented
+        // wave + teach: right mitten waves, book presented in left hand
         const w = Math.sin(t * 7) * 0.45;
-        shR = { x: -2.5, z: -0.45 + w * 0.4 };
-        elR = -0.25 + w;
-        headG.rotation.z = Math.sin(t * 2.2) * 0.07;
-        headG.rotation.x = Math.sin(t * 1.8) * 0.06;
+        shR = { x: -2.55, z: -0.4 + w * 0.35 };
+        elR = -0.3 + w;
+        leanZ += Math.sin(t * 2.2) * 0.045;
       } else if (cycle < 7) {
-        // action per form
         const a = (cycle - 3.6) / 3.4;
         const s = Math.sin(a * Math.PI);
-        if (form.name === 'base') {
-          heroY = Math.abs(Math.sin(a * Math.PI * 3)) * 0.5; // jumps
-          shL = { x: -2.6 * s, z: 0.8 }; shR = { x: -2.6 * s, z: -0.8 };
+        if (formIdx === 0) {
+          heroY = Math.abs(Math.sin(a * Math.PI * 3)) * 0.5;
+          shL = { x: -2.6 * s, z: 0.75 }; shR = { x: -2.6 * s, z: -0.75 };
           elL = elR = -0.2;
           hipL = -0.5 * s; hipR = 0.4 * s; kneeL = kneeR = 0.7 * s;
-        } else if (form.name === 'web') {
+        } else if (formIdx === 1) {
           heroY = s * 1.15; heroX = Math.sin(a * Math.PI * 2) * 0.85;
-          leanZ = Math.cos(a * Math.PI * 2) * 0.35;
-          shR = { x: -3.0, z: -0.2 }; elR = -0.1;
-          shL = { x: 0.7, z: 0.9 }; elL = -0.6;
+          leanZ = Math.cos(a * Math.PI * 2) * 0.32;
+          shR = { x: -3.0, z: -0.15 }; elR = -0.1;
+          shL = { x: 0.7, z: 0.85 }; elL = -0.6;
           hipL = -0.7; kneeL = 1.1; hipR = 0.5; kneeR = 0.4;
           web.visible = true;
           const handPos = new THREE.Vector3();
           armR.hand.getWorldPosition(handPos);
-          const pts = [handPos, new THREE.Vector3(2.1, 5.4, -0.4)];
-          webGeo.setFromPoints(pts);
-        } else if (form.name === 'astronaut') {
+          webGeo.setFromPoints([handPos, new THREE.Vector3(2.2, 5.8, -0.4)]);
+        } else if (formIdx === 2) {
           heroY = 0.55 + Math.sin(a * Math.PI * 4) * 0.22;
           heroX = Math.sin(a * Math.PI * 2) * 0.7;
-          leanX = 0.35 * s;
-          shL = { x: -1.8, z: 1.0 }; shR = { x: -1.8, z: -1.0 };
+          leanX = 0.32 * s;
+          shL = { x: -1.7, z: 0.95 }; shR = { x: -1.7, z: -0.95 };
           elL = elR = -0.35;
           hipL = 0.45; hipR = 0.45; kneeL = kneeR = 0.55;
           const fl = 0.85 + Math.sin(t * 32) * 0.3;
           flameL.scale.set(1, fl, 1); flameR.scale.set(1, 1.7 - fl * 0.8, 1);
-        } else if (form.name === 'ninja') {
+        } else if (formIdx === 3) {
           const run = Math.sin(t * 13);
           heroX = Math.sin(a * Math.PI * 2) * 1.05;
           heroY = Math.abs(Math.sin(t * 13)) * 0.16 + (a > 0.72 ? Math.sin((a - 0.72) / 0.28 * Math.PI) * 0.85 : 0);
           rotY = Math.cos(a * Math.PI * 2) > 0 ? 1.25 : -1.25;
-          leanX = 0.42;
-          shL = { x: run * 1.15, z: 0.25 }; shR = { x: -run * 1.15, z: -0.25 };
+          leanX = 0.4;
+          shL = { x: run * 1.15, z: 0.22 }; shR = { x: -run * 1.15, z: -0.22 };
           elL = elR = -1.25;
           hipL = run * 1.05; hipR = -run * 1.05;
           kneeL = Math.max(0, -run) * 1.4; kneeR = Math.max(0, run) * 1.4;
-          tailL.rotation.x = tailR.rotation.x = 0.9 + Math.sin(t * 11) * 0.25;
+          tailL.rotation.z = 0.28 + Math.sin(t * 11) * 0.18;
+          tailR.rotation.z = -0.18 + Math.cos(t * 11) * 0.18;
         } else {
-          // cape hero flies in an arc, arms out
           heroY = s * 1.25; heroX = Math.sin(a * Math.PI * 2) * 0.9;
-          leanX = 0.55 * s; leanZ = Math.cos(a * Math.PI * 2) * 0.3;
-          shL = { x: -0.9, z: 1.85 }; shR = { x: -2.9, z: -0.35 };
+          leanX = 0.52 * s; leanZ = Math.cos(a * Math.PI * 2) * 0.28;
+          shL = { x: -0.9, z: 1.8 }; shR = { x: -2.9, z: -0.3 };
           elL = elR = -0.12;
           hipL = hipR = 0.55; kneeL = kneeR = 0.25;
-          cape.rotation.x = 0.55 * s + Math.sin(t * 9) * 0.08;
+          cape.rotation.x = 0.5 * s + Math.sin(t * 9) * 0.08;
         }
       } else if (cycle < 9) {
-        // rotate himself full 360 to show he is real 3D
         const a = ease(clamp01((cycle - 7) / 2));
         rotY = a * Math.PI * 2;
         heroY = Math.sin(a * Math.PI) * 0.35;
-        shL = { x: -0.6, z: 1.5 }; shR = { x: -0.6, z: -1.5 };
+        shL = { x: -0.6, z: 1.45 }; shR = { x: -0.6, z: -1.45 };
         elL = elR = -0.3;
       } else if (cycle < 10.6) {
-        // full palm press on chest logo button with right hand
+        // full palm press on the chest logo with his right mitten
         const a = clamp01((cycle - 9) / 0.55);
         const press = ease(a) * (cycle > 10.15 ? ease(clamp01((10.6 - cycle) / 0.45)) : 1);
-        shR = { x: -0.4 - press * 0.75, z: -0.5 + press * 0.62 };
-        elR = -0.5 - press * 1.65;
-        heroY = -press * 0.07;
-        const bs = 1 - press * 0.14;
+        shR = { x: -0.4 - press * 0.55, z: -0.45 + press * 0.85 };
+        elR = -0.5 - press * 1.15;
+        heroY = -press * 0.06;
+        const bs = 1 - press * 0.16;
         button.scale.set(bs, bs, 1);
-        (btnRing.material as THREE.MeshStandardMaterial).emissiveIntensity = 0.35 + press * 2.4;
         glow.intensity = press * 14;
-        headG.rotation.x = press * 0.22;
+        leanX = press * 0.14;
       } else {
-        // transform burst at cycle end, then next form
-        if (sparkT > 1) {
+        if (sparkT > 1 && pinnedForm < 0) {
           sparkT = 0;
-          formIdx = (formIdx + 1) % FORMS.length;
+          formIdx = (formIdx + 1) % PALETTES.length;
           applyForm(formIdx); setFormName(FORM_LABELS[formIdx]);
           glow.intensity = 18;
         }
         const a = clamp01((cycle - 10.6) / 1.4);
         heroY = Math.sin(a * Math.PI) * 0.55;
         rotY = a * Math.PI * 2;
-        shL = { x: -2.7, z: 0.9 }; shR = { x: -2.7, z: -0.9 };
+        shL = { x: -2.7, z: 0.85 }; shR = { x: -2.7, z: -0.85 };
         elL = elR = -0.15;
         button.scale.set(1, 1, 1);
       }
       if (cycle < 10.6) sparkT = 99;
 
-      // sparks update
       if (sparkT < 1) {
         sparkT += dt * 1.15;
         const pos = sparkGeo.attributes.position as THREE.BufferAttribute;
@@ -464,66 +589,94 @@ export default function ThreeCharacter({ height = 480 }: { height?: number }) {
 
       // manual controls override: action buttons + Orynez button press
       const mAge = t - ctrl.current.actionAt;
-      if (ctrl.current.action && mAge < 2.6) {
+      if (ctrl.current.action && mAge < 2.6 && !still) {
         const a = mAge / 2.6, s2 = Math.sin(a * Math.PI);
         if (ctrl.current.action === 'wave') {
-          shR = { x: -2.5, z: -0.45 + Math.sin(t * 9) * 0.35 }; elR = -0.25 + Math.sin(t * 9) * 0.45;
+          shR = { x: -2.55, z: -0.4 + Math.sin(t * 9) * 0.32 }; elR = -0.3 + Math.sin(t * 9) * 0.45;
         } else if (ctrl.current.action === 'jump') {
           heroY = Math.abs(Math.sin(a * Math.PI * 2)) * 0.85;
-          shL = { x: -2.6 * s2, z: 0.8 }; shR = { x: -2.6 * s2, z: -0.8 }; elL = elR = -0.2;
+          shL = { x: -2.6 * s2, z: 0.75 }; shR = { x: -2.6 * s2, z: -0.75 }; elL = elR = -0.2;
           hipL = -0.5 * s2; hipR = 0.4 * s2; kneeL = kneeR = 0.8 * s2;
         } else if (ctrl.current.action === 'run') {
           const run = Math.sin(t * 13);
-          heroY = Math.abs(Math.sin(t * 13)) * 0.18; leanX = 0.4;
-          shL = { x: run * 1.15, z: 0.25 }; shR = { x: -run * 1.15, z: -0.25 }; elL = elR = -1.25;
+          heroY = Math.abs(Math.sin(t * 13)) * 0.18; leanX = 0.38;
+          shL = { x: run * 1.15, z: 0.22 }; shR = { x: -run * 1.15, z: -0.22 }; elL = elR = -1.25;
           hipL = run * 1.05; hipR = -run * 1.05;
           kneeL = Math.max(0, -run) * 1.4; kneeR = Math.max(0, run) * 1.4;
         } else if (ctrl.current.action === 'fly') {
-          heroY = s2 * 1.35; heroX += Math.sin(a * Math.PI * 2) * 0.8; leanX = 0.55 * s2;
-          shL = { x: -0.9, z: 1.85 }; shR = { x: -2.9, z: -0.35 }; elL = elR = -0.12;
+          heroY = s2 * 1.35; heroX += Math.sin(a * Math.PI * 2) * 0.8; leanX = 0.52 * s2;
+          shL = { x: -0.9, z: 1.8 }; shR = { x: -2.9, z: -0.3 }; elL = elR = -0.12;
           hipL = hipR = 0.55; kneeL = kneeR = 0.25;
           if (jetpack.visible) { const fl = 0.9 + Math.sin(t * 32) * 0.3; flameL.scale.set(1, fl, 1); flameR.scale.set(1, fl, 1); }
+          if (cape.visible) cape.rotation.x = 0.5 * s2;
         }
       }
       const pAge = t - manualPressAt;
-      if (pAge >= 0 && pAge < 1.7) {
+      if (pAge >= 0 && pAge < 1.7 && !still) {
         if (pAge < 1.0) {
           const press = ease(clamp01(pAge / 0.5));
-          shR = { x: -0.4 - press * 0.75, z: -0.5 + press * 0.62 }; elR = -0.5 - press * 1.65;
-          const bs = 1 - press * 0.14; button.scale.set(bs, bs, 1);
-          (btnRing.material as THREE.MeshStandardMaterial).emissiveIntensity = 0.35 + press * 2.4;
-          glow.intensity = press * 14; headG.rotation.x = press * 0.22;
+          shR = { x: -0.4 - press * 0.55, z: -0.45 + press * 0.85 }; elR = -0.5 - press * 1.15;
+          const bs = 1 - press * 0.16; button.scale.set(bs, bs, 1);
+          glow.intensity = press * 14; leanX = press * 0.14;
         } else if (sparkT > 1) {
-          sparkT = 0; formIdx = (formIdx + 1) % FORMS.length; applyForm(formIdx);
+          sparkT = 0; formIdx = (formIdx + 1) % PALETTES.length; applyForm(formIdx);
           setFormName(FORM_LABELS[formIdx]); glow.intensity = 18; button.scale.set(1, 1, 1);
           heroY = 0.5; rotY += Math.PI * 2;
         }
       }
+      // reacts to user cursor/touch: eyes and body follow the pointer
+      const pFresh = t - ctrl.current.pointerAt < 4 && !still;
+      const px = pFresh ? ctrl.current.px : 0;
+      const py = pFresh ? ctrl.current.py : 0;
+      eyeL.position.x = -0.3 + px * 0.07; eyeR.position.x = 0.3 + px * 0.07;
+      eyeL.position.y = eyeR.position.y = 1.0 - py * 0.05;
+      smile.position.x = px * 0.05;
+      rotY += px * 0.38;
+      leanZ += px * 0.07;
+      leanX += py * 0.08;
+      // bounce on tap
+      const bAge = t - ctrl.current.bounceAt;
+      if (bAge >= 0 && bAge < 0.9 && !still) {
+        heroY += Math.abs(Math.sin((bAge / 0.9) * Math.PI * 2)) * 0.45 * (1 - bAge / 0.9);
+        shL = { x: -2.4, z: 0.8 }; shR = { x: -2.4, z: -0.8 }; elL = elR = -0.2;
+      }
       // blink
-      const blink = (t % 3.4) > 3.28 ? 0.12 : 1;
-      eyeL.scale.y = eyeR.scale.y = 1.35 * blink;
+      const blink = (t % 3.4) > 3.28 && !still ? 0.12 : 1;
+      eyeL.scale.y = eyeR.scale.y = 1.3 * blink;
 
       // smooth pose application
-      const k = 1 - Math.pow(0.0001, dt); // frame-rate independent smoothing
+      const k = 1 - Math.pow(0.0001, dt);
       const lerp = (cur: number, target: number) => cur + (target - cur) * Math.min(1, k * 1.6);
-      hero.position.x = lerp(hero.position.x, heroX + ctrl.current.x);
-      hero.position.z = lerp(hero.position.z, ctrl.current.z);
-      hero.position.y = lerp(hero.position.y, heroY + bob);
-      hero.rotation.y = cycle >= 7 && cycle < 9 || cycle >= 10.6 ? rotY + ctrl.current.rot : lerp(hero.rotation.y, rotY + ctrl.current.rot);
-      hips.rotation.x = lerp(hips.rotation.x, leanX);
-      hips.rotation.z = lerp(hips.rotation.z, leanZ);
-      armL.shoulder.rotation.x = lerp(armL.shoulder.rotation.x, shL.x);
-      armL.shoulder.rotation.z = lerp(armL.shoulder.rotation.z, shL.z);
-      armL.elbow.rotation.x = lerp(armL.elbow.rotation.x, elL);
-      armR.shoulder.rotation.x = lerp(armR.shoulder.rotation.x, shR.x);
-      armR.shoulder.rotation.z = lerp(armR.shoulder.rotation.z, shR.z);
-      armR.elbow.rotation.x = lerp(armR.elbow.rotation.x, elR);
-      legL.hip.rotation.x = lerp(legL.hip.rotation.x, hipL);
-      legR.hip.rotation.x = lerp(legR.hip.rotation.x, hipR);
-      legL.knee.rotation.x = lerp(legL.knee.rotation.x, kneeL);
-      legR.knee.rotation.x = lerp(legR.knee.rotation.x, kneeR);
-      if (cape.visible && cycle < 7) cape.rotation.x = Math.sin(t * 3.2) * 0.12;
-      antennaBall.scale.setScalar(1 + Math.sin(t * 5) * 0.12);
+      if (still) {
+        hero.position.set(ctrl.current.x, heroY, ctrl.current.z);
+        hero.rotation.y = rotY + ctrl.current.rot;
+        hips.rotation.x = leanX; hips.rotation.z = leanZ;
+        armL.shoulder.rotation.set(shL.x, 0, shL.z); armL.elbow.rotation.x = elL;
+        armR.shoulder.rotation.set(shR.x, 0, shR.z); armR.elbow.rotation.x = elR;
+        legL.hip.rotation.x = hipL; legR.hip.rotation.x = hipR;
+        legL.knee.rotation.x = kneeL; legR.knee.rotation.x = kneeR;
+      } else {
+        hero.position.x = lerp(hero.position.x, heroX + ctrl.current.x);
+        hero.position.z = lerp(hero.position.z, ctrl.current.z);
+        hero.position.y = lerp(hero.position.y, heroY + bob);
+        hero.rotation.y = (cycle >= 7 && cycle < 9) || cycle >= 10.6
+          ? rotY + ctrl.current.rot
+          : lerp(hero.rotation.y, rotY + ctrl.current.rot);
+        hips.rotation.x = lerp(hips.rotation.x, leanX);
+        hips.rotation.z = lerp(hips.rotation.z, leanZ);
+        armL.shoulder.rotation.x = lerp(armL.shoulder.rotation.x, shL.x);
+        armL.shoulder.rotation.z = lerp(armL.shoulder.rotation.z, shL.z);
+        armL.elbow.rotation.x = lerp(armL.elbow.rotation.x, elL);
+        armR.shoulder.rotation.x = lerp(armR.shoulder.rotation.x, shR.x);
+        armR.shoulder.rotation.z = lerp(armR.shoulder.rotation.z, shR.z);
+        armR.elbow.rotation.x = lerp(armR.elbow.rotation.x, elR);
+        legL.hip.rotation.x = lerp(legL.hip.rotation.x, hipL);
+        legR.hip.rotation.x = lerp(legR.hip.rotation.x, hipR);
+        legL.knee.rotation.x = lerp(legL.knee.rotation.x, kneeL);
+        legR.knee.rotation.x = lerp(legR.knee.rotation.x, kneeR);
+      }
+      if (cape.visible && cycle < 7) cape.rotation.x = Math.sin(t * 3.2) * 0.1;
+      antennaBall.scale.setScalar(1 + Math.sin(t * 5) * 0.1);
 
       renderer.render(scene, camera);
     };
@@ -554,6 +707,10 @@ export default function ThreeCharacter({ height = 480 }: { height?: number }) {
         style={{ width: '100%', height, cursor: mode === 'rotate' ? 'grab' : 'move', touchAction: 'none' }}
         onPointerDown={(e) => { drag.current = { x: e.clientX, y: e.clientY, moved: 0 }; (e.target as HTMLElement).setPointerCapture(e.pointerId); }}
         onPointerMove={(e) => {
+          const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+          ctrl.current.px = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1));
+          ctrl.current.py = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1));
+          ctrl.current.pointerAt = ctrl.current.clockT;
           if (!drag.current) return;
           const dx = e.clientX - drag.current.x, dy = e.clientY - drag.current.y;
           drag.current.moved += Math.abs(dx) + Math.abs(dy);
@@ -568,6 +725,7 @@ export default function ThreeCharacter({ height = 480 }: { height?: number }) {
           const wasDrag = (drag.current?.moved ?? 99) > 6;
           drag.current = null;
           if (!wasDrag && ctrl.current.raycast(e.clientX, e.clientY)) ctrl.current.transformReq = true;
+          else if (!wasDrag) ctrl.current.bounceAt = ctrl.current.clockT;
         }}
       />
       <p style={{ textAlign: 'center', fontWeight: 800, color: '#4c1d95', margin: '2px 0 8px' }}>
