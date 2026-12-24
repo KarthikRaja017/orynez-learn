@@ -13,7 +13,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import '@/site/styles/HomeIndustrial.css';
 import { IxMotion } from '@/site/components/industrial';
-import RoamingMascot from '@/components/RoamingMascot';
 import { ORYNEZ_LOGO_3D } from '@/site/logo3d-data';
 import { NAHIQ_IMAGE, ORYNEZ_LEARN_IMAGE, TRIVON_IMAGE, RIVAA_IMAGE, UNIFLOQ_IMAGE } from '@/site/product-images-data';
 
@@ -1093,7 +1092,6 @@ export default function Home() {
             <br />
             that <span className="v3-grad">run India.</span>
           </SectionHead>
-          <div className="v3-build-grid">
           <div className="v3-rows">
             {PRODUCTS.map(
               (
@@ -1127,11 +1125,6 @@ export default function Home() {
                 </Link>
               ),
             )}
-          </div>
-          {/* Character in this one place only: right side of the
-              What We Build section, on his own 3D platform scene.
-              Hero stays clean with the 3D logo only. */}
-          <RoamingMascot />
           </div>
         </div>
       </section>
