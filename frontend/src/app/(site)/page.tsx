@@ -629,11 +629,11 @@ function WhyOrynez() {
         }>
         <div className="wo-rail-stage" ref={stageRef} onMouseMove={onMouseMove}>
           <svg className="wo-rail-path" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M2 70 C18 62 22 84 38 82 C50 80 52 88 64 82 C78 75 84 60 98 62" fill="none" stroke="#ddd0f7" strokeWidth="0.45" />
-            <path d="M2 74 C18 66 22 88 38 86 C50 84 52 92 64 86 C78 79 84 64 98 66" fill="none" stroke="#e9e1fb" strokeWidth="0.45" />
+            <path d="M7 96 C20 88 24 82 35 78.5 C46 75 48 67 50 64 C58 52 62 52 65 49.5 C72 42 76 38 93 32" fill="none" stroke="#ddd0f7" strokeWidth="0.45" />
+            <path d="M7 99 C20 91 24 85 35 81.5 C46 78 48 70 50 67 C58 55 62 55 65 52.5 C72 45 76 41 93 35" fill="none" stroke="#e9e1fb" strokeWidth="0.45" />
           </svg>
           {WHY_STEPS.map((step, i) => {
-            const pos = [[8,71],[29,82],[50,86],[71,78],[92,64]][i];
+            const pos = [[19,93],[35,78.5],[50,64],[65,49.5],[81,35]][i];
             return (
               <button key={step.n} type="button" aria-label={step.title} onClick={() => setBeat(i)}
                 className={`wo-stop${i === activeStep ? ' wo-stop-active' : ''}`}
