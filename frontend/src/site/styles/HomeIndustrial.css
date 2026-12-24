@@ -550,8 +550,8 @@
 
 .orynez-site .ih-learn-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 56px;
+  grid-template-columns: 1fr 0.92fr 1fr;
+  gap: 34px;
   align-items: center;
 }
 

@@ -13,7 +13,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import '@/site/styles/HomeIndustrial.css';
 import { IxMotion } from '@/site/components/industrial';
-import RoamingMascot from '@/components/RoamingMascot';
+import dynamic from 'next/dynamic';
+const ThreeCharacter = dynamic(() => import('@/components/ThreeCharacter'), { ssr: false });
 import { ORYNEZ_LOGO_3D } from '@/site/logo3d-data';
 import { NAHIQ_IMAGE, ORYNEZ_LEARN_IMAGE, TRIVON_IMAGE, RIVAA_IMAGE, UNIFLOQ_IMAGE } from '@/site/product-images-data';
 
@@ -1128,10 +1129,6 @@ export default function Home() {
               ),
             )}
           </div>
-          {/* Character in this one place only: right side of the
-              What We Build section, on his own 3D platform scene.
-              Hero stays clean with the 3D logo only. */}
-          <RoamingMascot />
           </div>
         </div>
       </section>
@@ -1329,6 +1326,12 @@ export default function Home() {
                   Student Login
                 </Link>
               </div>
+            </div>
+            <div className="ih-reveal ih-d1" aria-hidden="false">
+              <ThreeCharacter />
+              <p style={{ textAlign: 'center', marginTop: -18, fontWeight: 700, color: '#4c1d95' }}>
+                He presses his chest logo and transforms while he teaches.
+              </p>
             </div>
             <div className="ih-course ih-reveal ih-d2">
               <div className="ih-course-banner">
