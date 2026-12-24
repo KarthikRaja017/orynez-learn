@@ -550,10 +550,19 @@
 
 .orynez-site .ih-learn-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 56px;
+  grid-template-columns: 1.02fr 0.98fr;
+  gap: 34px 44px;
   align-items: center;
 }
+/* Character covers the full right side of the Learn section, full body */
+.orynez-site .ih-learn-character {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: stretch;
+  min-height: 700px;
+  display: flex;
+}
+.orynez-site .ih-learn-character > div { flex: 1; }
 
 .orynez-site .ih-course {
   background: #fff;
@@ -891,7 +900,12 @@
   .orynez-site .ih-hero-grid,
   .orynez-site .ih-learn-grid {
     grid-template-columns: 1fr;
-    gap: 44px;
+    gap: 36px;
+  }
+  .orynez-site .ih-learn-character {
+    grid-column: auto;
+    grid-row: auto;
+    min-height: 540px;
   }
 
   .orynez-site .ih-chip-a {
