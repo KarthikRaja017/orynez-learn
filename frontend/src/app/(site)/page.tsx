@@ -628,55 +628,26 @@ function WhyOrynez() {
           { '--wo-glow': WHY_STEPS[activeStep].accent } as React.CSSProperties
         }>
         <div className="wo-rail-stage" ref={stageRef} onMouseMove={onMouseMove}>
-          <span className="wo-rail-label" aria-hidden="true">ORYNEZ / PRECISION RAIL - {WHY_STEPS[activeStep].n} / 05</span>
-          <span className="wo-rail-corner wo-rail-corner-tl" aria-hidden="true" />
-          <span className="wo-rail-corner wo-rail-corner-tr" aria-hidden="true" />
-          <span className="wo-rail-corner wo-rail-corner-bl" aria-hidden="true" />
-          <span className="wo-rail-corner wo-rail-corner-br" aria-hidden="true" />
-          <div className="wo-glow" aria-hidden="true" />
           <svg className="wo-rail-path" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
             <path d="M2 70 C18 62 22 84 38 82 C50 80 52 88 64 82 C78 75 84 60 98 62" fill="none" stroke="#ddd0f7" strokeWidth="0.45" />
             <path d="M2 74 C18 66 22 88 38 86 C50 84 52 92 64 86 C78 79 84 64 98 66" fill="none" stroke="#e9e1fb" strokeWidth="0.45" />
-            <path className="wo-rail-trail" d="M8 71 C20 66 24 83 38 83 C50 83 54 88 66 81 C78 74 86 63 92 64" fill="none" stroke="var(--wo-glow)" strokeWidth="0.9" strokeLinecap="round" pathLength={100} strokeDasharray={100} strokeDashoffset={100 - activeStep * 25} />
           </svg>
-          {WHY_STEPS.map((step, i) => {
-            const pos = [[8,71],[29,82],[50,86],[71,78],[92,64]][i];
-            return (
-              <span key={step.n} aria-hidden="true" className={`wo-rail-drop${i === activeStep ? ' wo-rail-drop-active' : ''}`}
-                style={{ left: `${pos[0]}%`, top: '18%', height: `calc(${pos[1]}% - 18%)`, '--ih-accent': step.accent } as React.CSSProperties} />
-            );
-          })}
           {WHY_STEPS.map((step, i) => {
             const pos = [[8,71],[29,82],[50,86],[71,78],[92,64]][i];
             return (
               <button key={step.n} type="button" aria-label={step.title} onClick={() => setBeat(i)}
                 className={`wo-stop${i === activeStep ? ' wo-stop-active' : ''}`}
                 style={{ left: `${pos[0]}%`, top: `${pos[1]}%`, '--ih-accent': step.accent } as React.CSSProperties}>
-                {step.n}
               </button>
             );
           })}
-          {activeStep === 2 && (
-            <div className="wo-rail-chips" aria-hidden="true">
-              {['NahiQ','Orynez Learn','Trivon','Rivaa','Unifloq'].map((name,i)=>(
-                <span key={name} className={`wo-rail-chip wo-rail-chip-${i}`} style={{'--i':i} as React.CSSProperties}>{name}</span>
-              ))}
-            </div>
-          )}
           <button type="button" aria-label="Orynez logo on precision rail" onClick={() => setJump(j=>j+1)}
             className={`wo-rail-logo-btn wo-rail-logo-${activeStep}${activeStep === 4 ? ' wo-rail-zenith' : ''}`}
             key={jump}>
             <span className="wo-rail-logo-bob">
               <img className="wo-rail-logo" src={ORYNEZ_LOGO_3D} alt="" draggable={false} />
-              <i className="wo-rail-sweep" aria-hidden="true" />
-              <i className="wo-rail-spark" aria-hidden="true" />
             </span>
-            <span className="wo-rail-shadow" aria-hidden="true" />
           </button>
-          <div className="wo-rail-progress" aria-hidden="true">
-            <span>{WHY_STEPS[activeStep].n} / 05</span>
-            <i><b style={{ width: `${(activeStep + 1) * 20}%` }} /></i>
-          </div>
         </div>
       </div>
     </div>
