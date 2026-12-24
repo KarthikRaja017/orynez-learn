@@ -20,6 +20,11 @@ import {
 } from '@/site/components/industrial';
 import { LEARN_LOGIN_URL } from '@/site/config';
 
+const COURSE_ACCESS_URL =
+  '/contact?type=Learning%20%2F%20Course%20access&subject=Python+Programming+Course+Access';
+const WORKSHOP_ENQUIRY_URL =
+  '/contact?type=Learning%20%2F%20Course%20access&subject=Upcoming+Workshop+Enquiry';
+
 export const metadata: Metadata = {
   title: 'Orynez Learn',
   description:
@@ -34,8 +39,8 @@ const accentVars = (accent: string) =>
 
 const STEPS = [
   {
-    title: 'Login to Learn',
-    desc: 'Sign in with the account provided to you and open your course dashboard.',
+    title: 'Request Access, Then Login',
+    desc: 'Accounts are created by administrators. Request course access first; existing students sign in separately with the account provided to them.',
   },
   {
     title: 'Watch Chapter Lessons',
@@ -93,8 +98,65 @@ const FAQS = [
   },
   {
     q: 'How do I access a course?',
-    a: 'Login to Orynez Learn with the account provided to you. If you do not have an account yet, contact us at orynez.team@gmail.com and we will help you get enrolled.',
+    a: 'Accounts are created by administrators, so there is no public self-registration. Use Request course access and we will confirm the access process and details. Existing students login separately with the account provided to them.',
   },
+  {
+    q: 'How long does the Python course take, and in what language?',
+    a: 'The course is self-paced, so you work through the 10 chapters and 69 lessons at your own pace. Access details are confirmed on request, and the course language is confirmed at enrolment.',
+  },
+  {
+    q: 'How is the certificate verified?',
+    a: 'Complete the course to earn a verified certificate of completion. Anyone can check a certificate on the verification page at /verify using its certificate ID.',
+  },
+];
+
+/* Verified from the course seed: 10 chapters, 69 lessons, beginner level,
+   certificate on completion. Duration is not published, so the course is
+   described as self-paced with access details confirmed on request. */
+const COURSE_DETAILS = [
+  {
+    label: 'Format and duration',
+    value: 'Self-paced video course',
+    desc: '10 chapters and 69 video lessons. Access details are confirmed on request.',
+    accent: '#7c3aed',
+  },
+  {
+    label: 'Language',
+    value: 'Confirmed at enrolment',
+    desc: 'Ask us when you request access and we will confirm the course language before you start.',
+    accent: '#ea580c',
+  },
+  {
+    label: 'Prerequisites',
+    value: 'Beginner friendly',
+    desc: 'No prior programming experience required. You need a computer with Windows or Linux.',
+    accent: '#0f766e',
+  },
+  {
+    label: 'Access process',
+    value: 'Administrator-created accounts',
+    desc: 'Request course access below. Existing students login separately with the account provided to them.',
+    accent: '#2563eb',
+  },
+  {
+    label: 'Certificate',
+    value: 'Verified completion',
+    desc: 'Complete the course to earn your certificate. Certificates can be checked on the verification page.',
+    accent: '#db2777',
+  },
+];
+
+const SYLLABUS = [
+  'Course Introduction',
+  'Installing Python & Getting Started',
+  'Variables',
+  'Numbers in Python',
+  'Strings - Handling Text',
+  'Logic & Conditional Flow',
+  'Data Structures',
+  'Loops',
+  'Functions',
+  'Object-Oriented Programming',
 ];
 
 /* Course visual - video-player style card (no stock imagery, no invented stats) */
@@ -122,7 +184,6 @@ function CourseVisual() {
               gap: 16,
               marginBottom: 22,
             }}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/site/python.webp"
               alt="Python logo"
@@ -265,13 +326,11 @@ export default function OrynezLearnPage() {
         sub="Guided video courses organised into chapters, with exercises, quizzes and certificates - so your learning is measured, not just watched."
         visual={<CourseVisual />}>
         <div className="ix-cta-row ix-reveal ix-d3" style={{ marginTop: 34 }}>
-          <Link href={LEARN_LOGIN_URL} className="ix-btn ix-btn-primary">
-            Start Learning <ArrowRight size={16} strokeWidth={2.6} />
+          <Link href={COURSE_ACCESS_URL} className="ix-btn ix-btn-primary">
+            Request Course Access <ArrowRight size={16} strokeWidth={2.6} />
           </Link>
-          <Link
-            href="/contact?type=Consulting&subject=Orynez+Learn+Enquiry"
-            className="ix-btn ix-btn-ghost">
-            Ask a Question
+          <Link href={LEARN_LOGIN_URL} className="ix-btn ix-btn-ghost">
+            Existing Student Login
           </Link>
         </div>
         <div className="ix-chips ix-reveal ix-d4">
@@ -318,14 +377,77 @@ export default function OrynezLearnPage() {
             }
             sub="10 chapters and 69 video lessons, from installing Python to object-oriented programming, with exercise and quiz resources along the way."
           />
+          <div className="ix-grid-3" style={{ marginTop: 8 }}>
+            {COURSE_DETAILS.map((detail, i) => (
+              <article
+                key={detail.label}
+                className={`ix-card ix-reveal ix-d${(i % 3) + 1}`}
+                style={accentVars(detail.accent)}
+                data-tilt>
+                <span
+                  className="ix-tag"
+                  style={{ alignSelf: 'flex-start', marginBottom: 14 }}>
+                  {detail.label}
+                </span>
+                <h3 className="ix-h3" style={{ fontSize: 21 }}>
+                  {detail.value}
+                </h3>
+                <p style={{ margin: 0 }}>{detail.desc}</p>
+                {detail.label === 'Certificate' && (
+                  <p style={{ margin: '14px 0 0' }}>
+                    <Link href="/verify" className="ix-link">
+                      Verify a certificate{' '}
+                      <ArrowRight size={15} strokeWidth={2.6} />
+                    </Link>
+                  </p>
+                )}
+              </article>
+            ))}
+            <article
+              className="ix-card ix-reveal ix-d3"
+              style={accentVars('#ca8a04')}
+              data-tilt>
+              <span
+                className="ix-tag"
+                style={{ alignSelf: 'flex-start', marginBottom: 14 }}>
+                Syllabus
+              </span>
+              <h3 className="ix-h3" style={{ fontSize: 21 }}>
+                10 chapters, in order
+              </h3>
+              <ol
+                style={{
+                  margin: 0,
+                  paddingLeft: 20,
+                  display: 'grid',
+                  gap: 6,
+                  color: '#57536e',
+                  fontSize: 14.5,
+                  lineHeight: 1.5,
+                }}>
+                {SYLLABUS.map((chapter) => (
+                  <li key={chapter}>{chapter}</li>
+                ))}
+              </ol>
+            </article>
+          </div>
           <div
-            className="ix-reveal"
-            style={{ textAlign: 'center', marginTop: 8 }}>
-            <Link href={LEARN_LOGIN_URL} className="ix-btn ix-btn-primary">
-              Login to Access the Course{' '}
+            className="ix-cta-row ix-reveal"
+            style={{ justifyContent: 'center', marginTop: 36 }}>
+            <Link href={COURSE_ACCESS_URL} className="ix-btn ix-btn-primary">
+              Request Course Access{' '}
               <ArrowRight size={16} strokeWidth={2.6} />
             </Link>
+            <Link href={LEARN_LOGIN_URL} className="ix-btn ix-btn-ghost">
+              Existing Student Login
+            </Link>
           </div>
+          <p
+            className="ix-sub ix-reveal"
+            style={{ margin: '20px auto 0', textAlign: 'center' }}>
+            Accounts are created by administrators. Request access and we will
+            confirm the next steps, access details and course language.
+          </p>
         </div>
       </section>
 
@@ -418,7 +540,7 @@ export default function OrynezLearnPage() {
                   View Past Workshop
                 </Link>
                 <Link
-                  href="/contact?type=Consulting&subject=Upcoming+Workshop+Enquiry"
+                  href={WORKSHOP_ENQUIRY_URL}
                   className="ix-btn ix-btn-primary">
                   Enquire for Upcoming
                 </Link>
@@ -446,14 +568,14 @@ export default function OrynezLearnPage() {
         title={
           <>
             Ready to start learning?{' '}
-            <span style={{ color: '#fde68a' }}>Login and begin.</span>
+            <span style={{ color: '#fde68a' }}>Request access.</span>
           </>
         }
-        sub="Open Orynez Learn, pick up the Python course from chapter one, and learn at your own pace."
-        primaryLabel="Login to Orynez Learn"
-        primaryHref={LEARN_LOGIN_URL}
-        secondaryLabel="Ask a Question"
-        secondaryHref="/contact?type=Consulting&subject=Orynez+Learn+Enquiry"
+        sub="Request course access and we will confirm the next steps. Existing students can login separately and pick up the Python course at their own pace."
+        primaryLabel="Request Course Access"
+        primaryHref={COURSE_ACCESS_URL}
+        secondaryLabel="Existing Student Login"
+        secondaryHref={LEARN_LOGIN_URL}
       />
     </div>
   );

@@ -29,7 +29,7 @@ import {
 export const metadata: Metadata = {
   title: 'Industries',
   description:
-    'Software by Orynez shaped around the workflows of healthcare, finance, logistics, retail, education and more.',
+    'Software shaped around industry workflows by Orynez, with delivery experience and explore-capability sectors labelled clearly.',
 };
 
 const accentVars = (accent: string) =>
@@ -42,41 +42,41 @@ const FEATURED = [
   {
     id: 'healthcare',
     name: 'Healthcare & MedTech',
-    badge: 'Secure & Scalable',
+    badge: 'Explore capability',
     accent: '#0f766e',
     icon: HeartPulse,
     description:
-      'Digital health infrastructure, patient management portals and data integrations built to streamline clinical workflows.',
+      'We can explore appointment, patient-facing and operations software for healthcare teams. Regulated clinical, privacy and data requirements are scoped with your compliance owners first; we do not claim regulated clinical delivery experience.',
     useCases: [
-      'Patient Management Systems',
-      'Telemedicine Platforms',
-      'EHR & Clinical Data Sync',
-      'Health Data Analytics',
+      'Appointment & Patient Portals',
+      'Clinic Operations Dashboards',
+      'Admin & Reporting Workflows',
+      'Integrations Scoped With Compliance Review',
     ],
   },
   {
     id: 'finance',
     name: 'Finance & Fintech',
-    badge: 'Secure & Real-Time',
+    badge: 'Explore capability',
     accent: '#2563eb',
     icon: Landmark,
     description:
-      'Financial software, secure payment processing and real-time transaction pipelines built with strong security standards.',
+      'We can explore customer portals, dashboards and payment-enabled workflows using licensed payment providers. Regulated financial activity, licensing and compliance stay with the regulated business and its providers; we do not claim core banking delivery experience.',
     useCases: [
-      'Secure Payment Gateways',
-      'Investment & Wealth Portals',
-      'Fraud Detection Pipelines',
-      'Core Banking API Integrations',
+      'Customer & Admin Portals',
+      'Payment-Enabled Workflows via Licensed Providers',
+      'Reporting & Reconciliation Dashboards',
+      'API Integrations Scoped With Compliance Review',
     ],
   },
   {
     id: 'logistics',
     name: 'Logistics & Supply Chain',
-    badge: 'Real-Time Tracking',
+    badge: 'Explore capability',
     accent: '#ea580c',
     icon: Truck,
     description:
-      'Fleet tracking, warehouse automation and end-to-end supply chain platforms engineered to simplify operations.',
+      'We can explore tracking, warehouse and supply chain software shaped around your routes, stock and handover workflows.',
     useCases: [
       'Real-Time Fleet & GPS Tracking',
       'Automated Warehouse Ops',
@@ -87,11 +87,11 @@ const FEATURED = [
   {
     id: 'retail',
     name: 'Retail & E-Commerce',
-    badge: 'Omnichannel Growth',
+    badge: 'Explore capability',
     accent: '#db2777',
     icon: ShoppingCart,
     description:
-      'Headless e-commerce storefronts, inventory management systems and personalised shopping experiences designed for conversion.',
+      'We can explore storefronts, inventory and checkout workflows for retail teams, scoped around your catalogue, stores and fulfilment process.',
     useCases: [
       'Headless E-Commerce Engines',
       'Multi-Storefront Inventory',
@@ -107,7 +107,8 @@ const MORE = [
     name: 'Real Estate & PropTech',
     accent: '#7c3aed',
     icon: Building2,
-    description: 'Property management dashboards, virtual tours & CRM sync.',
+    description:
+      'Explore capability: property management dashboards, listing workflows and CRM sync.',
   },
   {
     id: 'edtech',
@@ -115,7 +116,7 @@ const MORE = [
     accent: '#db2777',
     icon: GraduationCap,
     description:
-      'Interactive learning portals, LMS platforms & student analytics.',
+      'Delivery experience: Orynez Learn, our guided course platform with chapters, quizzes and verified certificates.',
   },
   {
     id: 'manufacturing',
@@ -123,7 +124,7 @@ const MORE = [
     accent: '#ea580c',
     icon: Factory,
     description:
-      'IoT sensor monitoring, maintenance tracking & plant automation.',
+      'Explore capability: maintenance tracking, operations dashboards and sensor data views.',
   },
   {
     id: 'energy',
@@ -131,7 +132,7 @@ const MORE = [
     accent: '#ca8a04',
     icon: Zap,
     description:
-      'Smart grid data pipelines, usage dashboards & sustainability metrics.',
+      'Explore capability: usage dashboards, reporting and sustainability metrics.',
   },
   {
     id: 'legal',
@@ -139,27 +140,28 @@ const MORE = [
     accent: '#2563eb',
     icon: Scale,
     description:
-      'Secure document management, contract workflows & portal security.',
+      'Explore capability: document workflows, client portals and access control, scoped with your confidentiality requirements.',
   },
   {
     id: 'agtech',
     name: 'Smart Agriculture & AgTech',
     accent: '#16a34a',
     icon: Sprout,
-    description: 'Crop health tracking, weather data sync & yield forecasting.',
+    description:
+      'Explore capability: crop tracking, weather data views and operations reporting.',
   },
 ];
 
 const WHY = [
   {
-    title: 'Domain-Specific Engineering',
+    title: 'Workflow-First Engineering',
     accent: '#7c3aed',
-    text: "We don't build generic templates. We study your sector's workflows and users to deliver targeted software.",
+    text: 'We do not start from a generic template. We study your workflows and users first, then scope what we can deliver and what needs a specialist or licensed provider.',
   },
   {
     title: 'Security & Access Control',
     accent: '#0f766e',
-    text: 'Role-based access, careful data handling and secure authentication designed in from the start for sensitive industries.',
+    text: 'Role-based access, careful data handling and secure authentication designed in from the start. For regulated sectors, requirements are confirmed with your compliance owners before build.',
   },
   {
     title: 'Built to Grow With You',
@@ -171,18 +173,18 @@ const WHY = [
 const FAQS = [
   {
     q: 'Do you build custom software for specialised industries?',
-    a: 'Yes. We tailor our engineering process around the operational rules and user personas of your industry.',
+    a: 'We can explore it with you. Sectors labelled delivery experience are areas where we run or have built software. Sectors labelled explore capability are areas we can scope and build in, without claiming specialist regulated-sector delivery experience.',
   },
   {
     q: 'How do you approach data security?',
-    a: 'We design with role-based permissions, secure authentication and careful data handling, matched to how sensitive your sector’s data is.',
+    a: 'We design with role-based permissions, secure authentication and careful data handling. Where your sector is regulated, your compliance, privacy and licensing requirements are confirmed during scoping, and licensed providers are used where the activity requires them.',
   },
   {
     q: 'Can you integrate with our existing legacy systems?',
     a: 'Yes. We build custom API connectors and data middleware to link your existing databases with modern web portals.',
   },
   {
-    q: 'How do we get started with a domain-specific project?',
+    q: 'How do we get started with an industry-specific project?',
     a: 'Contact our team to schedule a discovery conversation. We will review your workflow requirements, technical specs and project timeline.',
   },
 ];
@@ -198,20 +200,20 @@ export default function IndustriesPage() {
         eyebrow="Domains & Sectors · Industries"
         title={
           <>
-            Software engineered for{' '}
-            <span className="ix-grad">every sector.</span>
+            Software shaped around{' '}
+            <span className="ix-grad">industry workflows.</span>
           </>
         }
-        sub="Every industry runs on distinct workflows, user expectations and requirements. We combine domain understanding with modern full-stack engineering to build software shaped around your sector's operational logic."
+        sub="Every industry runs on distinct workflows, user expectations and requirements. We label sectors honestly: delivery experience where we run or have built software, and explore capability where we can scope and build with you without claiming specialist regulated-sector expertise."
         visual={
           <IxFrame
             src="/site/industries.webp"
-            alt="Orynez digital solutions across industries"
+            alt="Illustration of Orynez software supporting different industry sectors"
             label="Orynez · Industries"
             chips={[
               {
-                title: 'Healthcare to Retail',
-                sub: 'Sector-shaped software',
+                title: 'Delivery and explore',
+                sub: 'Sectors labelled clearly',
                 style: { left: -18, top: 44 },
               },
               {
@@ -259,14 +261,14 @@ export default function IndustriesPage() {
         <div className="ix-container">
           <IxHead
             num="01"
-            label="Strategic Industry Solutions"
+            label="Industry Solutions"
             title={
               <>
-                Core sectors, <span className="ix-outline">built</span> for{' '}
-                <span className="ix-grad">real demand.</span>
+                Sectors we build for,{' '}
+                <span className="ix-grad">scoped honestly.</span>
               </>
             }
-            sub="Sector software engineered for reliability, performance and a seamless user experience."
+            sub="Delivery experience means we run or have built software in that area. Explore capability means we can scope and build with you, with specialist or regulated requirements confirmed before any commitment."
           />
 
           <div className="ix-grid-2">
@@ -358,7 +360,7 @@ export default function IndustriesPage() {
                 How we help your <span className="ix-grad">sector move.</span>
               </>
             }
-            sub="Domain understanding first, then engineering - so the software fits how your industry actually works."
+            sub="Workflow understanding first, then engineering - so the software fits how your team actually works."
           />
           <div className="ix-grid-3">
             {WHY.map((card, i) => (
@@ -406,7 +408,7 @@ export default function IndustriesPage() {
       <IxCTA
         title={
           <>
-            Building for a specialised sector?{' '}
+            Building for a specific sector?{' '}
             <span style={{ color: '#fde68a' }}>Let&apos;s talk.</span>
           </>
         }

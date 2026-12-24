@@ -443,7 +443,7 @@ export default function WebsiteDevelopmentPage() {
         title={
           <>
             Ready for a website that{' '}
-            <span style={{ color: '#fdba74' }}>works as good as it looks?</span>
+            <span style={{ color: '#fdba74' }}>works as well as it looks?</span>
           </>
         }
         sub="Tell us about your business and the website you have in mind - we will come back with scope, approach, and a clear quote."

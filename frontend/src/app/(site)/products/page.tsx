@@ -16,9 +16,6 @@ const accentVars = (p: ProductInfo) =>
     '--ix-soft': `${p.accent}14`,
   }) as React.CSSProperties;
 
-const enquireHref = (p: ProductInfo) =>
-  `/contact?type=Product Inquiry&product=${encodeURIComponent(p.name)}`;
-
 /** Product banners cleared for the website. Exact-path check so that
  *  orynez-learn.webp is not blocked by the old learn.webp exclusion. */
 const productImage = (p: ProductInfo) =>
@@ -42,7 +39,7 @@ export default function ProductsPage() {
             <span className="ix-grad">Products you&rsquo;ll love.</span>
           </>
         }
-        sub="Beyond client work, Orynez builds its own suite of products - designed to solve real problems for restaurants, learners, PGs, salons and teams.">
+        sub="Beyond client work, Orynez builds its own suite of products - designed to solve real problems for restaurants, learners, paying guest (PG) properties, salons and teams.">
         <div className="ix-chips ix-reveal ix-d4">
           {PRODUCTS.map((p) => (
             <a
@@ -91,7 +88,7 @@ export default function ProductsPage() {
                     {image ? (
                       <img
                         src={image}
-                        alt={`${p.name} - ${p.tag}`}
+                        alt={p.imageAlt}
                         loading="lazy"
                         width={1200}
                         height={750}
@@ -111,7 +108,9 @@ export default function ProductsPage() {
 
                   <div className="ix-showcase-body">
                     <span className="ix-tag">{p.tag}</span>
-                    <h2 className="ix-h3 ix-showcase-name">{p.name}</h2>
+                    <h2 className="ix-h3 ix-showcase-name">
+                      <Link href={`/products/${p.slug}`}>{p.name}</Link>
+                    </h2>
                     <p className="ix-showcase-headline" style={{ color: p.accent }}>
                       {p.headline}
                     </p>
@@ -131,11 +130,19 @@ export default function ProductsPage() {
                     </ul>
 
                     <div className="ix-cta-row" style={{ marginTop: 26 }}>
-                      <Link
-                        href={enquireHref(p)}
-                        className="ix-btn ix-btn-primary">
-                        Enquire <ArrowRight size={16} strokeWidth={2.6} />
-                      </Link>
+                      {p.ctas.map((cta, ctaIndex) => (
+                        <Link
+                          key={cta.label}
+                          href={cta.href}
+                          className={
+                            ctaIndex === 0
+                              ? 'ix-btn ix-btn-primary'
+                              : 'ix-btn ix-btn-ghost'
+                          }>
+                          {cta.label}{' '}
+                          <ArrowRight size={16} strokeWidth={2.6} />
+                        </Link>
+                      ))}
                     </div>
                   </div>
                 </article>
@@ -152,7 +159,7 @@ export default function ProductsPage() {
             <span style={{ color: '#fdba74' }}>fits you?</span>
           </>
         }
-        sub="Tell us about your restaurant, PG, salon, store or team - we will point you to the right Orynez product and walk you through onboarding."
+        sub="Tell us about your restaurant, paying guest (PG) property, salon or team - we will point you to the right Orynez product and walk you through the next steps."
         primaryLabel="Talk to the Orynez Team"
         primaryHref="/contact"
       />

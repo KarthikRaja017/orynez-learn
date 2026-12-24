@@ -12,7 +12,7 @@ import {
 export const metadata: Metadata = {
   title: 'About Us',
   description:
-    'Orynez is a Chennai-based tech products, services and education company founded by Karthik Raja (Founder) and Joe Lawrance (Co-founder).',
+    'Orynez is a Chennai-based tech products, services and education company. Meet our leadership: Karthik Raja (Founder), Joe Lawrance (Co-Founder) and Varshan K (COO and Director).',
 };
 
 const accentVars = (accent: string) =>
@@ -48,34 +48,27 @@ const TIMELINE = [
   },
 ];
 
-const FOUNDERS = [
+const LEADERS = [
   {
     name: 'Karthik Raja',
     role: 'Founder',
-    bio: 'A full-stack developer who leads engineering at Orynez - product architecture, backend systems and the build quality behind everything the company ships. He cares about clean architecture, fast pages and software that stays maintainable as it grows.',
-    skills: [
-      'Full-Stack Architecture',
-      'AI & Cloud Systems',
-      'Web Performance',
-      'Database Optimization',
-    ],
-    quote:
-      "Software shouldn't just work - it should feel effortless, fast, and built to grow with the business using it.",
+    focus: 'Engineering and technology',
+    bio: 'Leads product architecture, full-stack engineering and technical delivery.',
     accent: '#7c3aed',
   },
   {
     name: 'Joe Lawrance',
-    role: 'Co-founder',
-    bio: 'Leads strategy, operations and client relationships at Orynez - translating what clients actually need into product direction, brand and growth plans the engineering team can build against.',
-    skills: [
-      'Brand & Product Strategy',
-      'Digital Marketing',
-      'Operations & Growth',
-      'Client Success',
-    ],
-    quote:
-      "Great technology is useless if it doesn't solve real human problems and drive measurable business growth.",
+    role: 'Co-Founder',
+    focus: 'Business strategy and growth',
+    bio: 'Leads business strategy, brand development and client relationships.',
     accent: '#f97316',
+  },
+  {
+    name: 'Varshan K',
+    role: 'COO and Director',
+    focus: 'Operations and strategic execution',
+    bio: 'Coordinates operational planning, product execution, team alignment and business initiatives.',
+    accent: '#0d9488',
   },
 ];
 
@@ -156,13 +149,13 @@ export default function AboutPage() {
         eyebrow="About Orynez · Chennai, India"
         title={
           <>
-            Two founders.
+            Three Leaders.
             <br />
-            One <span className="ix-grad">technology</span>{' '}
-            <span className="ix-outline">company.</span>
+            One <span className="ix-grad">Shared</span>{' '}
+            <span className="ix-outline">Vision.</span>
           </>
         }
-        sub="Orynez began when two college friends - Karthik, the engineer, and Joe, the business thinker - combined their skills to bridge the gap between complex code and real-world market success."
+        sub="Orynez brings engineering, business strategy and operational leadership together to build software, grow businesses and enable practical technology learning."
       />
 
       <IxMarquee
@@ -240,59 +233,61 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* (02) Founders */}
-      <section className="ix-section ix-white" id="founders">
+      {/* (02) Leadership */}
+      <section className="ix-section ix-white" id="leadership">
         <div className="ix-container">
           <IxHead
             num="02"
-            label="Meet the Founders"
+            label="Meet Our Leadership"
             title={
               <>
-                The synergy of{' '}
-                <span className="ix-grad">code &amp; strategy.</span>
+                Engineering, business strategy and{' '}
+                <span className="ix-grad">operations.</span>
               </>
             }
-            sub="Engineering leadership and business leadership, working as one team - that pairing is how every Orynez product and client project gets built."
+            sub="Orynez began with founders Karthik Raja and Joe Lawrance, two college friends who combined engineering and business thinking. Today the leadership team also includes operational leadership, so products, clients and learning programmes are planned and delivered as one team."
           />
-          <div className="ix-grid-2">
-            {FOUNDERS.map((founder, i) => (
+          <div className="ix-grid-3">
+            {LEADERS.map((leader, i) => (
               <article
-                key={founder.name}
+                key={leader.name}
                 className={`ix-card ix-person ix-reveal ix-d${i + 1}`}
                 data-tilt
-                style={accentVars(founder.accent)}>
+                style={accentVars(leader.accent)}>
                 <h3
                   className="ix-h3"
                   style={{ fontSize: 28, margin: '14px 0 4px' }}>
-                  {founder.name}
+                  {leader.name}
                 </h3>
                 <p
                   style={{
                     fontWeight: 700,
-                    color: founder.accent,
+                    color: leader.accent,
+                    margin: '0 0 6px',
+                    fontSize: 14.5,
+                  }}>
+                  {leader.role}
+                </p>
+                <p
+                  style={{
+                    fontWeight: 600,
+                    color: '#57536e',
                     margin: '0 0 14px',
                     fontSize: 14.5,
                   }}>
-                  {founder.role}
+                  {leader.focus}
                 </p>
-                <p>{founder.bio}</p>
-                <div className="ix-chips" style={{ marginTop: 4 }}>
-                  {founder.skills.map((skill) => (
-                    <span
-                      key={skill}
-                      className="ix-chip"
-                      style={accentVars(founder.accent)}>
-                      <span className="ix-dot" />
-                      {skill}
-                    </span>
-                  ))}
-                </div>
-                <blockquote className="ix-quote">
-                  &ldquo;{founder.quote}&rdquo;
-                </blockquote>
+                <p style={{ margin: 0 }}>{leader.bio}</p>
               </article>
             ))}
           </div>
+          <p
+            className="ix-sub ix-reveal"
+            style={{ margin: '44px auto 0', textAlign: 'center' }}>
+            Our mission is to build software, grow businesses and enable
+            practical technology learning. Our vision is technology that stays
+            useful, maintainable and within reach as the people using it grow.
+          </p>
         </div>
       </section>
 
