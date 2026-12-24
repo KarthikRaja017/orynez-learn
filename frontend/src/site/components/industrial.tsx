@@ -9,7 +9,6 @@
 
 import React, { useEffect, useRef } from 'react';
 import Link from 'next/link';
-import OrynezMascot from './OrynezMascot';
 
 /* ---------- Motion engine: reveal + parallax + tilt ---------- */
 export function IxMotion() {
@@ -324,7 +323,6 @@ export function IxHero({
           {ghost}
         </span>
       )}
-      <OrynezMascot variant="wave" size={150} className="ory-mascot-hero" />
       <div className="ix-container ix-hero2-inner">
         <div className="ix-hero-center">
           <div
@@ -366,12 +364,8 @@ export function IxHead({
   sub?: string;
   center?: boolean;
 }) {
-  const activities = ['jump', 'bounce', 'spin', 'peek', 'wave', 'point'] as const;
-  const seed = `${num}${label}`.split('').reduce((a, c) => a + c.charCodeAt(0), 0);
-  const activity = activities[seed % activities.length];
   return (
     <div className={`ix-head ix-head-mascot${center ? ' ix-center' : ''} ix-reveal`}>
-      <OrynezMascot variant={activity} size={124} className="ory-mascot-section" />
       <span className="ix-secnum">{label}</span>
       <h2 className="ix-h2">{title}</h2>
       {sub && <p className="ix-sub">{sub}</p>}
@@ -445,7 +439,6 @@ export function IxCTA({
             aria-hidden="true"
             style={{ width: 260, height: 260, left: -90, bottom: -140 }}
           />
-          <OrynezMascot variant="point" size={150} className="ory-mascot-cta" />
           <h2>{title}</h2>
           <p>{sub}</p>
           <div className="ix-cta-row">
@@ -483,7 +476,6 @@ export function IxFaq({ items }: { items: { q: string; a: string }[] }) {
   };
   return (
     <div className="ix-faq ix-reveal" ref={ref}>
-      <OrynezMascot variant="peek" size={130} className="ory-mascot-faq" />
       {items.map((f) => (
         <details key={f.q} onToggle={onToggle}>
           <summary>{f.q}</summary>

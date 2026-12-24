@@ -3,6 +3,7 @@ import { Sora, Figtree } from 'next/font/google';
 import './globals.css';
 import { ToastProvider } from '@/components/toast';
 import LmsAnimations from '@/components/lms-animations';
+import RoamingMascot from '@/components/RoamingMascot';
 
 const display = Sora({
   subsets: ['latin'],
@@ -44,6 +45,7 @@ export default function RootLayout({
     <html lang="en" className={`${display.variable} ${body.variable}`}>
       <body className="font-sans antialiased">
         <LmsAnimations />
+        <RoamingMascot />
         <ToastProvider>{children}</ToastProvider>
       </body>
     </html>
