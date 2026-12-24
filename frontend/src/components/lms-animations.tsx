@@ -5,8 +5,8 @@ import { ORYNEZ_MASCOT } from '@/site/mascot-data';
 
 const SITE = ['/', '/about', '/products', '/contact', '/industries', '/careers', '/privacy', '/terms', '/security', '/services', '/learn/workshops'];
 /* Animation layer for ORYNEZ LEARN app only: entrance stagger,
-   scroll reveal, hover lift via CSS, small 3D logo mascot on
-   login, dashboard and empty states. */
+   scroll reveal, hover lift via CSS, mascot character visible
+   on login, dashboard and every Learn app screen. */
 export default function LmsAnimations() {
   const pathname = usePathname() || '';
   useEffect(() => {
@@ -38,13 +38,9 @@ export default function LmsAnimations() {
         targets.forEach((el) => io.observe(el));
         cleanups.push(() => io.disconnect());
       }
-      /* mascot: login and empty states only, never every page */
-      const emptyState = /\b(no|nothing|empty)\b[^.]{0,40}\b(courses?|notifications?|notes?|certificates?|results?|lessons?|data|items?)\b/i
-        .test(document.querySelector('main')?.textContent || '');
-      const host = pathname === '/login'
-        ? document.querySelector('section')
-        : emptyState ? document.querySelector('main') : null;
-      if (host && !host.querySelector('.lms-mascot')) {
+      /* mascot: clearly visible on every Learn screen */
+      const host = document.querySelector('main') || document.querySelector('section') || document.body;
+      if (host && !document.querySelector('.lms-mascot')) {
         const m = document.createElement('span');
         m.className = 'lms-mascot';
         m.setAttribute('aria-hidden', 'true');

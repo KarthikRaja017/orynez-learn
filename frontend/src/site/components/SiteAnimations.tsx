@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 /* Global Pixelint-style animation layer for every website page.
    Original implementation: masked hero rise is in CSS, this adds
    scroll reveal with stagger and parallax shards. The 3D logo
-   mascot stays minimal: opening intro plus one small hero mark. */
+   mascot character is visible on screens, not in loading. */
 export default function SiteAnimations() {
   const pathname = usePathname();
   useEffect(() => {
