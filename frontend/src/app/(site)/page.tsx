@@ -1327,11 +1327,8 @@ export default function Home() {
                 </Link>
               </div>
             </div>
-            <div className="ih-reveal ih-d1" aria-hidden="false">
+            <div className="ih-learn-character ih-reveal ih-d1">
               <ThreeCharacter />
-              <p style={{ textAlign: 'center', marginTop: -18, fontWeight: 700, color: '#4c1d95' }}>
-                He presses his chest logo and transforms while he teaches.
-              </p>
             </div>
             <div className="ih-course ih-reveal ih-d2">
               <div className="ih-course-banner">
