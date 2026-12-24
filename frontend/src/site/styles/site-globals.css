@@ -494,3 +494,59 @@
     opacity: 0.4;
   }
 }
+/* ============================================================
+   3D DEPTH LAYER (site-wide, static base)
+   Perspective on sections and layout containers, preserve-3d
+   on cards, media and headline blocks, layered soft shadows
+   and headline depth. Motion (rotateX entrances, pointer
+   tilt, glare, depth parallax) lives in Animations.css,
+   which is imported after this file.
+   Sections holding sticky or fixed descendants are excluded
+   from perspective so sticky sidebars, the sticky showcase
+   stack, the mobile CTA bar and modals keep working.
+   ============================================================ */
+.orynez-site main section:not(:has(.v3-stack-card, .legal-sidebar, .mobile-sticky-cta, .legal-modal-overlay)) {
+  perspective: 1200px;
+  perspective-origin: 50% 18%;
+}
+.orynez-site main :is(.ix-container, .ix-wrap, .ix-grid-2, .ix-grid-3, .ix-grid-4, .ix-grid-5, .ix-steps, .ix-showcase, .ix-showcase-row, .ix-hero2-frame-wrap, ul) {
+  perspective: 1200px;
+}
+.orynez-site main :is([class*="card"], .ix-showcase-media, .ix-frame, .ix-head, h1, h2, .ix-h2) {
+  transform-style: preserve-3d;
+}
+/* Layered soft shadows: contact, mid and ambient violet falloff */
+.orynez-site main [class*="card"] {
+  box-shadow:
+    0 1px 2px rgba(30, 16, 71, .06),
+    0 14px 28px -14px rgba(76, 29, 149, .22),
+    0 38px 64px -34px rgba(76, 29, 149, .38);
+}
+.orynez-site main :is(.ix-showcase-media, .ix-frame) {
+  box-shadow:
+    0 2px 4px rgba(30, 16, 71, .08),
+    0 22px 40px -18px rgba(76, 29, 149, .34),
+    0 56px 88px -44px rgba(76, 29, 149, .5);
+  transform: translateZ(26px);
+}
+.orynez-site main .ix-card-media {
+  box-shadow:
+    0 10px 22px -10px rgba(76, 29, 149, .35),
+    0 28px 44px -26px rgba(76, 29, 149, .45);
+  transform: translateZ(18px);
+}
+.orynez-site main .ix-icon {
+  box-shadow: 0 12px 22px -10px rgba(124, 58, 237, .55), inset 0 1px 0 rgba(255, 255, 255, .65);
+}
+/* Headline depth: fine top light plus a soft violet drop.
+   Skipped where the headline carries gradient text, since a
+   text shadow would show through the transparent glyphs. */
+.orynez-site main :is(h1, h2, .ix-h2):not(:has(.ix-grad)) {
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .55), 0 14px 34px rgba(76, 29, 149, .16);
+}
+.orynez-site main .ix-white :is(h1, h2, .ix-h2):not(:has(.ix-grad)) {
+  text-shadow: 0 2px 0 rgba(20, 8, 52, .35), 0 18px 40px rgba(20, 8, 52, .45);
+}
+.orynez-site main .ix-btn-primary {
+  box-shadow: 0 6px 14px -6px rgba(124, 58, 237, .55), 0 20px 36px -16px rgba(124, 58, 237, .6);
+}
