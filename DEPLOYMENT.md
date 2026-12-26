@@ -9,6 +9,21 @@
 | Database | Supabase Postgres or managed Postgres             | Run `migrations/001–004` once; then `python -m app.seed`.         |
 | Storage  | Supabase Storage bucket `orynez-learn` (optional) | Thumbnails/banners/profile images; Drive hosts videos.            |
 
+## Backend (Render — recommended)
+
+The repo includes [`render.yaml`](render.yaml), [`backend/Procfile`](backend/Procfile), and [`backend/runtime.txt`](backend/runtime.txt).
+
+- **Option A (Blueprint):** In Render Dashboard → **New** → **Blueprint** → select this repo.
+- **Option B (Manual Web Service):**
+  - Root Directory: `backend`
+  - Runtime: `Python 3` (`3.12.7`)
+  - Region: `Singapore` (same region as your Supabase DB for lowest latency!)
+  - Build Command: `pip install --upgrade pip && pip install -r requirements.txt`
+  - Start Command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips='*'`
+  - Health Check Path: `/api/health`
+- **Required Env Vars on Render:** `ENVIRONMENT=production`, `DATABASE_URL`, `JWT_SECRET`, `JWT_REFRESH_SECRET`, `FRONTEND_URL` (supports comma-separated origins, e.g. `https://orynez.com,https://www.orynez.com`), `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `STORAGE_BUCKET=orynez-learn`, `GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON`, `GOOGLE_DRIVE_SERVICE_ACCOUNT_EMAIL`, `GOOGLE_DRIVE_FOLDER_ID`.
+- **Frontend (Vercel):** Set `NEXT_PUBLIC_API_URL` to your Render URL (e.g. `https://orynez-learn-api.onrender.com`) and redeploy.
+
 ## Backend (systemd, example)
 
 ```ini

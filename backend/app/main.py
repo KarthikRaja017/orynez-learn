@@ -30,8 +30,17 @@ app.state.limiter = limiter
 async def rate_limit_handler(request: Request, exc: RateLimitExceeded):
     return JSONResponse(status_code=429, content={"success": False, "detail": {"code": "RATE_LIMITED", "message": "Too many requests"}})
 
+def _cors_origins() -> list[str]:
+    raw = (settings.FRONTEND_URL or "").strip()
+    origins = [o.strip().rstrip("/") for o in raw.split(",") if o.strip()]
+    if settings.ENVIRONMENT.lower() != "production":
+        for dev in ("http://localhost:3000", "http://localhost:3001"):
+            if dev not in origins:
+                origins.append(dev)
+    return origins or ["http://localhost:3000"]
+
 app.add_middleware(GZipMiddleware, minimum_size=500)
-app.add_middleware(CORSMiddleware, allow_origins=[settings.FRONTEND_URL, "http://localhost:3000"],
+app.add_middleware(CORSMiddleware, allow_origins=_cors_origins(),
                    allow_credentials=True, allow_methods=["*"], allow_headers=["*"], max_age=86400)
 
 app.include_router(auth.router)
