@@ -22,7 +22,10 @@ const body = Instrument_Sans({
 // are loaded in src/app/(site)/layout.tsx and scoped to the .orynez-site
 // subtree, so the two font systems never leak into each other.
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://orynez.com';
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
     default: 'Orynez Learn - Learn. Grow. Achieve.',
     template: '%s · Orynez Learn',
@@ -32,6 +35,29 @@ export const metadata: Metadata = {
   icons: {
     icon: '/brand_assets/favicon.png',
     apple: '/brand_assets/favicon.png',
+  },
+  openGraph: {
+    title: 'Orynez Learn - Learn. Grow. Achieve.',
+    description:
+      'Expert-led video courses, guided chapters, quizzes, progress tracking and verified certificates by Orynez.',
+    siteName: 'Orynez Learn',
+    type: 'website',
+    locale: 'en_IN',
+    images: [
+      {
+        url: '/brand_assets/og-learn.png',
+        width: 1200,
+        height: 630,
+        alt: 'Orynez Learn — Learn. Grow. Achieve.',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Orynez Learn - Learn. Grow. Achieve.',
+    description:
+      'Expert-led video courses, guided chapters, quizzes, progress tracking and verified certificates by Orynez.',
+    images: ['/brand_assets/og-learn.png'],
   },
 };
 

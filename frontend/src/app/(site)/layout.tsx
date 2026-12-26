@@ -38,7 +38,10 @@ const siteHeading = Space_Grotesk({
   display: 'swap',
 });
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://orynez.com';
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
     absolute: 'Orynez | Built to last. Engineered to scale.',
     template: '%s | Orynez',
@@ -53,7 +56,25 @@ export const metadata: Metadata = {
     title: 'Orynez | Built to last. Engineered to scale.',
     description:
       'Custom software, SaaS products and practical tech education by Orynez, Chennai.',
+    url: SITE_URL,
+    siteName: 'Orynez',
     type: 'website',
+    locale: 'en_IN',
+    images: [
+      {
+        url: '/site/og-orynez.png',
+        width: 1200,
+        height: 630,
+        alt: 'Orynez — Built to last. Engineered to scale.',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Orynez | Built to last. Engineered to scale.',
+    description:
+      'Custom software, SaaS products and practical tech education by Orynez, Chennai.',
+    images: ['/site/og-orynez.png'],
   },
 };
 
