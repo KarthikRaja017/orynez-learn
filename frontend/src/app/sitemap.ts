@@ -5,11 +5,6 @@ const BASE = process.env.NEXT_PUBLIC_SITE_URL || "https://orynez.com";
 const ROUTES = [
   "",
   "/products",
-  "/products/nahiq",
-  "/products/orynez-learn",
-  "/products/trivon",
-  "/products/rivaa",
-  "/products/unifloq",
   "/services/website-development",
   "/services/web-applications",
   "/services/digital-marketing",

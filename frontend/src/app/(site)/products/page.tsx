@@ -108,9 +108,7 @@ export default function ProductsPage() {
 
                   <div className="ix-showcase-body">
                     <span className="ix-tag">{p.tag}</span>
-                    <h2 className="ix-h3 ix-showcase-name">
-                      <Link href={`/products/${p.slug}`}>{p.name}</Link>
-                    </h2>
+                    <h2 className="ix-h3 ix-showcase-name">{p.name}</h2>
                     <p className="ix-showcase-headline" style={{ color: p.accent }}>
                       {p.headline}
                     </p>

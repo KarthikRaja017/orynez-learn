@@ -6,6 +6,8 @@ const nextConfig: NextConfig = {
       // Legacy website routes (website + Learn are one project now)
       { source: "/services/orynez-learn", destination: "/learn", permanent: true },
       { source: "/services", destination: "/contact", permanent: false },
+      // Per-product detail pages removed; send all /products/* paths to /products
+      { source: "/products/:slug+", destination: "/products", permanent: true },
     ];
   },
   images: {
