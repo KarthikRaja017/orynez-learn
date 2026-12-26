@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { Bricolage_Grotesque, Instrument_Sans } from 'next/font/google';
 import './globals.css';
+import { Analytics } from '@vercel/analytics/next';
+import { SpeedInsights } from '@vercel/speed-insights/next';
 import { ToastProvider } from '@/components/toast';
 import LmsAnimations from '@/components/lms-animations';
 
@@ -71,6 +73,8 @@ export default function RootLayout({
       <body className="font-sans antialiased">
         <LmsAnimations />
         <ToastProvider>{children}</ToastProvider>
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );
