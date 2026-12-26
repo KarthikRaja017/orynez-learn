@@ -70,16 +70,17 @@
 .orynez-site .ix-footer-logo {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 11px;
   text-decoration: none;
   margin-bottom: 16px;
 }
 
 .orynez-site .ix-footer-logomark {
-  width: 58px;
-  height: 58px;
+  width: 46px;
+  height: 46px;
   object-fit: contain;
   display: block;
+  flex-shrink: 0;
 }
 
 .orynez-site .ix-footer-wordmark {
@@ -87,8 +88,8 @@
   font-size: 27px;
   font-weight: 700;
   letter-spacing: -.02em;
+  line-height: 1;
   color: #17132b;
-  margin-left: -12px;
 }
 
 .orynez-site .ix-footer-desc {

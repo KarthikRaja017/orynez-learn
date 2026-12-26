@@ -16,14 +16,13 @@ import {
   UserRound,
   ZoomIn,
 } from 'lucide-react';
-import { api, fmtDate, getToken, getUser, isAdmin } from '@/lib/api';
+import { api, apiUpload, fmtDate, getUser, isAdmin } from '@/lib/api';
 import { PageHeader, Shell } from '@/components/layout';
 import { CurrentUser, storeCurrentUser, UserAvatar } from '@/components/avatar';
 import { useToast } from '@/components/toast';
 import { Badge, Button, Card, FadeIn, PasswordInput } from '@/components/ui';
 import { Float, UploadArt } from '@/components/illustrations';
 
-const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
 const ACCEPTED = ['image/png', 'image/jpeg', 'image/webp'];
 const MAX_SOURCE_BYTES = 5 * 1024 * 1024; // cropped to 512px before upload
 const OUTPUT_PX = 512;
@@ -176,15 +175,7 @@ export default function ProfilePage() {
       const blob = await croppedBlob();
       const form = new FormData();
       form.append('file', blob, 'avatar.jpg');
-      const r = await fetch(`${API}/api/auth/me/avatar`, {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${getToken()}` },
-        body: form,
-      });
-      const j = await r.json().catch(() => ({}));
-      if (!r.ok)
-        throw new Error(j.detail?.message || `Upload failed (${r.status})`);
-      const fresh = j.data as CurrentUser;
+      const fresh = (await apiUpload('/api/auth/me/avatar', form)) as CurrentUser;
       setUser(fresh);
       storeCurrentUser(fresh); // header + sidebar update immediately, no re-login
       setPending(null);
@@ -344,10 +335,10 @@ export default function ProfilePage() {
         </div>
       </FadeIn>
 
-      <div className="mt-5 grid items-start gap-5 lg:grid-cols-[1.15fr_1fr]">
+      <div className="mt-5 grid items-stretch gap-5 lg:grid-cols-[1.15fr_1fr] [&>*]:min-w-0">
         {/* ---------- Avatar upload ---------- */}
-        <FadeIn delay={0.06}>
-          <Card className="p-5 md:p-6">
+        <FadeIn delay={0.06} className="min-w-0">
+          <Card className="h-full p-5 md:p-6">
             <div className="flex items-start gap-3.5">
               <span className="bg-violet-gradient flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-white shadow-glow">
                 <ImagePlus className="h-5.5 w-5.5" />

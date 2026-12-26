@@ -32,7 +32,7 @@ import {
 import { api, getUser, logout, isAdmin } from '@/lib/api';
 import {
   ORYNEZ_LEARN_LOGO,
-  ORYNEZ_MARK,
+  ORYNEZ_LEARN_MARK_3D,
   ORYNEZ_WEBSITE_URL,
 } from '@/lib/brand';
 import {
@@ -41,6 +41,7 @@ import {
   USER_UPDATED_EVENT,
   UserAvatar,
 } from '@/components/avatar';
+import { ContentProtection } from '@/components/content-protection';
 
 const cx = (...parts: Array<string | false | undefined>) =>
   parts.filter(Boolean).join(' ');
@@ -51,7 +52,7 @@ const cx = (...parts: Array<string | false | undefined>) =>
  * panel (see FullLogo below) - on white we use the purple mark cropped
  * pixel-for-pixel from that same artwork (never recoloured, reads perfectly
  * on white) beside a live-text wordmark: "Orynez" in ink navy, "Learn" in
- * Orynez violet, Sora extrabold. No tile or background behind the logo.
+ * Orynez violet, Bricolage Grotesque extrabold. No tile or background behind the logo.
  */
 const LOGO_SIZES = {
   sm: { mark: 'h-8 w-8', text: 'text-lg' },
@@ -66,25 +67,30 @@ export function BrandLockup({
 }) {
   const s = LOGO_SIZES[size];
   return (
-    <span className="inline-flex items-center gap-2.5">
+    <span className="inline-flex items-center gap-2">
       <Image
-        src={ORYNEZ_MARK}
+        src={ORYNEZ_LEARN_MARK_3D}
         alt=""
-        width={211}
-        height={218}
+        width={680}
+        height={680}
         sizes="96px"
         className={cx(
           s.mark,
-          'shrink-0 object-contain transition-transform duration-300 group-hover:rotate-[8deg]',
+          'shrink-0 object-contain drop-shadow-[0_6px_12px_rgba(91,33,182,0.22)] transition-transform duration-300 group-hover:scale-105',
         )}
         priority
       />
-      <span
-        className={cx(
-          s.text,
-          'whitespace-nowrap font-display font-extrabold leading-none tracking-tight text-slate-900',
-        )}>
-        Orynez<span className="text-brand-600"> Learn</span>
+      <span className="inline-flex flex-col items-end leading-[0.92]">
+        <span
+          className={cx(
+            s.text,
+            'whitespace-nowrap font-display font-extrabold leading-[0.95] tracking-[-0.04em] text-[#14102e]',
+          )}>
+          Orynez
+        </span>
+        <span className="mt-[2px] pr-[1px] font-display text-[11px] font-bold tracking-[0.02em] text-brand-700">
+          Learn
+        </span>
       </span>
     </span>
   );
@@ -116,12 +122,12 @@ function LogoMark({ href }: { href: string }) {
       title="Orynez Learn"
       className="group grid h-11 w-11 shrink-0 place-items-center rounded-xl outline-none transition hover:bg-brand-50 focus-visible:ring-4 focus-visible:ring-brand-100">
       <Image
-        src={ORYNEZ_MARK}
+        src={ORYNEZ_LEARN_MARK_3D}
         alt=""
-        width={211}
-        height={218}
+        width={680}
+        height={680}
         sizes="88px"
-        className="h-9 w-9 object-contain transition-transform duration-300 group-hover:rotate-[8deg]"
+        className="h-9 w-9 object-contain transition-transform duration-300 group-hover:scale-105"
         priority
       />
     </Link>
@@ -366,13 +372,19 @@ function SidebarContent({
       </div>
 
       {!collapsed && (
-        <div className="mx-4 mb-1 mt-4 flex items-center gap-2 rounded-xl bg-brand-50 px-3 py-2 text-[11px] font-bold uppercase tracking-[0.14em] text-brand-700 ring-1 ring-inset ring-brand-100">
+        <div className="mx-3.5 mb-1 mt-4 flex items-center gap-2 rounded-xl border border-violet-200/70 bg-gradient-to-r from-violet-50 via-white to-indigo-50/80 px-3 py-2 text-[11px] font-bold uppercase tracking-[0.14em] text-brand-700 shadow-[0_6px_18px_-12px_rgba(91,33,182,0.3)]">
+          <span className="relative flex h-2 w-2 shrink-0">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-brand-400 opacity-60" />
+            <span className="relative inline-flex h-2 w-2 rounded-full bg-brand-600" />
+          </span>
           {admin ? (
-            <ShieldCheck className="h-3.5 w-3.5" />
+            <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
           ) : (
-            <Sparkles className="h-3.5 w-3.5" />
+            <Sparkles className="h-3.5 w-3.5 shrink-0" />
           )}
-          {admin ? 'Admin console' : 'Student portal'}
+          <span className="truncate">
+            {admin ? 'Admin console' : 'Student portal'}
+          </span>
         </div>
       )}
 
@@ -417,15 +429,23 @@ function SidebarContent({
                             stiffness: 420,
                             damping: 34,
                           }}
-                          className="bg-brand-gradient absolute inset-0 rounded-xl shadow-[0_8px_20px_-10px_rgba(76,29,149,0.6)]"
+                          className="bg-brand-gradient absolute inset-0 rounded-xl shadow-[0_10px_24px_-10px_rgba(91,33,182,0.72),inset_0_1px_0_rgba(255,255,255,0.28)]"
                         />
                       )}
-                      <l.icon
+                      <span
                         className={cx(
-                          'relative h-5 w-5 shrink-0',
-                          active ? 'text-white' : l.hue,
-                        )}
-                      />
+                          'relative grid h-7 w-7 shrink-0 place-items-center rounded-lg transition-colors duration-200',
+                          active
+                            ? 'bg-white/15 text-white'
+                            : 'bg-slate-100/80 group-hover:bg-white group-hover:shadow-sm',
+                        )}>
+                        <l.icon
+                          className={cx(
+                            'h-4 w-4 shrink-0',
+                            active ? 'text-white' : l.hue,
+                          )}
+                        />
+                      </span>
                       {!collapsed && (
                         <span className="relative flex-1 truncate">
                           {l.label}
@@ -618,6 +638,12 @@ function ProfileMenu({ admin, user }: { admin: boolean; user: CurrentUser }) {
   );
 }
 
+// Short-lived in-memory caches so route switches never spam /me or /notifications.
+let _meFetchedAt = 0;
+let _unreadCache: { value: number; at: number } | null = null;
+const ME_TTL_MS = 60_000;
+const NOTIF_TTL_MS = 30_000;
+
 export function Shell({
   children,
   admin = false,
@@ -644,25 +670,37 @@ export function Shell({
       return;
     }
     setUser(u as CurrentUser);
-    // Keep the header/sidebar avatar (and name) fresh without a re-login:
-    // sync from /me once, then listen for profile-page updates.
-    api('/api/auth/me')
-      .then((d: unknown) => {
-        const fresh = d as CurrentUser;
-        if (fresh && fresh.full_name) {
-          setUser(fresh);
-          storeCurrentUser(fresh);
-        }
-      })
-      .catch(() => undefined);
-    if (!admin) {
-      api('/api/student/notifications')
+    const now = Date.now();
+    // Sync /me at most once per minute across route changes.
+    if (now - _meFetchedAt > ME_TTL_MS) {
+      _meFetchedAt = now;
+      api('/api/auth/me')
         .then((d: unknown) => {
-          const items = d as Array<{ is_read?: boolean }>;
-          if (Array.isArray(items))
-            setUnread(items.filter((n) => !n.is_read).length);
+          const fresh = d as CurrentUser;
+          if (fresh && fresh.full_name) {
+            setUser(fresh);
+            storeCurrentUser(fresh);
+          }
         })
-        .catch(() => undefined);
+        .catch(() => {
+          _meFetchedAt = 0;
+        });
+    }
+    if (!admin) {
+      if (_unreadCache && now - _unreadCache.at <= NOTIF_TTL_MS) {
+        setUnread(_unreadCache.value);
+      } else {
+        api('/api/student/notifications')
+          .then((d: unknown) => {
+            const items = d as Array<{ is_read?: boolean }>;
+            if (Array.isArray(items)) {
+              const count = items.filter((n) => !n.is_read).length;
+              _unreadCache = { value: count, at: Date.now() };
+              setUnread(count);
+            }
+          })
+          .catch(() => undefined);
+      }
     }
   }, [admin, router]);
 
@@ -673,7 +711,10 @@ export function Shell({
   useEffect(() => {
     function onUserUpdated(e: Event) {
       const detail = (e as CustomEvent<CurrentUser>).detail;
-      if (detail?.full_name) setUser(detail);
+      if (detail?.full_name) {
+        _meFetchedAt = Date.now();
+        setUser(detail);
+      }
     }
     window.addEventListener(USER_UPDATED_EVENT, onUserUpdated);
     return () => window.removeEventListener(USER_UPDATED_EVENT, onUserUpdated);
@@ -696,22 +737,17 @@ export function Shell({
 
   const searchPath = admin ? '/admin/courses' : '/my-courses';
   return (
-    <div
-      className={cx(
-        'min-h-screen text-slate-900',
-        admin ? 'bg-paper' : 'bg-portal',
-      )}>
-      {!admin && (
-        <div
-          aria-hidden
-          className="bg-dotgrid pointer-events-none fixed inset-0 opacity-40"
-        />
-      )}
+    <div className="bg-portal relative min-h-screen overflow-x-clip text-slate-900">
+      <ContentProtection />
+      <div
+        aria-hidden
+        className="lms-grid-mask pointer-events-none fixed inset-0 opacity-75"
+      />
       <div className="relative flex">
         {/* Desktop sidebar */}
         <aside
           className={cx(
-            'sticky top-0 hidden h-screen shrink-0 border-r border-line bg-white/90 backdrop-blur-xl transition-[width] duration-300 lg:block',
+            'sticky top-0 hidden h-screen shrink-0 border-r border-violet-200/60 bg-white/88 shadow-[8px_0_32px_-22px_rgba(76,29,149,0.2)] backdrop-blur-md transition-[width] duration-200 lg:block',
             collapsed ? 'w-[84px]' : 'w-[272px]',
           )}>
           <SidebarContent
@@ -758,7 +794,7 @@ export function Shell({
         </AnimatePresence>
 
         <div className="min-w-0 flex-1">
-          <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-line bg-white/85 px-4 shadow-[0_1px_12px_-6px_rgba(15,23,42,0.12)] backdrop-blur-xl md:px-8">
+          <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-violet-200/55 bg-white/85 px-4 shadow-[0_10px_28px_-22px_rgba(76,29,149,0.24)] backdrop-blur-md md:px-8">
             <button
               className="rounded-xl p-2 transition hover:bg-slate-100 lg:hidden"
               onClick={() => setMobileOpen(true)}
@@ -776,7 +812,7 @@ export function Shell({
               )}
             </button>
             <div className="relative hidden w-80 max-w-full sm:block">
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-brand-500/70" />
               <input
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
@@ -787,13 +823,13 @@ export function Shell({
                 placeholder={admin ? 'Search courses…' : 'Search my courses…'}
                 aria-label="Search"
                 className={cx(
-                  'h-10 w-full rounded-xl pl-10 pr-3 text-sm font-medium outline-none transition',
-                  'border border-line focus:border-brand-400 focus:ring-4 focus:ring-brand-100',
-                  admin
-                    ? 'bg-paper focus:bg-white'
-                    : 'bg-white text-slate-900 placeholder:text-slate-400',
+                  'h-10 w-full rounded-full pl-10 pr-12 text-sm font-medium outline-none transition',
+                  'border border-violet-200/75 bg-white/85 text-slate-900 shadow-[inset_0_1px_2px_rgba(76,29,149,0.05)] placeholder:text-slate-400 focus:border-brand-400 focus:bg-white focus:ring-4 focus:ring-brand-100',
                 )}
               />
+              <kbd className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 rounded-md border border-violet-200/80 bg-violet-50/80 px-1.5 py-0.5 text-[10px] font-bold text-brand-600">
+                ↵
+              </kbd>
             </div>
             <div className="ml-auto flex items-center gap-1.5">
               <Link
@@ -813,9 +849,9 @@ export function Shell({
           <main className="mx-auto w-full max-w-[1440px] px-4 py-6 md:px-8 md:py-8">
             <motion.div
               key={pathname}
-              initial={{ opacity: 0, y: 14 }}
+              initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}>
+              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}>
               {children}
             </motion.div>
           </main>
@@ -839,17 +875,18 @@ export function PageHeader({
   tone?: 'light' | 'dark';
 }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-violet-200/50 pb-5">
       <div className="min-w-0">
         {eyebrow && (
-          <p className="mb-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-brand-600">
+          <p className="mb-2.5 inline-flex items-center gap-2 rounded-full border border-violet-200/80 bg-white/85 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-brand-700 shadow-[0_8px_20px_-14px_rgba(91,33,182,0.4)] backdrop-blur">
+            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-brand-600" />
             {eyebrow}
           </p>
         )}
         <h1
           className={cx(
-            'font-display text-[28px] font-extrabold leading-tight tracking-tight md:text-[32px]',
-            tone === 'dark' && 'text-white',
+            'font-display text-[30px] font-extrabold leading-[1.08] tracking-[-0.025em] md:text-[36px]',
+            tone === 'dark' ? 'text-white' : 'text-[#14102e]',
           )}>
           {title}
         </h1>

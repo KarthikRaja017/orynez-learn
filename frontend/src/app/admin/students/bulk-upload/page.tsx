@@ -11,6 +11,7 @@ import {
   Upload,
   X,
 } from 'lucide-react';
+import { apiUpload } from '@/lib/api';
 import { Shell, PageHeader } from '@/components/layout';
 import { useToast } from '@/components/toast';
 import {
@@ -96,26 +97,12 @@ export default function BulkUploadPage() {
     try {
       const fd = new FormData();
       fd.append('file', file);
-      const token = localStorage.getItem('ol_access');
-      const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
-      const r = await fetch(`${API}/api/admin/students/bulk-upload`, {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${token}` },
-        body: fd,
-      });
-      const j = await r.json().catch(() => ({}));
-      if (!r.ok) {
-        toast.error(
-          'Upload failed',
-          j.detail?.message || `Upload failed (${r.status})`,
-        );
-        return;
-      }
-      setResult(j.data);
+      const data: any = await apiUpload('/api/admin/students/bulk-upload', fd);
+      setResult(data);
       setCopiedAll(false);
       toast.success(
         'Bulk upload complete',
-        `Created ${j.data?.created_count ?? 0} student${j.data?.created_count === 1 ? '' : 's'}${j.data?.errors?.length ? ` with ${j.data.errors.length} row error${j.data.errors.length === 1 ? '' : 's'}` : ''}.`,
+        `Created ${data?.created_count ?? 0} student${data?.created_count === 1 ? '' : 's'}${data?.errors?.length ? ` with ${data.errors.length} row error${data.errors.length === 1 ? '' : 's'}` : ''}.`,
       );
     } catch (e) {
       toast.error(

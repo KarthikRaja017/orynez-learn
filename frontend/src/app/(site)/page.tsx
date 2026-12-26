@@ -725,10 +725,7 @@ export default function Home() {
     const observer = new IntersectionObserver(
       (entries) =>
         entries.forEach((e) => {
-          if (e.isIntersecting) {
-            e.target.classList.add('ih-visible');
-            observer.unobserve(e.target);
-          }
+          e.target.classList.toggle('ih-visible', e.isIntersecting);
         }),
       { threshold: 0.1, rootMargin: '0px 0px -40px 0px' },
     );
@@ -844,9 +841,6 @@ export default function Home() {
                 href="/contact?type=Custom Software"
                 className="v8-btn v8-btn-ghost">
                 Hire Us for a Project
-              </Link>
-              <Link href="/learn" className="v8-btn v8-btn-ghost">
-                Explore Orynez Learn
               </Link>
             </div>
           </div>
@@ -1151,8 +1145,20 @@ export default function Home() {
                     </span>
                   </div>
                   <div className="v3-stack-body">
-                    <span className="ih-tag">{tag}</span>{' '}
-                    <span className="ih-tag">{status}</span>
+                    <div className="v3-stack-tags">
+                      <span className="ih-tag">{tag}</span>
+                      <span
+                        className={`v3-status-pill ${
+                          /live|active/i.test(status)
+                            ? 'is-live'
+                            : /launch|soon/i.test(status)
+                              ? 'is-soon'
+                              : 'is-dev'
+                        }`}>
+                        <span className="v3-status-dot" aria-hidden="true" />
+                        {status}
+                      </span>
+                    </div>
                     <h3>
                       <span className="v3-row-icon">
                         <Icon color={accent} size={26} />

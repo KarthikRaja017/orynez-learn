@@ -9,7 +9,7 @@
   left: 0;
   right: 0;
   z-index: 1000;
-  padding: 20px 0 18px;
+  padding: 18px 0 14px;
   /* Transparent while over the hero (all heroes are light, dark menu
      text stays readable); white comes in once hero scrolls past. */
   background-color: transparent;
@@ -95,20 +95,15 @@
   gap: 11px;
 }
 
-.orynez-site .navbar .logo {
-  gap: 2px;
-}
-
 .orynez-site .navbar .logomark {
-  width: 68px;
-  height: 68px;
+  width: 46px;
+  height: 46px;
   object-fit: contain;
   display: block;
-  margin: -2px -8px 0 -12px;
 }
 
 .orynez-site .navbar .wordmark {
-  font-size: 32px;
+  font-size: 28px;
   font-weight: 800;
   letter-spacing: -0.03em;
   color: #14102e;
@@ -193,7 +188,7 @@
   transition: transform 0.25s ease;
 }
 
-.orynez-site .nav-item-dropdown.open .dropdown-chevron {
+.orynez-site .nav-item-dropdown:hover .dropdown-chevron {
   transform: rotate(180deg);
 }
 
@@ -224,7 +219,8 @@
   height: 14px;
 }
 
-.orynez-site .nav-item-dropdown.open .dropdown-menu {
+.orynez-site .nav-item-dropdown:hover .dropdown-menu,
+.orynez-site .nav-item-dropdown:focus-within .dropdown-menu {
   opacity: 1;
   visibility: visible;
   transform: translate(-50%, 0);
@@ -600,21 +596,34 @@
   }
 
   .orynez-site .navbar {
-    padding: 18px 0 12px;
+    padding: 14px 0 11px;
   }
 
   .orynez-site .navbar .logomark {
-    width: 52px;
-    height: 52px;
-    margin: -1px -6px 0 -10px;
+    width: 38px;
+    height: 38px;
   }
 
   .orynez-site .navbar .wordmark {
-    font-size: 26px;
+    font-size: 23px;
   }
 
   .orynez-site .nav-container {
     grid-template-columns: 1fr auto;
   }
 }
-.orynez-site .nav-item-dropdown > button.nav-link { background:none; border:0; font:inherit; cursor:pointer; }
+
+@media (max-width: 380px) {
+  .orynez-site .logo {
+    gap: 8px;
+  }
+
+  .orynez-site .navbar .logomark {
+    width: 34px;
+    height: 34px;
+  }
+
+  .orynez-site .navbar .wordmark {
+    font-size: 20px;
+  }
+}

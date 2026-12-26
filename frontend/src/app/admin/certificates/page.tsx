@@ -16,6 +16,7 @@ import {
 import { api, apiUpload, fmtDate } from '@/lib/api';
 import { Shell } from '@/components/layout';
 import { useToast } from '@/components/toast';
+import { CertificateCard } from '@/app/certificates/page';
 import {
   Avatar,
   Badge,
@@ -336,9 +337,9 @@ export default function AdminCertificates() {
 
       <FadeIn>
         <div className="mb-6 grid gap-4 lg:grid-cols-2">
-          <Card className="border-t-4 !border-t-violet-500 p-5">
-            <h2 className="flex items-center gap-2 font-display text-lg font-extrabold text-slate-900">
-              <FileBadge className="h-5 w-5 text-violet-600" /> Issue a
+          <Card className="flex h-full flex-col p-5">
+            <h2 className="flex items-center gap-2 font-display text-lg font-extrabold text-[#14102e]">
+              <FileBadge className="h-5 w-5 text-brand-600" /> Issue a
               certificate
             </h2>
             <p className="mt-1 text-sm text-slate-500">
@@ -393,9 +394,9 @@ export default function AdminCertificates() {
             </div>
           </Card>
 
-          <Card className="border-t-4 !border-t-amber-400 p-5">
-            <h2 className="flex items-center gap-2 font-display text-lg font-extrabold text-slate-900">
-              <Upload className="h-5 w-5 text-amber-600" /> Certificate
+          <Card className="flex h-full flex-col p-5">
+            <h2 className="flex items-center gap-2 font-display text-lg font-extrabold text-[#14102e]">
+              <Upload className="h-5 w-5 text-brand-600" /> Certificate
               templates
             </h2>
             <p className="mt-1 text-sm text-slate-500">
@@ -485,6 +486,39 @@ export default function AdminCertificates() {
         </div>
       </FadeIn>
 
+      {/* Live preview of the built-in certificate template */}
+      <FadeIn className="mb-6">
+        <Card className="p-5 sm:p-6">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="flex items-center gap-2 font-display text-lg font-extrabold text-[#14102e]">
+                <Award className="h-5 w-5 text-brand-600" /> Live certificate template preview
+              </h2>
+              <p className="mt-0.5 text-sm text-slate-500">
+                To add your signature, save a transparent PNG at{' '}
+                <code className="rounded bg-violet-50 px-1.5 py-0.5 font-mono text-xs font-semibold text-brand-700">
+                  frontend/public/brand_assets/founder-signature.png
+                </code>{' '}
+                (or upload it in chat and I&apos;ll place it for you).
+              </p>
+            </div>
+            <Badge tone="violet">Sample preview</Badge>
+          </div>
+          <div className="mx-auto max-w-2xl">
+            <CertificateCard
+              cert={{
+                id: 'preview',
+                certificate_id: 'OL-2026-SAMPLE',
+                student_name: 'Aarav Sharma',
+                course_title: 'Python Programming Mastery: Zero to OOP',
+                issued_at: new Date().toISOString(),
+                status: 'issued',
+              }}
+            />
+          </div>
+        </Card>
+      </FadeIn>
+
       {!loading && !error && rows.length > 0 && (
         <Stagger className="mb-6 grid gap-4 sm:grid-cols-3">
           <StaggerItem className="h-full">
@@ -522,7 +556,7 @@ export default function AdminCertificates() {
       )}
 
       <FadeIn>
-        <Card className="mb-6 flex flex-wrap items-center gap-3 border-t-4 !border-t-amber-400 p-4">
+        <Card className="mb-6 flex flex-wrap items-center gap-3 p-4">
           <SearchInput
             value={q}
             onChange={(v) => {

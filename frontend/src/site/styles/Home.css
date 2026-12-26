@@ -606,7 +606,8 @@
   padding: 40px 0;
   padding-top: 50px;
 }.orynez-site .center-art-box {
-  width: 750px;
+  width: 100%;
+  max-width: 750px;
   height: auto;
   border-radius: 12px;
   overflow: hidden;

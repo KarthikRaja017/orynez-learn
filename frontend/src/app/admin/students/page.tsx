@@ -287,7 +287,7 @@ export default function AdminStudents() {
       )}
 
       <FadeIn>
-        <Card className="mb-6 flex flex-wrap items-center gap-3 border-t-4 !border-t-teal-400 p-4">
+        <Card className="mb-6 flex flex-wrap items-center gap-3 p-4">
           <SearchInput
             value={q}
             onChange={setQ}

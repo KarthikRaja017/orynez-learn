@@ -12,6 +12,7 @@ import {
   Send,
 } from 'lucide-react';
 import { IxFaq, IxHead, IxHero, IxMarquee, IxMotion } from '@/site/components/industrial';
+import { GOOGLE_SHEET_URL, getSheetTimestamp } from '@/site/config';
 
 const INQUIRY_OPTIONS = [
   'Sales / Hire us',
@@ -159,9 +160,6 @@ function ContactFormContent() {
     }
     setIsSubmitting(true);
 
-    const GOOGLE_SHEET_URL =
-      'https://script.google.com/macros/s/AKfycbykJmM6qBKLJG5CeAgROh48pbLj_Gl2-UQZ8jp3NDB7Dn9KSnIl1KTwif7f2oKSWIF_/exec';
-
     let detailValue = '';
     if (inquiryType === 'Product enquiry') {
       detailValue = selectedProduct || 'NahiQ';
@@ -177,21 +175,25 @@ function ContactFormContent() {
         inquiryType;
     }
 
+    const { date, time, submittedAt } = getSheetTimestamp();
     const newLead = {
+      sheet: 'Contact Form',
       id: Date.now().toString(),
-      name: formData.name,
-      email: formData.email,
+      name: formData.name.trim(),
+      email: formData.email.trim(),
       type: inquiryType,
       detail: detailValue,
-      message: formData.message,
-      date: new Date().toLocaleString(),
+      message: formData.message.trim(),
+      date,
+      time,
+      submittedAt,
     };
 
     try {
       await fetch(GOOGLE_SHEET_URL, {
         method: 'POST',
         mode: 'no-cors',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(newLead),
       });
 

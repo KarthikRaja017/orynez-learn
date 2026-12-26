@@ -100,7 +100,11 @@ export default function AddEpisodePage() {
     load();
   }, [load]);
 
-  const driveFileId = form.drive_url.match(/\/file\/d\/([^/]+)/)?.[1] || '';
+  const trimmedUrl = form.drive_url.trim();
+  const driveFileId =
+    trimmedUrl.match(/\/file\/d\/([^/?#]+)/)?.[1] ||
+    trimmedUrl.match(/[?&]id=([^&#]+)/)?.[1] ||
+    (trimmedUrl.startsWith('local:') ? trimmedUrl : '');
   const durationSec = Number(form.duration_seconds) || 0;
 
   async function submit(e: React.FormEvent) {

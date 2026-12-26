@@ -176,28 +176,27 @@ export default function MyCourses() {
               <StaggerItem key={c.id} className="h-full">
                 <Link
                   href={`/learn/${c.course_id}`}
-                  className="card-hover group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-card hover:shadow-lift"
+                  className="card-hover lms-bento-card group flex h-full flex-col overflow-hidden rounded-2xl"
                 >
-                  <div aria-hidden className={`${grad} h-1.5`} />
-                  <div className="relative h-44 shrink-0 overflow-hidden">
+                  <div className="relative h-44 shrink-0 overflow-hidden bg-[#1b1240]">
                     <Image
                       src={c.thumbnail_url || courseImage(c.course_id)}
                       alt={c.title}
                       fill
                       sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw"
-                      className="object-cover transition duration-500 group-hover:scale-105"
+                      className="object-cover transition duration-700 ease-out group-hover:scale-105"
                     />
-                    <div aria-hidden className={`${grad} absolute inset-0 opacity-25 mix-blend-multiply transition duration-500 group-hover:opacity-10`} />
-                    <span className="absolute left-3 top-3">{statusBadge(c.progress_percent)}</span>
-                    <span className={`${grad} absolute bottom-3 right-3 rounded-full px-2.5 py-1 text-xs font-extrabold text-white shadow-card`}>
+                    <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#120b2d]/82 via-[#1b1240]/20 to-transparent" />
+                    <span className="absolute left-3.5 top-3.5">{statusBadge(c.progress_percent)}</span>
+                    <span className="lms-tabular absolute bottom-3.5 right-3.5 rounded-full border border-white/25 bg-[#120b2d]/65 px-2.5 py-1 text-xs font-extrabold text-white backdrop-blur-md">
                       {pct}%
                     </span>
-                    <span className={`${grad} absolute bottom-3 left-3 flex h-10 w-10 items-center justify-center rounded-full text-white shadow-lift transition duration-300`}>
-                      {pct >= 100 ? <Trophy className="h-4.5 w-4.5" /> : <Play className="ml-0.5 h-4.5 w-4.5" />}
+                    <span className="absolute bottom-3.5 left-3.5 flex h-10 w-10 items-center justify-center rounded-full border border-white/30 bg-white/20 text-white shadow-lift backdrop-blur-md transition duration-300 group-hover:scale-110 group-hover:border-brand-400 group-hover:bg-brand-600">
+                      {pct >= 100 ? <Trophy className="h-4.5 w-4.5" /> : <Play className="ml-0.5 h-4 w-4 fill-current" />}
                     </span>
                   </div>
                   <div className="flex flex-1 flex-col p-5">
-                    <h2 className="line-clamp-2 min-h-[3.5rem] break-words font-display text-lg font-bold leading-snug text-slate-900">{c.title}</h2>
+                    <h2 className="line-clamp-2 min-h-[3.5rem] break-words font-display text-[19px] font-bold leading-snug tracking-[-0.015em] text-[#14102e]">{c.title}</h2>
                     <p className="mt-1 truncate text-sm text-slate-500">
                       {c.instructor_name || "Orynez Faculty"}
                     </p>

@@ -146,7 +146,7 @@ export default function AdminCourses() {
         c.status === 'Published' ? 'Course unpublished' : 'Course published',
         c.status === 'Published'
           ? `"${c.title}" is no longer live for students.`
-          : `"${c.title}" is now live for students.`,
+          : `"${c.title}" is published. Assign students under Enrollments so they can access it.`,
       );
       load(q, status);
     } catch (e) {
@@ -223,7 +223,7 @@ export default function AdminCourses() {
       </FadeIn>
 
       <FadeIn>
-        <Card className="mb-6 flex flex-wrap items-center gap-3 border-t-4 !border-t-fuchsia-400 p-4">
+        <Card className="mb-6 flex flex-wrap items-center gap-3 p-4">
           <SearchInput
             value={q}
             onChange={setQ}

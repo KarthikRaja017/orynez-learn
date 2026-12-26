@@ -55,7 +55,7 @@ def _load_user(user_id):
     """User row + roles by id (for playback-token requests, which have no
     Authorization header). Mirrors deps.get_current_user's shape."""
     with get_conn() as conn:
-        u = conn.execute("SELECT * FROM users WHERE id=%s AND is_active=TRUE",
+        u = conn.execute("SELECT * FROM users WHERE id=%s AND is_active=TRUE AND status='active'",
                          (user_id,)).fetchone()
         if not u:
             return None
@@ -166,6 +166,14 @@ def _episode_bookmarks(conn, user_id, episode_id):
     return [_bookmark_payload(r) for r in rows]
 
 
+def _valid_uuid(val) -> bool:
+    try:
+        uuid.UUID(str(val))
+        return True
+    except (ValueError, TypeError):
+        return False
+
+
 def _not_found(msg="Not found"):
     raise HTTPException(status_code=404, detail={"code": "NOT_FOUND", "message": msg})
 
@@ -177,6 +185,34 @@ def _viewer(user):
     return {"roles": roles, "is_admin": admin, "admin_preview": admin}
 
 
+def _is_admin_viewer(user):
+    return bool({"SUPER_ADMIN", "ADMIN"} & set(user.get("roles") or []))
+
+def _admin_preview_courses(conn, user_id, enrolled_ids):
+    """Courses not yet enrolled by an admin browsing Student view so newly
+    added courses show up immediately in Dashboard & My Courses."""
+    rows = conn.execute(
+        "SELECT c.id, c.id AS course_id, c.title, c.subtitle, c.thumbnail_url, "
+        "c.banner_url, c.instructor_name, c.difficulty, c.description, c.status, "
+        "(SELECT COUNT(*) FROM course_chapters WHERE course_id=c.id) AS chapter_count, "
+        "(SELECT COUNT(*) FROM course_episodes WHERE course_id=c.id AND is_published=TRUE) AS episode_count "
+        "FROM courses c ORDER BY c.created_at DESC"
+    ).fetchall()
+    extra = []
+    for r in rows:
+        cid = str(r["id"])
+        if cid in enrolled_ids:
+            continue
+        d = dict(r)
+        pct, done, total = _course_progress(conn, cid, str(user_id))
+        d["progress_percent"] = pct
+        d["completed_episodes"] = done
+        d["total_episodes"] = total
+        d["last_episode_id"] = None
+        d["admin_preview"] = True
+        extra.append(d)
+    return extra
+
 def _enrolled_course_ids(conn, student_id):
     return {str(r["course_id"]) for r in conn.execute(
         "SELECT course_id FROM course_enrollments WHERE student_id=%s AND status IN ('active','completed')", (student_id,)).fetchall()}
@@ -187,22 +223,26 @@ def student_dashboard(user=Depends(require_student)):
         enr = conn.execute(
             "SELECT e.*, c.title, c.subtitle, c.thumbnail_url, c.banner_url, c.instructor_name, c.difficulty, "
             "(SELECT COUNT(*) FROM course_chapters WHERE course_id=c.id) AS chapter_count, "
-            "(SELECT COUNT(*) FROM course_episodes WHERE course_id=c.id AND is_published=TRUE) AS episode_count "
+            "(SELECT COUNT(*) FROM course_episodes WHERE course_id=c.id AND is_published=TRUE) AS episode_count, "
+            "(SELECT COUNT(*) FROM episode_progress p WHERE p.student_id=e.student_id AND p.course_id=c.id AND p.is_completed=TRUE) AS completed_episodes, "
+            "(SELECT p.episode_id FROM episode_progress p WHERE p.student_id=e.student_id AND p.course_id=c.id ORDER BY p.last_accessed_at DESC LIMIT 1) AS last_episode_id "
             "FROM course_enrollments e JOIN courses c ON c.id=e.course_id "
             "WHERE e.student_id=%s AND e.status IN ('active','completed') ORDER BY e.enrolled_at DESC", (user["id"],)).fetchall()
         courses = []
         total_done = 0
         for e in enr:
             d = dict(e)
-            pct, done, total = _course_progress(conn, str(e["course_id"]), str(user["id"]))
-            d["progress_percent"] = pct; d["completed_episodes"] = done; d["total_episodes"] = total
+            total = int(d.get("episode_count") or 0)
+            done = int(d.get("completed_episodes") or 0)
+            d["progress_percent"] = progress_math(done, total)
+            d["completed_episodes"] = done
+            d["total_episodes"] = total
+            d["last_episode_id"] = str(d["last_episode_id"]) if d.get("last_episode_id") else None
             total_done += done
-            # last watched episode
-            last = conn.execute(
-                "SELECT episode_id FROM episode_progress WHERE student_id=%s AND course_id=%s ORDER BY last_accessed_at DESC LIMIT 1",
-                (user["id"], e["course_id"])).fetchone()
-            d["last_episode_id"] = str(last["episode_id"]) if last else None
             courses.append(d)
+        enrolled_ids = {str(e["course_id"]) for e in enr}
+        if _is_admin_viewer(user):
+            courses.extend(_admin_preview_courses(conn, user["id"], enrolled_ids))
         completed_courses = sum(1 for c in courses if c["progress_percent"] >= 100 and c["total_episodes"] > 0)
         activity = [dict(r) for r in conn.execute(
             "SELECT * FROM learning_activity WHERE student_id=%s ORDER BY created_at DESC LIMIT 10", (user["id"],)).fetchall()]
@@ -248,7 +288,7 @@ def student_dashboard(user=Depends(require_student)):
         for c in conn.execute(
             "SELECT c.*, (SELECT COUNT(*) FROM course_episodes WHERE course_id=c.id AND is_published=TRUE) AS episode_count "
             "FROM courses c WHERE c.status='Published' AND c.visibility='public' ORDER BY c.created_at DESC LIMIT 6").fetchall():
-            if str(c["id"]) not in enrolled_ids:
+            if str(c["id"]) not in enrolled_ids and not _is_admin_viewer(user):
                 recommended.append(dict(c))
     return {"success": True, "data": _scrub_drive_links({
         "user": {"full_name": user["full_name"], "email": user["email"]},
@@ -268,7 +308,8 @@ def my_courses(q: Optional[str] = None, user=Depends(require_student)):
         rows = conn.execute(
             "SELECT e.*, c.title, c.subtitle, c.thumbnail_url, c.banner_url, c.instructor_name, c.difficulty, c.description, "
             "(SELECT COUNT(*) FROM course_chapters WHERE course_id=c.id) AS chapter_count, "
-            "(SELECT COUNT(*) FROM course_episodes WHERE course_id=c.id AND is_published=TRUE) AS episode_count "
+            "(SELECT COUNT(*) FROM course_episodes WHERE course_id=c.id AND is_published=TRUE) AS episode_count, "
+            "(SELECT COUNT(*) FROM episode_progress p WHERE p.student_id=e.student_id AND p.course_id=c.id AND p.is_completed=TRUE) AS completed_episodes "
             "FROM course_enrollments e JOIN courses c ON c.id=e.course_id WHERE e.student_id=%s AND e.status IN ('active','completed') "
             "ORDER BY e.enrolled_at DESC", (user["id"],)).fetchall()
         out = []
@@ -276,58 +317,132 @@ def my_courses(q: Optional[str] = None, user=Depends(require_student)):
             d = dict(e)
             if q and q.lower() not in d["title"].lower():
                 continue
-            pct, done, total = _course_progress(conn, str(e["course_id"]), str(user["id"]))
-            d["progress_percent"] = pct; d["completed_episodes"] = done; d["total_episodes"] = total
+            total = int(d.get("episode_count") or 0)
+            done = int(d.get("completed_episodes") or 0)
+            d["progress_percent"] = progress_math(done, total)
+            d["completed_episodes"] = done
+            d["total_episodes"] = total
             out.append(d)
+        if _is_admin_viewer(user):
+            enrolled_ids = {str(e["course_id"]) for e in rows}
+            for d in _admin_preview_courses(conn, user["id"], enrolled_ids):
+                if q and q.lower() not in (d.get("title") or "").lower():
+                    continue
+                out.append(d)
     return {"success": True, "data": _scrub_drive_links(out)}
 
 @router.get("/courses/{course_id}")
 def learning_page(course_id: str, user=Depends(require_student)):
-    require_enrollment(user, course_id)
+    if not _valid_uuid(course_id):
+        _not_found("Course not found")
     with get_conn() as conn:
+        require_enrollment(user, course_id, conn=conn)
         course = conn.execute(
             "SELECT c.*, cc.name AS category_name FROM courses c LEFT JOIN course_categories cc ON cc.id=c.category_id WHERE c.id=%s",
             (course_id,)).fetchone()
         if not course:
             _not_found("Course not found")
         data = dict(course)
-        pct, done, total = _course_progress(conn, course_id, str(user["id"]))
-        data["progress_percent"] = pct; data["completed_episodes"] = done; data["total_episodes"] = total
+        # Bulk fetch chapters, episodes + progress, and assessments in 3 queries
+        # instead of N+1 round-trips per chapter and per episode.
+        raw_chapters = conn.execute(
+            "SELECT * FROM course_chapters WHERE course_id=%s AND is_published=TRUE ORDER BY chapter_number",
+            (course_id,)).fetchall()
+        has_prog_sec = has_column(conn, "episode_progress", "progress_seconds")
+        prog_cols = (
+            "p.is_completed AS p_is_completed, p.last_position_seconds AS p_last_position_seconds, "
+            "p.duration_seconds AS p_duration_seconds"
+            + (", p.progress_seconds AS p_progress_seconds" if has_prog_sec else "")
+        )
+        raw_episodes = conn.execute(
+            f"SELECT ep.*, {prog_cols} "
+            "FROM course_episodes ep "
+            "LEFT JOIN episode_progress p ON p.episode_id=ep.id AND p.student_id=%s "
+            "WHERE ep.course_id=%s AND ep.is_published=TRUE "
+            "ORDER BY ep.chapter_id, ep.episode_number",
+            (user["id"], course_id)).fetchall()
+
+        eps_by_chapter: dict = {}
+        total = 0
+        done = 0
+        for row in raw_episodes:
+            total += 1
+            ep = dict(row)
+            p_is_completed = ep.pop("p_is_completed", None)
+            p_last_pos = ep.pop("p_last_position_seconds", None)
+            p_dur = ep.pop("p_duration_seconds", None)
+            p_prog_sec = ep.pop("p_progress_seconds", None) if has_prog_sec else None
+            prog = None
+            if p_is_completed is not None:
+                prog = {
+                    "is_completed": p_is_completed,
+                    "last_position_seconds": p_last_pos or 0,
+                    "progress_seconds": p_prog_sec if has_prog_sec else (p_last_pos or 0),
+                    "duration_seconds": p_dur or 0,
+                }
+            ed = _student_episode(ep)
+            ed.update(_playback_fields(user, ep))
+            payload = _progress_payload(prog, ed.get("duration_seconds"))
+            ed["is_completed"] = payload["is_completed"]
+            if ed["is_completed"]:
+                done += 1
+            ed["last_position_seconds"] = payload["progress_seconds"]
+            ed["progress_seconds"] = payload["progress_seconds"]
+            ed["progress_percent"] = payload["percent"]
+            ed["resume_seconds"] = payload["resume_seconds"]
+            eps_by_chapter.setdefault(str(ep["chapter_id"]), []).append(ed)
+
+        pct = progress_math(done, total)
+        data["progress_percent"] = pct
+        data["completed_episodes"] = done
+        data["total_episodes"] = total
+
         chapters = []
-        for ch in conn.execute("SELECT * FROM course_chapters WHERE course_id=%s AND is_published=TRUE ORDER BY chapter_number", (course_id,)).fetchall():
+        for ch in raw_chapters:
             cd = dict(ch)
-            eps = []
-            for ep in conn.execute("SELECT * FROM course_episodes WHERE chapter_id=%s AND is_published=TRUE ORDER BY episode_number", (ch["id"],)).fetchall():
-                ed = _student_episode(ep)
-                ed.update(_playback_fields(user, dict(ep)))
-                prog = conn.execute("SELECT * FROM episode_progress WHERE student_id=%s AND episode_id=%s",
-                                    (user["id"], ep["id"])).fetchone()
-                payload = _progress_payload(prog, ed.get("duration_seconds"))
-                ed["is_completed"] = payload["is_completed"]
-                ed["last_position_seconds"] = payload["progress_seconds"]
-                ed["progress_seconds"] = payload["progress_seconds"]
-                ed["progress_percent"] = payload["percent"]
-                ed["resume_seconds"] = payload["resume_seconds"]
-                eps.append(ed)
+            eps = eps_by_chapter.get(str(ch["id"]), [])
             cd["episodes"] = eps
             cd["completed_episodes"] = sum(1 for e in eps if e["is_completed"])
             chapters.append(cd)
         data["chapters"] = chapters
         data["viewer"] = _viewer(user)
-        data["assessments"] = [dict(r) for r in conn.execute(
-            "SELECT id, title, description, passing_percent, time_limit_minutes, max_attempts FROM assessments "
-            "WHERE course_id=%s AND is_published=TRUE ORDER BY created_at", (course_id,)).fetchall()]
+        req_pct = int(data.get("certificate_min_completion_percent") or 100)
+        is_admin_viewer = data["viewer"]["is_admin"]
+        raw_assessments = conn.execute(
+            "SELECT a.id, a.title, a.description, a.passing_percent, a.time_limit_minutes, a.max_attempts, "
+            "COUNT(aa.id) AS attempts_count, "
+            "COALESCE(BOOL_OR(aa.passed), FALSE) AS passed "
+            "FROM assessments a "
+            "LEFT JOIN assessment_attempts aa ON aa.assessment_id=a.id AND aa.student_id=%s "
+            "WHERE a.course_id=%s AND a.is_published=TRUE "
+            "GROUP BY a.id ORDER BY a.created_at",
+            (user["id"], course_id)).fetchall()
+        enriched_assessments = []
+        for a in raw_assessments:
+            ad = dict(a)
+            ad["attempts_count"] = int(ad.get("attempts_count") or 0)
+            ad["passed"] = bool(ad.get("passed"))
+            ad["locked"] = (not is_admin_viewer) and (total == 0 or pct < req_pct)
+            ad["course_progress_percent"] = pct
+            ad["required_progress_percent"] = req_pct
+            enriched_assessments.append(ad)
+        data["assessments"] = enriched_assessments
     return {"success": True, "data": _scrub_drive_links(data)}
 
 @router.get("/episodes/{episode_id}")
 def episode_detail(episode_id: str, user=Depends(require_student)):
+    if not _valid_uuid(episode_id):
+        _not_found("Episode not found")
     with get_conn() as conn:
         ep = conn.execute("SELECT * FROM course_episodes WHERE id=%s", (episode_id,)).fetchone()
         if not ep:
             _not_found("Episode not found")
+        viewer = _viewer(user)
+        if not ep.get("is_published", True) and not viewer["is_admin"]:
+            _not_found("Episode not found")
         course_id = str(ep["course_id"])
         if not ep["is_preview"]:
-            require_enrollment(user, course_id)
+            require_enrollment(user, course_id, conn=conn)
         data = _student_episode(ep)
         data.update(_playback_fields(user, dict(ep)))
         prog = conn.execute("SELECT * FROM episode_progress WHERE student_id=%s AND episode_id=%s",
@@ -412,10 +527,12 @@ def _save_progress(user, body: ProgressIn):
     duration = max(0, int(round(body.duration_seconds or 0)))
     if duration > 0:
         position = min(position, duration)
+    if not _valid_uuid(body.episode_id):
+        _not_found("Episode not found")
     with conn_ctx() as conn:
-        ep = conn.execute("SELECT course_id, title, duration_seconds FROM course_episodes WHERE id=%s",
+        ep = conn.execute("SELECT course_id, title, duration_seconds, is_published FROM course_episodes WHERE id=%s",
                           (body.episode_id,)).fetchone()
-        if not ep:
+        if not ep or (not ep.get("is_published", True) and not _viewer(user)["is_admin"]):
             _not_found("Episode not found")
         require_enrollment(user, str(ep["course_id"]))
         if duration <= 0:
@@ -489,9 +606,11 @@ def save_progress_beacon(body: ProgressIn):
 @router.post("/episodes/{episode_id}/complete")
 def mark_complete(episode_id: str, user=Depends(require_student)):
     """Explicit manual completion - opening a video never marks it complete."""
+    if not _valid_uuid(episode_id):
+        _not_found("Episode not found")
     with conn_ctx() as conn:
-        ep = conn.execute("SELECT course_id, title FROM course_episodes WHERE id=%s", (episode_id,)).fetchone()
-        if not ep:
+        ep = conn.execute("SELECT course_id, title, is_published FROM course_episodes WHERE id=%s", (episode_id,)).fetchone()
+        if not ep or (not ep.get("is_published", True) and not _viewer(user)["is_admin"]):
             _not_found("Episode not found")
         require_enrollment(user, str(ep["course_id"]))
         conn.execute(
@@ -661,6 +780,19 @@ def delete_bookmark(bookmark_id: str, user=Depends(require_student)):
     return Response(status_code=204)
 
 # ---------------- Assessments (student) ----------------
+def _assessment_lock_status(conn, user, course_id):
+    """Returns (locked, progress_pct, required_pct) for an assessment."""
+    if not course_id or _is_admin_viewer(user):
+        return False, 100.0, 100
+    course = conn.execute(
+        "SELECT certificate_min_completion_percent FROM courses WHERE id=%s",
+        (course_id,)).fetchone()
+    req_pct = int((course or {}).get("certificate_min_completion_percent") or 100)
+    pct, _done, total = _course_progress(conn, str(course_id), str(user["id"]))
+    locked = (total == 0 or pct < req_pct)
+    return locked, pct, req_pct
+
+
 @router.get("/assessments/{assessment_id}")
 def get_assessment_for_student(assessment_id: str, user=Depends(require_student)):
     with get_conn() as conn:
@@ -669,13 +801,18 @@ def get_assessment_for_student(assessment_id: str, user=Depends(require_student)
             _not_found("Assessment not found")
         if a["course_id"]:
             require_enrollment(user, str(a["course_id"]))
+        locked, pct, req_pct = _assessment_lock_status(conn, user, a["course_id"])
         data = {k: v for k, v in dict(a).items()}
+        data["locked"] = locked
+        data["course_progress_percent"] = pct
+        data["required_progress_percent"] = req_pct
         data["questions"] = []
-        for q in conn.execute("SELECT id, question_text, question_order, points FROM assessment_questions WHERE assessment_id=%s ORDER BY question_order", (assessment_id,)).fetchall():
-            qd = dict(q)
-            qd["options"] = [dict(o) for o in conn.execute(
-                "SELECT id, option_text, option_order FROM assessment_options WHERE question_id=%s ORDER BY option_order", (q["id"],)).fetchall()]
-            data["questions"].append(qd)
+        if not locked:
+            for q in conn.execute("SELECT id, question_text, question_order, points FROM assessment_questions WHERE assessment_id=%s ORDER BY question_order", (assessment_id,)).fetchall():
+                qd = dict(q)
+                qd["options"] = [dict(o) for o in conn.execute(
+                    "SELECT id, option_text, option_order FROM assessment_options WHERE question_id=%s ORDER BY option_order", (q["id"],)).fetchall()]
+                data["questions"].append(qd)
         data["attempts"] = [dict(r) for r in conn.execute(
             "SELECT * FROM assessment_attempts WHERE assessment_id=%s AND student_id=%s ORDER BY attempt_number DESC",
             (assessment_id, user["id"])).fetchall()]
@@ -692,25 +829,41 @@ def submit_attempt(assessment_id: str, body: AttemptIn, user=Depends(require_stu
             _not_found("Assessment not found")
         if a["course_id"]:
             require_enrollment(user, str(a["course_id"]))
+            locked, pct, req_pct = _assessment_lock_status(conn, user, a["course_id"])
+            if locked:
+                raise HTTPException(status_code=403, detail={
+                    "code": "ASSESSMENT_LOCKED",
+                    "message": f"Complete {req_pct}% of the course lessons to unlock this assessment (currently {round(pct)}%)."})
         prev = conn.execute("SELECT COUNT(*) c FROM assessment_attempts WHERE assessment_id=%s AND student_id=%s",
                             (assessment_id, user["id"])).fetchone()["c"]
         if a["max_attempts"] and prev >= a["max_attempts"]:
             raise HTTPException(status_code=400, detail={"code": "MAX_ATTEMPTS", "message": "Maximum attempts reached"})
         questions = conn.execute("SELECT * FROM assessment_questions WHERE assessment_id=%s", (assessment_id,)).fetchall()
+        questions_by_id = {str(q["id"]): q for q in questions}
         total_points = sum(q["points"] for q in questions)
         earned = 0
+        seen_q = set()
         attempt = conn.execute(
             "INSERT INTO assessment_attempts (assessment_id, student_id, attempt_number, total_points) VALUES (%s,%s,%s,%s) RETURNING id",
             (assessment_id, user["id"], prev + 1, total_points)).fetchone()
         for ans in body.answers:
-            opt = conn.execute("SELECT is_correct, question_id FROM assessment_options WHERE id=%s", (ans.get("selected_option_id"),)).fetchone()
-            correct = bool(opt and opt["is_correct"])
-            q = next((x for x in questions if str(x["id"]) == str(ans.get("question_id"))), None)
-            if q and correct:
+            qid = str(ans.get("question_id") or "")
+            oid = ans.get("selected_option_id")
+            if qid in seen_q or qid not in questions_by_id:
+                continue
+            seen_q.add(qid)
+            q = questions_by_id[qid]
+            opt = None
+            if oid and _valid_uuid(oid):
+                opt = conn.execute(
+                    "SELECT is_correct, question_id FROM assessment_options WHERE id=%s",
+                    (oid,)).fetchone()
+            correct = bool(opt and str(opt["question_id"]) == qid and opt["is_correct"])
+            if correct:
                 earned += q["points"]
             conn.execute(
                 "INSERT INTO assessment_answers (attempt_id, question_id, selected_option_id, is_correct) VALUES (%s,%s,%s,%s)",
-                (attempt["id"], ans.get("question_id"), ans.get("selected_option_id"), correct))
+                (attempt["id"], qid, oid if opt and str(opt["question_id"]) == qid else None, correct))
         score = round(earned / total_points * 100, 2) if total_points else 0
         passed = score >= a["passing_percent"]
         conn.execute(
@@ -719,8 +872,11 @@ def submit_attempt(assessment_id: str, body: AttemptIn, user=Depends(require_stu
         conn.execute(
             "INSERT INTO learning_activity (student_id, course_id, activity_type, description) VALUES (%s,%s,'assessment',%s)",
             (user["id"], a["course_id"], f"Attempted '{a['title']}': {score}% ({'Passed' if passed else 'Not passed'})"))
+        cert = None
+        if passed and a["course_id"]:
+            cert = issue_certificate_for(conn, str(user["id"]), str(a["course_id"]))
     return {"success": True, "data": {"score_percent": score, "earned_points": earned, "total_points": total_points,
-                                       "passed": passed, "attempt_number": prev + 1}}
+                                       "passed": passed, "attempt_number": prev + 1, "certificate": cert}}
 
 # ---------------- Certificates / notifications (student) ----------------
 @router.get("/certificates")
@@ -750,7 +906,7 @@ def request_certificate(course_id: str, user=Depends(require_student)):
         cert = issue_certificate_for(conn, str(user["id"]), course_id)
         if not cert:
             raise HTTPException(status_code=400, detail={"code": "REQUIREMENTS_NOT_MET",
-                                "message": "Complete the required course progress first"})
+                                "message": "Complete all required lessons and pass the final assessment to unlock your certificate."})
     return {"success": True, "data": cert}
 
 @router.get("/notifications")
@@ -773,7 +929,7 @@ def student_search(q: str, user=Depends(require_student)):
         ids = _enrolled_course_ids(conn, str(user["id"]))
         rows = [dict(r) for r in conn.execute(
             "SELECT e.id, e.title, e.course_id FROM course_episodes e JOIN courses c ON c.id=e.course_id "
-            "WHERE e.title ILIKE %s", (like,)).fetchall()]
+            "WHERE e.title ILIKE %s AND e.is_published=TRUE", (like,)).fetchall()]
         rows = [r for r in rows if str(r["course_id"]) in ids]
         courses = [dict(r) for r in conn.execute(
             "SELECT c.id, c.title FROM courses c JOIN course_enrollments en ON en.course_id=c.id "

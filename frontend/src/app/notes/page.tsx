@@ -184,7 +184,7 @@ export default function NotesPage() {
       ) : error ? (
         <ErrorState tone="light" message={error} onRetry={load} />
       ) : (
-        <div className="grid items-start gap-6 lg:grid-cols-2">
+        <div className="grid items-stretch gap-6 lg:grid-cols-2 [&>*]:min-w-0">
           {/* ---------- Notes column ---------- */}
           <section aria-label="My notes" className="min-w-0">
             <FadeIn>

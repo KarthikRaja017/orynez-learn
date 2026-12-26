@@ -71,7 +71,7 @@ export function FadeIn({
   children,
   delay = 0,
   className,
-  y = 10,
+  y = 6,
 }: {
   children: ReactNode;
   delay?: number;
@@ -82,7 +82,7 @@ export function FadeIn({
     <motion.div
       initial={{ opacity: 0, y }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, delay, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.22, delay: Math.min(delay, 0.08), ease: [0.22, 1, 0.36, 1] }}
       className={className}>
       {children}
     </motion.div>
@@ -100,7 +100,7 @@ export function Stagger({
     <motion.div
       initial="hidden"
       animate="show"
-      variants={{ hidden: {}, show: { transition: { staggerChildren: 0.06 } } }}
+      variants={{ hidden: {}, show: { transition: { staggerChildren: 0.025 } } }}
       className={className}>
       {children}
     </motion.div>
@@ -117,11 +117,11 @@ export function StaggerItem({
   return (
     <motion.div
       variants={{
-        hidden: { opacity: 0, y: 10 },
+        hidden: { opacity: 0, y: 6 },
         show: {
           opacity: 1,
           y: 0,
-          transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] },
+          transition: { duration: 0.2, ease: [0.22, 1, 0.36, 1] },
         },
       }}
       className={className}>
@@ -242,9 +242,9 @@ export function Card({
   return (
     <div
       className={cx(
-        'rounded-2xl',
+        'rounded-2xl transition-[border-color,box-shadow] duration-300',
         tone === 'light'
-          ? 'border border-line bg-white shadow-card'
+          ? 'lms-bento-card'
           : 'glass text-slate-900',
         className,
       )}>
@@ -807,52 +807,73 @@ export function StatCard({
     amber: '#f59e0b',
     rose: '#f43f5e',
   };
+  const glowTint: Record<string, string> = {
+    violet: 'rgba(124, 58, 237, 0.16)',
+    blue: 'rgba(14, 165, 233, 0.16)',
+    emerald: 'rgba(16, 185, 129, 0.16)',
+    amber: 'rgba(245, 158, 11, 0.18)',
+    rose: 'rgba(244, 63, 94, 0.16)',
+  };
   const max = spark ? Math.max(...spark, 1) : 1;
+  const pts = spark && spark.length > 1
+    ? spark.map((v, i) => ({
+        x: (i / (spark.length - 1)) * 78 + 1,
+        y: 26 - (v / max) * 21,
+      }))
+    : [];
+  const lineD = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+  const areaD = pts.length ? `${lineD} L${pts[pts.length - 1].x.toFixed(1)},29 L${pts[0].x.toFixed(1)},29 Z` : '';
+  const gradId = useId().replace(/:/g, '');
   return (
-    <Card tone={tone} className="card-hover h-full p-5">
-      <div className="flex items-start justify-between gap-3">
+    <Card tone={tone} className="card-hover group relative h-full overflow-hidden p-5">
+      <span
+        aria-hidden
+        className="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full opacity-70 blur-2xl transition-opacity duration-500 group-hover:opacity-100"
+        style={{ background: glowTint[accent] }}
+      />
+      <div className="relative flex items-start justify-between gap-3">
         <span
           className={cx(
-            'inline-flex rounded-xl p-2.5 ring-1 ring-inset',
+            'inline-flex rounded-xl p-2.5 ring-1 ring-inset ring-white/25 transition-transform duration-300 group-hover:scale-105',
             accents[accent],
           )}>
           {icon}
         </span>
-        {spark && spark.length > 1 && (
+        {pts.length > 1 && (
           <svg
-            width="72"
-            height="28"
-            viewBox="0 0 72 28"
+            width="80"
+            height="30"
+            viewBox="0 0 80 30"
             aria-hidden
-            className="mt-1 shrink-0">
-            <polyline
+            className="mt-1 shrink-0 overflow-visible">
+            <defs>
+              <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor={sparkColor[accent]} stopOpacity="0.34" />
+                <stop offset="100%" stopColor={sparkColor[accent]} stopOpacity="0" />
+              </linearGradient>
+            </defs>
+            <path d={areaD} fill={`url(#${gradId})`} />
+            <path
+              d={lineD}
               fill="none"
               stroke={sparkColor[accent]}
-              strokeWidth="2.5"
+              strokeWidth="2.2"
               strokeLinecap="round"
               strokeLinejoin="round"
-              points={spark
-                .map(
-                  (v, i) =>
-                    `${(i / (spark.length - 1)) * 70 + 1},${26 - (v / max) * 22}`,
-                )
-                .join(' ')}
             />
           </svg>
         )}
       </div>
-      <p
-        className={cx(
-          'mt-3.5 font-display text-[26px] font-extrabold leading-none',
-          'text-slate-900',
-        )}>
+      <p className="lms-tabular relative mt-4 font-display text-[30px] font-extrabold leading-none tracking-[-0.03em] text-[#14102e]">
         {typeof value === 'number' ? <CountUp value={value} /> : value}
       </p>
-      <p className={cx('mt-1.5 text-sm font-bold', 'text-slate-600')}>
+      <p className="relative mt-2 text-sm font-bold text-slate-700">
         {label}
       </p>
       {sub && (
-        <p className={cx('mt-0.5 text-[13px]', 'text-slate-400')}>{sub}</p>
+        <p className="relative mt-0.5 text-[12.5px] font-medium text-slate-400">
+          {sub}
+        </p>
       )}
     </Card>
   );

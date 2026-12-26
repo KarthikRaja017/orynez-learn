@@ -114,15 +114,52 @@ export function CertificateCard({ cert }: { cert: Certificate }) {
               {cert.course_title}
             </p>
 
-            {/* seal */}
-            <div className="relative mx-auto mt-7 h-24 w-24" aria-hidden>
-              <span className="absolute left-1/2 top-14 h-12 w-5 -translate-x-[130%] rotate-[18deg] rounded-b-md bg-gradient-to-b from-brand-600 to-brand-800" />
-              <span className="absolute left-1/2 top-14 h-12 w-5 translate-x-[30%] -rotate-[18deg] rounded-b-md bg-gradient-to-b from-accent-500 to-accent-600" />
-              <span className="absolute inset-x-0 top-0 mx-auto flex h-[72px] w-[72px] items-center justify-center rounded-full bg-gradient-to-br from-amber-300 via-amber-400 to-orange-500 shadow-lift ring-4 ring-amber-100">
-                <span className="flex h-[54px] w-[54px] items-center justify-center rounded-full border-2 border-dashed border-white/70 text-white">
-                  <Award className="h-7 w-7" />
+            {/* seal & authorized signature row */}
+            <div className="mx-auto mt-7 grid max-w-lg grid-cols-1 items-end gap-6 min-[480px]:grid-cols-[1fr_auto_1fr]">
+              <div className="text-center min-[480px]:text-left">
+                <div className="flex h-14 items-end justify-center border-b border-dashed border-slate-300 pb-1 min-[480px]:justify-start">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/brand_assets/founder-signature.png?v=2"
+                    alt="Authorized signature"
+                    className="max-h-14 w-auto object-contain"
+                    draggable={false}
+                    onError={(e) => {
+                      e.currentTarget.style.display = 'none';
+                    }}
+                  />
+                </div>
+                <p className="mt-1.5 text-[11px] font-bold uppercase tracking-[0.1em] text-slate-600">
+                  Authorized Signatory
+                </p>
+                <p className="text-[10.5px] font-medium text-slate-400">
+                  Founder · Orynez Learn
+                </p>
+              </div>
+
+              <div className="relative mx-auto h-24 w-24 shrink-0" aria-hidden>
+                <span className="absolute left-1/2 top-14 h-12 w-5 -translate-x-[130%] rotate-[18deg] rounded-b-md bg-gradient-to-b from-brand-600 to-brand-800" />
+                <span className="absolute left-1/2 top-14 h-12 w-5 translate-x-[30%] -rotate-[18deg] rounded-b-md bg-gradient-to-b from-accent-500 to-accent-600" />
+                <span className="absolute inset-x-0 top-0 mx-auto flex h-[72px] w-[72px] items-center justify-center rounded-full bg-gradient-to-br from-amber-300 via-amber-400 to-orange-500 shadow-lift ring-4 ring-amber-100">
+                  <span className="flex h-[54px] w-[54px] items-center justify-center rounded-full border-2 border-dashed border-white/70 text-white">
+                    <Award className="h-7 w-7" />
+                  </span>
                 </span>
-              </span>
+              </div>
+
+              <div className="text-center min-[480px]:text-right">
+                <div className="flex h-14 items-end justify-center border-b border-dashed border-slate-300 pb-1 min-[480px]:justify-end">
+                  <span className="font-display text-sm font-bold text-brand-700">
+                    {fmtDate(cert.issued_at)}
+                  </span>
+                </div>
+                <p className="mt-1.5 text-[11px] font-bold uppercase tracking-[0.1em] text-slate-600">
+                  Date Issued
+                </p>
+                <p className="text-[10.5px] font-medium text-slate-400">
+                  Verified Online
+                </p>
+              </div>
             </div>
 
             <dl className="mx-auto mt-4 grid max-w-lg grid-cols-1 gap-4 border-t border-slate-200 pt-5 text-left min-[480px]:grid-cols-3">
@@ -146,8 +183,21 @@ export function CertificateCard({ cert }: { cert: Certificate }) {
                 <dt className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-slate-400">
                   Status
                 </dt>
-                <dd className="mt-1 inline-flex items-center gap-1 text-sm font-extrabold text-emerald-600">
-                  <BadgeCheck className="h-4.5 w-4.5" /> Verified
+                <dd
+                  className={`mt-1 inline-flex items-center gap-1 text-sm font-extrabold ${
+                    cert.status === 'revoked'
+                      ? 'text-rose-600'
+                      : 'text-emerald-600'
+                  }`}>
+                  {cert.status === 'revoked' ? (
+                    <>
+                      <Ban className="h-4.5 w-4.5" /> Revoked
+                    </>
+                  ) : (
+                    <>
+                      <BadgeCheck className="h-4.5 w-4.5" /> Verified
+                    </>
+                  )}
                 </dd>
               </div>
             </dl>

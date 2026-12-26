@@ -35,7 +35,7 @@ import {
   VolumeX,
   X,
 } from 'lucide-react';
-import { getToken } from '@/lib/api';
+import { getToken, getUser } from '@/lib/api';
 
 const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
 const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
@@ -181,6 +181,8 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, PlayerProps>(
     const [bookmarkSaving, setBookmarkSaving] = useState(false);
     const [hoverRatio, setHoverRatio] = useState<number | null>(null);
     const [scrubbing, setScrubbing] = useState(false);
+    const [watermarkSlot, setWatermarkSlot] = useState(0);
+    const [viewerLabel, setViewerLabel] = useState('');
     const [flash, setFlash] = useState<{
       kind: 'play' | 'pause';
       key: number;
@@ -197,6 +199,15 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, PlayerProps>(
     const next = ep.next_episode ?? null;
 
     /* ---------- persisted autoplay preference ---------- */
+    useEffect(() => {
+      const u = getUser();
+      if (u?.email) setViewerLabel(u.email);
+      const t = window.setInterval(
+        () => setWatermarkSlot((s) => (s + 1) % 4),
+        25_000,
+      );
+      return () => window.clearInterval(t);
+    }, []);
     useEffect(() => {
       try {
         const v = localStorage.getItem(AUTOPLAY_KEY);
@@ -651,33 +662,35 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, PlayerProps>(
       pokeControls();
     }
 
-    /* ---------- unavailable: clean in-app panel, nothing external ---------- */
+    /* ---------- unavailable: clean dark cinema panel, nothing external ---------- */
     if (!available) {
       return (
         <div
           data-testid="video-unavailable"
-          className="relative overflow-hidden rounded-2xl border border-line bg-white shadow-card"
+          className="relative overflow-hidden bg-[#0c081c]"
           onContextMenu={(e) => e.preventDefault()}>
-          <div aria-hidden className="bg-rainbow-soft absolute inset-0" />
-          <div aria-hidden className="bg-dotgrid absolute inset-0 opacity-60" />
           <div
             aria-hidden
-            className="bg-rainbow-gradient absolute inset-x-0 top-0 h-1.5"
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                'radial-gradient(640px 320px at 78% 12%, rgba(167,139,250,0.28), transparent 62%), radial-gradient(520px 300px at 18% 92%, rgba(79,70,229,0.28), transparent 65%)',
+            }}
           />
           <div className="relative flex aspect-video w-full flex-col items-center justify-center px-6 py-10 text-center">
-            <span className="bg-rainbow-gradient flex h-16 w-16 items-center justify-center rounded-full text-white shadow-glow">
+            <span className="flex h-16 w-16 items-center justify-center rounded-2xl border border-violet-300/25 bg-white/10 text-violet-100 shadow-2xl backdrop-blur-md">
               <Clapperboard className="h-7 w-7" />
             </span>
-            <p className="mt-5 font-display text-xl font-extrabold text-slate-900">
+            <p className="mt-5 font-display text-xl font-extrabold tracking-tight text-white">
               Video is being prepared
             </p>
-            <p className="mt-2 max-w-md text-sm leading-relaxed text-slate-500">
-              Please check back shortly - if this keeps happening, contact your
+            <p className="mt-2 max-w-md text-sm leading-relaxed text-violet-100/70">
+              Please check back shortly — if this keeps happening, contact your
               instructor. Your notes and bookmarks for this lesson are still
               available below.
             </p>
-            <span className="mt-5 inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-brand-700 ring-1 ring-inset ring-brand-200">
-              <span className="h-1.5 w-1.5 animate-pulse-dot rounded-full bg-brand-500" />
+            <span className="mt-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-xs font-bold text-violet-100 backdrop-blur">
+              <span className="h-1.5 w-1.5 animate-pulse-dot rounded-full bg-fuchsia-300" />
               Preparing your lesson
             </span>
           </div>
@@ -712,8 +725,10 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, PlayerProps>(
           className={`w-full bg-slate-950 ${fullscreen ? 'h-full' : 'aspect-video'}`}
           playsInline
           preload="metadata"
-          controlsList="nodownload"
+          controlsList="nodownload noremoteplayback"
           disablePictureInPicture
+          disableRemotePlayback
+          draggable={false}
           onClick={onSurfaceClick}
           onDoubleClick={onSurfaceDoubleClick}
           onContextMenu={(e) => e.preventDefault()}
@@ -751,6 +766,22 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, PlayerProps>(
           onError={onVideoError}
           aria-label={ep.title}
         />
+
+        {/* Subtle moving viewer watermark (discourages screen recording/leaks) */}
+        {viewerLabel && (
+          <div
+            aria-hidden="true"
+            className={`pointer-events-none absolute z-10 select-none rounded bg-black/20 px-2 py-0.5 font-mono text-[10px] font-semibold tracking-wide text-white/30 transition-all duration-700 sm:text-[11px] ${
+              [
+                'left-4 top-14',
+                'right-4 top-14',
+                'bottom-16 right-4',
+                'bottom-16 left-4',
+              ][watermarkSlot]
+            }`}>
+            {viewerLabel}
+          </div>
+        )}
 
         {/* Top title bar */}
         <div

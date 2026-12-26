@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import {
-  Award, BookOpen, CalendarDays, Clock, Mail, PlayCircle, Plus, UserPlus,
+  Award, BookOpen, CalendarDays, Clock, FileText, Mail, PlayCircle, Plus, UserPlus,
 } from "lucide-react";
 import { api, fmtDate } from "@/lib/api";
 import { Shell } from "@/components/layout";
@@ -94,9 +94,14 @@ export default function StudentDetail() {
               </div>
             </div>
             <Float className="hidden shrink-0 lg:block"><StudentsArt className="w-36 rounded-2xl bg-white/90 p-2 shadow-lift" /></Float>
-            <ButtonLink href="/admin/enrollments/new" variant="light">
-              <UserPlus className="h-4 w-4" /> Enroll in a course
-            </ButtonLink>
+            <div className="flex flex-wrap gap-2">
+              <ButtonLink href={`/admin/reports/students/${id}`} variant="light">
+                <FileText className="h-4 w-4" /> Full report
+              </ButtonLink>
+              <ButtonLink href="/admin/enrollments/new" variant="light">
+                <UserPlus className="h-4 w-4" /> Enroll in a course
+              </ButtonLink>
+            </div>
           </div>
         </div>
       </FadeIn>

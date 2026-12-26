@@ -1,10 +1,11 @@
 'use client';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowLeft,
   ArrowRight,
+  Award,
   Check,
   ChevronLeft,
   ChevronRight,
@@ -12,6 +13,7 @@ import {
   Flag,
   HelpCircle,
   History,
+  Lock,
   Play,
   RotateCcw,
   Send,
@@ -66,6 +68,9 @@ type Quiz = {
   passing_percent: number;
   time_limit_minutes?: number | null;
   max_attempts?: number | null;
+  locked?: boolean;
+  course_progress_percent?: number;
+  required_progress_percent?: number;
   attempts?: Attempt[];
   questions: Question[];
 };
@@ -75,9 +80,21 @@ type Result = {
   earned_points: number;
   total_points: number;
   attempt_number: number;
+  certificate?: { certificate_id?: string } | null;
 };
 
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+
+function formatTimer(totalSeconds: number): string {
+  const s = Math.max(0, Math.floor(totalSeconds));
+  const hrs = Math.floor(s / 3600);
+  const mins = Math.floor((s % 3600) / 60);
+  const secs = s % 60;
+  if (hrs > 0) {
+    return `${hrs}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  }
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+}
 
 /* Rotating colorful palette - option letters, meta tiles, checks */
 const GRADIENTS = [
@@ -182,6 +199,8 @@ export default function QuizPage() {
   const [phase, setPhase] = useState<'intro' | 'quiz' | 'result'>('intro');
   const [current, setCurrent] = useState(0);
   const [submitting, setSubmitting] = useState(false);
+  const [secondsLeft, setSecondsLeft] = useState<number | null>(null);
+  const autoSubmittedRef = useRef(false);
 
   const load = useCallback(async () => {
     try {
@@ -196,7 +215,8 @@ export default function QuizPage() {
   }, [assessmentId]);
 
   useEffect(() => {
-    load();
+    const t = window.setTimeout(() => load(), 0);
+    return () => window.clearTimeout(t);
   }, [load]);
 
   const answeredCount = useMemo(
@@ -204,60 +224,104 @@ export default function QuizPage() {
     [quiz, answers],
   );
 
-  async function submit() {
-    if (!quiz) return;
-    const firstUnanswered = quiz.questions.findIndex((q) => !answers[q.id]);
-    if (firstUnanswered !== -1) {
-      setCurrent(firstUnanswered);
-      toast.error(
-        'A few questions are still unanswered',
-        `You have answered ${answeredCount} of ${quiz.questions.length}. We have taken you to the first unanswered question.`,
-      );
+  const submit = useCallback(
+    async (isAutoSubmit = false) => {
+      if (!quiz) return;
+      if (!isAutoSubmit) {
+        const firstUnanswered = quiz.questions.findIndex((q) => !answers[q.id]);
+        if (firstUnanswered !== -1) {
+          setCurrent(firstUnanswered);
+          toast.error(
+            'A few questions are still unanswered',
+            `You have answered ${answeredCount} of ${quiz.questions.length}. We have taken you to the first unanswered question.`,
+          );
+          return;
+        }
+      }
+      setSubmitting(true);
+      try {
+        const r = (await api(`/api/student/assessments/${assessmentId}/attempt`, {
+          method: 'POST',
+          body: JSON.stringify({
+            answers: Object.entries(answers).map(
+              ([question_id, selected_option_id]) => ({
+                question_id,
+                selected_option_id,
+              }),
+            ),
+          }),
+        })) as Result;
+        setResult(r);
+        setSecondsLeft(null);
+        setPhase('result');
+        if (isAutoSubmit) {
+          toast.info(
+            'Time is up',
+            `Your assessment was submitted automatically (${Math.round(r.score_percent)}%).`,
+          );
+        } else if (r.passed) {
+          toast.success(
+            r.certificate?.certificate_id
+              ? 'Passed — Certificate issued!'
+              : 'Assessment passed',
+            r.certificate?.certificate_id
+              ? `You scored ${Math.round(r.score_percent)}%! Your verified certificate is ready.`
+              : `You scored ${Math.round(r.score_percent)}%. Well done!`,
+          );
+        } else {
+          toast.info(
+            'Attempt recorded',
+            `You scored ${Math.round(r.score_percent)}%. Review the course and try again.`,
+          );
+        }
+        // Refresh attempt history with the new attempt (same GET endpoint).
+        load();
+      } catch (e) {
+        toast.error(
+          'Submission failed',
+          e instanceof Error ? e.message : 'Please try again.',
+        );
+      } finally {
+        setSubmitting(false);
+      }
+    },
+    [quiz, answers, answeredCount, assessmentId, load, toast],
+  );
+
+  // Live countdown timer while taking the quiz.
+  useEffect(() => {
+    if (phase !== 'quiz' || secondsLeft === null) return;
+    if (secondsLeft <= 0) {
+      if (!autoSubmittedRef.current) {
+        autoSubmittedRef.current = true;
+        const t = window.setTimeout(() => {
+          void submit(true);
+        }, 0);
+        return () => window.clearTimeout(t);
+      }
       return;
     }
-    setSubmitting(true);
-    try {
-      const r = (await api(`/api/student/assessments/${assessmentId}/attempt`, {
-        method: 'POST',
-        body: JSON.stringify({
-          answers: Object.entries(answers).map(
-            ([question_id, selected_option_id]) => ({
-              question_id,
-              selected_option_id,
-            }),
-          ),
-        }),
-      })) as Result;
-      setResult(r);
-      setPhase('result');
-      if (r.passed) {
-        toast.success(
-          'Assessment passed',
-          `You scored ${Math.round(r.score_percent)}%. Well done!`,
-        );
-      } else {
-        toast.info(
-          'Attempt recorded',
-          `You scored ${Math.round(r.score_percent)}%. Review the course and try again.`,
-        );
-      }
-      // Refresh attempt history with the new attempt (same GET endpoint).
-      load();
-    } catch (e) {
-      toast.error(
-        'Submission failed',
-        e instanceof Error ? e.message : 'Please try again.',
-      );
-    } finally {
-      setSubmitting(false);
-    }
-  }
+    const id = window.setInterval(() => {
+      setSecondsLeft((prev) => (prev === null ? null : Math.max(0, prev - 1)));
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [phase, secondsLeft, submit]);
 
-  function retry() {
+  function startQuiz() {
+    autoSubmittedRef.current = false;
     setResult(null);
     setAnswers({});
     setCurrent(0);
+    setSecondsLeft(
+      quiz?.time_limit_minutes && quiz.time_limit_minutes > 0
+        ? quiz.time_limit_minutes * 60
+        : null,
+    );
     setPhase('quiz');
+  }
+
+  function retry() {
+    startQuiz();
   }
 
   if (error) {
@@ -290,6 +354,9 @@ export default function QuizPage() {
   }
 
   const attempts = quiz.attempts ?? [];
+  const attemptsExhausted = Boolean(
+    quiz.max_attempts && attempts.length >= quiz.max_attempts,
+  );
   const totalPoints = quiz.questions.reduce(
     (sum, q) => sum + (q.points || 0),
     0,
@@ -380,7 +447,42 @@ export default function QuizPage() {
           </section>
         </FadeIn>
 
-        {quiz.questions.length === 0 ? (
+        {quiz.locked ? (
+          <FadeIn delay={0.08} className="mt-6">
+            <Card className="p-8 text-center md:p-10">
+              <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-violet-100 text-brand-700">
+                <Lock className="h-8 w-8" />
+              </span>
+              <h2 className="mt-5 font-display text-2xl font-extrabold text-[#14102e]">
+                Complete the course to unlock
+              </h2>
+              <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-slate-600">
+                Finish{' '}
+                <span className="font-bold text-slate-900">
+                  {quiz.required_progress_percent ?? 100}%
+                </span>{' '}
+                of all course lessons to unlock this final assessment. Once you
+                pass ({quiz.passing_percent}%+), your Orynez Learn certificate
+                will be issued automatically.
+              </p>
+              <div className="mx-auto mt-6 max-w-sm">
+                <div className="mb-1.5 flex items-center justify-between text-xs font-bold">
+                  <span className="text-slate-500">Your progress</span>
+                  <span className="lms-tabular text-brand-700">
+                    {Math.round(quiz.course_progress_percent ?? 0)}% /{' '}
+                    {quiz.required_progress_percent ?? 100}%
+                  </span>
+                </div>
+                <ProgressBar value={quiz.course_progress_percent ?? 0} />
+              </div>
+              <div className="mt-7">
+                <ButtonLink href={`/learn/${quiz.course_id}`} size="lg">
+                  <ArrowLeft className="h-4 w-4" /> Continue learning
+                </ButtonLink>
+              </div>
+            </Card>
+          </FadeIn>
+        ) : quiz.questions.length === 0 ? (
           <FadeIn delay={0.08} className="mt-6">
             <EmptyState
               title="No questions published yet"
@@ -459,17 +561,19 @@ export default function QuizPage() {
               </div>
 
               <div className="mt-7 flex flex-wrap items-center gap-3">
-                <Button
-                  size="lg"
-                  onClick={() => {
-                    setCurrent(0);
-                    setPhase('quiz');
-                  }}>
-                  <Play className="h-5 w-5 fill-current" />
-                  {attempts.length > 0
-                    ? 'Start new attempt'
-                    : 'Start assessment'}
-                </Button>
+                {attemptsExhausted ? (
+                  <p className="inline-flex items-center gap-2 rounded-xl bg-rose-50 px-4 py-2.5 text-sm font-bold text-rose-700 ring-1 ring-inset ring-rose-200">
+                    <XCircle className="h-4 w-4 shrink-0" />
+                    Maximum attempts ({quiz.max_attempts}) reached
+                  </p>
+                ) : (
+                  <Button size="lg" onClick={startQuiz}>
+                    <Play className="h-5 w-5 fill-current" />
+                    {attempts.length > 0
+                      ? 'Start new attempt'
+                      : 'Start assessment'}
+                  </Button>
+                )}
                 <ButtonLink
                   href={`/learn/${quiz.course_id}`}
                   variant="secondary"
@@ -563,9 +667,21 @@ export default function QuizPage() {
                 </div>
 
                 <div className="mt-8 flex flex-wrap justify-center gap-3">
-                  <Button size="lg" onClick={retry}>
-                    <RotateCcw className="h-5 w-5" /> Try again
-                  </Button>
+                  {result.passed && result.certificate?.certificate_id && (
+                    <ButtonLink href="/certificates" size="lg">
+                      <Award className="h-5 w-5" /> View certificate
+                    </ButtonLink>
+                  )}
+                  {attemptsExhausted ? (
+                    <p className="inline-flex items-center gap-2 rounded-xl bg-rose-50 px-4 py-2.5 text-sm font-bold text-rose-700 ring-1 ring-inset ring-rose-200">
+                      <XCircle className="h-4 w-4 shrink-0" />
+                      No attempts remaining
+                    </p>
+                  ) : !result.passed ? (
+                    <Button size="lg" onClick={retry}>
+                      <RotateCcw className="h-5 w-5" /> Try again
+                    </Button>
+                  ) : null}
                   <ButtonLink
                     href={`/learn/${quiz.course_id}`}
                     variant="secondary"
@@ -607,14 +723,31 @@ export default function QuizPage() {
                       of {quiz.questions.length}
                     </span>
                   </p>
-                  <Badge
-                    tone={
-                      answeredCount === quiz.questions.length
-                        ? 'green'
-                        : 'violet'
-                    }>
-                    {answeredCount}/{quiz.questions.length} answered
-                  </Badge>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {secondsLeft !== null && (
+                      <span
+                        role="timer"
+                        aria-live="polite"
+                        className={`lms-tabular inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-mono text-xs font-extrabold ring-1 ring-inset ${
+                          secondsLeft <= 60
+                            ? 'animate-pulse bg-rose-50 text-rose-700 ring-rose-300'
+                            : secondsLeft <= 300
+                              ? 'bg-amber-50 text-amber-800 ring-amber-300'
+                              : 'bg-violet-50 text-brand-700 ring-violet-200'
+                        }`}>
+                        <Timer className="h-3.5 w-3.5" />
+                        {formatTimer(secondsLeft)} left
+                      </span>
+                    )}
+                    <Badge
+                      tone={
+                        answeredCount === quiz.questions.length
+                          ? 'green'
+                          : 'violet'
+                      }>
+                      {answeredCount}/{quiz.questions.length} answered
+                    </Badge>
+                  </div>
                 </div>
                 <ProgressBar
                   value={
@@ -673,7 +806,7 @@ export default function QuizPage() {
                   transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
                   className="p-5 md:p-6">
                   <div className="flex items-start justify-between gap-4">
-                    <h2 className="min-w-0 font-display text-xl font-bold leading-snug text-slate-900 md:text-2xl">
+                    <h2 className="min-w-0 whitespace-pre-line font-display text-xl font-bold leading-snug text-slate-900 md:text-2xl">
                       <span
                         className={`mr-2.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl align-middle text-sm font-extrabold text-white shadow-card ${GRADIENTS[current % GRADIENTS.length]}`}>
                         {current + 1}
@@ -794,7 +927,7 @@ export default function QuizPage() {
                 <Button
                   size="lg"
                   loading={submitting}
-                  onClick={submit}
+                  onClick={() => void submit(false)}
                   className={isLast ? '' : 'sm:ml-0'}>
                   <Send className="h-4 w-4" />
                   Submit ({answeredCount}/{quiz.questions.length})

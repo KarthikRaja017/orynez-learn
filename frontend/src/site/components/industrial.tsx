@@ -24,10 +24,7 @@ export function IxMotion() {
       io = new IntersectionObserver(
         (entries) =>
           entries.forEach((e) => {
-            if (e.isIntersecting) {
-              e.target.classList.add('ix-visible');
-              io?.unobserve(e.target);
-            }
+            e.target.classList.toggle('ix-visible', e.isIntersecting);
           }),
         { threshold: 0.12, rootMargin: '0px 0px -40px 0px' },
       );

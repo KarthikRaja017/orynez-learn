@@ -1,0 +1,722 @@
+/* ============================================================
+   Orynez Learn /login - styled to match the Orynez website hero
+   (HomeIndustrial.css v8-hero language): luminous lavender base,
+   flowing violet waves, glossy 3D Orynez mark, floating glass
+   chips, drifting particles, Bricolage Grotesque + Instrument Sans typography,
+   and smooth masked entrance + button shine animations.
+   Scoped strictly under .orynez-login so nothing leaks.
+   ============================================================ */
+
+.orynez-login {
+  font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, sans-serif;
+  color: #100b24;
+  min-height: 100dvh;
+  position: relative;
+  overflow-x: clip;
+  isolation: isolate;
+  background: linear-gradient(168deg, #fdfbff 0%, #f5f0ff 46%, #e9ddff 100%);
+}
+
+.orynez-login h1,
+.orynez-login h2,
+.orynez-login h3,
+.orynez-login .ol-wordmark,
+.orynez-login .ol-display {
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  letter-spacing: -0.03em;
+}
+
+/* Ambient studio lighting (mirrors .v8-hero-bg) */
+.orynez-login .ol-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(820px 560px at 78% 14%, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0) 62%),
+    radial-gradient(880px 640px at 22% 48%, rgba(167, 139, 250, 0.28), transparent 70%),
+    radial-gradient(720px 520px at 90% 34%, rgba(221, 214, 254, 0.36), transparent 72%),
+    radial-gradient(1150px 460px at 50% 108%, rgba(124, 58, 237, 0.26), transparent 72%);
+}
+
+.orynez-login .ol-vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(125% 95% at 50% 42%, transparent 58%, rgba(59, 26, 120, 0.14) 100%);
+}
+
+/* Subtle decorative triangle shards (mirrors .v3-section::before/::after) */
+.orynez-login .ol-shard {
+  position: fixed;
+  width: 140px;
+  height: 140px;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.42;
+  clip-path: polygon(50% 0, 100% 100%, 0 78%);
+  background: linear-gradient(140deg, rgba(124, 58, 237, 0.18), rgba(249, 115, 22, 0.1));
+  animation: ol-shard-drift 11s ease-in-out infinite alternate;
+}
+
+.orynez-login .ol-shard-tr {
+  right: -38px;
+  top: 76px;
+}
+
+.orynez-login .ol-shard-bl {
+  left: -46px;
+  bottom: 110px;
+  transform: rotate(160deg);
+  animation-delay: -5s;
+}
+
+@keyframes ol-shard-drift {
+  from {
+    translate: 0 -14px;
+    rotate: -4deg;
+  }
+  to {
+    translate: 0 18px;
+    rotate: 7deg;
+  }
+}
+
+/* Living flowing waves along bottom (mirrors .v8-waves) */
+.orynez-login .ol-waves {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  z-index: 0;
+  width: 100%;
+  height: clamp(130px, 21vh, 220px);
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.orynez-login .ol-waves::before {
+  content: '';
+  position: absolute;
+  inset: 18% 0 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent, rgba(167, 139, 250, 0.18) 55%, rgba(124, 58, 237, 0.3));
+}
+
+.orynez-login .ol-wave-layer {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 200%;
+  height: 100%;
+  display: block;
+  will-change: transform;
+}
+
+.orynez-login .ol-wave-back {
+  animation: ol-wave-flow 26s linear infinite;
+}
+
+.orynez-login .ol-wave-mid {
+  animation: ol-wave-flow 17s linear infinite;
+}
+
+.orynez-login .ol-wave-shine {
+  animation: ol-wave-flow 20s linear infinite;
+}
+
+.orynez-login .ol-wave-front {
+  animation: ol-wave-flow 11s linear infinite;
+}
+
+@keyframes ol-wave-flow {
+  from {
+    transform: translate3d(-50%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Top bar (matches Navbar aesthetic cleanly) */
+.orynez-login .ol-header {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 20px 24px 0;
+}
+
+.orynez-login .ol-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.orynez-login .ol-logomark {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 6px 12px rgba(109, 40, 217, 0.22));
+  transition: transform 0.25s ease;
+}
+
+.orynez-login .ol-brand:hover .ol-logomark {
+  transform: scale(1.05);
+}
+
+.orynez-login .ol-brand-text {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 0.92;
+}
+
+.orynez-login .ol-wordmark {
+  font-size: 27px;
+  font-weight: 700;
+  color: #14102e;
+  letter-spacing: -0.04em;
+  line-height: 0.95;
+}
+
+.orynez-login .ol-wordmark-sub {
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: #5b21b6;
+  margin-top: 2px;
+  padding-right: 1px;
+}
+
+.orynez-login .ol-nav-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.orynez-login .ol-pill-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #2b2745;
+  text-decoration: none;
+  white-space: nowrap;
+  background: rgba(255, 255, 255, 0.74);
+  border: 1px solid rgba(196, 181, 253, 0.6);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 22px -14px rgba(109, 40, 217, 0.35);
+  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.orynez-login .ol-pill-link:hover {
+  transform: translateY(-1px);
+  background: #ffffff;
+  border-color: #a78bfa;
+  color: #6d28d9;
+}
+
+/* Main split layout */
+.orynez-login .ol-main {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 20px 24px 36px;
+  min-height: calc(100dvh - 118px);
+  display: grid;
+  grid-template-columns: 1.08fr 0.92fr;
+  align-items: center;
+  gap: clamp(28px, 4vw, 64px);
+}
+
+/* Left showcase copy */
+.orynez-login .ol-eyebrow {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  text-align: center;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #4c4470;
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(196, 181, 253, 0.55);
+  border-radius: 999px;
+  padding: 7px 15px;
+  box-shadow: 0 8px 24px -14px rgba(109, 40, 217, 0.4);
+}
+
+.orynez-login .ol-spark {
+  color: #5b21b6;
+  font-size: 14px;
+}
+
+.orynez-login .ol-h1 {
+  font-size: clamp(42px, 4.5vw, 64px);
+  font-weight: 700;
+  line-height: 1.04;
+  color: #100b24;
+  margin: 18px 0 0;
+}
+
+.orynez-login .ol-grad {
+  background: linear-gradient(92deg, #4f46e5, #7c3aed 55%, #a855f7);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.orynez-login .ol-dot {
+  color: #5b21b6;
+}
+
+.orynez-login .ol-sub {
+  font-size: clamp(15.5px, 1.35vw, 18px);
+  line-height: 1.6;
+  color: #4c4668;
+  margin: 14px 0 0;
+  max-width: 480px;
+  font-weight: 500;
+}
+
+/* 3D Glossy Orynez Mark stage (mirrors .v8-stage) */
+.orynez-login .ol-stage {
+  --mx: 0;
+  --my: 0;
+  position: relative;
+  width: min(100%, 490px);
+  height: 290px;
+  margin: 22px 0 0;
+  perspective: 1100px;
+  transform-style: preserve-3d;
+}
+
+.orynez-login .ol-stage::before {
+  content: '';
+  position: absolute;
+  inset: -14% -8% -24% -8%;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(48% 42% at 50% 48%, rgba(147, 51, 234, 0.28), transparent 72%),
+    radial-gradient(40% 34% at 38% 30%, rgba(255, 255, 255, 0.72), transparent 70%);
+}
+
+.orynez-login .ol-rays {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: 46%;
+  width: 340px;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  pointer-events: none;
+}
+
+.orynez-login .ol-rays i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background:
+    radial-gradient(38% 34% at 40% 32%, rgba(255, 255, 255, 0.8), transparent 70%),
+    radial-gradient(52% 48% at 56% 50%, rgba(167, 139, 250, 0.34), transparent 74%),
+    linear-gradient(128deg, transparent 30%, rgba(255, 255, 255, 0.3) 47%, transparent 62%);
+  filter: blur(16px);
+  animation: ol-light-breathe 9s ease-in-out infinite;
+}
+
+@keyframes ol-light-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.82;
+  }
+  50% {
+    transform: scale(1.07);
+    opacity: 1;
+  }
+}
+
+.orynez-login .ol-mark {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  top: 46%;
+  width: 235px;
+  aspect-ratio: 1 / 1;
+  translate: -50% -50%;
+  transform: translate3d(calc(var(--mx) * 18px), calc(var(--my) * 14px), 0);
+  transition: transform 0.35s ease-out;
+}
+
+.orynez-login .ol-mark-sway {
+  transform-style: preserve-3d;
+  animation: ol-mark-sway 9s ease-in-out infinite;
+}
+
+@keyframes ol-mark-sway {
+  0%,
+  100% {
+    transform: rotateY(-14deg) rotateX(4deg) translateY(0) scale(1);
+  }
+  50% {
+    transform: rotateY(14deg) rotateX(-3deg) translateY(-12px) scale(1.03);
+  }
+}
+
+/* Keep the Orynez Learn reader/book mark upright (no 360 upside-down spin). */
+.orynez-login .ol-mark-spin {
+  position: relative;
+  filter: drop-shadow(12px 22px 26px rgba(76, 29, 149, 0.32)) drop-shadow(4px 8px 12px rgba(88, 28, 180, 0.2));
+}
+
+.orynez-login .ol-mark-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+}
+
+.orynez-login .ol-mark-sweep {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  filter: brightness(1.85) saturate(0.55);
+  -webkit-mask-image: linear-gradient(115deg, transparent 38%, #000 50%, transparent 62%);
+  mask-image: linear-gradient(115deg, transparent 38%, #000 50%, transparent 62%);
+  -webkit-mask-size: 280% 100%;
+  mask-size: 280% 100%;
+  opacity: 0.85;
+  animation: ol-mark-sweep 7.5s ease-in-out infinite;
+}
+
+@keyframes ol-mark-sweep {
+  0%,
+  55% {
+    -webkit-mask-position: 130% 0;
+    mask-position: 130% 0;
+  }
+  82%,
+  100% {
+    -webkit-mask-position: -30% 0;
+    mask-position: -30% 0;
+  }
+}
+
+.orynez-login .ol-mark-shadow {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  bottom: 12px;
+  width: 170px;
+  height: 26px;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    50% 50% at 50% 50%,
+    rgba(46, 16, 101, 0.45) 0%,
+    rgba(76, 29, 149, 0.28) 42%,
+    rgba(124, 58, 237, 0.1) 68%,
+    transparent 82%
+  );
+  filter: blur(7px);
+  animation: ol-shadow-pulse 9s ease-in-out infinite;
+}
+
+@keyframes ol-shadow-pulse {
+  0%,
+  100% {
+    transform: scaleX(1) scaleY(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scaleX(0.8) scaleY(0.85) translateX(8px);
+    opacity: 0.55;
+  }
+}
+
+/* Floating particles */
+.orynez-login .ol-particles {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.orynez-login .ol-particle {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0%, rgba(167, 139, 250, 0.65) 55%, transparent 100%);
+  animation: ol-particle-drift 8s ease-in-out infinite;
+}
+
+@keyframes ol-particle-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 10px, 0) scale(0.8);
+    opacity: 0.25;
+  }
+  35% {
+    opacity: 0.85;
+  }
+  55% {
+    transform: translate3d(6px, -16px, 0) scale(1.1);
+    opacity: 0.72;
+  }
+  80% {
+    opacity: 0.4;
+  }
+}
+
+/* Login form glass card */
+.orynez-login .ol-card-wrap {
+  width: 100%;
+  max-width: 448px;
+  justify-self: end;
+}
+
+.orynez-login .ol-card {
+  position: relative;
+  border-radius: 26px;
+  padding: 32px;
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(196, 181, 253, 0.6);
+  box-shadow:
+    0 32px 64px -26px rgba(76, 29, 149, 0.34),
+    0 2px 10px rgba(30, 27, 75, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  overflow: hidden;
+}
+
+.orynez-login .ol-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 4px;
+  background: linear-gradient(90deg, #4f46e5, #7c3aed 50%, #a855f7);
+}
+
+/* Primary submit button matching website v8-btn-primary + shine sweep */
+.orynez-login .ol-submit {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: 100%;
+  height: 50px;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  color: #ffffff;
+  font-size: 15.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  background: linear-gradient(120deg, #6d28d9, #9333ea);
+  box-shadow: 0 18px 34px -14px rgba(109, 40, 217, 0.68);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+}
+
+.orynez-login .ol-submit::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.42) 50%, transparent 65%);
+  transform: translateX(-130%);
+  transition: transform 0.65s ease;
+  pointer-events: none;
+}
+
+.orynez-login .ol-submit:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 24px 42px -16px rgba(109, 40, 217, 0.72);
+}
+
+.orynez-login .ol-submit:hover:not(:disabled)::after {
+  transform: translateX(130%);
+}
+
+.orynez-login .ol-submit:active:not(:disabled) {
+  transform: translateY(0) scale(0.99);
+}
+
+.orynez-login .ol-submit:disabled {
+  opacity: 0.75;
+  cursor: not-allowed;
+}
+
+/* Entrance animations (matching .ory-mask-rise & .v6-rise) */
+.orynez-login .ol-clip-rise {
+  animation: ol-clip-rise 0.95s cubic-bezier(0.22, 0.8, 0.3, 1) 0.1s both;
+}
+
+@keyframes ol-clip-rise {
+  from {
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(34px);
+    opacity: 0.35;
+  }
+  to {
+    clip-path: inset(0 0 -14% 0);
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.orynez-login .ol-rise {
+  animation: ol-rise 0.85s cubic-bezier(0.22, 0.8, 0.3, 1) both;
+}
+
+@keyframes ol-rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+    filter: blur(5px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+
+/* Footer line */
+.orynez-login .ol-footer {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  padding: 0 16px 18px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #4c4668;
+}
+
+/* Responsive */
+@media (max-width: 1023px) {
+  .orynez-login .ol-main {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    padding-top: 28px;
+    padding-bottom: 24px;
+    min-height: auto;
+    justify-items: center;
+  }
+
+  .orynez-login .ol-copy {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .orynez-login .ol-sub {
+    max-width: 440px;
+  }
+
+  .orynez-login .ol-stage {
+    display: none;
+  }
+
+  .orynez-login .ol-card-wrap {
+    justify-self: center;
+  }
+}
+
+@media (max-width: 640px) {
+  .orynez-login .ol-header {
+    padding: 16px 16px 0;
+  }
+
+  .orynez-login .ol-hide-sm {
+    display: none;
+  }
+
+  .orynez-login .ol-wordmark {
+    font-size: 22px;
+  }
+
+  .orynez-login .ol-wordmark-sub {
+    font-size: 11px;
+  }
+
+  .orynez-login .ol-logomark {
+    width: 40px;
+    height: 40px;
+  }
+
+  .orynez-login .ol-card {
+    padding: 24px 20px;
+    border-radius: 22px;
+  }
+
+  .orynez-login .ol-h1 {
+    font-size: 36px;
+  }
+}
+
+@media (max-width: 420px) {
+  .orynez-login .ol-header {
+    padding: 14px 12px 0;
+  }
+
+  .orynez-login .ol-pill-link {
+    padding: 7px 12px;
+    font-size: 12.5px;
+  }
+
+  .orynez-login .ol-brand {
+    gap: 7px;
+  }
+
+  .orynez-login .ol-wordmark {
+    font-size: 20px;
+  }
+
+  .orynez-login .ol-logomark {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orynez-login .ol-wave-layer,
+  .orynez-login .ol-shard,
+  .orynez-login .ol-rays i,
+  .orynez-login .ol-mark-sway,
+  .orynez-login .ol-mark-spin,
+  .orynez-login .ol-mark-sweep,
+  .orynez-login .ol-mark-shadow,
+  .orynez-login .ol-particle,
+  .orynez-login .ol-clip-rise,
+  .orynez-login .ol-rise {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    clip-path: none !important;
+  }
+}

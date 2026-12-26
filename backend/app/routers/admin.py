@@ -1,6 +1,6 @@
 import csv, io, json as _json, os, re, secrets, string, uuid
 from pathlib import Path
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from fastapi import APIRouter, Depends, Form, HTTPException, Query, UploadFile, File, Request
 from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel, EmailStr
@@ -38,20 +38,31 @@ def _course_progress(conn, course_id, student_id):
 def dashboard(from_date: Optional[str] = None, to_date: Optional[str] = None,
               course_id: Optional[str] = None, user=Depends(require_admin)):
     with get_conn() as conn:
-        d = {}
-        d["total_students"] = conn.execute(
-            "SELECT COUNT(*) c FROM users u JOIN user_roles ur ON ur.user_id=u.id JOIN roles r ON r.id=ur.role_id WHERE r.name='STUDENT'").fetchone()["c"]
-        d["active_students"] = conn.execute(
-            "SELECT COUNT(*) c FROM users u JOIN user_roles ur ON ur.user_id=u.id JOIN roles r ON r.id=ur.role_id WHERE r.name='STUDENT' AND u.status='active'").fetchone()["c"]
-        d["total_courses"] = conn.execute("SELECT COUNT(*) c FROM courses").fetchone()["c"]
-        d["published_courses"] = conn.execute("SELECT COUNT(*) c FROM courses WHERE status='Published'").fetchone()["c"]
-        d["total_chapters"] = conn.execute("SELECT COUNT(*) c FROM course_chapters").fetchone()["c"]
-        d["total_episodes"] = conn.execute("SELECT COUNT(*) c FROM course_episodes").fetchone()["c"]
-        d["total_enrollments"] = conn.execute("SELECT COUNT(*) c FROM course_enrollments WHERE status='active'").fetchone()["c"]
-        d["completed_enrollments"] = conn.execute("SELECT COUNT(*) c FROM course_enrollments WHERE status='completed'").fetchone()["c"]
-        d["total_completed_episodes"] = conn.execute("SELECT COUNT(*) c FROM episode_progress WHERE is_completed=TRUE").fetchone()["c"]
-        tot_eps = conn.execute("SELECT COUNT(*) c FROM episode_progress").fetchone()["c"]
-        d["overall_completion_percent"] = progress_math(d["total_completed_episodes"], tot_eps)
+        counts = conn.execute(
+            "SELECT "
+            "(SELECT COUNT(*) FROM users u JOIN user_roles ur ON ur.user_id=u.id JOIN roles r ON r.id=ur.role_id WHERE r.name='STUDENT') AS total_students, "
+            "(SELECT COUNT(*) FROM users u JOIN user_roles ur ON ur.user_id=u.id JOIN roles r ON r.id=ur.role_id WHERE r.name='STUDENT' AND u.status='active') AS active_students, "
+            "(SELECT COUNT(*) FROM courses) AS total_courses, "
+            "(SELECT COUNT(*) FROM courses WHERE status='Published') AS published_courses, "
+            "(SELECT COUNT(*) FROM course_chapters) AS total_chapters, "
+            "(SELECT COUNT(*) FROM course_episodes) AS total_episodes, "
+            "(SELECT COUNT(*) FROM course_enrollments WHERE status='active') AS total_enrollments, "
+            "(SELECT COUNT(*) FROM course_enrollments WHERE status='completed') AS completed_enrollments, "
+            "(SELECT COUNT(*) FROM episode_progress WHERE is_completed=TRUE) AS total_completed_episodes, "
+            "(SELECT COUNT(*) FROM episode_progress) AS total_progress_rows"
+        ).fetchone()
+        d = {
+            "total_students": counts["total_students"],
+            "active_students": counts["active_students"],
+            "total_courses": counts["total_courses"],
+            "published_courses": counts["published_courses"],
+            "total_chapters": counts["total_chapters"],
+            "total_episodes": counts["total_episodes"],
+            "total_enrollments": counts["total_enrollments"],
+            "completed_enrollments": counts["completed_enrollments"],
+            "total_completed_episodes": counts["total_completed_episodes"],
+            "overall_completion_percent": progress_math(counts["total_completed_episodes"], counts["total_progress_rows"]),
+        }
         d["recent_students"] = [dict(r) for r in conn.execute(
             "SELECT u.id, u.full_name, u.email, u.created_at FROM users u JOIN user_roles ur ON ur.user_id=u.id "
             "JOIN roles r ON r.id=ur.role_id WHERE r.name='STUDENT' ORDER BY u.created_at DESC LIMIT 8").fetchall()]
@@ -85,8 +96,10 @@ def list_categories(user=Depends(require_admin)):
 def create_category(body: CategoryIn, user=Depends(require_admin)):
     slug = body.name.lower().strip().replace(" ", "-")
     with conn_ctx() as conn:
+        if conn.execute("SELECT id FROM course_categories WHERE slug=%s", (slug,)).fetchone():
+            raise HTTPException(status_code=400, detail={"code": "DUPLICATE", "message": "Category already exists"})
         row = conn.execute("INSERT INTO course_categories (name, slug, description, icon) VALUES (%s,%s,%s,%s) RETURNING *",
-                           (body.name, slug, body.description, body.icon)).fetchone()
+                           (body.name.strip(), slug, body.description, body.icon)).fetchone()
     return {"success": True, "data": dict(row)}
 
 @router.delete("/categories/{category_id}")
@@ -147,7 +160,7 @@ def create_course(body: CourseIn, request: Request, user=Depends(require_admin))
             "instructor_bio, difficulty, estimated_duration_minutes, learning_objectives, prerequisites, what_you_will_learn, "
             "status, visibility, certificate_enabled, certificate_min_completion_percent, created_by) "
             "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s::jsonb,%s::jsonb,%s,%s,%s,%s,%s) RETURNING id",
-            (body.title, body.subtitle, body.description, body.thumbnail_url, body.banner_url, body.category_id,
+            (body.title, body.subtitle, body.description, body.thumbnail_url, body.banner_url, body.category_id or None,
              body.instructor_name, body.instructor_bio, body.difficulty, body.estimated_duration_minutes,
              _json.dumps(body.learning_objectives), _json.dumps(body.prerequisites), _json.dumps(body.what_you_will_learn),
              body.status, body.visibility, body.certificate_enabled, body.certificate_min_completion_percent, user["id"])).fetchone()
@@ -180,7 +193,7 @@ def update_course(course_id: str, body: CourseIn, user=Depends(require_admin)):
             "instructor_name=%s, instructor_bio=%s, difficulty=%s, estimated_duration_minutes=%s, "
             "learning_objectives=%s::jsonb, prerequisites=%s::jsonb, what_you_will_learn=%s::jsonb, status=%s, "
             "visibility=%s, certificate_enabled=%s, certificate_min_completion_percent=%s, updated_at=now() WHERE id=%s",
-            (body.title, body.subtitle, body.description, body.thumbnail_url, body.banner_url, body.category_id,
+            (body.title, body.subtitle, body.description, body.thumbnail_url, body.banner_url, body.category_id or None,
              body.instructor_name, body.instructor_bio, body.difficulty, body.estimated_duration_minutes,
              _json.dumps(body.learning_objectives), _json.dumps(body.prerequisites), _json.dumps(body.what_you_will_learn),
              body.status, body.visibility, body.certificate_enabled, body.certificate_min_completion_percent, course_id))
@@ -394,10 +407,14 @@ def create_student(body: StudentIn, user=Depends(require_admin)):
     err = validate_password(pw)
     if err:
         raise HTTPException(status_code=400, detail={"code": "WEAK_PASSWORD", "message": err})
-    username = body.username or body.email.split("@")[0]
+    username = (body.username or "").strip() or body.email.split("@")[0]
     with conn_ctx() as conn:
-        if conn.execute("SELECT id FROM users WHERE email=%s OR username=%s", (body.email.lower(), username)).fetchone():
-            raise HTTPException(status_code=400, detail={"code": "DUPLICATE", "message": "Email or username already exists"})
+        if conn.execute("SELECT id FROM users WHERE email=%s", (body.email.lower(),)).fetchone():
+            raise HTTPException(status_code=400, detail={"code": "DUPLICATE", "message": "Email already exists"})
+        if conn.execute("SELECT id FROM users WHERE username=%s", (username,)).fetchone():
+            if body.username and body.username.strip():
+                raise HTTPException(status_code=400, detail={"code": "DUPLICATE", "message": "Username already exists"})
+            username = f"{username}-{secrets.token_hex(2)}"
         role = conn.execute("SELECT id FROM roles WHERE name='STUDENT'").fetchone()
         row = conn.execute(
             "INSERT INTO users (full_name, username, email, phone, password_hash, profile_image_url, status) "
@@ -460,18 +477,23 @@ async def bulk_upload_students(file: UploadFile = File(...), user=Depends(requir
     """Bulk student creation from CSV or Excel. Columns: full_name, email, phone, username.
     Each student gets a generated temporary password returned once in the result."""
     content = await file.read()
+    filename = (file.filename or "").lower()
     rows = []
-    if file.filename.lower().endswith((".xlsx", ".xls")):
+    if filename.endswith((".xlsx", ".xls")):
         import openpyxl
         wb = openpyxl.load_workbook(io.BytesIO(content), read_only=True, data_only=True)
         ws = wb.active
-        vals = list(ws.iter_rows(values_only=True))
-        headers = [str(h).strip().lower() for h in vals[0]]
+        vals = list(ws.iter_rows(values_only=True)) if ws else []
+        if not vals:
+            return {"success": True, "data": {"created": [], "errors": [{"row": 1, "error": "Uploaded file is empty"}], "created_count": 0}}
+        headers = [str(h).strip().lower() if h is not None else "" for h in vals[0]]
         for v in vals[1:]:
             rows.append(dict(zip(headers, [str(c).strip() if c is not None else "" for c in v])))
-    else:
+    elif filename.endswith(".csv"):
         text = content.decode("utf-8-sig")
         rows = list(csv.DictReader(io.StringIO(text)))
+    else:
+        raise HTTPException(status_code=400, detail={"code": "BAD_FILE", "message": "Only .csv, .xlsx or .xls files are supported"})
     created, errors = [], []
     with conn_ctx() as conn:
         role = conn.execute("SELECT id FROM roles WHERE name='STUDENT'").fetchone()
@@ -482,7 +504,12 @@ async def bulk_upload_students(file: UploadFile = File(...), user=Depends(requir
             if conn.execute("SELECT id FROM users WHERE email=%s", (email,)).fetchone():
                 errors.append({"row": i, "error": f"Email {email} already exists"}); continue
             pw = temp_password()
-            username = (r.get("username") or email.split("@")[0]).strip()
+            raw_username = (r.get("username") or "").strip()
+            username = raw_username or email.split("@")[0]
+            if conn.execute("SELECT id FROM users WHERE username=%s", (username,)).fetchone():
+                if raw_username:
+                    errors.append({"row": i, "error": f"Username '{username}' already exists"}); continue
+                username = f"{username}-{secrets.token_hex(2)}"
             try:
                 u = conn.execute(
                     "INSERT INTO users (full_name, username, email, phone, password_hash) VALUES (%s,%s,%s,%s,%s) RETURNING id",
@@ -529,7 +556,7 @@ def enroll(body: EnrollIn, user=Depends(require_admin)):
             "INSERT INTO course_enrollments (student_id, course_id, start_date, end_date, enrolled_by) "
             "VALUES (%s,%s,%s,%s,%s) ON CONFLICT (student_id, course_id) DO UPDATE SET status='active', start_date=EXCLUDED.start_date, "
             "end_date=EXCLUDED.end_date, updated_at=now() RETURNING *",
-            (body.student_id, body.course_id, body.start_date, body.end_date, user["id"])).fetchone()
+            (body.student_id, body.course_id, body.start_date or None, body.end_date or None, user["id"])).fetchone()
         _notify(conn, body.student_id, "course_assigned", "New course assigned",
                 f"You have been enrolled in '{course['title']}'.", course_id=body.course_id)
         audit(conn, user["id"], "enrollment.create", "enrollment", row["id"])
@@ -592,7 +619,7 @@ def create_assessment(body: AssessmentIn, user=Depends(require_admin)):
         a = conn.execute(
             "INSERT INTO assessments (course_id, chapter_id, title, description, passing_percent, time_limit_minutes, max_attempts, is_published, created_by) "
             "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id",
-            (body.course_id, body.chapter_id, body.title, body.description, body.passing_percent,
+            (body.course_id or None, body.chapter_id or None, body.title, body.description, body.passing_percent,
              body.time_limit_minutes, body.max_attempts, body.is_published, user["id"])).fetchone()
         aid = a["id"]
         for qi, q in enumerate(body.questions, start=1):
@@ -828,10 +855,31 @@ def _default_template_id(conn):
     return None
 
 
+def _passed_course_assessments(conn, student_id, course_id) -> bool:
+    """True when the student has passed every published assessment for the course
+    (returns True immediately if the course has no published assessments)."""
+    if not has_table(conn, "assessments") or not has_table(conn, "assessment_attempts"):
+        return True
+    published = conn.execute(
+        "SELECT id FROM assessments WHERE course_id=%s AND is_published=TRUE",
+        (course_id,)).fetchall()
+    if not published:
+        return True
+    for a in published:
+        passed = conn.execute(
+            "SELECT 1 FROM assessment_attempts "
+            "WHERE assessment_id=%s AND student_id=%s AND passed=TRUE LIMIT 1",
+            (a["id"], student_id)).fetchone()
+        if not passed:
+            return False
+    return True
+
+
 def issue_certificate_for(conn, student_id, course_id, template_id=None,
                           issued_by=None, manual=False):
     """Issue a certificate. Automatic path (manual=False) requires the
-    course's completion requirement; admin manual issue overrides it and
+    course's completion requirement AND passing every published course
+    assessment (when present); admin manual issue overrides both and
     records the student's actual completion percent. Returns cert or None."""
     if not has_table(conn, "certificates"):
         return None
@@ -842,6 +890,8 @@ def issue_certificate_for(conn, student_id, course_id, template_id=None,
         return None
     pct, done, total = _course_progress(conn, str(course_id), str(student_id))
     if not manual and (total == 0 or pct < course["certificate_min_completion_percent"]):
+        return None
+    if not manual and not _passed_course_assessments(conn, str(student_id), str(course_id)):
         return None
     student = conn.execute("SELECT full_name FROM users WHERE id=%s", (student_id,)).fetchone()
     if not student:
@@ -952,7 +1002,7 @@ def create_announcement(body: AnnouncementIn, user=Depends(require_admin)):
     with conn_ctx() as conn:
         row = conn.execute(
             "INSERT INTO announcements (title, message, scope, course_id, created_by) VALUES (%s,%s,%s,%s,%s) RETURNING *",
-            (body.title, body.message, body.scope, body.course_id, user["id"])).fetchone()
+            (body.title, body.message, body.scope, body.course_id or None, user["id"])).fetchone()
         if body.scope == "platform":
             targets = conn.execute(
                 "SELECT u.id FROM users u JOIN user_roles ur ON ur.user_id=u.id JOIN roles r ON r.id=ur.role_id WHERE r.name='STUDENT'").fetchall()
@@ -969,22 +1019,53 @@ def delete_announcement(announcement_id: str, user=Depends(require_admin)):
     return {"success": True, "data": {"message": "Announcement deleted"}}
 
 # ---------------- Reports & exports ----------------
+def _progress_sec_expr(conn, alias="p"):
+    if has_column(conn, "episode_progress", "progress_seconds"):
+        return f"GREATEST(COALESCE({alias}.progress_seconds,0), COALESCE({alias}.last_position_seconds,0))"
+    return f"COALESCE({alias}.last_position_seconds,0)"
+
+def _cert_status_expr(conn, alias="c"):
+    return f"COALESCE({alias}.status, 'issued')" if has_column(conn, "certificates", "status") else "'issued'"
+
+def _fmt_dt(v):
+    if v is None:
+        return ""
+    try:
+        return v.strftime("%Y-%m-%d %H:%M")
+    except Exception:
+        return str(v)
+
 def _student_report_rows(conn, course_id=None):
-    q = ("SELECT u.id, u.full_name, u.email, u.phone, u.status, u.created_at AS registered_at, u.last_login_at, "
-         "(SELECT COUNT(*) FROM course_enrollments WHERE student_id=u.id AND status='active') AS enrolled_courses, "
-         "(SELECT COUNT(*) FROM episode_progress WHERE student_id=u.id AND is_completed=TRUE) AS completed_episodes "
-         "FROM users u JOIN user_roles ur ON ur.user_id=u.id JOIN roles r ON r.id=ur.role_id WHERE r.name='STUDENT'")
+    where_c = " AND e.course_id=%s" if course_id else ""
+    where_ep = " AND ep.course_id=%s" if course_id else ""
+    where_p = " AND p.course_id=%s" if course_id else ""
+    q = (
+        "SELECT u.id, u.full_name, u.username, u.email, u.phone, u.status, "
+        "u.created_at AS registered_at, u.last_login_at, "
+        f"(SELECT COUNT(*) FROM course_enrollments e WHERE e.student_id=u.id AND e.status IN ('active','completed'){where_c}) AS enrolled_courses, "
+        f"(SELECT COUNT(*) FROM course_episodes ep JOIN course_enrollments e ON e.course_id=ep.course_id AND e.student_id=u.id "
+        f" WHERE e.status IN ('active','completed') AND ep.is_published=TRUE{where_ep}) AS total_episodes, "
+        f"(SELECT COUNT(*) FROM episode_progress p WHERE p.student_id=u.id AND p.is_completed=TRUE{where_p}) AS completed_episodes, "
+        "(SELECT COUNT(*) FROM assessment_attempts aa WHERE aa.student_id=u.id AND aa.passed=TRUE) AS assessments_passed, "
+        "(SELECT COUNT(*) FROM certificates ct WHERE ct.student_id=u.id) AS certificates_earned "
+        "FROM users u JOIN user_roles ur ON ur.user_id=u.id JOIN roles r ON r.id=ur.role_id "
+        "WHERE r.name='STUDENT'"
+    )
     params = []
     if course_id:
+        params.extend([course_id, course_id, course_id])
         q += " AND EXISTS (SELECT 1 FROM course_enrollments e WHERE e.student_id=u.id AND e.course_id=%s)"
         params.append(course_id)
-    return [dict(r) for r in conn.execute(q + " ORDER BY u.created_at DESC", params).fetchall()]
+    rows = [dict(r) for r in conn.execute(q + " ORDER BY u.created_at DESC", params).fetchall()]
+    for r in rows:
+        r["progress_percent"] = progress_math(r["completed_episodes"], r["total_episodes"])
+    return rows
 
 def _course_report_rows(conn, course_id=None):
     q = ("SELECT c.id, c.title, c.status, c.instructor_name, "
          "(SELECT COUNT(*) FROM course_enrollments WHERE course_id=c.id AND status='active') AS enrolled, "
          "(SELECT COUNT(*) FROM course_enrollments WHERE course_id=c.id AND status='completed') AS completed_students, "
-         "(SELECT COUNT(*) FROM course_episodes WHERE course_id=c.id) AS total_episodes, "
+         "(SELECT COUNT(*) FROM course_episodes WHERE course_id=c.id AND is_published=TRUE) AS total_episodes, "
          "(SELECT COUNT(*) FROM episode_progress WHERE course_id=c.id AND is_completed=TRUE) AS completed_episodes, "
          "(SELECT COUNT(*) FROM episode_progress WHERE course_id=c.id) AS progress_records "
          "FROM courses c")
@@ -993,7 +1074,8 @@ def _course_report_rows(conn, course_id=None):
         q += " WHERE c.id=%s"; params.append(course_id)
     rows = [dict(r) for r in conn.execute(q + " ORDER BY c.title", params).fetchall()]
     for r in rows:
-        r["completion_rate"] = progress_math(r["completed_episodes"], r["progress_records"])
+        denom = (r["enrolled"] + r["completed_students"]) * r["total_episodes"]
+        r["completion_rate"] = progress_math(r["completed_episodes"], denom) if denom else progress_math(r["completed_episodes"], r["progress_records"])
         r["avg_progress_percent"] = r["completion_rate"]
         eps = conn.execute(
             "SELECT e.id, e.title, COUNT(p.id) AS watches FROM course_episodes e "
@@ -1009,6 +1091,214 @@ def _course_report_rows(conn, course_id=None):
         r["least_completed_chapters"] = [dict(c) for c in chs[:3]]
     return rows
 
+def _enrollment_report_rows(conn, course_id=None):
+    where = "WHERE e.course_id=%s" if course_id else ""
+    params = [course_id] if course_id else []
+    rows = [dict(r) for r in conn.execute(
+        "SELECT e.id, u.id AS student_id, u.full_name AS student_name, u.username, u.email, "
+        "c.id AS course_id, c.title AS course_title, e.status, e.enrolled_at, e.completed_at, "
+        "(SELECT COUNT(*) FROM course_episodes ep WHERE ep.course_id=c.id AND ep.is_published=TRUE) AS total_episodes, "
+        "(SELECT COUNT(*) FROM episode_progress p WHERE p.student_id=u.id AND p.course_id=c.id AND p.is_completed=TRUE) AS completed_episodes, "
+        "(SELECT MAX(p.last_accessed_at) FROM episode_progress p WHERE p.student_id=u.id AND p.course_id=c.id) AS last_activity_at "
+        "FROM course_enrollments e JOIN users u ON u.id=e.student_id JOIN courses c ON c.id=e.course_id "
+        f"{where} ORDER BY e.enrolled_at DESC, u.full_name", params).fetchall()]
+    for r in rows:
+        r["progress_percent"] = progress_math(r["completed_episodes"], r["total_episodes"])
+    return rows
+
+def _assessment_report_rows(conn, course_id=None):
+    where = "WHERE a.course_id=%s" if course_id else ""
+    params = [course_id] if course_id else []
+    return [dict(r) for r in conn.execute(
+        "SELECT aa.id, u.id AS student_id, u.full_name AS student_name, u.username, u.email, "
+        "c.title AS course_title, a.title AS assessment_title, aa.attempt_number, "
+        "aa.earned_points, aa.total_points, ROUND(aa.score_percent::numeric, 1) AS score_percent, "
+        "a.passing_percent, aa.passed, aa.completed_at AS submitted_at "
+        "FROM assessment_attempts aa "
+        "JOIN assessments a ON a.id=aa.assessment_id "
+        "LEFT JOIN courses c ON c.id=a.course_id "
+        "JOIN users u ON u.id=aa.student_id "
+        f"{where} ORDER BY aa.created_at DESC", params).fetchall()]
+
+def _certificate_report_rows(conn, course_id=None):
+    if not has_table(conn, "certificates"):
+        return []
+    where = "WHERE ct.course_id=%s" if course_id else ""
+    params = [course_id] if course_id else []
+    status_sql = _cert_status_expr(conn, "ct")
+    return [dict(r) for r in conn.execute(
+        f"SELECT ct.id, ct.certificate_id, ct.student_id, ct.student_name, u.username, u.email, "
+        f"ct.course_title, ROUND(ct.completion_percent::numeric, 1) AS completion_percent, "
+        f"{status_sql} AS status, ct.issued_at "
+        "FROM certificates ct LEFT JOIN users u ON u.id=ct.student_id "
+        f"{where} ORDER BY ct.issued_at DESC", params).fetchall()]
+
+def _inactive_report_rows(conn, course_id=None):
+    all_students = _student_report_rows(conn, course_id)
+    now = datetime.now(timezone.utc)
+    out = []
+    for s in all_students:
+        reasons = []
+        last_login = s.get("last_login_at")
+        if last_login is None:
+            reasons.append("Never logged in")
+        elif (now - last_login).days >= 7:
+            reasons.append(f"No login for {(now - last_login).days} days")
+        if (s.get("enrolled_courses") or 0) > 0 and (s.get("completed_episodes") or 0) == 0:
+            reasons.append("0 episodes completed")
+        if reasons:
+            out.append({
+                "id": s["id"],
+                "full_name": s["full_name"],
+                "username": s["username"],
+                "email": s["email"],
+                "status": s["status"],
+                "enrolled_courses": s["enrolled_courses"],
+                "completed_episodes": s["completed_episodes"],
+                "total_episodes": s["total_episodes"],
+                "progress_percent": s["progress_percent"],
+                "last_login_at": last_login,
+                "reason": ", ".join(reasons),
+            })
+    return out
+
+def _chapter_report_rows(conn, course_id=None):
+    where = "WHERE ch.course_id=%s" if course_id else ""
+    params = [course_id] if course_id else []
+    rows = [dict(r) for r in conn.execute(
+        "SELECT ch.id, c.id AS course_id, c.title AS course_title, ch.chapter_number, ch.title AS chapter_title, "
+        "(SELECT COUNT(*) FROM course_episodes ep WHERE ep.chapter_id=ch.id AND ep.is_published=TRUE) AS total_episodes, "
+        "(SELECT COUNT(*) FROM course_enrollments e WHERE e.course_id=c.id AND e.status IN ('active','completed')) AS enrolled_students, "
+        "(SELECT COUNT(*) FROM episode_progress p JOIN course_episodes ep ON ep.id=p.episode_id "
+        " WHERE ep.chapter_id=ch.id AND p.is_completed=TRUE) AS completed_hits "
+        "FROM course_chapters ch JOIN courses c ON c.id=ch.course_id "
+        f"{where} ORDER BY c.title, ch.chapter_number", params).fetchall()]
+    for r in rows:
+        expected = (r["enrolled_students"] or 0) * (r["total_episodes"] or 0)
+        r["completion_rate"] = progress_math(r["completed_hits"], expected)
+    return rows
+
+def _student_detail_report(conn, student_id):
+    s = conn.execute(
+        "SELECT u.id, u.full_name, u.username, u.email, u.phone, u.status, "
+        "u.created_at AS registered_at, u.last_login_at "
+        "FROM users u WHERE u.id=%s", (student_id,)).fetchone()
+    if not s:
+        return None
+    student = dict(s)
+    sec_expr = _progress_sec_expr(conn, "p")
+
+    # Enrollments + per-course & chapter breakdown
+    enroll_rows = [dict(r) for r in conn.execute(
+        "SELECT e.course_id, c.title AS course_title, c.instructor_name, c.status AS course_status, "
+        "e.status AS enrollment_status, e.enrolled_at, e.completed_at "
+        "FROM course_enrollments e JOIN courses c ON c.id=e.course_id "
+        "WHERE e.student_id=%s ORDER BY e.enrolled_at DESC", (student_id,)).fetchall()]
+
+    courses = []
+    total_ep_all = 0
+    done_ep_all = 0
+    completed_courses = 0
+    for en in enroll_rows:
+        cid = str(en["course_id"])
+        pct, done, total = _course_progress(conn, cid, student_id)
+        total_ep_all += total
+        done_ep_all += done
+        if en["enrollment_status"] == "completed" or (total > 0 and done >= total):
+            completed_courses += 1
+        ch_rows = [dict(r) for r in conn.execute(
+            "SELECT ch.id, ch.chapter_number, ch.title, "
+            "(SELECT COUNT(*) FROM course_episodes ep WHERE ep.chapter_id=ch.id AND ep.is_published=TRUE) AS total_episodes, "
+            "(SELECT COUNT(*) FROM episode_progress p JOIN course_episodes ep ON ep.id=p.episode_id "
+            " WHERE ep.chapter_id=ch.id AND ep.is_published=TRUE AND p.student_id=%s AND p.is_completed=TRUE) AS completed_episodes "
+            "FROM course_chapters ch WHERE ch.course_id=%s ORDER BY ch.chapter_number",
+            (student_id, cid)).fetchall()]
+        for ch in ch_rows:
+            ch["progress_percent"] = progress_math(ch["completed_episodes"], ch["total_episodes"])
+        en["total_episodes"] = total
+        en["completed_episodes"] = done
+        en["progress_percent"] = pct
+        en["chapters"] = ch_rows
+        courses.append(en)
+
+    # Detailed episode progress across all enrolled courses
+    episodes = [dict(r) for r in conn.execute(
+        f"SELECT c.title AS course_title, ch.chapter_number, ch.title AS chapter_title, "
+        f"ep.episode_number, ep.title AS episode_title, "
+        f"COALESCE(p.is_completed, FALSE) AS is_completed, "
+        f"{sec_expr} AS watched_seconds, "
+        f"COALESCE(NULLIF(ep.duration_seconds,0), COALESCE(p.duration_seconds,0)) AS duration_seconds, "
+        f"p.completed_at, p.last_accessed_at "
+        "FROM course_enrollments e "
+        "JOIN courses c ON c.id=e.course_id "
+        "JOIN course_chapters ch ON ch.course_id=c.id "
+        "JOIN course_episodes ep ON ep.chapter_id=ch.id AND ep.is_published=TRUE "
+        "LEFT JOIN episode_progress p ON p.episode_id=ep.id AND p.student_id=%s "
+        "WHERE e.student_id=%s ORDER BY c.title, ch.chapter_number, ep.episode_number",
+        (student_id, student_id)).fetchall()]
+    total_watch_seconds = 0
+    for ep in episodes:
+        dur = ep["duration_seconds"] or 0
+        ws = ep["watched_seconds"] or 0
+        total_watch_seconds += ws
+        ep["watch_percent"] = 100 if ep["is_completed"] else (progress_math(ws, dur) if dur > 0 else 0)
+
+    # Assessment attempts
+    assessments = [dict(r) for r in conn.execute(
+        "SELECT c.title AS course_title, a.title AS assessment_title, aa.attempt_number, "
+        "aa.earned_points, aa.total_points, ROUND(aa.score_percent::numeric, 1) AS score_percent, "
+        "a.passing_percent, aa.passed, aa.completed_at AS submitted_at "
+        "FROM assessment_attempts aa JOIN assessments a ON a.id=aa.assessment_id "
+        "LEFT JOIN courses c ON c.id=a.course_id "
+        "WHERE aa.student_id=%s ORDER BY aa.created_at DESC", (student_id,)).fetchall()]
+    passed_count = sum(1 for a in assessments if a["passed"])
+    avg_score = round(sum(float(a["score_percent"] or 0) for a in assessments) / len(assessments), 1) if assessments else 0
+
+    # Certificates
+    certificates = []
+    if has_table(conn, "certificates"):
+        status_sql = _cert_status_expr(conn, "ct")
+        certificates = [dict(r) for r in conn.execute(
+            f"SELECT ct.certificate_id, ct.course_title, ROUND(ct.completion_percent::numeric, 1) AS completion_percent, "
+            f"{status_sql} AS status, ct.issued_at "
+            "FROM certificates ct WHERE ct.student_id=%s ORDER BY ct.issued_at DESC",
+            (student_id,)).fetchall()]
+
+    # Notes & bookmarks counts
+    notes_count = conn.execute("SELECT COUNT(*) c FROM episode_notes WHERE student_id=%s", (student_id,)).fetchone()["c"] if has_table(conn, "episode_notes") else 0
+    bookmarks_count = 0
+    if has_table(conn, "video_bookmarks"):
+        bookmarks_count += conn.execute("SELECT COUNT(*) c FROM video_bookmarks WHERE user_id=%s", (student_id,)).fetchone()["c"]
+    elif has_table(conn, "episode_bookmarks"):
+        bookmarks_count += conn.execute("SELECT COUNT(*) c FROM episode_bookmarks WHERE student_id=%s", (student_id,)).fetchone()["c"]
+
+    recent_activity = [dict(r) for r in conn.execute(
+        "SELECT activity_type, description, created_at FROM learning_activity "
+        "WHERE student_id=%s ORDER BY created_at DESC LIMIT 20", (student_id,)).fetchall()]
+
+    return {
+        "student": student,
+        "summary": {
+            "enrolled_courses": len(courses),
+            "completed_courses": completed_courses,
+            "completed_episodes": done_ep_all,
+            "total_episodes": total_ep_all,
+            "overall_progress_percent": progress_math(done_ep_all, total_ep_all),
+            "total_watch_seconds": int(total_watch_seconds),
+            "assessments_attempted": len(assessments),
+            "assessments_passed": passed_count,
+            "avg_assessment_score": avg_score,
+            "certificates_earned": len([c for c in certificates if c["status"] != "revoked"]),
+            "notes_count": notes_count,
+            "bookmarks_count": bookmarks_count,
+        },
+        "courses": courses,
+        "episodes": episodes,
+        "assessments": assessments,
+        "certificates": certificates,
+        "recent_activity": recent_activity,
+    }
+
 @router.get("/reports/students")
 def report_students(course_id: Optional[str] = None, user=Depends(require_admin)):
     with get_conn() as conn:
@@ -1019,44 +1309,108 @@ def report_courses(course_id: Optional[str] = None, user=Depends(require_admin))
     with get_conn() as conn:
         return {"success": True, "data": _course_report_rows(conn, course_id)}
 
-def _export_response(rows, kind, filename_base):
+@router.get("/reports/enrollments")
+def report_enrollments(course_id: Optional[str] = None, user=Depends(require_admin)):
+    with get_conn() as conn:
+        return {"success": True, "data": _enrollment_report_rows(conn, course_id)}
+
+@router.get("/reports/assessments")
+def report_assessments(course_id: Optional[str] = None, user=Depends(require_admin)):
+    with get_conn() as conn:
+        return {"success": True, "data": _assessment_report_rows(conn, course_id)}
+
+@router.get("/reports/certificates")
+def report_certificates(course_id: Optional[str] = None, user=Depends(require_admin)):
+    with get_conn() as conn:
+        return {"success": True, "data": _certificate_report_rows(conn, course_id)}
+
+@router.get("/reports/inactive")
+def report_inactive(course_id: Optional[str] = None, user=Depends(require_admin)):
+    with get_conn() as conn:
+        return {"success": True, "data": _inactive_report_rows(conn, course_id)}
+
+@router.get("/reports/chapters")
+def report_chapters(course_id: Optional[str] = None, user=Depends(require_admin)):
+    with get_conn() as conn:
+        return {"success": True, "data": _chapter_report_rows(conn, course_id)}
+
+def _csv_safe(v):
+    if v is None:
+        return ""
+    s = str(v)
+    return f"'{s}" if s and s[0] in ("=", "+", "-", "@", "\t", "\r") else v
+
+def _clean_export_row(r):
+    out = {}
+    for k, v in r.items():
+        if k in ("id", "student_id", "course_id", "most_watched_episodes", "least_completed_chapters"):
+            continue
+        if isinstance(v, datetime):
+            v = _fmt_dt(v)
+        out[k] = v
+    return out
+
+def _export_response(rows, kind, filename_base, title="Orynez Learn - Report"):
+    clean_rows = [_clean_export_row(r) for r in rows]
     if kind == "csv":
         buf = io.StringIO()
-        if rows:
-            w = csv.DictWriter(buf, fieldnames=list(rows[0].keys()))
+        if clean_rows:
+            w = csv.DictWriter(buf, fieldnames=list(clean_rows[0].keys()))
             w.writeheader()
-            for r in rows:
-                w.writerow({k: ("" if v is None else v) for k, v in r.items()})
+            for r in clean_rows:
+                w.writerow({k: _csv_safe(v) for k, v in r.items()})
+        else:
+            buf.write("No records found for the selected filter.\n")
         return StreamingResponse(iter([buf.getvalue()]), media_type="text/csv",
                                  headers={"Content-Disposition": f"attachment; filename={filename_base}.csv"})
     if kind == "xlsx":
         import openpyxl
+        from openpyxl.styles import Font, PatternFill
         wb = openpyxl.Workbook(); ws = wb.active
-        if rows:
-            ws.append(list(rows[0].keys()))
-            for r in rows:
-                ws.append([("" if v is None else str(v)) for v in r.values()])
+        ws.title = "Report"
+        if clean_rows:
+            headers = list(clean_rows[0].keys())
+            ws.append([h.replace("_", " ").title() for h in headers])
+            for cell in ws[1]:
+                cell.font = Font(bold=True, color="FFFFFF")
+                cell.fill = PatternFill(start_color="6D28D9", end_color="6D28D9", fill_type="solid")
+            for r in clean_rows:
+                ws.append([str(_csv_safe(v)) for v in r.values()])
         buf = io.BytesIO(); wb.save(buf); buf.seek(0)
         return StreamingResponse(buf, media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                                  headers={"Content-Disposition": f"attachment; filename={filename_base}.xlsx"})
     if kind == "pdf":
-        from reportlab.lib.pagesizes import A4
+        from reportlab.lib.pagesizes import A4, landscape
         from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
         from reportlab.lib.styles import getSampleStyleSheet
         from reportlab.lib import colors
         buf = io.BytesIO()
-        doc = SimpleDocTemplate(buf, pagesize=A4)
+        doc = SimpleDocTemplate(buf, pagesize=landscape(A4), leftMargin=24, rightMargin=24, topMargin=28, bottomMargin=28)
         styles = getSampleStyleSheet()
-        els = [Paragraph("Orynez Learn - Report", styles["Title"]), Spacer(1, 12)]
-        if rows:
-            header = list(rows[0].keys())[:6]
-            data = [header] + [[str(r.get(h, ""))[:40] for h in header] for r in rows]
+        els = [
+            Paragraph(title, styles["Title"]),
+            Paragraph(f"Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}  |  Rows: {len(clean_rows)}", styles["Normal"]),
+            Spacer(1, 12),
+        ]
+        if clean_rows:
+            header = list(clean_rows[0].keys())[:8]
+            labels = [h.replace("_", " ").title() for h in header]
+            data = [labels] + [[str(r.get(h, "") if r.get(h) is not None else "")[:36] for h in header] for r in clean_rows]
             t = Table(data, repeatRows=1)
-            t.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#6d28d9")),
-                                   ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-                                   ("FONTSIZE", (0, 0), (-1, -1), 8),
-                                   ("GRID", (0, 0), (-1, -1), 0.5, colors.grey)]))
+            t.setStyle(TableStyle([
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#6d28d9")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 7.5),
+                ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#f7f3ff")]),
+                ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#d8cef5")),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("TOPPADDING", (0, 0), (-1, -1), 4),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+            ]))
             els.append(t)
+        else:
+            els.append(Paragraph("No records found for the selected filter.", styles["Normal"]))
         doc.build(els); buf.seek(0)
         return StreamingResponse(buf, media_type="application/pdf",
                                  headers={"Content-Disposition": f"attachment; filename={filename_base}.pdf"})
@@ -1066,17 +1420,190 @@ def _export_response(rows, kind, filename_base):
 def export_students(format: str = "csv", course_id: Optional[str] = None, user=Depends(require_admin)):
     with get_conn() as conn:
         rows = _student_report_rows(conn, course_id)
-        for r in rows:
-            r.pop("id", None)
-    return _export_response(rows, format, "student-report")
+    return _export_response(rows, format, "students-report", "Orynez Learn - Students Report")
 
 @router.get("/reports/courses/export")
 def export_courses(format: str = "csv", course_id: Optional[str] = None, user=Depends(require_admin)):
     with get_conn() as conn:
         rows = _course_report_rows(conn, course_id)
-        for r in rows:
-            r.pop("most_watched_episodes", None); r.pop("least_completed_chapters", None); r.pop("id", None)
-    return _export_response(rows, format, "course-report")
+    return _export_response(rows, format, "courses-report", "Orynez Learn - Courses Report")
+
+@router.get("/reports/enrollments/export")
+def export_enrollments(format: str = "csv", course_id: Optional[str] = None, user=Depends(require_admin)):
+    with get_conn() as conn:
+        rows = _enrollment_report_rows(conn, course_id)
+    return _export_response(rows, format, "enrollments-report", "Orynez Learn - Enrollments Report")
+
+@router.get("/reports/assessments/export")
+def export_assessments(format: str = "csv", course_id: Optional[str] = None, user=Depends(require_admin)):
+    with get_conn() as conn:
+        rows = _assessment_report_rows(conn, course_id)
+    return _export_response(rows, format, "assessments-report", "Orynez Learn - Assessments Report")
+
+@router.get("/reports/certificates/export")
+def export_certificates(format: str = "csv", course_id: Optional[str] = None, user=Depends(require_admin)):
+    with get_conn() as conn:
+        rows = _certificate_report_rows(conn, course_id)
+    return _export_response(rows, format, "certificates-report", "Orynez Learn - Certificates Report")
+
+@router.get("/reports/inactive/export")
+def export_inactive(format: str = "csv", course_id: Optional[str] = None, user=Depends(require_admin)):
+    with get_conn() as conn:
+        rows = _inactive_report_rows(conn, course_id)
+    return _export_response(rows, format, "inactive-students-report", "Orynez Learn - Inactive & At-Risk Students")
+
+@router.get("/reports/chapters/export")
+def export_chapters(format: str = "csv", course_id: Optional[str] = None, user=Depends(require_admin)):
+    with get_conn() as conn:
+        rows = _chapter_report_rows(conn, course_id)
+    return _export_response(rows, format, "chapters-report", "Orynez Learn - Chapter Completion Report")
+
+@router.get("/reports/students/{student_id}")
+def report_single_student(student_id: str, user=Depends(require_admin)):
+    with get_conn() as conn:
+        data = _student_detail_report(conn, student_id)
+    if not data:
+        _not_found("Student not found")
+    return {"success": True, "data": data}
+
+@router.get("/reports/students/{student_id}/export")
+def export_single_student(student_id: str, format: str = "csv", user=Depends(require_admin)):
+    with get_conn() as conn:
+        data = _student_detail_report(conn, student_id)
+    if not data:
+        _not_found("Student not found")
+    st = data["student"]
+    sm = data["summary"]
+    safe_slug = "".join(ch if ch.isalnum() or ch in ("-", "_") else "-" for ch in (st.get("username") or st.get("full_name") or "student").lower()).strip("-") or "student"
+    filename_base = f"student-report-{safe_slug}"
+
+    if format == "csv":
+        buf = io.StringIO()
+        w = csv.writer(buf)
+        w.writerow(["Section", "Course", "Item", "Status / Result", "Progress / Score", "Date"])
+        w.writerow(["Profile", st["full_name"], f"{st.get('username','')} | {st['email']}", st["status"], f"{sm['overall_progress_percent']}% ({sm['completed_episodes']}/{sm['total_episodes']} eps)", _fmt_dt(st.get("last_login_at")) or "Never"])
+        for c in data["courses"]:
+            w.writerow(["Course", c["course_title"], c["course_title"], c["enrollment_status"], f"{c['progress_percent']}% ({c['completed_episodes']}/{c['total_episodes']})", _fmt_dt(c.get("enrolled_at"))])
+            for ch in c["chapters"]:
+                w.writerow(["Chapter", c["course_title"], f"Ch {ch['chapter_number']}: {ch['title']}", "", f"{ch['progress_percent']}% ({ch['completed_episodes']}/{ch['total_episodes']})", ""])
+        for ep in data["episodes"]:
+            w.writerow(["Episode", ep["course_title"], f"Ch {ep['chapter_number']} Ep {ep['episode_number']}: {ep['episode_title']}", "Completed" if ep["is_completed"] else "Pending", f"{ep['watch_percent']}%", _fmt_dt(ep.get("completed_at") or ep.get("last_accessed_at"))])
+        for a in data["assessments"]:
+            w.writerow(["Assessment", a["course_title"] or "", a["assessment_title"], "Passed" if a["passed"] else "Failed", f"{a['score_percent']}% ({a['earned_points']}/{a['total_points']})", _fmt_dt(a.get("submitted_at"))])
+        for ct in data["certificates"]:
+            w.writerow(["Certificate", ct["course_title"], ct["certificate_id"], ct["status"], f"{ct['completion_percent']}%", _fmt_dt(ct.get("issued_at"))])
+        return StreamingResponse(iter([buf.getvalue()]), media_type="text/csv",
+                                 headers={"Content-Disposition": f"attachment; filename={filename_base}.csv"})
+
+    if format == "xlsx":
+        import openpyxl
+        from openpyxl.styles import Font, PatternFill
+        wb = openpyxl.Workbook()
+        hdr_fill = PatternFill(start_color="6D28D9", end_color="6D28D9", fill_type="solid")
+        hdr_font = Font(bold=True, color="FFFFFF")
+
+        def add_sheet(ws, headers, rows):
+            ws.append(headers)
+            for cell in ws[1]:
+                cell.font = hdr_font; cell.fill = hdr_fill
+            for row in rows:
+                ws.append([str(_csv_safe(v)) for v in row])
+
+        ws0 = wb.active; ws0.title = "Summary"
+        add_sheet(ws0, ["Metric", "Value"], [
+            ["Student Name", st["full_name"]],
+            ["Username", st.get("username", "")],
+            ["Email", st["email"]],
+            ["Phone", st.get("phone") or ""],
+            ["Status", st["status"]],
+            ["Registered", _fmt_dt(st.get("registered_at"))],
+            ["Last Login", _fmt_dt(st.get("last_login_at")) or "Never"],
+            ["Enrolled Courses", sm["enrolled_courses"]],
+            ["Completed Courses", sm["completed_courses"]],
+            ["Episodes Completed", f"{sm['completed_episodes']} / {sm['total_episodes']}"],
+            ["Overall Progress", f"{sm['overall_progress_percent']}%"],
+            ["Assessments Passed", f"{sm['assessments_passed']} / {sm['assessments_attempted']}"],
+            ["Avg Assessment Score", f"{sm['avg_assessment_score']}%"],
+            ["Certificates Earned", sm["certificates_earned"]],
+            ["Notes / Bookmarks", f"{sm['notes_count']} / {sm['bookmarks_count']}"],
+        ])
+        ch_rows = []
+        for c in data["courses"]:
+            ch_rows.append([c["course_title"], "Course Total", c["enrollment_status"], f"{c['completed_episodes']}/{c['total_episodes']}", f"{c['progress_percent']}%", _fmt_dt(c.get("enrolled_at"))])
+            for ch in c["chapters"]:
+                ch_rows.append([c["course_title"], f"Ch {ch['chapter_number']}: {ch['title']}", "", f"{ch['completed_episodes']}/{ch['total_episodes']}", f"{ch['progress_percent']}%", ""])
+        add_sheet(wb.create_sheet("Courses & Chapters"), ["Course", "Chapter", "Status", "Episodes", "Progress", "Enrolled"], ch_rows)
+        add_sheet(wb.create_sheet("Episodes"), ["Course", "Chapter", "Episode", "Status", "Watch %", "Last Accessed"],
+                  [[e["course_title"], f"Ch {e['chapter_number']}: {e['chapter_title']}", f"Ep {e['episode_number']}: {e['episode_title']}", "Completed" if e["is_completed"] else "Pending", f"{e['watch_percent']}%", _fmt_dt(e.get("completed_at") or e.get("last_accessed_at"))] for e in data["episodes"]])
+        add_sheet(wb.create_sheet("Assessments"), ["Course", "Assessment", "Attempt", "Score %", "Points", "Result", "Submitted"],
+                  [[a["course_title"] or "", a["assessment_title"], a["attempt_number"], f"{a['score_percent']}%", f"{a['earned_points']}/{a['total_points']}", "Passed" if a["passed"] else "Failed", _fmt_dt(a.get("submitted_at"))] for a in data["assessments"]])
+        add_sheet(wb.create_sheet("Certificates"), ["Certificate ID", "Course", "Completion %", "Status", "Issued"],
+                  [[ct["certificate_id"], ct["course_title"], f"{ct['completion_percent']}%", ct["status"], _fmt_dt(ct.get("issued_at"))] for ct in data["certificates"]])
+        buf = io.BytesIO(); wb.save(buf); buf.seek(0)
+        return StreamingResponse(buf, media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                                 headers={"Content-Disposition": f"attachment; filename={filename_base}.xlsx"})
+
+    if format == "pdf":
+        from reportlab.lib.pagesizes import A4, landscape
+        from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
+        from reportlab.lib.styles import getSampleStyleSheet
+        from reportlab.lib import colors
+        buf = io.BytesIO()
+        doc = SimpleDocTemplate(buf, pagesize=landscape(A4), leftMargin=24, rightMargin=24, topMargin=28, bottomMargin=28)
+        styles = getSampleStyleSheet()
+        def styled_table(rows_data, bg="#6d28d9"):
+            t = Table(rows_data, repeatRows=1)
+            t.setStyle(TableStyle([
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor(bg)),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 7.5),
+                ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#f7f3ff")]),
+                ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#d8cef5")),
+                ("TOPPADDING", (0, 0), (-1, -1), 4),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+            ]))
+            return t
+
+        els = [
+            Paragraph(f"Student Progress Report — {st['full_name']}", styles["Title"]),
+            Paragraph(f"Username: {st.get('username','-')}  |  Email: {st['email']}  |  Status: {st['status']}  |  Last Login: {_fmt_dt(st.get('last_login_at')) or 'Never'}", styles["Normal"]),
+            Spacer(1, 10),
+            styled_table([
+                ["Enrolled Courses", "Completed Courses", "Episodes Done", "Overall Progress", "Quizzes Passed", "Avg Quiz Score", "Certificates"],
+                [sm["enrolled_courses"], sm["completed_courses"], f"{sm['completed_episodes']}/{sm['total_episodes']}", f"{sm['overall_progress_percent']}%", f"{sm['assessments_passed']}/{sm['assessments_attempted']}", f"{sm['avg_assessment_score']}%", sm["certificates_earned"]],
+            ]),
+            Spacer(1, 14),
+            Paragraph("Course Progress", styles["Heading2"]),
+        ]
+        if data["courses"]:
+            els.append(styled_table(
+                [["Course", "Status", "Episodes", "Progress", "Enrolled"]] +
+                [[c["course_title"][:45], c["enrollment_status"], f"{c['completed_episodes']}/{c['total_episodes']}", f"{c['progress_percent']}%", _fmt_dt(c.get("enrolled_at"))] for c in data["courses"]]
+            ))
+        else:
+            els.append(Paragraph("No enrolled courses.", styles["Normal"]))
+        els.extend([Spacer(1, 12), Paragraph("Assessment Attempts", styles["Heading2"])])
+        if data["assessments"]:
+            els.append(styled_table(
+                [["Course", "Assessment", "Attempt", "Score", "Result", "Submitted"]] +
+                [[(a["course_title"] or "")[:30], a["assessment_title"][:35], a["attempt_number"], f"{a['score_percent']}%", "Passed" if a["passed"] else "Failed", _fmt_dt(a.get("submitted_at"))] for a in data["assessments"]]
+            ))
+        else:
+            els.append(Paragraph("No assessment attempts yet.", styles["Normal"]))
+        els.extend([Spacer(1, 12), Paragraph("Certificates", styles["Heading2"])])
+        if data["certificates"]:
+            els.append(styled_table(
+                [["Certificate ID", "Course", "Completion", "Status", "Issued"]] +
+                [[ct["certificate_id"], ct["course_title"][:40], f"{ct['completion_percent']}%", ct["status"], _fmt_dt(ct.get("issued_at"))] for ct in data["certificates"]]
+            ))
+        else:
+            els.append(Paragraph("No certificates issued yet.", styles["Normal"]))
+        doc.build(els); buf.seek(0)
+        return StreamingResponse(buf, media_type="application/pdf",
+                                 headers={"Content-Disposition": f"attachment; filename={filename_base}.pdf"})
+
+    raise HTTPException(status_code=400, detail={"code": "BAD_FORMAT", "message": "format must be csv, xlsx or pdf"})
 
 # ---------------- Settings & audit ----------------
 @router.get("/settings")

@@ -45,7 +45,10 @@ export const metadata: Metadata = {
   },
   description:
     'Orynez delivers custom software solutions and powerful SaaS products - engineered for businesses that demand excellence. Chennai-based tech services and education company.',
-  icons: { icon: '/site/logo-icon.png' },
+  icons: {
+    icon: '/site/logo-icon.png',
+    apple: '/apple-icon.png',
+  },
   openGraph: {
     title: 'Orynez | Built to last. Engineered to scale.',
     description:

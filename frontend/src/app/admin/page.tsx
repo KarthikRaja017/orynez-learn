@@ -23,11 +23,11 @@ import {
   YAxis,
 } from 'recharts';
 import { api, fmtDate } from '@/lib/api';
+import { ORYNEZ_LEARN_MARK_3D } from '@/lib/brand';
 import { courseImage } from '@/lib/images';
 import { Shell } from '@/components/layout';
 import {
   Avatar,
-  Badge,
   ButtonLink,
   Card,
   EmptyState,
@@ -41,7 +41,6 @@ import {
 } from '@/components/ui';
 import {
   CoursesArt,
-  DashboardArt,
   EmptyChartArt,
   Float,
   ReportsArt,
@@ -49,39 +48,6 @@ import {
 } from '@/components/illustrations';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-const GRADS = [
-  'bg-violet-gradient',
-  'bg-blue-gradient',
-  'bg-teal-gradient',
-  'bg-green-gradient',
-  'bg-orange-gradient',
-  'bg-pink-gradient',
-  'bg-rainbow-gradient',
-];
-const SOFTS = [
-  'bg-violet-50 ring-violet-100',
-  'bg-sky-50 ring-sky-100',
-  'bg-teal-50 ring-teal-100',
-  'bg-emerald-50 ring-emerald-100',
-  'bg-orange-50 ring-orange-100',
-  'bg-pink-50 ring-pink-100',
-];
-const HOVERS = [
-  'hover:!bg-violet-50/70',
-  'hover:!bg-sky-50/70',
-  'hover:!bg-teal-50/70',
-  'hover:!bg-emerald-50/70',
-  'hover:!bg-orange-50/70',
-  'hover:!bg-pink-50/70',
-];
-const hashOf = (seed: unknown) => {
-  let h = 0;
-  const s = String(seed ?? '');
-  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
-  return h;
-};
-const gradFor = (seed: unknown) => GRADS[hashOf(seed) % GRADS.length];
-const softFor = (seed: unknown) => SOFTS[hashOf(seed) % SOFTS.length];
 
 function ChartTooltip({ active, payload, label }: any) {
   if (!active || !payload?.length) return null;
@@ -129,7 +95,7 @@ export default function AdminDashboard() {
       <Shell admin>
         <div aria-busy="true" aria-label="Loading dashboard">
           <Skeleton className="h-52 w-full" />
-          <div className="mt-5 grid grid-cols-2 gap-4 lg:grid-cols-5">
+          <div className="mt-5 grid grid-cols-1 gap-4 min-[390px]:grid-cols-2 lg:grid-cols-5">
             {[1, 2, 3, 4, 5].map((i) => (
               <Skeleton key={i} className="h-36" />
             ))}
@@ -186,56 +152,86 @@ export default function AdminDashboard() {
 
   return (
     <Shell admin>
-      {/* Hero band */}
+      {/* Balanced obsidian-violet command hero */}
       <FadeIn>
-        <div className="relative overflow-hidden rounded-2xl bg-rainbow-soft ring-1 ring-inset ring-brand-100 shadow-card">
-          <div
-            className="bg-dotgrid pointer-events-none absolute inset-0 opacity-60"
-            aria-hidden
-          />
-          <div className="relative flex flex-wrap items-center justify-between gap-5 p-5 md:p-6">
+        <div className="lms-aurora-hero rounded-[22px]">
+          <div className="relative z-10 flex flex-wrap items-center justify-between gap-5 px-6 py-6 sm:px-7 lg:px-8">
             <div className="min-w-0 flex-1 basis-72">
-              <p className="gradient-text text-[11px] font-extrabold uppercase tracking-[0.18em]">
-                Admin console
-              </p>
-              <h1 className="mt-1.5 font-display text-2xl font-extrabold leading-tight text-slate-900 md:text-[28px]">
-                Admin <span className="gradient-text">Dashboard</span>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="lms-hero-chip inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-violet-100">
+                  <span className="relative flex h-1.5 w-1.5">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-300 opacity-75" />
+                    <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-300" />
+                  </span>
+                  Admin console
+                </span>
+                <span className="lms-hero-chip lms-tabular inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold text-violet-100">
+                  <Users className="h-3.5 w-3.5 text-emerald-300" />
+                  {d.active_students} active
+                </span>
+                <span className="lms-hero-chip lms-tabular inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold text-violet-100">
+                  <BookOpen className="h-3.5 w-3.5 text-fuchsia-300" />
+                  {d.published_courses} published
+                </span>
+                <span className="lms-hero-chip lms-tabular inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold text-violet-100">
+                  <TrendingUp className="h-3.5 w-3.5 text-amber-300" />
+                  {d.overall_completion_percent}% done
+                </span>
+              </div>
+              <h1 className="mt-3 font-display text-[28px] font-extrabold leading-[1.08] tracking-[-0.025em] text-white md:text-[32px]">
+                Command{' '}
+                <span className="bg-gradient-to-r from-violet-200 via-fuchsia-200 to-sky-200 bg-clip-text text-transparent">
+                  Center
+                </span>
               </h1>
-              <p className="mt-1.5 max-w-xl text-[15px] leading-relaxed text-slate-600">
-                Everything happening across Orynez Learn, at a glance.
+              <p className="mt-1.5 max-w-xl text-[14.5px] leading-relaxed text-violet-100/80">
+                Manage courses, learners, enrollments and completion insights across Orynez Learn.
               </p>
-              <div className="mt-4 flex flex-wrap gap-2">
-                <Badge tone="teal" dot>
-                  {d.active_students} active students
-                </Badge>
-                <Badge tone="pink" dot>
-                  {d.published_courses} published courses
-                </Badge>
-                <Badge tone="orange" dot>
-                  {d.overall_completion_percent}% overall completion
-                </Badge>
+              <div className="mt-4 flex flex-wrap gap-2.5">
+                <Link
+                  href="/admin/courses/new"
+                  className="inline-flex items-center gap-2 rounded-full bg-white px-4.5 py-2 text-[13.5px] font-extrabold text-[#241357] shadow-[0_12px_26px_-10px_rgba(0,0,0,0.45)] transition hover:-translate-y-0.5 hover:bg-violet-50">
+                  <Plus className="h-4 w-4 text-brand-700" /> New course
+                </Link>
+                <Link
+                  href="/admin/students/new"
+                  className="lms-hero-chip inline-flex items-center gap-2 rounded-full px-4 py-2 text-[13.5px] font-bold text-white transition hover:-translate-y-0.5 hover:bg-white/20">
+                  <UserPlus className="h-4 w-4 text-emerald-300" /> New student
+                </Link>
+                <Link
+                  href="/admin/announcements/new"
+                  className="lms-hero-chip inline-flex items-center gap-2 rounded-full px-4 py-2 text-[13.5px] font-bold text-white transition hover:-translate-y-0.5 hover:bg-white/20">
+                  <Megaphone className="h-4 w-4 text-fuchsia-300" /> Announce
+                </Link>
               </div>
             </div>
-            <Float className="hidden shrink-0 md:block">
-              <DashboardArt className="w-40 lg:w-48" />
-            </Float>
-            <div className="flex w-full flex-wrap gap-2.5">
-              <ButtonLink href="/admin/courses/new">
-                <Plus className="h-4 w-4" /> New course
-              </ButtonLink>
-              <ButtonLink href="/admin/students/new" variant="secondary">
-                <UserPlus className="h-4 w-4 text-teal-600" /> New student
-              </ButtonLink>
-              <ButtonLink href="/admin/announcements/new" variant="secondary">
-                <Megaphone className="h-4 w-4 text-pink-600" /> New announcement
-              </ButtonLink>
+            <div className="relative hidden h-28 w-28 shrink-0 items-center justify-center md:flex">
+              <div
+                aria-hidden
+                className="lms-orbit-slow absolute h-28 w-28 rounded-full border border-dashed border-white/30"
+              />
+              <div
+                aria-hidden
+                className="absolute h-20 w-20 rounded-full bg-white/25 blur-xl"
+              />
+              <Float>
+                <div className="relative flex h-24 w-24 items-center justify-center rounded-full bg-white p-2.5 shadow-[0_18px_38px_-10px_rgba(10,5,30,0.55)] ring-4 ring-white/20">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={ORYNEZ_LEARN_MARK_3D}
+                    alt="Orynez Learn"
+                    className="h-full w-full object-contain"
+                    draggable={false}
+                  />
+                </div>
+              </Float>
             </div>
           </div>
         </div>
       </FadeIn>
 
       {/* Stats */}
-      <Stagger className="mt-5 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
+      <Stagger className="mt-5 grid grid-cols-1 gap-4 min-[390px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
         {stats.map((s) => (
           <StaggerItem key={s.label} className="h-full min-w-0">
             <StatCard
@@ -250,31 +246,31 @@ export default function AdminDashboard() {
         ))}
       </Stagger>
 
-      {/* Chart + popular */}
-      <div className="mt-5 grid grid-cols-1 items-start gap-5 lg:grid-cols-3 [&>*]:min-w-0">
+      {/* Chart + popular (equal-height aligned row) */}
+      <div className="mt-5 grid grid-cols-1 items-stretch gap-5 lg:grid-cols-3 [&>*]:min-w-0">
         <FadeIn delay={0.05} className="min-w-0 lg:col-span-2">
-          <Card className="p-6">
+          <Card className="flex h-full flex-col p-6">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <h2 className="flex items-center gap-2.5 font-display text-lg font-bold text-slate-900">
-                  <span className="rounded-xl bg-rainbow-gradient p-2 text-white shadow-glow">
+                <h2 className="flex items-center gap-2.5 font-display text-lg font-bold text-[#14102e]">
+                  <span className="rounded-xl bg-brand-gradient p-2 text-white shadow-glow">
                     <TrendingUp className="h-4 w-4" />
                   </span>
-                  Enrollments - last 30 days
+                  Enrollments · last 30 days
                 </h2>
-                <p className="mt-0.5 text-sm text-slate-500">
+                <p className="mt-1 text-sm text-slate-500">
                   {enrollments30d} new enrollment
                   {enrollments30d === 1 ? '' : 's'} in this period
                 </p>
               </div>
               <Link
                 href="/admin/enrollments"
-                className="inline-flex items-center gap-1 text-sm font-bold text-brand-600 hover:text-brand-700">
+                className="inline-flex items-center gap-1 text-sm font-bold text-brand-700 hover:text-brand-600">
                 View enrollments <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
             {enrollments30d === 0 ? (
-              <div className="mt-5">
+              <div className="mt-5 flex flex-1 flex-col justify-center">
                 <EmptyState
                   illustration={
                     <Float>
@@ -291,13 +287,13 @@ export default function AdminDashboard() {
                 />
               </div>
             ) : (
-              <div className="mt-5 h-72 w-full min-w-0 overflow-hidden">
+              <div className="mt-5 h-72 w-full min-w-0 flex-1 overflow-hidden">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart
                     data={d.enrollments_by_day}
                     margin={{ top: 8, right: 4, bottom: 0, left: -18 }}
                     barCategoryGap="28%">
-                    <CartesianGrid vertical={false} stroke="#eceef6" />
+                    <CartesianGrid vertical={false} stroke="#ede9fe" />
                     <XAxis
                       dataKey="day"
                       tickLine={false}
@@ -319,24 +315,19 @@ export default function AdminDashboard() {
                     <Bar
                       dataKey="count"
                       name="Enrollments"
-                      radius={[7, 7, 2, 2]}
+                      radius={[8, 8, 2, 2]}
                       maxBarSize={34}
-                      animationDuration={900}
+                      animationDuration={600}
                       animationEasing="ease-out">
                       {(d.enrollments_by_day || []).map((x: any, i: number) => (
                         <Cell
                           key={x.day}
                           fill={
                             x.count === maxDay && maxDay > 0
-                              ? '#db2777'
-                              : [
-                                  '#7c3aed',
-                                  '#2563eb',
-                                  '#0d9488',
-                                  '#16a34a',
-                                  '#f97316',
-                                  '#ec4899',
-                                ][i % 6]
+                              ? '#5b21b6'
+                              : i % 2 === 0
+                                ? '#7c3aed'
+                                : '#8b5cf6'
                           }
                         />
                       ))}
@@ -348,23 +339,23 @@ export default function AdminDashboard() {
           </Card>
         </FadeIn>
 
-        <FadeIn delay={0.1}>
-          <Card className="p-6">
+        <FadeIn delay={0.1} className="min-w-0">
+          <Card className="flex h-full flex-col p-6">
             <div className="flex items-center justify-between gap-3">
-              <h2 className="flex items-center gap-2.5 font-display text-lg font-bold text-slate-900">
-                <span className="rounded-xl bg-orange-gradient p-2 text-white">
+              <h2 className="flex items-center gap-2.5 font-display text-lg font-bold text-[#14102e]">
+                <span className="rounded-xl bg-brand-gradient p-2 text-white shadow-glow">
                   <Award className="h-4 w-4" />
                 </span>
-                Most popular courses
+                Popular courses
               </h2>
               <Link
                 href="/admin/courses"
-                className="inline-flex shrink-0 items-center gap-1 text-sm font-bold text-brand-600 hover:text-brand-700">
-                All courses <ArrowRight className="h-4 w-4" />
+                className="inline-flex shrink-0 items-center gap-1 text-sm font-bold text-brand-700 hover:text-brand-600">
+                All <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
             {d.popular_courses.length === 0 ? (
-              <div className="mt-5">
+              <div className="mt-5 flex flex-1 flex-col justify-center">
                 <EmptyState
                   illustration={
                     <Float>
@@ -381,17 +372,21 @@ export default function AdminDashboard() {
                 />
               </div>
             ) : (
-              <div className="mt-4 space-y-1.5">
+              <div className="mt-4 space-y-2">
                 {d.popular_courses.map((c: any, i: number) => (
                   <Link
                     key={c.id}
                     href={`/admin/courses/${c.id}`}
-                    className={`group flex items-center gap-3 rounded-2xl p-2 transition duration-300 hover:-translate-y-0.5 ${HOVERS[i % HOVERS.length]}`}>
+                    className="group flex items-center gap-3 rounded-xl p-2 transition hover:bg-violet-50/70">
                     <span
-                      className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg font-display text-sm font-extrabold text-white transition ${gradFor(c.id)}`}>
+                      className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg font-display text-xs font-extrabold ${
+                        i === 0
+                          ? 'bg-brand-gradient text-white shadow-sm'
+                          : 'bg-violet-50 text-brand-700 ring-1 ring-inset ring-violet-200/80'
+                      }`}>
                       {i + 1}
                     </span>
-                    <span className="h-12 w-16 shrink-0 overflow-hidden rounded-xl ring-1 ring-line">
+                    <span className="h-11 w-16 shrink-0 overflow-hidden rounded-lg ring-1 ring-violet-100">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={c.thumbnail_url || courseImage(c.id)}
@@ -399,16 +394,15 @@ export default function AdminDashboard() {
                         onError={(e) => {
                           e.currentTarget.src = courseImage(c.id);
                         }}
-                        className="h-full w-full object-cover transition duration-500"
+                        className="h-full w-full object-cover"
                       />
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-bold text-slate-800">
+                      <p className="truncate text-sm font-bold text-[#14102e] group-hover:text-brand-700">
                         {c.title}
                       </p>
-                      <p className="mt-0.5 text-xs font-medium text-slate-500">
-                        {c.enrollments} enrollments · {c.completions}{' '}
-                        completions
+                      <p className="lms-tabular mt-0.5 text-xs font-medium text-slate-500">
+                        {c.enrollments} enrolled · {c.completions} done
                       </p>
                       <ProgressBar
                         value={
@@ -417,7 +411,7 @@ export default function AdminDashboard() {
                             : 0
                         }
                         height="h-1.5"
-                        className="mt-2"
+                        className="mt-1.5"
                       />
                     </div>
                   </Link>
@@ -428,25 +422,25 @@ export default function AdminDashboard() {
         </FadeIn>
       </div>
 
-      {/* Recent students + activity */}
-      <div className="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-2 [&>*]:min-w-0">
-        <FadeIn delay={0.12}>
-          <Card className="p-6">
+      {/* Recent students + activity (equal-height aligned row) */}
+      <div className="mt-5 grid grid-cols-1 items-stretch gap-5 lg:grid-cols-2 [&>*]:min-w-0">
+        <FadeIn delay={0.12} className="min-w-0">
+          <Card className="flex h-full flex-col p-6">
             <div className="flex items-center justify-between gap-3">
-              <h2 className="flex items-center gap-2.5 font-display text-lg font-bold text-slate-900">
+              <h2 className="flex items-center gap-2.5 font-display text-lg font-bold text-[#14102e]">
                 <span className="rounded-xl bg-teal-gradient p-2 text-white">
                   <Users className="h-4 w-4" />
                 </span>
-                Recently registered students
+                Recent students
               </h2>
               <Link
                 href="/admin/students"
-                className="inline-flex shrink-0 items-center gap-1 text-sm font-bold text-brand-600 hover:text-brand-700">
+                className="inline-flex shrink-0 items-center gap-1 text-sm font-bold text-brand-700 hover:text-brand-600">
                 View all <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
             {d.recent_students.length === 0 ? (
-              <div className="mt-5">
+              <div className="mt-5 flex flex-1 flex-col justify-center">
                 <EmptyState
                   illustration={
                     <Float>
@@ -463,26 +457,22 @@ export default function AdminDashboard() {
                 />
               </div>
             ) : (
-              <ul className="mt-3 divide-y divide-slate-100">
-                {d.recent_students.map((s: any, i: number) => (
+              <ul className="mt-3 divide-y divide-violet-100/70">
+                {d.recent_students.map((s: any) => (
                   <li key={s.id}>
                     <Link
                       href={`/admin/students/${s.id}`}
-                      className={`group flex items-center gap-3 rounded-xl px-2 py-3 transition duration-300 ${HOVERS[i % HOVERS.length]}`}>
-                      <Avatar
-                        name={s.full_name}
-                        size={40}
-                        className="transition duration-300"
-                      />
+                      className="group flex items-center gap-3 rounded-xl px-2 py-2.5 transition hover:bg-violet-50/70">
+                      <Avatar name={s.full_name} size={38} />
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-bold text-slate-800">
+                        <span className="block truncate text-sm font-bold text-[#14102e] group-hover:text-brand-700">
                           {s.full_name}
                         </span>
-                        <span className="block truncate text-[13px] text-slate-500">
+                        <span className="block truncate text-[12.5px] text-slate-500">
                           {s.email}
                         </span>
                       </span>
-                      <span className="shrink-0 text-xs font-semibold text-slate-400">
+                      <span className="lms-tabular shrink-0 text-xs font-semibold text-slate-400">
                         {fmtDate(s.created_at)}
                       </span>
                     </Link>
@@ -493,16 +483,16 @@ export default function AdminDashboard() {
           </Card>
         </FadeIn>
 
-        <FadeIn delay={0.16}>
-          <Card className="p-6">
-            <h2 className="flex items-center gap-2.5 font-display text-lg font-bold text-slate-900">
-              <span className="rounded-xl bg-pink-gradient p-2 text-white">
+        <FadeIn delay={0.16} className="min-w-0">
+          <Card className="flex h-full flex-col p-6">
+            <h2 className="flex items-center gap-2.5 font-display text-lg font-bold text-[#14102e]">
+              <span className="rounded-xl bg-brand-gradient p-2 text-white">
                 <PlayCircle className="h-4 w-4" />
               </span>
-              Recent learning activity
+              Recent activity
             </h2>
             {d.recent_activity.length === 0 ? (
-              <div className="mt-5">
+              <div className="mt-5 flex flex-1 flex-col justify-center">
                 <EmptyState
                   illustration={
                     <Float slow>
@@ -514,20 +504,18 @@ export default function AdminDashboard() {
                 />
               </div>
             ) : (
-              <ol className="relative mt-5 space-y-5 border-l-2 border-brand-100 pl-6">
-                {d.recent_activity.slice(0, 8).map((a: any, i: number) => (
+              <ol className="relative mt-5 space-y-4 border-l-2 border-violet-200/80 pl-5">
+                {d.recent_activity.slice(0, 8).map((a: any) => (
                   <li key={a.id} className="relative">
-                    <span
-                      className={`absolute -left-[31px] top-1 h-2.5 w-2.5 rounded-full ring-4 ring-white ${GRADS[i % GRADS.length]}`}
-                    />
+                    <span className="absolute -left-[25px] top-1.5 h-2.5 w-2.5 rounded-full bg-brand-500 ring-4 ring-white" />
                     <p className="text-sm leading-relaxed text-slate-600">
-                      <span className="font-bold text-slate-800">
+                      <span className="font-bold text-[#14102e]">
                         {a.full_name}
                       </span>
-                      {' - '}
+                      {' · '}
                       {a.description || a.activity_type}
                     </p>
-                    <p className="mt-0.5 text-xs font-semibold text-slate-400">
+                    <p className="lms-tabular mt-0.5 text-xs font-semibold text-slate-400">
                       {fmtDate(a.created_at)}
                     </p>
                   </li>

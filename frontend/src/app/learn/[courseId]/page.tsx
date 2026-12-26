@@ -18,6 +18,7 @@ import {
   GraduationCap,
   Layers,
   ListChecks,
+  Lock,
   Play,
   Sparkles,
   Target,
@@ -76,6 +77,11 @@ type Assessment = {
   title: string;
   passing_percent: number;
   time_limit_minutes?: number | null;
+  locked?: boolean;
+  passed?: boolean;
+  attempts_count?: number;
+  course_progress_percent?: number;
+  required_progress_percent?: number;
 };
 type Course = {
   id: string;
@@ -289,7 +295,13 @@ export default function LearnPage() {
     course.total_episodes > 0 &&
     course.completed_episodes >= course.total_episodes;
   const certThreshold = course.certificate_min_completion_percent || 0;
-  const certEligible = course.certificate_enabled && progress >= certThreshold;
+  const hasAssessments = course.assessments.length > 0;
+  const allAssessmentsPassed =
+    !hasAssessments || course.assessments.every((a) => a.passed);
+  const certEligible =
+    course.certificate_enabled &&
+    progress >= certThreshold &&
+    allAssessmentsPassed;
   const certProgress =
     certThreshold > 0 ? Math.min(100, (progress / certThreshold) * 100) : 100;
   const certRemaining = Math.max(0, Math.ceil(certThreshold - progress));
@@ -807,38 +819,67 @@ export default function LearnPage() {
                 </p>
               ) : (
                 <div className="mt-3 space-y-3">
-                  {course.assessments.map((a, ai) => (
-                    <Link
-                      key={a.id}
-                      href={`/quiz/${a.id}`}
-                      className={`card-hover group block rounded-2xl bg-white p-4 ring-1 ring-inset transition hover:shadow-lift ${SOFT_TILES[ai % SOFT_TILES.length].split(' ').slice(1).join(' ')}`}>
-                      <div className="flex items-start justify-between gap-3">
-                        <p className="min-w-0 font-display text-[15px] font-bold text-slate-900">
-                          {a.title}
-                        </p>
-                        <span
-                          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-white shadow-card transition ${GRADIENTS[(ai + 3) % GRADIENTS.length]}`}>
-                          <ClipboardList className="h-4 w-4" />
-                        </span>
-                      </div>
-                      <div className="mt-3 flex flex-wrap gap-2">
-                        <Badge tone="violet">
-                          <Target className="h-3 w-3" /> Pass at{' '}
-                          {a.passing_percent}%
-                        </Badge>
-                        {a.time_limit_minutes ? (
-                          <Badge tone="orange">
-                            <Timer className="h-3 w-3" /> {a.time_limit_minutes}{' '}
-                            min
+                  {course.assessments.map((a) => {
+                    const isLocked = Boolean(a.locked);
+                    const isPassed = Boolean(a.passed);
+                    return (
+                      <Link
+                        key={a.id}
+                        href={`/quiz/${a.id}`}
+                        className={`card-hover group block rounded-2xl border p-4 transition hover:shadow-lift ${
+                          isPassed
+                            ? 'border-emerald-200 bg-emerald-50/50'
+                            : isLocked
+                              ? 'border-slate-200 bg-slate-50/80'
+                              : 'border-violet-200 bg-white'
+                        }`}>
+                        <div className="flex items-start justify-between gap-3">
+                          <p className="min-w-0 font-display text-[15px] font-bold text-slate-900">
+                            {a.title}
+                          </p>
+                          <span
+                            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-white shadow-card ${
+                              isPassed
+                                ? 'bg-emerald-600'
+                                : isLocked
+                                  ? 'bg-slate-400'
+                                  : 'bg-brand-gradient'
+                            }`}>
+                            {isPassed ? (
+                              <Check className="h-4 w-4" strokeWidth={3} />
+                            ) : isLocked ? (
+                              <Lock className="h-4 w-4" />
+                            ) : (
+                              <ClipboardList className="h-4 w-4" />
+                            )}
+                          </span>
+                        </div>
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          <Badge tone={isPassed ? 'green' : isLocked ? 'slate' : 'violet'}>
+                            {isPassed
+                              ? 'Passed'
+                              : isLocked
+                                ? `Unlocks at ${a.required_progress_percent ?? 100}%`
+                                : `Pass at ${a.passing_percent}%`}
                           </Badge>
-                        ) : null}
-                      </div>
-                      <p className="mt-3 inline-flex items-center gap-1 text-sm font-bold text-brand-700">
-                        Take assessment
-                        <ChevronRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
-                      </p>
-                    </Link>
-                  ))}
+                          {a.time_limit_minutes ? (
+                            <Badge tone="orange">
+                              <Timer className="h-3 w-3" /> {a.time_limit_minutes}{' '}
+                              min
+                            </Badge>
+                          ) : null}
+                        </div>
+                        <p className="mt-3 inline-flex items-center gap-1 text-sm font-bold text-brand-700">
+                          {isPassed
+                            ? 'View result'
+                            : isLocked
+                              ? `Complete lessons to unlock (${Math.round(a.course_progress_percent ?? progress)}%)`
+                              : 'Start final assessment'}
+                          <ChevronRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
+                        </p>
+                      </Link>
+                    );
+                  })}
                 </div>
               )}
             </Card>
@@ -872,8 +913,12 @@ export default function LearnPage() {
                     {certificateId
                       ? 'Your certificate has been issued. Congratulations on the achievement!'
                       : certEligible
-                        ? `You have reached ${certThreshold}% completion - your Orynez Learn certificate is ready to claim.`
-                        : `Complete ${certThreshold}% of this course to earn your Orynez Learn certificate.`}
+                        ? 'Congratulations — you completed the course and passed the final assessment! Claim your certificate below.'
+                        : progress >= certThreshold && !allAssessmentsPassed
+                          ? 'All lessons complete! Pass the final assessment above to unlock your Orynez Learn certificate.'
+                          : hasAssessments
+                            ? `Complete ${certThreshold}% of this course and pass the final assessment to earn your certificate.`
+                            : `Complete ${certThreshold}% of this course to earn your Orynez Learn certificate.`}
                   </p>
 
                   <div className="mt-5">

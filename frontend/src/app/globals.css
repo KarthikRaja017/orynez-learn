@@ -2,13 +2,13 @@
 
 /* ============================================================
    ORYNEZ LEARN - Design System
-   Sora (display) + Figtree (body) · clean white-based theme
+   Bricolage Grotesque (display) + Instrument Sans (body) · clean white-based theme
    Violet brand primary; accent hues used sparingly (tiles, chips, charts)
    ============================================================ */
 
 @theme {
-  --font-display: "Sora", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Figtree", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
 
   /* Brand violet */
   --color-brand-50: #f3f0ff;
@@ -36,9 +36,9 @@
   --color-ink-700: #161e45;
   --color-ink-600: #1f2a5c;
 
-  /* Light admin surfaces */
-  --color-paper: #f5f6fb;
-  --color-line: #e6e8f2;
+  /* Light admin surfaces (matched to Orynez website /login lavender-white palette) */
+  --color-paper: #f6f3ff;
+  --color-line: #e6dffb;
 
   --shadow-card: 0 1px 2px rgba(16, 24, 64, 0.05), 0 8px 24px -12px rgba(16, 24, 64, 0.12);
   --shadow-lift: 0 2px 4px rgba(16, 24, 64, 0.06), 0 20px 40px -16px rgba(76, 29, 149, 0.25);
@@ -112,7 +112,7 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Learn application headings (Sora). Excludes the website subtree
+/* Learn application headings (Bricolage Grotesque). Excludes the website subtree
    (.orynez-site), which uses the old orynez.com fonts - Inter +
    Space Grotesk - scoped in src/site/styles/site-globals.css. */
 h1:not(.orynez-site *),
@@ -181,24 +181,24 @@ h4:not(.orynez-site *),
 
 /* ---------- Signature surfaces & effects ---------- */
 
-/* Brand gradient text (violet only, readable on white) */
+/* Brand gradient text (matched to website & /login gradient) */
 .gradient-text {
-  background: linear-gradient(92deg, #7c3aed 0%, #5b21b6 100%);
+  background: linear-gradient(92deg, #4f46e5 0%, #7c3aed 55%, #a855f7 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
 .gradient-text-light {
-  background: linear-gradient(92deg, #6d28d9 0%, #5b21b6 100%);
+  background: linear-gradient(92deg, #5b21b6 0%, #7c3aed 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
-/* Primary brand gradient (buttons, hero bands) */
+/* Primary brand gradient (buttons, hero bands - matches /login & website) */
 .bg-brand-gradient {
-  background-image: linear-gradient(120deg, #7c3aed 0%, #6d28d9 55%, #4f46e5 100%);
+  background-image: linear-gradient(120deg, #5b21b6 0%, #7c3aed 55%, #9333ea 100%);
 }
 
 .bg-brand-gradient-soft {
@@ -235,18 +235,99 @@ h4:not(.orynez-site *),
   background-image: linear-gradient(120deg, #ec4899, #db2777);
 }
 
-/* Subtle violet-tinted surface (legacy name kept for call sites) */
+/* Subtle violet-tinted surface (matched to /login hero card wash) */
 .bg-rainbow-soft {
-  background-color: #f7f5ff;
-  background-image: linear-gradient(120deg, rgba(124, 58, 237, 0.07), rgba(109, 40, 217, 0.03));
+  background-color: #f5f0ff;
+  background-image:
+    radial-gradient(640px 320px at 88% 12%, rgba(255, 255, 255, 0.72), transparent 65%),
+    linear-gradient(135deg, rgba(124, 58, 237, 0.08), rgba(79, 70, 229, 0.04));
 }
 
-/* Light portal backdrop: near-white with a faint violet wash */
+/* Luminous lavender-white portal backdrop (matched to website, /login & /verify) */
 .bg-portal {
-  background-color: #fbfbfe;
+  background-color: #f6f2ff;
   background-image:
-    radial-gradient(900px 520px at 88% -10%, rgba(167, 139, 250, 0.08), transparent 60%),
-    radial-gradient(760px 480px at -10% 12%, rgba(124, 58, 237, 0.05), transparent 55%);
+    radial-gradient(1100px 620px at 88% -8%, rgba(255, 255, 255, 0.96), transparent 60%),
+    radial-gradient(880px 580px at -6% 18%, rgba(167, 139, 250, 0.24), transparent 65%),
+    radial-gradient(760px 520px at 96% 84%, rgba(124, 58, 237, 0.16), transparent 66%),
+    radial-gradient(640px 420px at 42% 108%, rgba(99, 102, 241, 0.14), transparent 66%),
+    linear-gradient(164deg, #fdfcff 0%, #f4efff 48%, #e9e0ff 100%);
+}
+
+/* Signature obsidian-violet spotlight hero (LMS dashboards) */
+.lms-aurora-hero {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(720px 380px at 88% -12%, rgba(192, 132, 252, 0.46), transparent 62%),
+    radial-gradient(560px 360px at 14% 112%, rgba(79, 70, 229, 0.5), transparent 66%),
+    radial-gradient(460px 280px at 62% 100%, rgba(236, 72, 153, 0.24), transparent 70%),
+    linear-gradient(132deg, #120b2d 0%, #241357 48%, #3c1788 100%);
+  box-shadow:
+    0 28px 60px -28px rgba(46, 16, 101, 0.62),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 rgba(167, 139, 250, 0.18);
+}
+
+.lms-aurora-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 36px 36px;
+  -webkit-mask-image: radial-gradient(ellipse 85% 95% at 72% 45%, #000 10%, transparent 78%);
+  mask-image: radial-gradient(ellipse 85% 95% at 72% 45%, #000 10%, transparent 78%);
+}
+
+.lms-aurora-hero::after {
+  content: "";
+  position: absolute;
+  inset: -40% auto auto -20%;
+  width: 55%;
+  height: 180%;
+  pointer-events: none;
+  background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, 0.08) 50%, transparent 65%);
+  transform: rotate(12deg);
+}
+
+/* Tactile pearl bento card (no per-card backdrop-filter so scrolling & route transitions stay 60fps+) */
+.lms-bento-card {
+  background: linear-gradient(180deg, #ffffff 0%, #fcfaff 100%);
+  border: 1px solid rgba(196, 181, 253, 0.52);
+  box-shadow:
+    0 14px 30px -22px rgba(59, 26, 120, 0.24),
+    0 2px 5px rgba(16, 24, 64, 0.03),
+    inset 0 1px 0 #ffffff;
+}
+
+.lms-bento-card:hover {
+  border-color: rgba(139, 92, 246, 0.42);
+  box-shadow:
+    0 26px 50px -24px rgba(76, 29, 149, 0.34),
+    0 4px 10px rgba(76, 29, 149, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+.lms-hero-chip {
+  background: rgba(255, 255, 255, 0.11);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.lms-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle dot-grid + radial fade */
+.lms-grid-mask {
+  background-image: radial-gradient(rgba(109, 40, 217, 0.11) 1px, transparent 1px);
+  background-size: 24px 24px;
+  -webkit-mask-image: radial-gradient(ellipse 90% 80% at 50% 0%, #000 18%, transparent 82%);
+  mask-image: radial-gradient(ellipse 90% 80% at 50% 0%, #000 18%, transparent 82%);
 }
 
 .bg-dotgrid {
@@ -259,19 +340,25 @@ h4:not(.orynez-site *),
   background-size: 22px 22px;
 }
 
-/* Glass panel on light */
+/* Glass panel on light (matched to /login glass cards) */
 .glass {
-  background: linear-gradient(160deg, rgba(255, 255, 255, 0.88), rgba(255, 255, 255, 0.72));
-  border: 1px solid rgba(226, 232, 240, 0.9);
-  box-shadow: 0 8px 32px -16px rgba(76, 29, 149, 0.18);
-  backdrop-filter: blur(14px);
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(196, 181, 253, 0.52);
+  box-shadow:
+    0 18px 40px -22px rgba(76, 29, 149, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
 }
 
 .glass-strong {
-  background: linear-gradient(160deg, rgba(255, 255, 255, 0.96), rgba(255, 255, 255, 0.86));
-  border: 1px solid rgba(226, 232, 240, 0.95);
-  box-shadow: 0 16px 44px -18px rgba(76, 29, 149, 0.22);
-  backdrop-filter: blur(18px);
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(196, 181, 253, 0.62);
+  box-shadow:
+    0 24px 48px -22px rgba(76, 29, 149, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
 }
 
 /* Card with a subtle violet border (legacy name kept for call sites) */
@@ -346,14 +433,18 @@ input[type="number"] {
     scroll-behavior: auto !important;
   }
 }
-/* ORYNEZ LEARN app animation layer: light white, violet brand */
-body.lms-anim{background:#fff}
-.lms-mask-rise{animation:lms-mask 0.95s cubic-bezier(.22,.8,.3,1) both}
-@keyframes lms-mask{from{clip-path:inset(0 0 100% 0);transform:translateY(30px);opacity:.4}to{clip-path:inset(0 0 -10% 0);transform:none;opacity:1}}
-.lms-stagger{opacity:0;transform:translateY(24px) scale(.99);filter:blur(5px);transition:opacity .75s ease var(--lms-delay,0ms),transform .75s cubic-bezier(.22,.8,.3,1) var(--lms-delay,0ms),filter .75s ease var(--lms-delay,0ms),box-shadow .3s ease}
-.lms-stagger.lms-in{opacity:1;transform:none;filter:blur(0)}
-body.lms-anim .card-hover{transition:transform .35s cubic-bezier(.22,.8,.3,1),box-shadow .35s ease}
-body.lms-anim .card-hover:hover{transform:translateY(-6px)}
-body.lms-anim button{transition:transform .2s ease,box-shadow .25s ease,background-color .25s ease}
-body.lms-anim button:hover{transform:translateY(-1px)}
-@media(prefers-reduced-motion:reduce){.lms-mask-rise{animation:none}.lms-stagger{opacity:1;transform:none;filter:none;transition:none}}
+/* ORYNEZ LEARN app animation layer: luminous lavender-white, violet brand,
+   shine-sweep CTAs matching website /login & /verify */
+body.lms-anim{background:#f8f5ff}
+.lms-mask-rise{animation:lms-mask 0.45s cubic-bezier(.22,.8,.3,1) both}
+@keyframes lms-mask{from{opacity:.5;transform:translateY(10px)}to{opacity:1;transform:none}}
+.lms-stagger{opacity:1;transform:none;transition:transform .25s cubic-bezier(.22,.8,.3,1),box-shadow .25s ease}
+.lms-stagger.lms-in{opacity:1;transform:none}
+body.lms-anim .card-hover{transition:transform .32s cubic-bezier(.22,.8,.3,1),box-shadow .32s ease,border-color .25s ease}
+body.lms-anim .card-hover:hover{transform:translateY(-3px);box-shadow:0 26px 52px -24px rgba(76,29,149,.32)}
+body.lms-anim button.bg-brand-gradient,body.lms-anim a.bg-brand-gradient{position:relative;overflow:hidden}
+body.lms-anim button.bg-brand-gradient::after,body.lms-anim a.bg-brand-gradient::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.38) 50%,transparent 65%);transform:translateX(-130%);transition:transform .65s ease;pointer-events:none}
+body.lms-anim button.bg-brand-gradient:hover::after,body.lms-anim a.bg-brand-gradient:hover::after{transform:translateX(130%)}
+@keyframes lms-orbit{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.lms-orbit-slow{animation:lms-orbit 34s linear infinite}
+@media(prefers-reduced-motion:reduce){.lms-mask-rise,.lms-orbit-slow{animation:none}.lms-stagger{opacity:1;transform:none;filter:none;transition:none}}

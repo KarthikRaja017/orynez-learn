@@ -10,7 +10,11 @@ import {
   LogIn,
   Mail,
 } from 'lucide-react';
-import { LEARN_LOGIN_URL } from '@/site/config';
+import {
+  GOOGLE_SHEET_URL,
+  LEARN_LOGIN_URL,
+  getSheetTimestamp,
+} from '@/site/config';
 
 const NAV_LINKS = [
   ['Home', '/'],
@@ -44,26 +48,21 @@ export default function Footer() {
     setSubscribeError('');
     setIsSubmitting(true);
 
-    const GOOGLE_SHEET_URL =
-      'https://script.google.com/macros/s/AKfycbykJmM6qBKLJG5CeAgROh48pbLj_Gl2-UQZ8jp3NDB7Dn9KSnIl1KTwif7f2oKSWIF_/exec';
-
-    const newLead = {
-      id: Date.now().toString(),
-      name: 'Newsletter Subscriber',
+    const { date, time, submittedAt } = getSheetTimestamp();
+    const newSubscriber = {
+      sheet: 'Stay Connected',
       email: email.trim(),
-      type: 'Newsletter Subscription',
-      detail: 'Stay Connected Footer Form',
-      message:
-        'Subscribed to Orynez insights on technology, product growth, and design innovation.',
-      date: new Date().toLocaleString(),
+      date,
+      time,
+      submittedAt,
     };
 
     try {
       await fetch(GOOGLE_SHEET_URL, {
         method: 'POST',
         mode: 'no-cors',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(newLead),
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(newSubscriber),
       });
       setIsSubmitting(false);
       setSubscribed(true);

@@ -163,7 +163,7 @@ export default function SettingsPage() {
         <ErrorState message={error} onRetry={load} />
       ) : (
         <FadeIn>
-          <div className="grid items-start gap-6 lg:grid-cols-2">
+          <div className="grid items-stretch gap-6 lg:grid-cols-2 [&>*]:min-w-0">
             <div className="space-y-6">
               {/* Platform */}
               <Card className="overflow-hidden">

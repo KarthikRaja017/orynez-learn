@@ -16,7 +16,8 @@ import {
   Trophy,
 } from 'lucide-react';
 import { api } from '@/lib/api';
-import { courseImage, IMAGES } from '@/lib/images';
+import { ORYNEZ_LEARN_MARK_3D } from '@/lib/brand';
+import { courseImage } from '@/lib/images';
 import { Shell } from '@/components/layout';
 import {
   Badge,
@@ -35,7 +36,6 @@ import {
 } from '@/components/ui';
 import {
   CertificateArt,
-  DashboardArt,
   EmptyCoursesArt,
   Float,
   OrbitDecor,
@@ -133,41 +133,37 @@ function statusBadge(pct: number) {
 
 function CourseCard({ c }: { c: DashCourse }) {
   const pct = Math.round(c.progress_percent);
-  const grad = courseGradient(c.course_id + c.title);
   return (
     <Link
       href={`/learn/${c.course_id}`}
-      className="card-hover group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-card hover:shadow-lift">
-      <div aria-hidden className={`${grad} h-1.5`} />
-      <div className="relative h-40 shrink-0 overflow-hidden">
+      className="card-hover lms-bento-card group flex h-full flex-col overflow-hidden rounded-2xl">
+      <div className="relative h-44 shrink-0 overflow-hidden bg-[#1b1240]">
         <Image
           src={c.thumbnail_url || courseImage(c.course_id)}
           alt={c.title}
           fill
           sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw"
-          className="object-cover transition duration-500 group-hover:scale-105"
+          className="object-cover transition duration-700 ease-out group-hover:scale-105"
         />
         <div
           aria-hidden
-          className={`${grad} absolute inset-0 opacity-25 mix-blend-multiply transition duration-500 group-hover:opacity-10`}
+          className="absolute inset-0 bg-gradient-to-t from-[#120b2d]/80 via-[#1b1240]/20 to-transparent"
         />
-        <span className="absolute left-3 top-3">
+        <span className="absolute left-3.5 top-3.5">
           {statusBadge(c.progress_percent)}
         </span>
-        <span
-          className={`${grad} absolute bottom-3 right-3 rounded-full px-2.5 py-1 text-xs font-extrabold text-white shadow-card`}>
+        <span className="lms-tabular absolute bottom-3.5 right-3.5 rounded-full border border-white/25 bg-[#120b2d]/65 px-2.5 py-1 text-xs font-extrabold text-white backdrop-blur-md">
           {pct}%
         </span>
-        <span
-          className={`${grad} absolute bottom-3 left-3 flex h-10 w-10 items-center justify-center rounded-full text-white shadow-lift transition duration-300`}>
-          <Play className="ml-0.5 h-4.5 w-4.5" />
+        <span className="absolute bottom-3.5 left-3.5 flex h-10 w-10 items-center justify-center rounded-full border border-white/30 bg-white/20 text-white shadow-lift backdrop-blur-md transition duration-300 group-hover:scale-110 group-hover:bg-brand-600 group-hover:border-brand-400">
+          <Play className="ml-0.5 h-4 w-4 fill-current" />
         </span>
       </div>
       <div className="flex flex-1 flex-col p-5">
-        <h3 className="line-clamp-2 font-display text-[17px] font-bold leading-snug text-slate-900">
+        <h3 className="line-clamp-2 font-display text-[18px] font-bold leading-snug tracking-[-0.015em] text-[#14102e]">
           {c.title}
         </h3>
-        <p className="mt-1 truncate text-[13px] text-slate-500">
+        <p className="mt-1 truncate text-[13px] font-medium text-slate-500">
           {c.instructor_name || 'Orynez Faculty'} · {c.episode_count} episodes
         </p>
         <div className="mt-4 flex items-center gap-3">
@@ -176,11 +172,11 @@ function CourseCard({ c }: { c: DashCourse }) {
             tone="light"
             className="flex-1"
           />
-          <span className="shrink-0 text-xs font-bold text-slate-600">
+          <span className="lms-tabular shrink-0 text-xs font-bold text-slate-600">
             {c.completed_episodes}/{c.total_episodes} done
           </span>
         </div>
-        <span className="mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-extrabold text-brand-600 transition-all group-hover:gap-2.5 group-hover:text-brand-700">
+        <span className="mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-bold text-brand-700 transition-all group-hover:gap-2.5 group-hover:text-brand-600">
           {pct >= 100
             ? 'Review course'
             : pct > 0
@@ -323,7 +319,7 @@ export default function StudentDashboard() {
           aria-label="Loading your dashboard"
           className="space-y-6">
           <Skeleton tone="light" className="h-56 w-full !rounded-2xl" />
-          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-4 min-[390px]:grid-cols-2 lg:grid-cols-4">
             {[0, 1, 2, 3].map((i) => (
               <Skeleton key={i} tone="light" className="h-36" />
             ))}
@@ -345,58 +341,90 @@ export default function StudentDashboard() {
 
   return (
     <Shell>
-      {/* ---------- Hero greeting band ---------- */}
+      {/* ---------- Obsidian-violet spotlight hero ---------- */}
       <FadeIn>
-        <section className="ring-gradient relative overflow-hidden rounded-2xl shadow-pop">
-          <Image
-            src={IMAGES.hero}
-            alt=""
-            fill
-            sizes="100vw"
-            className="object-cover opacity-10"
-            priority
-          />
-          <div aria-hidden className="absolute inset-0 bg-rainbow-soft" />
-          <OrbitDecor className="pointer-events-none absolute -right-10 -top-10 w-56 opacity-80" />
-          <div className="relative grid items-center gap-6 p-5 sm:p-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:p-7">
-            <div className="min-w-0">
-              <span className="border border-line bg-white shadow-card inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.14em] text-brand-700">
-                <Sparkles className="h-3.5 w-3.5" /> Student portal
-              </span>
-              <h1 className="mt-3 font-display text-2xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-3xl">
-                {greeting()}, <span className="gradient-text">{firstName}</span>
+        <section className="lms-aurora-hero rounded-[22px]">
+          <div className="relative z-10 flex flex-wrap items-center justify-between gap-5 px-6 py-6 sm:px-7 lg:px-8">
+            <div className="min-w-0 flex-1 basis-72">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="lms-hero-chip inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-violet-100">
+                  <span className="relative flex h-1.5 w-1.5">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-fuchsia-300 opacity-75" />
+                    <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-fuchsia-300" />
+                  </span>
+                  Student portal
+                </span>
+                <span className="lms-hero-chip lms-tabular inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold text-violet-100">
+                  <BookOpen className="h-3.5 w-3.5 text-violet-200" />
+                  {data.total_courses} course{data.total_courses === 1 ? '' : 's'}
+                </span>
+                <span className="lms-hero-chip lms-tabular inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold text-violet-100">
+                  <Flame className="h-3.5 w-3.5 text-amber-300" />
+                  {data.completed_episodes} episode{data.completed_episodes === 1 ? '' : 's'} done
+                </span>
+                <span className="lms-hero-chip lms-tabular inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold text-violet-100">
+                  <Sparkles className="h-3.5 w-3.5 text-fuchsia-300" />
+                  {overall}% overall
+                </span>
+              </div>
+              <h1 className="mt-3 font-display text-[28px] font-extrabold leading-[1.08] tracking-[-0.025em] text-white md:text-[32px]">
+                {greeting()},{' '}
+                <span className="bg-gradient-to-r from-violet-200 via-fuchsia-200 to-sky-200 bg-clip-text text-transparent">
+                  {firstName}
+                </span>
               </h1>
-              <p className="mt-2.5 max-w-xl leading-relaxed text-slate-600">
+              <p className="mt-1.5 max-w-xl text-[14.5px] leading-relaxed text-violet-100/80">
                 {data.total_courses === 0
                   ? 'Your courses will appear here as soon as your administrator assigns them.'
                   : overall >= 100
-                    ? 'Outstanding - you have completed everything assigned to you. Time to collect your certificates.'
+                    ? 'Outstanding — you have completed everything assigned to you. Time to collect your certificates.'
                     : `You are ${overall}% through your learning journey. One more episode today keeps the momentum going.`}
               </p>
-              <div className="mt-6 flex flex-wrap gap-3">
+              <div className="mt-4 flex flex-wrap gap-2.5">
                 {cont ? (
                   <Link
                     href={`/learn/${cont.course_id}`}
-                    className="bg-rainbow-gradient inline-flex max-w-full items-center gap-2 rounded-xl px-5 py-3 text-sm font-extrabold text-white shadow-glow transition hover:-translate-y-px hover:brightness-110 active:scale-[0.97]">
-                    <Play className="h-4.5 w-4.5 shrink-0" />
+                    className="inline-flex max-w-full items-center gap-2 rounded-full bg-white px-4.5 py-2 text-[13.5px] font-extrabold text-[#241357] shadow-[0_12px_26px_-10px_rgba(0,0,0,0.45)] transition hover:-translate-y-0.5 hover:bg-violet-50 active:scale-[0.98]">
+                    <Play className="h-4 w-4 shrink-0 fill-current text-brand-700" />
                     <span className="truncate">
                       {cont.progress_percent > 0 ? 'Continue' : 'Start'}:{' '}
                       {cont.title}
                     </span>
                   </Link>
                 ) : (
-                  <ButtonLink href="/my-courses" size="lg">
-                    <BookOpen className="h-5 w-5" /> Browse my courses
-                  </ButtonLink>
+                  <Link
+                    href="/my-courses"
+                    className="inline-flex items-center gap-2 rounded-full bg-white px-4.5 py-2 text-[13.5px] font-extrabold text-[#241357] shadow-[0_12px_26px_-10px_rgba(0,0,0,0.45)] transition hover:-translate-y-0.5 hover:bg-violet-50">
+                    <BookOpen className="h-4 w-4 text-brand-700" /> Browse my courses
+                  </Link>
                 )}
-                <ButtonLink href="/certificates" variant="light" size="lg">
-                  <Award className="h-5 w-5" /> My certificates
-                </ButtonLink>
+                <Link
+                  href="/certificates"
+                  className="lms-hero-chip inline-flex items-center gap-2 rounded-full px-4 py-2 text-[13.5px] font-bold text-white transition hover:-translate-y-0.5 hover:bg-white/20">
+                  <Award className="h-4 w-4 text-violet-200" /> My certificates
+                </Link>
               </div>
             </div>
-            <div className="relative mx-auto hidden w-full max-w-[320px] md:block">
+
+            <div className="relative hidden h-28 w-28 shrink-0 items-center justify-center md:flex">
+              <div
+                aria-hidden
+                className="lms-orbit-slow absolute h-28 w-28 rounded-full border border-dashed border-white/30"
+              />
+              <div
+                aria-hidden
+                className="absolute h-20 w-20 rounded-full bg-white/25 blur-xl"
+              />
               <Float>
-                <DashboardArt className="h-auto w-full" />
+                <div className="relative flex h-24 w-24 items-center justify-center rounded-full bg-white p-2.5 shadow-[0_18px_38px_-10px_rgba(10,5,30,0.55)] ring-4 ring-white/20">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={ORYNEZ_LEARN_MARK_3D}
+                    alt="Orynez Learn"
+                    className="h-full w-full object-contain"
+                    draggable={false}
+                  />
+                </div>
               </Float>
             </div>
           </div>
@@ -404,7 +432,7 @@ export default function StudentDashboard() {
       </FadeIn>
 
       {/* ---------- Stat cards ---------- */}
-      <Stagger className="mt-5 grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <Stagger className="mt-5 grid grid-cols-1 gap-4 min-[390px]:grid-cols-2 lg:grid-cols-4">
         <StaggerItem className="h-full">
           <StatCard
             tone="light"

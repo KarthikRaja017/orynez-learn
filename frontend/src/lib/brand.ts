@@ -11,6 +11,8 @@
  */
 export const ORYNEZ_LEARN_LOGO = "/brand_assets/orynez-learn-logo.png";
 export const ORYNEZ_MARK = "/brand_assets/orynez-mark.png";
+/** Glossy 3D render of the Orynez Learn mark (used on /login only). */
+export const ORYNEZ_LEARN_MARK_3D = "/brand_assets/orynez-learn-mark-3d.png";
 
 /**
  * Parent-company website. The Orynez website and Orynez Learn are one

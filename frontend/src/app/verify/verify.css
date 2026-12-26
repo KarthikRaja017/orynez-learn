@@ -1,0 +1,221 @@
+/* ============================================================
+   /verify & /verify/[certId] page-specific layout on top of
+   login.css (.orynez-login): centered glass hero, search bar,
+   verified/invalid result cards, and 3-step guide cards.
+   ============================================================ */
+
+.orynez-verify {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+@media (min-width: 768px) and (min-height: 620px) {
+  .orynez-verify {
+    height: 100dvh;
+    overflow: hidden;
+  }
+}
+
+.orynez-verify .ol-header {
+  padding: 14px 24px 0;
+  flex-shrink: 0;
+}
+
+.orynez-verify .ol-waves {
+  height: clamp(90px, 14vh, 145px);
+}
+
+.orynez-verify .ol-footer {
+  flex-shrink: 0;
+  padding: 0 16px 12px;
+}
+
+.orynez-login .ov-main {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  width: 100%;
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 10px 24px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.orynez-login .ov-hero {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.orynez-login .ov-h1 {
+  font-size: clamp(32px, 4vw, 48px);
+  font-weight: 700;
+  line-height: 1.05;
+  color: #100b24;
+  margin: 12px 0 0;
+}
+
+.orynez-login .ov-sub {
+  font-size: clamp(14.5px, 1.2vw, 16px);
+  line-height: 1.5;
+  color: #4c4668;
+  margin: 8px 0 0;
+  max-width: 520px;
+  font-weight: 500;
+}
+
+/* Search glass card */
+.orynez-login .ov-search-card {
+  margin-top: 18px;
+  padding: 20px 24px;
+}
+
+.orynez-login .ov-search-btn {
+  width: auto;
+  min-width: 148px;
+  padding: 0 26px;
+  height: 50px;
+  flex-shrink: 0;
+}
+
+.orynez-login .ov-input {
+  height: 50px;
+  width: 100%;
+  border-radius: 16px;
+  border: 1px solid rgba(196, 181, 253, 0.75);
+  background: rgba(255, 255, 255, 0.92);
+  padding: 0 16px 0 44px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: #14102e;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.orynez-login .ov-input::placeholder {
+  font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, sans-serif;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: #8b86a3;
+}
+
+.orynez-login .ov-input:focus {
+  border-color: #7c3aed;
+  background: #ffffff;
+  box-shadow: 0 0 0 4px rgba(124, 58, 237, 0.14);
+}
+
+/* 3-step guide cards */
+.orynez-login .ov-steps {
+  margin-top: 16px;
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.orynez-login .ov-step-card {
+  border-radius: 18px;
+  padding: 16px;
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 18px 36px -22px rgba(76, 29, 149, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.orynez-login .ov-step-card:hover {
+  transform: translateY(-4px);
+  box-shadow:
+    0 24px 44px -22px rgba(76, 29, 149, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+/* Verified / invalid result cards */
+.orynez-login .ov-result-valid {
+  position: relative;
+  overflow: hidden;
+  margin-top: 16px;
+  border-radius: 22px;
+  padding: 18px 22px;
+  background: rgba(236, 253, 245, 0.92);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid #a7f3d0;
+  box-shadow: 0 28px 56px -26px rgba(5, 150, 105, 0.3);
+}
+
+.orynez-login .ov-result-valid::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 4px;
+  background: linear-gradient(90deg, #10b981, #0d9488);
+}
+
+.orynez-login .ov-result-invalid {
+  position: relative;
+  overflow: hidden;
+  margin-top: 16px;
+  border-radius: 22px;
+  padding: 20px 24px;
+  text-align: center;
+  background: rgba(255, 241, 242, 0.92);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid #fecdd3;
+  box-shadow: 0 28px 56px -26px rgba(225, 29, 72, 0.25);
+}
+
+.orynez-login .ov-result-invalid::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 4px;
+  background: linear-gradient(90deg, #f43f5e, #ec4899);
+}
+
+.orynez-login .ov-fact-card {
+  border-radius: 14px;
+  padding: 12px 14px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(167, 243, 208, 0.7);
+  box-shadow: 0 8px 20px -16px rgba(5, 150, 105, 0.35);
+}
+
+.orynez-login .ov-mark-mini {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  margin: 0 auto 8px;
+  display: block;
+  filter: drop-shadow(0 12px 20px rgba(76, 29, 149, 0.28));
+}
+
+@media (max-width: 680px) {
+  .orynez-login .ov-main {
+    padding: 28px 16px 40px;
+  }
+
+  .orynez-login .ov-steps {
+    grid-template-columns: 1fr;
+  }
+
+  .orynez-login .ov-search-btn {
+    width: 100%;
+  }
+
+  .orynez-login .ov-result-valid,
+  .orynez-login .ov-result-invalid {
+    padding: 22px 18px;
+    border-radius: 22px;
+  }
+}

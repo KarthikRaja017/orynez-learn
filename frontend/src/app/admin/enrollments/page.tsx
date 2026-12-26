@@ -213,7 +213,7 @@ export default function EnrollmentsPage() {
       </FadeIn>
 
       <FadeIn>
-        <Card className="mb-6 flex flex-wrap items-center gap-3 border-t-4 !border-t-pink-400 p-4">
+        <Card className="mb-6 flex flex-wrap items-center gap-3 p-4">
           <SearchInput
             value={q}
             onChange={(v) => {

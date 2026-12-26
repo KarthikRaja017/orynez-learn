@@ -64,7 +64,7 @@ def refresh(body: RefreshIn):
             (hash_token(body.refresh_token),)).fetchone()
         if not row:
             raise HTTPException(status_code=401, detail={"code": "INVALID_REFRESH", "message": "Invalid or expired refresh token"})
-        user = conn.execute("SELECT * FROM users WHERE id=%s AND is_active=TRUE", (row["user_id"],)).fetchone()
+        user = conn.execute("SELECT * FROM users WHERE id=%s AND is_active=TRUE AND status='active'", (row["user_id"],)).fetchone()
         if not user:
             raise HTTPException(status_code=401, detail={"code": "INVALID_REFRESH", "message": "User not found"})
         conn.execute("UPDATE refresh_tokens SET revoked=TRUE WHERE id=%s", (row["id"],))

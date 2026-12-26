@@ -94,9 +94,14 @@ export default function CourseBuilder() {
   }, [load]);
 
   async function moveEpisode(ch: any, ep: any, dir: number) {
-    const order = ch.episodes.map((e: any) => ({
+    const list = [...(ch.episodes || [])];
+    const idx = list.findIndex((e: any) => e.id === ep.id);
+    const swapIdx = idx + dir;
+    if (idx < 0 || swapIdx < 0 || swapIdx >= list.length) return;
+    [list[idx], list[swapIdx]] = [list[swapIdx], list[idx]];
+    const order = list.map((e: any, i: number) => ({
       id: e.id,
-      number: e.episode_number + (e.id === ep.id ? dir : 0),
+      number: i + 1,
     }));
     setMovingId(ep.id);
     try {
@@ -203,7 +208,7 @@ export default function CourseBuilder() {
             className={`h-1.5 w-full ${gradFor(`${course.id}-${course.title}`)}`}
             aria-hidden
           />
-          <div className="relative overflow-hidden">
+          <div className="relative min-h-[260px] overflow-hidden md:min-h-[220px]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={
@@ -215,10 +220,10 @@ export default function CourseBuilder() {
               onError={(e) => {
                 e.currentTarget.src = courseImage(course.id);
               }}
-              className="h-44 w-full object-cover transition duration-700 group-hover:scale-105 md:h-52"
+              className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-ink-950/70 via-ink-950/25 to-transparent" />
-            <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-3 p-5 md:p-6">
+            <div className="absolute inset-0 bg-gradient-to-t from-ink-950/75 via-ink-950/35 to-transparent" />
+            <div className="relative flex min-h-[260px] flex-wrap items-end justify-between gap-3 p-5 pt-16 md:min-h-[220px] md:p-6">
               <div className="min-w-0 text-white">
                 <div className="flex flex-wrap gap-1.5">
                   <Badge
@@ -256,6 +261,9 @@ export default function CourseBuilder() {
                   href={`/admin/courses/${course.id}/edit`}
                   variant="light">
                   <Pencil className="h-4 w-4" /> Edit course
+                </ButtonLink>
+                <ButtonLink href="/admin/enrollments" variant="light">
+                  <Users className="h-4 w-4" /> Enroll students
                 </ButtonLink>
                 <ButtonLink href={`/admin/courses/${course.id}/chapters/new`}>
                   <Plus className="h-4 w-4" /> Add chapter

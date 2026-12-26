@@ -53,7 +53,7 @@ export default function SiteAnimations() {
       } else {
         const io = new IntersectionObserver(
           (es) => es.forEach((e) => {
-            if (e.isIntersecting) { e.target.classList.add('ory-in'); io.unobserve(e.target); }
+            e.target.classList.toggle('ory-in', e.isIntersecting);
           }),
           { threshold: 0.12, rootMargin: '0px 0px -30px 0px' },
         );
