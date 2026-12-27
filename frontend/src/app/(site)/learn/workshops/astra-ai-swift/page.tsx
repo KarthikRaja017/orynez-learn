@@ -484,7 +484,7 @@ export default function AstraWorkshopPage() {
               className="ix-checks"
               style={{
                 margin: 0,
-                gridTemplateColumns: 'repeat(auto-fit,minmax(260px,1fr))',
+                gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,260px),1fr))',
                 gap: '14px 28px',
               }}>
               {OUTCOMES.map((outcome) => (

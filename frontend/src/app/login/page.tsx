@@ -370,8 +370,8 @@ export default function LoginPage() {
                   )}
                 </div>
 
-                <div className="flex items-center justify-between gap-3">
-                  <label className="group flex cursor-pointer items-center gap-2.5 text-sm font-semibold text-[#4c4668]">
+                <div className="flex flex-wrap items-start justify-between gap-2.5 sm:flex-nowrap sm:items-center">
+                  <label className="group flex shrink-0 cursor-pointer items-center gap-2.5 whitespace-nowrap text-sm font-semibold text-[#4c4668]">
                     <input
                       type="checkbox"
                       checked={remember}

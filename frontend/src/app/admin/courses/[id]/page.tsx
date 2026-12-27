@@ -271,7 +271,7 @@ export default function CourseBuilder() {
               </div>
             </div>
           </div>
-          <div className="grid grid-cols-2 divide-x divide-line sm:grid-cols-4">
+          <div className="grid grid-cols-2 border-t border-line sm:grid-cols-4 sm:divide-x sm:divide-line">
             {[
               {
                 icon: Layers,
@@ -299,10 +299,12 @@ export default function CourseBuilder() {
                 value: totalDuration ? fmtDuration(totalDuration) : '-',
                 grad: 'bg-orange-gradient',
               },
-            ].map((s) => (
+            ].map((s, idx) => (
               <div
                 key={s.label}
-                className="group/stat flex items-center gap-3 px-5 py-4 transition hover:bg-brand-50/40">
+                className={`group/stat flex items-center gap-3 px-3.5 py-3.5 transition hover:bg-brand-50/40 sm:px-5 sm:py-4 ${
+                  idx % 2 === 1 ? 'border-l border-line sm:border-l-0' : ''
+                } ${idx >= 2 ? 'border-t border-line sm:border-t-0' : ''}`}>
                 <span
                   className={`rounded-xl p-2 text-white shadow-card transition duration-300 group-hover/stat:scale-110 ${s.grad}`}>
                   <s.icon className="h-4.5 w-4.5" />

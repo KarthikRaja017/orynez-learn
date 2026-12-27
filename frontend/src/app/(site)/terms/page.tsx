@@ -58,7 +58,7 @@ const SERVICE_SPECS = [
   },
 ];
 
-const anchor: React.CSSProperties = { scrollMarginTop: 168 };
+const anchor: React.CSSProperties = { scrollMarginTop: 148 };
 
 export default function TermsPage() {
   return (
@@ -90,7 +90,8 @@ export default function TermsPage() {
           <nav
             aria-label="Terms and conditions contents"
             style={{
-              position: 'sticky', top: 84, zIndex: 5, display: 'flex', gap: 10,
+              position: 'sticky', top: 72, zIndex: 5, display: 'flex', gap: 10,
+              maxWidth: '100%',
               overflowX: 'auto', padding: '12px 4px', marginBottom: 28,
               background: 'rgba(251,251,254,.88)', backdropFilter: 'blur(10px)',
               WebkitBackdropFilter: 'blur(10px)', borderRadius: 18, scrollbarWidth: 'none',

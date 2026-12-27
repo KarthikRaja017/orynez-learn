@@ -249,11 +249,11 @@
 /* Left showcase copy */
 .orynez-login .ol-eyebrow {
   display: inline-flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   justify-content: center;
   text-align: center;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   font-size: 12.5px;
   font-weight: 600;
   color: #4c4470;
@@ -261,7 +261,8 @@
   backdrop-filter: blur(8px);
   border: 1px solid rgba(196, 181, 253, 0.55);
   border-radius: 999px;
-  padding: 7px 15px;
+  padding: 7px 14px;
+  max-width: 100%;
   box-shadow: 0 8px 24px -14px rgba(109, 40, 217, 0.4);
 }
 
@@ -608,11 +609,19 @@
 .orynez-login .ol-footer {
   position: relative;
   z-index: 2;
+  width: fit-content;
+  max-width: calc(100% - 32px);
+  margin: 0 auto max(14px, env(safe-area-inset-bottom));
   text-align: center;
-  padding: 0 16px 18px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(196, 181, 253, 0.45);
   font-size: 12.5px;
   font-weight: 500;
-  color: #4c4668;
+  color: #3f3860;
 }
 
 /* Responsive */
@@ -648,7 +657,7 @@
 
 @media (max-width: 640px) {
   .orynez-login .ol-header {
-    padding: 16px 16px 0;
+    padding: max(16px, env(safe-area-inset-top)) 16px 0;
   }
 
   .orynez-login .ol-hide-sm {
@@ -676,11 +685,27 @@
   .orynez-login .ol-h1 {
     font-size: 36px;
   }
+
+  .orynez-login .ol-footer {
+    padding-bottom: max(18px, env(safe-area-inset-bottom));
+  }
 }
 
 @media (max-width: 420px) {
   .orynez-login .ol-header {
-    padding: 14px 12px 0;
+    padding: max(14px, env(safe-area-inset-top)) 12px 0;
+  }
+
+  .orynez-login .ol-eyebrow {
+    font-size: 11px;
+    padding: 6px 12px;
+    gap: 5px;
+  }
+
+  .orynez-login .ol-footer {
+    border-radius: 16px;
+    font-size: 11.5px;
+    padding: 8px 14px;
   }
 
   .orynez-login .ol-pill-link {

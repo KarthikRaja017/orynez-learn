@@ -123,7 +123,7 @@ const COOKIES = [
   ],
 ];
 
-const anchor: React.CSSProperties = { scrollMarginTop: 168 };
+const anchor: React.CSSProperties = { scrollMarginTop: 148 };
 
 function Contents() {
   return (
@@ -131,10 +131,11 @@ function Contents() {
       aria-label="Privacy policy contents"
       style={{
         position: 'sticky',
-        top: 84,
+        top: 72,
         zIndex: 5,
         display: 'flex',
         gap: 10,
+        maxWidth: '100%',
         overflowX: 'auto',
         padding: '12px 4px',
         marginBottom: 28,

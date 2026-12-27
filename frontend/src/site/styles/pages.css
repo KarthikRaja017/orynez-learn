@@ -149,6 +149,11 @@
   color: #1E1B4B;
   background-color: #FFFFFF;
   transition: all 0.2s ease;
+}
+@media (max-width: 768px), (pointer: coarse) {
+  .orynez-site .form-control {
+    font-size: 16px;
+  }
 }.orynez-site .form-control:focus {
   outline: 2px solid #7C3AED;
   outline-offset: 2px;

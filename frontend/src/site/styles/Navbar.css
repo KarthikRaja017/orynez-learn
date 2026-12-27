@@ -9,7 +9,7 @@
   left: 0;
   right: 0;
   z-index: 1000;
-  padding: 18px 0 14px;
+  padding: max(18px, env(safe-area-inset-top)) 0 14px;
   /* Transparent while over the hero (all heroes are light, dark menu
      text stays readable); white comes in once hero scrolls past. */
   background-color: transparent;
@@ -402,12 +402,13 @@
   z-index: 2000;
   display: flex;
   flex-direction: column;
-  padding: 20px 24px 28px;
+  padding: max(20px, env(safe-area-inset-top)) 24px max(28px, env(safe-area-inset-bottom));
   background: linear-gradient(180deg, #100c24 0%, #0b0914 100%);
   box-shadow: -16px 0 40px rgba(0, 0, 0, 0.45);
   transform: translateX(105%);
   transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .orynez-site .nav-sidebar.active {
@@ -578,12 +579,19 @@
 }
 
 @media (max-width: 1024px) {
+  .orynez-site .nav-container {
+    grid-template-columns: 1fr auto;
+    gap: 16px;
+  }
+
   .orynez-site .nav-links-desktop {
     display: none;
   }
 
   .orynez-site .hamburger {
     display: flex;
+    width: 44px;
+    height: 44px;
   }
 }
 
@@ -596,7 +604,11 @@
   }
 
   .orynez-site .navbar {
-    padding: 14px 0 11px;
+    padding: max(12px, env(safe-area-inset-top)) 0 10px;
+  }
+
+  .orynez-site .navbar.scrolled {
+    padding: max(10px, env(safe-area-inset-top)) 0 10px;
   }
 
   .orynez-site .navbar .logomark {

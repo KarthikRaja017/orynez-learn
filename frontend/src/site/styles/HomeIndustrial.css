@@ -942,6 +942,22 @@
   .orynez-site .ih-btn {
     padding: 14px 22px;
     font-size: 15px;
+    max-width: 100%;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .orynez-site .ih-cta-card {
+    padding: 32px 20px;
+    border-radius: 22px;
+  }
+
+  .orynez-site .ih-cta-card .ih-cta-row {
+    width: 100%;
+  }
+
+  .orynez-site .ih-cta-card .ih-btn {
+    width: 100%;
   }
 
   .orynez-site .ih-course-body {
@@ -1486,6 +1502,7 @@
 
   .orynez-site .ih-video-frame {
     aspect-ratio: 16 / 10;
+    min-height: 210px;
   }
 
   .orynez-site .ih-video-chip {
@@ -1493,14 +1510,23 @@
   }
 
   .orynez-site .ih-video-caption {
-    left: 22px;
-    bottom: 20px;
-    right: 22px;
+    left: 16px;
+    bottom: 14px;
+    right: 16px;
+  }
+
+  .orynez-site .ih-video-caption strong {
+    font-size: clamp(16px, 4.6vw, 22px);
+  }
+
+  .orynez-site .ih-video-caption small {
+    font-size: 12px;
+    margin-top: 4px;
   }
 
   .orynez-site .ih-video-play {
-    width: 66px;
-    height: 66px;
+    width: 58px;
+    height: 58px;
   }
 }
 
@@ -2353,6 +2379,38 @@
     font-size: clamp(60px, 19vw, 84px);
   }
 
+  .orynez-site .v3-row {
+    grid-template-columns: 30px minmax(0, 1fr) 36px;
+    gap: 10px;
+    padding: 20px 6px;
+  }
+
+  .orynez-site .v3-row-name {
+    font-size: clamp(22px, 6.8vw, 30px);
+  }
+
+  .orynez-site .v3-stack-card {
+    position: relative;
+    top: auto !important;
+    transform: none !important;
+    border-radius: 22px;
+  }
+
+  .orynez-site .v3-stack-body {
+    padding: 24px 20px;
+  }
+
+  .orynez-site .v3-stack-body h3 {
+    gap: 12px;
+    font-size: clamp(26px, 7.2vw, 34px);
+    margin: 16px 0 12px;
+  }
+
+  .orynez-site .v3-services-links a {
+    font-size: 13.5px;
+    padding: 10px 14px;
+  }
+
   .orynez-site .v3-journey-step {
     grid-template-columns: 1fr;
     gap: 10px;
@@ -2363,13 +2421,19 @@
   }
 
   .orynez-site .v3-row-arrow {
-    width: 38px;
-    height: 38px;
+    width: 36px;
+    height: 36px;
   }
 
   .orynez-site .v3-stack-media {
     aspect-ratio: 16 / 10;
-    min-height: 220px;
+    min-height: 200px;
+  }
+
+  .orynez-site .px-marquee-item {
+    font-size: 15px;
+    gap: 18px;
+    padding-right: 18px;
   }
 }
 
@@ -4146,10 +4210,15 @@
 }
 
 @media (max-width: 1020px) {
+  .orynez-site .v8-hero {
+    padding-top: 108px;
+    min-height: 100svh;
+  }
+
   .orynez-site .v8-grid {
     grid-template-columns: 1fr;
-    gap: 8px;
-    padding-top: 18px;
+    gap: 16px;
+    padding-top: 12px;
   }
 
   .orynez-site .v8-copy {
@@ -4160,6 +4229,8 @@
   .orynez-site .v8-eyebrow {
     white-space: normal;
     text-align: center;
+    justify-content: center;
+    line-height: 1.45;
   }
 
   .orynez-site .v8-cta-row {
@@ -4167,7 +4238,7 @@
   }
 
   .orynez-site .v8-visual {
-    max-width: 620px;
+    max-width: 520px;
     margin: 0 auto;
     width: 100%;
   }
@@ -4179,28 +4250,61 @@
 
 @media (max-width: 560px) {
   .orynez-site .v8-hero {
-    padding-top: 132px;
+    padding-top: 90px;
+    min-height: auto;
+    padding-bottom: 24px;
+  }
+
+  .orynez-site .v8-grid {
+    gap: 12px;
+    padding-top: 8px;
   }
 
   .orynez-site .v8-h1 {
-    font-size: clamp(40px, 12vw, 54px);
+    font-size: clamp(32px, 9.2vw, 46px);
+    line-height: 1.08;
+    margin-top: 18px;
+    text-wrap: balance;
   }
 
   .orynez-site .v8-eyebrow {
-    font-size: 11.5px;
-    padding: 8px 14px;
+    font-size: 11px;
+    padding: 7px 14px;
+    gap: 6px;
+    max-width: 100%;
+  }
+
+  .orynez-site .v8-sub {
+    font-size: 15.5px;
+    margin-top: 16px;
+    line-height: 1.6;
   }
 
   .orynez-site .v8-cta-row {
     flex-direction: column;
     align-items: stretch;
-    max-width: 330px;
+    width: 100%;
+    max-width: 340px;
+    gap: 12px;
+    margin-top: 24px;
     margin-left: auto;
     margin-right: auto;
   }
 
   .orynez-site .v8-btn {
+    width: 100%;
     justify-content: center;
+    padding: 13px 22px;
+    font-size: 15px;
+  }
+
+  .orynez-site .v8-visual {
+    max-width: 360px;
+    margin-top: 12px;
+  }
+
+  .orynez-site .v8-stage {
+    aspect-ratio: 1 / 0.92;
   }
 
   .orynez-site .v8-glass-inner {
@@ -4228,6 +4332,29 @@
   .orynez-site .v8-glass-c {
     right: 0;
     bottom: 5%;
+  }
+
+  .orynez-site .v8-cue {
+    margin-top: 8px;
+  }
+
+  .orynez-site .v8-cue button {
+    font-size: 11px;
+    letter-spacing: .16em;
+  }
+
+  .orynez-site .v8-cue-line {
+    height: 28px;
+  }
+}
+
+@media (max-width: 420px) {
+  .orynez-site .v8-glass {
+    display: none;
+  }
+
+  .orynez-site .v8-visual {
+    max-width: 280px;
   }
 }
 
@@ -4690,25 +4817,34 @@
 
 @media (max-width: 560px) {
   .orynez-site .wo-grid {
-    margin-bottom: 64px;
+    margin-bottom: 56px;
   }
 
   .orynez-site .wo-steps {
-    --wo-row: 196px;
+    --wo-row: 224px;
+  }
+
+  .orynez-site .wo-step-active {
+    transform: translateX(4px);
   }
 
   .orynez-site .wo-step {
-    grid-template-columns: 48px 1fr;
-    gap: 14px;
-    padding: 18px 10px 16px;
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 12px;
+    padding: 16px 10px 14px;
   }
 
   .orynez-site .wo-step-num {
-    font-size: 30px;
+    font-size: 28px;
   }
 
   .orynez-site .wo-step-title {
-    font-size: 22px;
+    font-size: 20px;
+  }
+
+  .orynez-site .wo-step-desc {
+    font-size: 14px;
+    line-height: 1.55;
   }
 
   .orynez-site .wo-stage {

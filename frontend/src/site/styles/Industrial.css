@@ -1220,12 +1220,25 @@
 }
 
 @media (max-width:680px) {
+  .orynez-site .ix-container {
+    padding: 0 18px;
+  }
+
   .orynez-site .ix-section {
-    padding: 68px 0;
+    padding: 60px 0;
+  }
+
+  .orynez-site .ix-head {
+    margin-bottom: 36px;
+  }
+
+  .orynez-site .ix-secnum::after,
+  .orynez-site .ix-head.ix-center .ix-secnum::before {
+    width: 30px;
   }
 
   .orynez-site .ix-hero {
-    padding: 132px 0 76px;
+    padding: 112px 0 64px;
   }
 
   .orynez-site .ix-grid-2,
@@ -1239,9 +1252,14 @@
   }
 
   .orynez-site .ix-row {
-    grid-template-columns: 1fr auto;
-    gap: 16px;
-    padding: 24px 8px;
+    grid-template-columns: minmax(0, 1fr) 44px;
+    gap: 14px;
+    padding: 22px 6px;
+  }
+
+  .orynez-site .ix-row-arrow {
+    width: 44px;
+    height: 44px;
   }
 
   .orynez-site .ix-row-num,
@@ -1249,13 +1267,49 @@
     display: none;
   }
 
+  .orynez-site .ix-card {
+    padding: 24px 20px;
+    border-radius: 20px;
+  }
+
+  .orynez-site .ix-founder-body {
+    padding: 22px 20px 24px;
+  }
+
+  .orynez-site .ix-pillar-callout {
+    padding: 28px 18px;
+    border-radius: 20px;
+  }
+
+  .orynez-site .ix-leader-head {
+    flex-wrap: wrap;
+  }
+
+  .orynez-site .ix-step-ghost {
+    font-size: 56px;
+  }
+
   .orynez-site .ix-cta-band {
-    padding: 52px 26px;
-    border-radius: 26px;
+    padding: 40px 22px;
+    border-radius: 22px;
+  }
+
+  .orynez-site .ix-cta-row {
+    gap: 10px;
   }
 
   .orynez-site .ix-prose-card {
-    padding: 34px 24px;
+    padding: 28px 18px;
+    border-radius: 20px;
+  }
+
+  .orynez-site .ix-faq details {
+    padding: 0 18px;
+  }
+
+  .orynez-site .ix-faq summary {
+    padding: 18px 0;
+    font-size: 15.5px;
   }
 
   .orynez-site .ix-float-chip {
@@ -1263,7 +1317,53 @@
   }
 
   .orynez-site .ix-btn {
-    padding: 14px 22px;
+    padding: 13px 20px;
+    font-size: 15px;
+    max-width: 100%;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .orynez-site .ix-field input,
+  .orynez-site .ix-field select,
+  .orynez-site .ix-field textarea {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .orynez-site .ix-container {
+    padding: 0 16px;
+  }
+
+  .orynez-site .ix-cta-band .ix-cta-row,
+  .orynez-site .ix-showcase-body .ix-cta-row {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .orynez-site .ix-cta-band .ix-btn,
+  .orynez-site .ix-showcase-body .ix-btn {
+    width: 100%;
+  }
+
+  .orynez-site .ix-contact-form-card {
+    padding: 22px 16px;
+  }
+
+  .orynez-site .ix-contact-side .ix-card {
+    padding: 22px 18px;
+  }
+
+  .orynez-site .ix-contact-side .ix-cta-row {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .orynez-site .ix-contact-side .ix-btn {
+    width: 100%;
   }
 }
 
@@ -1769,8 +1869,8 @@
 
 /* Common clean inner-page hero (Products pattern, no image/buttons) */
 .orynez-site .ix-common-hero {
-  min-height: 76svh;
-  padding: 176px 0 96px;
+  min-height: 60svh;
+  padding: 144px 0 76px;
 }
 
 .orynez-site .ix-common-hero .ix-hero-center {
@@ -1778,8 +1878,8 @@
 }
 
 .orynez-site .ix-common-hero .ix-hero2-title {
-  font-size: clamp(48px, 6vw, 84px);
-  margin: 24px 0 22px;
+  font-size: clamp(44px, 5.6vw, 76px);
+  margin: 22px 0 20px;
 }
 
 .orynez-site .ix-common-hero .ix-hero2-sub {
@@ -1789,14 +1889,39 @@
 
 
 
+@media (max-width:1024px) {
+  .orynez-site .ix-common-hero {
+    min-height: auto;
+    padding: 124px 0 64px;
+  }
+}
+
 @media (max-width:680px) {
   .orynez-site .ix-common-hero {
     min-height: auto;
-    padding: 148px 0 78px;
+    padding: 104px 0 54px;
   }
 
   .orynez-site .ix-common-hero .ix-hero2-title {
-    font-size: clamp(34px, 10vw, 52px);
+    font-size: clamp(32px, 9.2vw, 48px);
+    line-height: 1.08;
+    margin: 18px 0 16px;
+  }
+
+  .orynez-site .ix-common-hero .ix-hero2-eyebrow {
+    font-size: 11px;
+    letter-spacing: .14em;
+    flex-wrap: wrap;
+  }
+
+  .orynez-site .ix-common-hero .ix-hero2-eyebrow::before,
+  .orynez-site .ix-common-hero .ix-hero2-eyebrow::after {
+    width: 22px;
+  }
+
+  .orynez-site .ix-common-hero .ix-hero2-sub {
+    font-size: 15.5px;
+    line-height: 1.6;
   }
 }
 /* Products showcase: alternating professional rows */

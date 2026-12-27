@@ -567,7 +567,7 @@ function ContactFormContent() {
                 </span>
                 <h3
                   className="ix-h3"
-                  style={{ fontSize: 24, wordBreak: 'break-all' }}>
+                  style={{ fontSize: 'clamp(17px, 4.6vw, 24px)', overflowWrap: 'anywhere' }}>
                   orynez.team@gmail.com
                 </h3>
                 <p>

@@ -693,7 +693,7 @@ export default function WatchPage() {
 
           {/* Unified Study Tabs: Overview | Notes | Bookmarks | Resources */}
           <div className="mt-5">
-            <div className="mb-4 overflow-x-auto">
+            <div className="no-scrollbar -mx-1 mb-4 overflow-x-auto px-1">
               <Tabs
                 value={tab}
                 onChange={setTab}

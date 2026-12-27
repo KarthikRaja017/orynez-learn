@@ -774,11 +774,11 @@ export function Shell({
                 animate={{ x: 0 }}
                 exit={{ x: -300 }}
                 transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-                className="absolute left-0 top-0 h-full w-[288px] bg-white shadow-pop">
+                className="absolute left-0 top-0 h-full w-[min(288px,88vw)] bg-white pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] shadow-pop">
                 <button
                   onClick={() => setMobileOpen(false)}
                   aria-label="Close menu"
-                  className="absolute right-3 top-3.5 z-10 rounded-xl p-2 text-slate-500 transition hover:bg-slate-100">
+                  className="absolute right-3 top-[max(0.875rem,env(safe-area-inset-top))] z-10 rounded-xl p-2 text-slate-500 transition hover:bg-slate-100">
                   <X className="h-5 w-5" />
                 </button>
                 <SidebarContent
@@ -794,7 +794,7 @@ export function Shell({
         </AnimatePresence>
 
         <div className="min-w-0 flex-1">
-          <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-violet-200/55 bg-white/85 px-4 shadow-[0_10px_28px_-22px_rgba(76,29,149,0.24)] backdrop-blur-md md:px-8">
+          <header className="sticky top-0 z-30 flex min-h-16 items-center gap-2 border-b border-violet-200/55 bg-white/85 px-4 pt-[env(safe-area-inset-top)] shadow-[0_10px_28px_-22px_rgba(76,29,149,0.24)] backdrop-blur-md md:px-8">
             <button
               className="rounded-xl p-2 transition hover:bg-slate-100 lg:hidden"
               onClick={() => setMobileOpen(true)}
@@ -885,7 +885,7 @@ export function PageHeader({
         )}
         <h1
           className={cx(
-            'font-display text-[30px] font-extrabold leading-[1.08] tracking-[-0.025em] md:text-[36px]',
+            'font-display text-[24px] font-extrabold leading-[1.1] tracking-[-0.025em] sm:text-[28px] md:text-[34px]',
             tone === 'dark' ? 'text-white' : 'text-[#14102e]',
           )}>
           {title}
